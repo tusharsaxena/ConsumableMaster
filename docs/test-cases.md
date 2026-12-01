@@ -622,7 +622,7 @@ Total.
 - macrobar: dragging one slot onto another stores the swapped order
 - Named state: modules/MacroBar.lua is the only runtime writer of the bar's geometry
 
-### test_macrobar_chrome.lua (36)
+### test_macrobar_chrome.lua (42)
 
 - macrobar button: ApplyStyle sizes the slot and paints the border child
 - macrobar button: ApplyStyle hides the border child when the border is off
@@ -651,6 +651,12 @@ Total.
 - macrobar handle: the mark's lock line is re-read on every hover
 - macrobar handle: the mark lights under the cursor and rests gray again on leave
 - macrobar handle: a layout pass while unlocked refits the strip at the new scale and width
+- macrobar handle: growing down, the strip sits centered on the bar's top edge, 2 px clear
+- macrobar handle: growing up, the strip sits under the bar, where the first row is
+- macrobar handle: switching Vertical growth moves the strip to the other edge
+- macrobar handle: a bar against the screen's top edge flips its strip under the bar
+- macrobar handle: every move path places the strip again
+- macrobar handle: a drag stop still saves the bar's own point
 - macrobar handle: the X hides the bar through macroBar.enabled and says the way back
 - macrobar handle: the X's tooltip says what the click does and the way back
 - macrobar handle: the X and the settings mark widen the label's reserve by a frame each
@@ -1924,7 +1930,7 @@ Total.
 | test_load.lua | 1 |
 | test_locale.lua | 11 |
 | test_macrobar.lua | 36 |
-| test_macrobar_chrome.lua | 36 |
+| test_macrobar_chrome.lua | 42 |
 | test_macrobar_buttons.lua | 14 |
 | test_macrobar_layout.lua | 39 |
 | test_macrobar_display.lua | 31 |
@@ -1983,4 +1989,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1609** |
+| **Total** | **1615** |

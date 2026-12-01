@@ -779,6 +779,174 @@ test("macrobar handle: a layout pass while unlocked refits the strip at the new 
     end)
 
 -- ---------------------------------------------------------------------------
+-- Where the strip sits: the place spec (PS-CM; LibKa0s#120, WidgetsDragHandle 18,
+-- WidgetsDragPlace 1)
+--
+-- The strip is built with `place = { extent = bar, grow = growthV }` and no
+-- `onDrop` or snap, so the library anchors and sizes it and this file's
+-- `savePosition` still saves the point. The library re-places only on the strip's
+-- show and hide and on the bar's OnSizeChanged, so every host move path (a drag
+-- stop, a position reset, a layout pass, a profile change, the lock) calls
+-- `handle:Place()`.
+--
+-- What is observed is the strip's anchor, recorded from the moment the widget is
+-- built (it is created inside the bar's first build, so the recorder goes on in
+-- CreateFrame), and the strip's own answers.
+-- ---------------------------------------------------------------------------
+
+local GAP = 2   -- LibKa0s-Widgets-1.0's DRAG_HANDLE.GAP (this file's HANDLE_GAP until PS-CM)
+
+--- The full addon, unlocked, with `over` written into its bar config, and its bar
+--- built mid-screen: an 800-tall screen at scale 1 and the bar's edges at 454 and
+--- 500, so the strip has room on either edge. This suite's frames answer 0 for
+--- every edge, which reads as a bar at the screen's very bottom.
+local function anchorBench(over)
+    local KCM = h.loader.loadFullAddon()
+    local c = KCM.db.profile.macroBar
+    c.locked = false
+    for k, v in pairs(over or {}) do c[k] = v end
+    local UI = _G.UIParent
+    rawset(UI, "GetTop", function() return 800 end)
+    rawset(UI, "GetBottom", function() return 0 end)
+    rawset(UI, "GetEffectiveScale", function() return 1 end)
+    local frames, realCreate = {}, _G.CreateFrame
+    _G.CreateFrame = function(kind, name, parent, template)
+        local f = realCreate(kind, name, parent, template)
+        if name then frames[name] = f end
+        if name == "KCMMacroBar" then
+            f.GetTop            = function() return 500 end
+            f.GetBottom         = function() return 454 end
+            f.GetEffectiveScale = function() return 1 end
+        end
+        if name == "KCMMacroBarHandle" then
+            f.GetEffectiveScale = function() return 1 end
+            -- Only the points taken ON THE BAR: the mock's CreateTexture hands the
+            -- frame back, so the strip's own art and label anchor through here too.
+            -- And its shown state, which this suite's frame stub does not keep: the
+            -- flip counts the strip into the stack only while it shows.
+            f.SetShown = function(self, on) self.__on = on and true or false end
+            f.Show     = function(self) self.__on = true end
+            f.Hide     = function(self) self.__on = false end
+            f.IsShown  = function(self) return self.__on == true end
+            f.__points = {}
+            f.SetPoint = function(self, ...)
+                local rel = select(2, ...)
+                if rel ~= nil and rel == frames.KCMMacroBar then
+                    self.__points[#self.__points + 1] = { ... }
+                end
+            end
+        end
+        return f
+    end
+    KCM.MacroBar.Update()
+    _G.CreateFrame = realCreate
+    return KCM, frames.KCMMacroBar, frames.KCMMacroBarHandle, c
+end
+
+--- The strip's last anchor on the bar, against `want` = { its point, the bar's edge, the gap }.
+local function assertAnchor(t, handle, bar, want, what)
+    local p = handle.__points[#handle.__points] or {}
+    t.eq(p[1], want[1], what .. ": the strip's point")
+    t.truthy(p[2] == bar, what .. ": on the bar")
+    t.eq(p[3], want[2], what .. ": the bar's edge")
+    t.eq(p[4], 0, what .. ": centered")
+    t.eq(p[5], want[3], what .. ": the gap")
+end
+
+-- Characterization: today's default layout (Vertical growth Down) puts the strip
+-- centered on the bar's top edge, 2 px clear. The place spec keeps that exactly.
+test("macrobar handle: growing down, the strip sits centered on the bar's top edge, 2 px clear",
+    function(t)
+        local _, bar, handle = anchorBench()
+        t.truthy(handle, "the strip was built")
+        assertAnchor(t, handle, bar, { "BOTTOM", "TOP", GAP }, "growing down")
+    end)
+
+-- red under: the host's fixed `SetPoint("BOTTOM", frame, "TOP", 0, HANDLE_GAP)`.
+test("macrobar handle: growing up, the strip sits under the bar, where the first row is",
+    function(t)
+        local _, bar, handle = anchorBench({ growthV = "UP" })
+        assertAnchor(t, handle, bar, { "TOP", "BOTTOM", -GAP }, "growing up")
+        t.eq(handle.Side and handle:Side(), "BOTTOM", "the strip answers its side")
+        t.falsy(handle.IsFlipped and handle:IsFlipped(), "the side growth picked, not a flip")
+    end)
+
+-- red under: a grow read once at build, or a layout pass that does not re-place.
+test("macrobar handle: switching Vertical growth moves the strip to the other edge", function(t)
+    local KCM, bar, handle = anchorBench()
+    t.truthy(KCM.Schema:Set("macroBar.growthV", "UP"), "the row took the write")
+    assertAnchor(t, handle, bar, { "TOP", "BOTTOM", -GAP }, "after Up")
+    t.truthy(KCM.Schema:Set("macroBar.growthV", "DOWN"), "and back")
+    assertAnchor(t, handle, bar, { "BOTTOM", "TOP", GAP }, "after Down")
+end)
+
+-- The stack and the flip are the library's: a strip that would leave the screen
+-- goes to the other edge. No host constant stacks the strip any more (HANDLE_GAP
+-- was the library's GAP, 2, and is retired), so a flipped strip sits the same
+-- 2 px under the bar.
+--
+-- red under: the host's fixed anchor, which left the strip above the screen's top.
+test("macrobar handle: a bar against the screen's top edge flips its strip under the bar",
+    function(t)
+        local KCM, bar, handle = anchorBench()
+        -- 4 px under the screen's top: no room for the 2 px gap and the 18 px strip.
+        bar.GetTop    = function() return 796 end
+        bar.GetBottom = function() return 750 end
+        KCM.MacroBar.Update()
+        assertAnchor(t, handle, bar, { "TOP", "BOTTOM", -GAP }, "flipped")
+        t.truthy(handle:IsFlipped(), "the strip answers that it flipped")
+
+        bar.GetTop    = function() return 500 end
+        bar.GetBottom = function() return 454 end
+        KCM.MacroBar.ResetPosition()
+        assertAnchor(t, handle, bar, { "BOTTOM", "TOP", GAP }, "back mid-screen")
+        t.falsy(handle:IsFlipped(), "no longer flipped")
+    end)
+
+-- Without `onDrop` the library places only on the strip's show and hide and the
+-- bar's resize, so a move made by code (which fires no script) is the host's to
+-- follow with `handle:Place()`.
+--
+-- red under: any one of these paths without a `handle:Place()`.
+test("macrobar handle: every move path places the strip again", function(t)
+    local KCM, bar, handle = anchorBench()
+    local placed = 0
+    local realPlace = handle.Place
+    t.eq(type(realPlace), "function", "the strip carries the place spec")
+    handle.Place = function(self) placed = placed + 1; return realPlace and realPlace(self) end
+    local function count(fn)
+        placed = 0
+        fn()
+        return placed
+    end
+
+    t.truthy(count(function() bar:GetScript("OnDragStop")(bar) end) >= 1, "the bar's own drag stop")
+    t.truthy(count(function()
+        handle:GetScript("OnDragStart")(handle)
+        handle:GetScript("OnDragStop")(handle)
+    end) >= 1, "the strip's drag stop")
+    t.truthy(count(function() KCM.MacroBar.ResetPosition() end) >= 1, "a position reset")
+    t.truthy(count(function() KCM.MacroBar.Update() end) >= 1, "a layout pass")
+    t.truthy(count(function() KCM.MacroBar.SetLocked(true) end) >= 1, "the lock")
+    t.truthy(count(function() KCM.MacroBar.SetLocked(false) end) >= 1, "the unlock")
+    t.truthy(count(function() KCM.bus:SendMessage(KCM.MSG.PROFILE_CHANGED, "test") end) >= 1,
+        "a profile change")
+end)
+
+-- The save path stays the host's: no `onDrop`, so a drag stop stores the bar's own
+-- point as it always did, never a grow-origin record.
+test("macrobar handle: a drag stop still saves the bar's own point", function(t)
+    local _, bar, handle, c = anchorBench()
+    bar.GetPoint = function() return "TOPLEFT", _G.UIParent, "BOTTOMLEFT", 120, 640 end
+    handle:GetScript("OnDragStart")(handle)
+    handle:GetScript("OnDragStop")(handle)
+    t.eq(c.point, "TOPLEFT", "the point")
+    t.eq(c.relPoint, "BOTTOMLEFT", "the relative point")
+    t.eq(c.x, 120, "x")
+    t.eq(c.y, 640, "y")
+end)
+
+-- ---------------------------------------------------------------------------
 -- The drag handle's close mark (X-01, X-02, X-05)
 --
 -- The X turns off the smallest thing the strip drags: the macro bar, through
