@@ -794,7 +794,7 @@ git ls-files '*.lua' | grep -v '^libs/' | grep -v '^tests/_kit/' | xargs wc -l |
 ```
 
 and re-measured 2026-09-26 by the kit's gate, `tests/_kit/test_layout_cap.lua`, green on its five
-`layoutcap:` cases; the largest authored file is `tests/test_settingsui.lua`, at 1114 lines (measured 2026-11-04).
+`layoutcap:` cases; the largest authored file is `tests/test_macrobar_chrome.lua`, at 1147 lines (measured 2026-12-02).
 
 | File | Lines | Disposition |
 |---|---|---|
@@ -807,8 +807,10 @@ emptied look identical on the page and are not the same claim. Rows alongside th
 too. The section itself stays whether or not there is a breach — it is where the rule is written
 down, and it is what an audit reads before re-filing `layout-§1` against anything here.
 
-**The 1000–1500 band is on notice, not in breach** (measured 2026-11-27):
-`settings/Category.lua` (1083), `tests/test_settingsui.lua` (1114), `tests/wow_mock.lua` (1012,
+**The 1000–1500 band is on notice, not in breach** (measured 2026-12-02):
+`tests/test_macrobar_chrome.lua` (1147, crossed 1000 with the v1.124.0 DragHandle place-spec
+adoption, PS-CM), `settings/Category.lua` (1131, grown by the Empty macro icon row, IC-CM),
+`tests/test_settingsui.lua` (1114), `tests/wow_mock.lua` (1012,
 crossed 1000 with the `/cm profile` fakes), and three that crossed 1000 in the #40/#46/#47/#48 batch:
 `core/SlashCommands.lua` (1056), `core/ConsumableMaster.lua` (1029) and `tests/test_slash.lua`
 (1002). The three test suites that
