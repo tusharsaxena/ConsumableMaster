@@ -156,18 +156,20 @@ end
 -- every open flyout; modules/MacroBar.lua registers it with
 -- LibKa0s-Tooltip-1.0's SetGroup), right when it fits, else left, its top level
 -- with the hovered element's top (a flyout entry's: on the flyout's side of the
--- bar, as a companion panel's): the library's PlaceBeside, after Show, on a
--- tooltip owned at ANCHOR_NONE. Never at the cursor, never at a corner of the
--- slot (the ANCHOR_RIGHT this file used until then sat the tooltip over the
--- next slot). When the library is absent or the element cannot be read, the
--- tooltip attaches centered above the element (BOTTOM on its TOP, TIP_GAP up).
+-- bar, as a companion panel's): the library's PlaceOr (minor 2, RV124A-CM), after
+-- Show, on a tooltip owned at ANCHOR_NONE. Never at the cursor, never at a corner
+-- of the slot (the ANCHOR_RIGHT this file used until then sat the tooltip over
+-- the next slot). When the element cannot be read, PlaceOr attaches the tooltip
+-- centered above it (BOTTOM on its TOP, TIP_GAP up); FollowGrowth places it again
+-- when the client refills it after Show. Every OnLeave hides only the tooltip
+-- its own element owns (MD.HideTooltip, the library's HideFor).
 --
 -- The Macros page's drag icon (modules/KCMMacroDragIcon.lua) shares
 -- MD.SetTooltip and passes no placer, so it keeps ANCHOR_RIGHT: a Settings
 -- canvas page is outside the rule (*What it does not bind*).
 -- ---------------------------------------------------------------------------
 
-local TIP_GAP = 2   -- LibKa0s-Tooltip-1.0's TIP_GAP, for the fallback attach
+local TIP_GAP = 2   -- LibKa0s-Tooltip-1.0's TIP_GAP, for the library-absent attach
 
 -- No side is forced. A slot is in the main window, so the library prefers the
 -- right and falls back to the left. An open flyout is a companion docked to the
@@ -176,10 +178,11 @@ local TIP_GAP = 2   -- LibKa0s-Tooltip-1.0's TIP_GAP, for the fallback attach
 -- when that side has no room it goes outside the group's other edge (body
 -- rule 1). Either way it sits outside the whole group.
 
--- The placement major, read at call time (a newer vendored copy, or none).
+-- The placement major at minor 2 or later, read at call time (a newer vendored
+-- copy, or none; a minor-1 copy winning LibStub counts as none).
 local function tipLib()
     local Tip = LibStub and LibStub("LibKa0s-Tooltip-1.0", true)
-    if type(Tip) == "table" and type(Tip.PlaceBeside) == "function" then return Tip end
+    if type(Tip) == "table" and type(Tip.PlaceOr) == "function" then return Tip end
     return nil
 end
 
@@ -190,19 +193,39 @@ local function ownForPlacement(owner)
 end
 
 --- The body rule on the SHOWN GameTooltip for `element` (a bar slot or a flyout
---- entry): beside the bar's window group (the library's GroupOf walks up to the
---- registered bar), else attached above the element. Answers the side placed:
---- "right", "left", the library's "above" / "below", or "attached".
+--- entry): the library's PlaceOr, beside the bar's window group (its GroupOf
+--- walks up to the registered bar), else attached above the element; then
+--- FollowGrowth, so a tooltip the client refills after Show (an uncached item)
+--- is placed again at its new size while `element` owns it. Answers the side
+--- placed: "right", "left", the library's "above" / "below", or "attached".
 --- @param tip table GameTooltip, shown
 --- @param element table the hovered slot or entry
 --- @return string
 function MD.PlaceBody(tip, element)
     local Tip = tipLib()
-    local side = Tip and Tip.PlaceBeside(tip, element)
-    if side then return side end
-    tip:ClearAllPoints()
-    tip:SetPoint("BOTTOM", element, "TOP", 0, TIP_GAP)
-    return "attached"
+    if not Tip then
+        tip:ClearAllPoints()
+        tip:SetPoint("BOTTOM", element, "TOP", 0, TIP_GAP)
+        return "attached"
+    end
+    local side = Tip.PlaceOr(tip, element, "body")
+    if type(Tip.FollowGrowth) == "function" then Tip.FollowGrowth(tip, element) end
+    return side
+end
+
+--- An OnLeave's hide: GameTooltip goes only while `owner` still owns it (the
+--- library's HideFor), so crossing a slot with Show tooltips off, or a canvas
+--- row whose tooltip never opened, leaves another frame's tooltip up. With the
+--- library absent it hides bare, as every OnLeave did before RV124A-CM.
+--- @param owner table the element being left
+function MD.HideTooltip(owner)
+    if not GameTooltip then return end
+    local Tip = tipLib()
+    if Tip and type(Tip.HideFor) == "function" then
+        Tip.HideFor(GameTooltip, owner)
+    else
+        GameTooltip:Hide()
+    end
 end
 
 -- Point GameTooltip at one opaque KCM ID. Used by the flyout, where the entry

@@ -549,8 +549,8 @@ local function acquireRow(parent)
             r, g, b, true)
         GameTooltip:Show()
     end)
-    glyph:SetScript("OnLeave", function()
-        if GameTooltip then GameTooltip:Hide() end
+    glyph:SetScript("OnLeave", function(self)
+        if KCM.MacroDisplay then KCM.MacroDisplay.HideTooltip(self) end
     end)
     row.kcmGlyph = glyph
 

@@ -1,7 +1,7 @@
 # 05 Summary
 
-Written 2026-12-01 by item RV124-CM. This is the re-vendor half only. Milestone M2 of the run adds
-`02_CANDIDATES.md`, `03_DECISIONS.md` and `04_EXECUTION_PLAN.md`, and extends this summary with the adoptions.
+Written 2026-12-01 by item RV124-CM (the re-vendor) and extended by each M2 item. `02_CANDIDATES.md`,
+`03_DECISIONS.md` and `04_EXECUTION_PLAN.md` landed with RV124A-CM, the repo's first M2 item.
 
 - Tag moved v1.113.0 -> v1.124.0, base taken from the CLAUDE.md provenance line (it agrees with the last payload
   commit, `a7d7cbe`). Kit revision 60 -> 68. 33 files moved a minor or are new (01_DELTA.md 3c), among them the new
@@ -19,3 +19,32 @@ Written 2026-12-01 by item RV124-CM. This is the re-vendor half only. Milestone 
 - Gate: `ka0s-bounded lua tests/run.lua` 1599 passed, 0 failed, 1 skipped (1600) under the default profile and under
   `KA0S_KIT_CLIENT=forever`; `ka0s-bounded luacheck .` 0 warnings / 0 errors in 167 files; `python3 -m pytest -q
   tools/seeds` 34 passed; nothing addon-owned over 1500 lines (the kit's layout-cap gate passes).
+- **Adopted / declined / unreached:** the run decided these upfront (`03_DECISIONS.md`). Adopted: `placeor`,
+  `followgrowth` and `hidefor` (RV124A-CM), `placespec` (PS-CM, owner ruling) and `iconchooser` (IC-CM, owner
+  ruling). Declined: none. Every other new surface is recorded as not applicable in `02_CANDIDATES.md`.
+
+## M2
+
+- **RV124A-CM (placeor, followgrowth, hidefor).** `MD.PlaceBody` (`core/MacroDisplay.lua`) now places through
+  `Tip.PlaceOr(tip, element, "body")` and then `Tip.FollowGrowth(tip, element)`, so a bar or flyout tooltip
+  the client refills after `Show` is placed again at its new size; `tipLib` feature-detects `PlaceOr`.
+  Retired: `MD.PlaceBody`'s own `PlaceBeside`-else-`SetPoint` chain; the bare attach-above and `TIP_GAP` stay
+  only for no minor-2 copy at all. New `MD.HideTooltip(owner)` (the library's `HideFor`, a bare hide only
+  without a minor-2 copy) serves every `OnLeave` that hid `GameTooltip`: the slot
+  (`modules/MacroBarButton.lua`), the flyout entry (`modules/MacroBarFlyout.lua`) and the four Settings canvas
+  rows (`modules/KCMItemRow.lua`, `modules/KCMMacroDragIcon.lua`, `settings/MacroBarSlots.lua`,
+  `settings/StatPriority.lua`); `KCMMacroDragIcon.lua`'s now-unused `GameTooltip` upvalue is dropped. No icon
+  drawn, so the `LibKa0s icons:` line and the prune are unchanged. Tests: the twelve existing cases in
+  `tests/test_macrobar_tooltips.lua` pass unchanged; ten cases added (two characterizations that pass before
+  and after: PlaceBody's answers and a slot hiding its own tooltip; then PlaceOr remembered as one call, growth
+  re-placement for a slot and a flyout entry, the follow ending on another owner, the canvas path not followed,
+  HideFor for a slot and for a built flyout entry, and a source guard that no own file outside
+  `core/MacroDisplay.lua` hides `GameTooltip` bare). Docs: `docs/ARCHITECTURE.md` *Tooltip placement* and the
+  Tooltip-1.0 adoption line. Smoke: BAR-47, BAR-48. Gate: luacheck 0 warnings / 0 errors in 167 files; Retail
+  1609 passed, 0 failed, 1 skipped (1610); Forever 1609 passed, 0 failed, 1 skipped (1610); seeds 34 passed;
+  largest touched authored file 864 lines. `tests/perf.lua` records two allocation ceilings over
+  (`recompute` 275885 bytes/iter against 252000, `dormant` 6400 against 6144), byte-identical on `master` and
+  on RV124-CM's head, so neither this item nor the re-vendor moved them; perf gates the tag, not the commit.
+  `docs/test-cases.md` regenerated and the README badge set to 1609/1609.
+- **PS-CM (placespec).** Pending; this summary is extended with its commit.
+- **IC-CM (iconchooser).** Pending; this summary is extended with its commit.

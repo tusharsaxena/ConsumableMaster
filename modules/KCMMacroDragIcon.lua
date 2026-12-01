@@ -25,7 +25,6 @@ if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
 
 local pairs = pairs
 local CreateFrame, UIParent = CreateFrame, UIParent
-local GameTooltip = GameTooltip
 
 -- The locale table, taken the way every settings page takes it. The TOC's
 -- `# Locales` block loads locales/enUS.lua ahead of the whole `# Modules` block,
@@ -147,8 +146,8 @@ local function Constructor()
         if not widget.macroName then return end
         showMacroTooltip(self, widget.macroName)
     end)
-    frame:SetScript("OnLeave", function()
-        GameTooltip:Hide()
+    frame:SetScript("OnLeave", function(self)
+        if KCM.MacroDisplay then KCM.MacroDisplay.HideTooltip(self) end
     end)
 
     for method, func in pairs(methods) do

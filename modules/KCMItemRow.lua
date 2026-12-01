@@ -407,8 +407,8 @@ local function Constructor()
         end
         GameTooltip:Show()
     end)
-    frame:SetScript("OnLeave", function()
-        GameTooltip:Hide()
+    frame:SetScript("OnLeave", function(self)
+        if KCM.MacroDisplay then KCM.MacroDisplay.HideTooltip(self) end
     end)
 
     for method, func in pairs(methods) do

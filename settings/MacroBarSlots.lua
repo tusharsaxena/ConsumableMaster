@@ -257,8 +257,8 @@ local function buildSlotRow(parent)
         if slotRow.kcmSlot then toggleSlot(slotRow.kcmSlot) end
     end)
     glyph:SetScript("OnEnter", function(self) showGlyphTip(self, slotRow) end)
-    glyph:SetScript("OnLeave", function()
-        if GameTooltip then GameTooltip:Hide() end
+    glyph:SetScript("OnLeave", function(self)
+        if KCM.MacroDisplay then KCM.MacroDisplay.HideTooltip(self) end
     end)
     slotRow.kcmGlyph = glyph
 

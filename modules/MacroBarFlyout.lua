@@ -235,7 +235,9 @@ local function createEntry(flyout, index)
         if cfg and cfg.tooltips == false then return end
         if KCM.MacroDisplay then KCM.MacroDisplay.SetTooltipForID(self, self.kcmID) end
     end)
-    btn:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+    btn:SetScript("OnLeave", function(self)
+        if KCM.MacroDisplay then KCM.MacroDisplay.HideTooltip(self) end
+    end)
 
     -- Using an entry dismisses the strip.
     closeOnClick(btn, flyout)

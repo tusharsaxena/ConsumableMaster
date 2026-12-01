@@ -298,6 +298,192 @@ test("bar tooltip: MD.SetTooltip with no placer keeps the Settings canvas's anch
 end)
 
 -- ---------------------------------------------------------------------------
+-- RV124A-CM: LibKa0s-Tooltip-1.0 minor 2's wrappers (LibKa0s v1.123.0, LK-124A). MD.PlaceBody is
+-- the library's PlaceOr (the beside-else-attach-above chain it promoted from this file), it keeps a
+-- late-filling tooltip placed with FollowGrowth, and every OnLeave hides only a tooltip its own
+-- element owns (HideFor).
+-- ---------------------------------------------------------------------------
+
+--- Give the recording tooltip the client's HookScript, stored, and `__fire` to run a script's hooks
+--- (this repo's frame stub answers HookScript with a no-op).
+local function hookable(tip)
+    local hooks = {}
+    rawset(tip, "HookScript", function(_, which, fn)
+        hooks[which] = hooks[which] or {}
+        hooks[which][#hooks[which] + 1] = fn
+    end)
+    rawset(tip, "__fire", function(self, which, ...)
+        for _, fn in ipairs(hooks[which] or {}) do fn(self, ...) end
+    end)
+    rawset(tip, "__hooks", hooks)
+    return tip
+end
+
+-- Characterization (passes before and after): PlaceBody answers the side it placed, and "attached"
+-- for the fallback, the values the bar's callers have always read.
+test("bar tooltip: MD.PlaceBody answers the side placed, or attached", function(t)
+    local KCM, bar = loadBar()
+    local scr, tip = screen()
+    local btn = slotOnBar(KCM, bar, 800)
+    tip:SetOwner(btn, "ANCHOR_NONE")
+    t.eq(KCM.MacroDisplay.PlaceBody(tip, btn), "right", "room on the right")
+    place(bar, 1500, 500, 400, 44); place(btn, 1504, 502, 40, 40)
+    t.eq(KCM.MacroDisplay.PlaceBody(tip, btn), "left", "no room on the right")
+    for _, m in ipairs({ "GetLeft", "GetBottom", "GetRight", "GetTop" }) do
+        rawset(btn, m, function() return nil end)
+    end
+    t.eq(KCM.MacroDisplay.PlaceBody(tip, btn), "attached", "unreadable geometry")
+    scr.restore()
+end)
+
+-- red under: MD.PlaceBody's own PlaceBeside-or-SetPoint chain, which the library's Replace cannot
+-- run again (it remembers only the PlaceBeside half).
+test("bar tooltip: MD.PlaceBody is the library's PlaceOr, remembered as one call", function(t)
+    local KCM, bar = loadBar()
+    local scr, tip = screen()
+    local btn = slotOnBar(KCM, bar, 800)
+    tip:SetOwner(btn, "ANCHOR_NONE")
+    KCM.MacroDisplay.PlaceBody(tip, btn)
+    local last = rawget(tip, "__ka0sTip")
+    t.eq(last and last.kind, "PlaceOr", "Replace re-runs the whole chain")
+    scr.restore()
+end)
+
+-- red under: a placement written once after Show. A slot near the screen's bottom edge: the
+-- tooltip's top is clamped up so its 90 px fit, then the item data arrives and it grows to 200 px.
+-- The point written for 90 px would run its bottom 110 px off the screen.
+test("bar tooltip: a tooltip that grows after Show is placed again (FollowGrowth)", function(t)
+    local KCM, bar = loadBar()
+    local scr, tip = screen()
+    hookable(tip)
+    local btn = slotOnBar(KCM, bar, 800)
+    place(bar, 800, 10, 400, 44); place(btn, 804, 12, 40, 40)
+    btn:GetScript("OnEnter")(btn)
+    local _, b0 = scr.rectOf(tip)
+    t.eq(b0, 0, "placed on screen at its first size")
+    tip:__size(250, 200)
+    tip:__fire("OnSizeChanged")
+    local l, b = scr.rectOf(tip)
+    t.eq(b, 0, "placed again: still on screen at its new size")
+    t.eq(l, 1200 + GAP, "still beside the bar")
+    scr.restore()
+end)
+
+test("bar tooltip: a flyout entry's tooltip follows its growth too", function(t)
+    local KCM, bar = loadBar()
+    local scr, tip = screen()
+    hookable(tip)
+    local entry = entryInFlyout(KCM, bar, 1200, 502, 180, 40, 1340, 502)
+    place(bar, 800, 10, 400, 44); place(entry, 1340, 12, 40, 40)
+    KCM.MacroDisplay.SetTooltipForID(entry, 1234)
+    tip:__size(250, 200)
+    tip:__fire("OnSizeChanged")
+    local _, b = scr.rectOf(tip)
+    t.eq(b, 0, "placed again after the refill")
+    scr.restore()
+end)
+
+-- The follow ends when another frame takes the tooltip: its placement is that frame's.
+test("bar tooltip: another owner taking the tooltip ends the follow", function(t)
+    local KCM, bar = loadBar()
+    local scr, tip = screen()
+    hookable(tip)
+    local btn = slotOnBar(KCM, bar, 800)
+    btn:GetScript("OnEnter")(btn)
+    local other = h.loader.mock.makeStub()
+    tip:SetOwner(other, "ANCHOR_NONE")
+    tip:ClearAllPoints()
+    tip:__size(250, 200)
+    tip:__fire("OnSizeChanged")
+    t.falsy(tip.__point, "the slot no longer places a tooltip it does not own")
+    scr.restore()
+end)
+
+-- The Settings canvas path (no placer) is outside the rule and is not followed.
+test("bar tooltip: the canvas's ANCHOR_RIGHT tooltip is not followed", function(t)
+    local KCM = loadBar()
+    local scr, tip = screen()
+    hookable(tip)
+    KCM.MacroDisplay.SetTooltip(h.loader.mock.makeStub(), "KCM_FOOD")
+    t.falsy(tip.__hooks.OnSizeChanged, "no growth hook installed")
+    scr.restore()
+end)
+
+-- Characterization (passes before and after): leaving a slot hides the tooltip it owns.
+test("bar tooltip: leaving a slot hides its own tooltip", function(t)
+    local KCM, bar = loadBar()
+    local scr, tip = screen()
+    local btn = slotOnBar(KCM, bar, 800)
+    btn:GetScript("OnEnter")(btn)
+    t.truthy(tip:IsShown(), "shown on hover")
+    btn:GetScript("OnLeave")(btn)
+    t.falsy(tip:IsShown(), "hidden on leave")
+    scr.restore()
+end)
+
+-- red under: a bare GameTooltip:Hide() in OnLeave. With Show tooltips off the slot opens nothing,
+-- so crossing it must not close the tooltip another frame owns.
+test("bar tooltip: leaving a slot leaves another frame's tooltip shown (HideFor)", function(t)
+    local KCM, bar = loadBar()
+    local scr, tip = screen()
+    local btn = slotOnBar(KCM, bar, 800)
+    KCM.db.profile.macroBar.tooltips = false
+    local other = h.loader.mock.makeStub()
+    tip:SetOwner(other, "ANCHOR_NONE")
+    tip:Show()
+    btn:GetScript("OnEnter")(btn)
+    btn:GetScript("OnLeave")(btn)
+    t.truthy(tip:IsShown(), "another frame's tooltip stays")
+    t.truthy(rawequal(tip:GetOwner(), other), "and stays its")
+    scr.restore()
+end)
+
+h.retailTest("bar tooltip: leaving a flyout entry hides only its own tooltip", function(t)
+    local KCM, bar = loadBar()
+    local mock = h.loader.mock
+    local seed = KCM.SEED.HP_POT
+    mock.setItem(seed[1], { name = "Pot", subType = "Potions" })
+    mock.setBag(seed[1], 1)
+    local scr, tip = screen()
+    place(bar, 800, 500, 400, 44)
+    if bar.handle then bar.handle:Hide() end
+    local btn = KCM.MacroBarButton.Create(bar, "HP_POT", 98)
+    place(btn, 804, 502, 40, 40)
+    KCM.MacroBarFlyout.Apply(btn, support.fcfg{ flyout = true })
+    local e = btn.flyout.entries[1]
+    t.truthy(e, "an entry was built")
+    local other = mock.makeStub()
+    tip:SetOwner(other, "ANCHOR_NONE")
+    tip:Show()
+    e:GetScript("OnLeave")(e)
+    t.truthy(tip:IsShown(), "another frame's tooltip stays")
+    e:GetScript("OnEnter")(e)
+    e:GetScript("OnLeave")(e)
+    t.falsy(tip:IsShown(), "its own tooltip is hidden")
+    scr.restore()
+end)
+
+-- red under: any own file that hides GameTooltip bare. The one bare Hide left is MD.HideTooltip's
+-- library-absent degrade in core/MacroDisplay.lua.
+test("bar tooltip guard: no OnLeave hides a tooltip it does not own", function(t)
+    local bare = {}
+    for _, rel in ipairs(h.loader.tocFiles()) do
+        if (rel:match("^core/") or rel:match("^modules/") or rel:match("^settings/"))
+                and rel ~= "core/MacroDisplay.lua" then
+            local fh = io.open(ROOT .. "/" .. rel, "rb")
+            local src = fh:read("*a"); fh:close()
+            for line in (src .. "\n"):gmatch("([^\n]*)\n") do
+                local code = line:gsub("%-%-.*$", "")
+                if code:find("GameTooltip:Hide()", 1, true) then
+                    bare[#bare + 1] = rel .. ": " .. code:match("^%s*(.-)%s*$")
+                end
+            end
+        end
+    end
+    t.eqList(bare, {}, "every OnLeave goes through MD.HideTooltip (LibKa0s-Tooltip-1.0's HideFor)")
+end)
+
+-- ---------------------------------------------------------------------------
 -- The guard: no cursor anchor in the addon's own code, and ANCHOR_RIGHT only on the
 -- Settings-canvas pages the rule does not bind.
 -- ---------------------------------------------------------------------------

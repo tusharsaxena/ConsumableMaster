@@ -790,7 +790,7 @@ Total.
 - layers: a flyout entry uses the slot's ladder (CON-Z04)
 - layers: no strata literal and no unnamed level offset in core, modules or settings
 
-### test_macrobar_tooltips.lua (12)
+### test_macrobar_tooltips.lua (22)
 
 - bar tooltip: a slot's tooltip opens right of the whole bar, top level with the slot
 - bar tooltip: a slot's tooltip flips to the bar's left when the right side has no room
@@ -802,6 +802,16 @@ Total.
 - bar tooltip: a built flyout entry's hover places beside the group
 - bar tooltip: unreadable geometry attaches above the slot, never the cursor
 - bar tooltip: MD.SetTooltip with no placer keeps the Settings canvas's anchor
+- bar tooltip: MD.PlaceBody answers the side placed, or attached
+- bar tooltip: MD.PlaceBody is the library's PlaceOr, remembered as one call
+- bar tooltip: a tooltip that grows after Show is placed again (FollowGrowth)
+- bar tooltip: a flyout entry's tooltip follows its growth too
+- bar tooltip: another owner taking the tooltip ends the follow
+- bar tooltip: the canvas's ANCHOR_RIGHT tooltip is not followed
+- bar tooltip: leaving a slot hides its own tooltip
+- bar tooltip: leaving a slot leaves another frame's tooltip shown (HideFor)
+- bar tooltip: leaving a flyout entry hides only its own tooltip
+- bar tooltip guard: no OnLeave hides a tooltip it does not own
 - bar tooltip guard: no own file anchors a tooltip at the cursor or a corner of a HUD element
 - bar tooltip guard: the check is falsifiable
 
@@ -1920,7 +1930,7 @@ Total.
 | test_macrobar_display.lua | 31 |
 | test_macrobar_flyout.lua | 21 |
 | test_macrobar_layers.lua | 9 |
-| test_macrobar_tooltips.lua | 12 |
+| test_macrobar_tooltips.lua | 22 |
 | test_macromanager.lua | 60 |
 | test_mediasetup.lua | 13 |
 | test_perfsetup.lua | 11 |
@@ -1973,4 +1983,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1599** |
+| **Total** | **1609** |
