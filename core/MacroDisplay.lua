@@ -21,8 +21,8 @@ local KCM = NS
 KCM.MacroDisplay = KCM.MacroDisplay or {}
 local MD = KCM.MacroDisplay
 
--- The icon an empty-state macro stores (MacroManager.DEFAULT_ICON): Retail's
--- cooking pot, Forever's note, per client (KCM.EMPTY_ICON, core/Compat.lua).
+-- The client's empty-state icon (KCM.EMPTY_ICON, core/Compat.lua): Retail's cooking
+-- pot, Forever's note. The shipped default of the profile's `emptyMacroIcon`.
 MD.FALLBACK_ICON = KCM.EMPTY_ICON
 
 function MD.MacroIndex(macroName)
@@ -55,7 +55,9 @@ function MD.TextureForID(id)
 end
 
 -- Icon for a macro, resolved pick-first and degrading to the stored macro icon
--- and then the cooking pot, so a button always has something to draw.
+-- and then the empty-state icon an empty macro would store (the Macros page's
+-- chooser, MacroManager.EmptyIcon; FALLBACK_ICON before that module loads), so a
+-- button always has something to draw.
 function MD.Texture(macroName)
     local tex = MD.TextureForID(MD.PickID(macroName))
     if tex then return tex end
@@ -64,7 +66,8 @@ function MD.Texture(macroName)
         local _, icon = GetMacroInfo(idx)
         if icon then return icon end
     end
-    return MD.FALLBACK_ICON
+    local MM = KCM.MacroManager
+    return (MM and MM.EmptyIcon and MM.EmptyIcon()) or MD.FALLBACK_ICON
 end
 
 -- Owned count for an opaque KCM ID, or nil when a count is meaningless (spells).

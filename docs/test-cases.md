@@ -884,6 +884,21 @@ Total.
 - MacroManager.WriteTracking reports oversized categories and given-up macros
 - MacroManager: a landed write leaves one [Macro] line naming what it wrote; an unchanged pass none
 
+### test_empty_macro_icon.lua (12)
+
+- empty macro icon: an empty single macro stores the client's empty icon
+- empty macro icon: an active single macro stores the #showtooltip sentinel
+- empty macro icon: an empty weapon-enchant and composite macro store the empty icon
+- empty macro icon: an unwritten macro's bar slot falls back to the empty icon
+- empty macro icon: the profile ships the client's empty icon and a macros-page row
+- empty macro icon: a chosen icon reaches every empty-state write and no active one
+- empty macro icon: changing the setting rewrites an empty macro already written
+- empty macro icon: a stored value that is not a FileDataID reads as the default
+- empty macro icon: /cm set takes a FileDataID and refuses anything else
+- empty macro icon: a chosen icon is the bar's fallback for an unwritten macro
+- empty macro icon: every Macros tab draws the chooser, FileDataID only, on the default
+- empty macro icon: the browser's pick is written through the schema and Reset puts the default back
+
 ### test_mediasetup.lua (13)
 
 - MediaSetup: KCM.Icon answers the vendored path, extensionless
@@ -1938,6 +1953,7 @@ Total.
 | test_macrobar_layers.lua | 9 |
 | test_macrobar_tooltips.lua | 22 |
 | test_macromanager.lua | 60 |
+| test_empty_macro_icon.lua | 12 |
 | test_mediasetup.lua | 13 |
 | test_perfsetup.lua | 11 |
 | test_pipeline.lua | 32 |
@@ -1989,4 +2005,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1615** |
+| **Total** | **1627** |

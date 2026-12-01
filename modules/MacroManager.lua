@@ -18,7 +18,7 @@ local M = KCM.MacroManager
 local MAX_ACCOUNT_MACROS   = 120
 local MACRO_BODY_LIMIT     = 255   -- Blizzard hard cap
 local MAX_FLUSH_ATTEMPTS   = 3
--- Empty-state macros store DEFAULT_ICON (cooking pot) — their bodies have no
+-- Empty-state macros store M.EmptyIcon() — their bodies have no
 -- `#showtooltip`, so this static icon is what renders on the action bar.
 -- Active macros store DYNAMIC_ICON (the `?` fileID, 134400). WoW treats that
 -- specific fileID as a sentinel meaning "let `#showtooltip` drive the icon";
@@ -27,8 +27,24 @@ local MAX_FLUSH_ATTEMPTS   = 3
 local DEFAULT_ICON         = KCM.EMPTY_ICON   -- per client (core/Compat.lua): cooking pot / note
 local DYNAMIC_ICON         = 134400
 
+local function isFileId(v)
+    return type(v) == "number" and v > 0 and v < math.huge and v == math.floor(v)
+end
+
+-- The empty-state icon: the profile's `emptyMacroIcon` (the Macros page's icon chooser,
+-- IC-CM), else the client's DEFAULT_ICON. Anything that is not a plain FileDataID (a path a
+-- hand-edited SavedVariables left, a zero) reads as the default. The only reader of that key:
+-- an active macro never stores it, because 134400 is what hands the icon to #showtooltip.
+function M.EmptyIcon()
+    local profile = KCM.db and KCM.db.profile
+    local v = profile and profile.emptyMacroIcon
+    if isFileId(v) then return v end
+    return DEFAULT_ICON
+end
+M.IsFileId = isFileId
+
 local function iconFor(itemID)
-    return itemID and DYNAMIC_ICON or DEFAULT_ICON
+    return itemID and DYNAMIC_ICON or M.EmptyIcon()
 end
 
 -- One-shot gate per category so a chronic oversize doesn't spam chat on
@@ -110,8 +126,8 @@ local function buildEmptyBody(cat)
     -- set to `?` (our DYNAMIC_ICON for active macros), WoW tries to resolve
     -- the icon from the first /use or /cast — but the empty body is a plain
     -- /run line, so the action bar would fall back to the `?` icon instead
-    -- of our cooking-pot DEFAULT_ICON. Dropping `#showtooltip` pairs with
-    -- iconFor(nil) → DEFAULT_ICON so the cooking pot renders for empties.
+    -- of our empty-state icon. Dropping `#showtooltip` pairs with
+    -- iconFor(nil) → M.EmptyIcon() so the empty-state icon renders for empties.
     return text
 end
 
@@ -348,8 +364,8 @@ local function doEdit(macroName, icon, body, catKey)
     if idx == 0 then
         -- CreateMacro signature: (name, icon, body, perCharacter). Icon
         -- accepts fileID or texture path. Active → DYNAMIC_ICON (lets
-        -- `#showtooltip` resolve the item/spell icon). Empty → DEFAULT_ICON
-        -- (the stored cooking pot renders because empty bodies omit
+        -- `#showtooltip` resolve the item/spell icon). Empty → M.EmptyIcon()
+        -- (the stored empty-state icon renders because empty bodies omit
         -- `#showtooltip` entirely).
         local numAcct = GetNumMacros()
         if numAcct >= MAX_ACCOUNT_MACROS then
@@ -647,10 +663,10 @@ function M.SetCompositeMacro(cat, scoreCache)
         active = activeBody ~= nil,
         -- Active body has #showtooltip → DYNAMIC_ICON sentinel so the action bar
         -- adopts the icon of whichever step the current combat conditional
-        -- selects. Empty body has no #showtooltip → DEFAULT_ICON renders the
-        -- cooking pot directly.
+        -- selects. Empty body has no #showtooltip → M.EmptyIcon() renders the
+        -- empty-state icon directly.
         resolveIcon = function(isActive)
-            return isActive and DYNAMIC_ICON or DEFAULT_ICON
+            return isActive and DYNAMIC_ICON or M.EmptyIcon()
         end,
         oversizeDebugFmt = "%s composite body exceeds %s bytes: %s",
         oversizeSay      = "%s macro body exceeds 255 bytes — macro is inert until the composite body fits. Please report this.",

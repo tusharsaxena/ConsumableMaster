@@ -252,6 +252,30 @@ for _, cat in ipairs((KCM.Categories and KCM.Categories.LIST) or {}) do
     end
 end
 
+-- The page's one profile-wide setting (IC-CM): the icon every EMPTY-STATE macro stores,
+-- read only by MacroManager.EmptyIcon. A FileDataID, never a path or a glyph: CreateMacro and
+-- EditMacro store a fileID, and an active macro keeps 134400 for #showtooltip whatever this
+-- says. A row, so `/cm get|set emptyMacroIcon` and the global reset reach it; its apply is
+-- the recompute that rewrites the empties (an icon-only change is a rewrite, MacroManager's
+-- alreadyApplied compares the icon). Drawn by renderEmptyIcon below on every tab.
+local PROFILE_DEFAULTS   = (KCM.dbDefaults and KCM.dbDefaults.profile) or {}
+local EMPTY_ICON_PATH    = "emptyMacroIcon"
+local EMPTY_ICON_LABEL   = L["Empty macro icon"]
+local EMPTY_ICON_TOOLTIP = L["The icon every macro shows while it has nothing to use. A macro with a pick always shows that pick's own icon."]
+
+H.AddRow({
+    path = EMPTY_ICON_PATH, type = "number",
+    panel = "macros", section = "macros", group = "macros",
+    label = EMPTY_ICON_LABEL, tooltip = EMPTY_ICON_TOOLTIP,
+    default = PROFILE_DEFAULTS.emptyMacroIcon,
+    validate = function(v)
+        local MM = KCM.MacroManager
+        if MM and MM.IsFileId and MM.IsFileId(v) then return true end
+        return false, L["expected an icon FileDataID (a whole number above 0)"]
+    end,
+    apply = recomputeAfterRow,
+})
+
 -- ---------------------------------------------------------------------
 -- StaticPopup for per-category reset. One popup, shared across all
 -- category tabs — the active catKey is parked in popup.data on show.
@@ -462,10 +486,33 @@ KCM.Settings.MacrosPage.AfterMutation = afterMutation
 -- spell / Priority list, and the one schema-backed setting on a single tab (Cast on
 -- mouseover) sits under a heading that says it is this macro's behavior rather than
 -- floating above the Add block.
+-- The Empty macro icon row, under every tab's drag icon: LibKa0s-Options-1.0's icon chooser
+-- (OptionsIconChooser 1), FileDataID only, on the instance's own IconBrowser lease, built on
+-- the first click and closed by a profile change through `db`. One setting for every macro,
+-- so every tab draws the same row. Feature-detected: a library copy older than v1.123.0 draws
+-- no row, and `/cm set emptyMacroIcon` still writes it.
+local function renderEmptyIcon(ctx)
+    local UI = H.instance
+    if not (UI and type(UI.IconChooser) == "function") then return end
+    UI.IconChooser(ctx, {
+        label      = EMPTY_ICON_LABEL,
+        tooltip    = EMPTY_ICON_TOOLTIP,
+        get        = function() return KCM.db and KCM.db.profile and KCM.db.profile.emptyMacroIcon end,
+        -- The clear hands nil: back to the shipped icon, through the same seam.
+        choose     = function(icon)
+            if KCM.Schema then KCM.Schema:Set(EMPTY_ICON_PATH, icon or PROFILE_DEFAULTS.emptyMacroIcon) end
+        end,
+        default    = PROFILE_DEFAULTS.emptyMacroIcon,
+        fileIdOnly = true,
+        db         = KCM.db,
+    })
+end
+
 local function renderCategoryHeader(ctx, scroll, cat, specKey)
     H.Section(ctx, L["Macro"])
     makeMacroDragIcon(scroll, cat.macroName)
     H.AddSpacer(scroll, 6)
+    renderEmptyIcon(ctx)
 
     if cat.specAware then
         H.Label(ctx,
@@ -927,6 +974,7 @@ Page.ScoreTooltipDesc = formatScoreTooltipDesc
 Page.MakeItemRow      = makeItemRow
 Page.MakeCheckbox     = makeCheckbox
 Page.MakeMacroDragIcon = makeMacroDragIcon
+Page.RenderEmptyIcon  = renderEmptyIcon
 Page.ReorderWidgets   = reorderWidgets
 Page.CancelReorder    = cancelReorder
 Page.TrackReorder     = trackReorder

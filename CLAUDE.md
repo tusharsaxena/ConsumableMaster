@@ -59,7 +59,7 @@ are **frozen history** — never treat them as a live requirement, and never "re
 ## Vendored payload — the LibKa0s provenance line
 
 Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.124.0 (MIT).
-LibKa0s icons: chevron-down, chevron-up, clear, close, confirm, copy, eye, info, move, ph:question, reset, segment, settings, star, volume-high.
+LibKa0s icons: chevron-down, chevron-up, clear, close, confirm, copy, eye, info, move, ph:question, reset, search, segment, settings, star, volume-high.
 
 Those two lines are the answer to "which LibKa0s does this build carry, and which of its icons?",
 and they are a **gate input, not a comment**: `tests/test_vendor_sync.lua` greps them out of this file
@@ -68,7 +68,7 @@ sibling `../LibKa0s` checkout, with `media/icons/` held to exactly the declared 
 the **same commit** as the bytes they describe; a line and a payload that disagree is exactly the drift
 the gate exists to catch. The declaration names every mark this addon draws (`KCM.Icon`, and the settings marks' `confirm`, `close` and `star`, `KCM.SkinPanelMark`) and every
 mark the library draws on its behalf (the debug console's `close`, `copy`, `clear`; the perf panel's
-and copy window's `close`; the id list's `info`; the skin picker's `eye`, the unlock preview's toggle (R6-PV); and everything v1.85.0's library-drawn marks owe every consumer, `chevron-down`, `chevron-up`, `confirm`, `move`, `reset`, `volume-high`). They live here rather than in `README.md`
+and copy window's `close`; the id list's `info`; the skin picker's `eye`, the unlock preview's toggle (R6-PV); the icon browser's `search` glyph and `close`, opened from the Macros page's Empty macro icon chooser (IC-CM; FileDataID only, so no glyph catalog); and everything v1.85.0's library-drawn marks owe every consumer, `chevron-down`, `chevron-up`, `confirm`, `move`, `reset`, `volume-high`). They live here rather than in `README.md`
 because it answers a maintainer's question on a page written for players — the kit stopped reading
 `README.md` at revision 9 (LibKa0s v1.8.1), and there is no fallback.
 
@@ -86,7 +86,7 @@ launcher adoption, `Lifecycle` at v1.41.0 with the stand-down
 ([ARCHITECTURE.md](./docs/ARCHITECTURE.md#the-disabled-state-is-total)), and `Compat` and `Bus` at
 v1.55.0, and `Schema` at v1.56.0 with the write seam
 ([#39](https://github.com/tusharsaxena/ConsumableMaster/issues/39)), and `Skin` at v1.80.0 with the skinning rollout
-([ARCHITECTURE.md](./docs/ARCHITECTURE.md#skins)), and `Tooltip` at the v1.105.0 adoption with the macro bar's tooltip placement (AD-92-CM, LibKa0s#92; `core/MacroDisplay.lua`, `modules/MacroBar.lua`); `Pool`, `Glow`, `Sim`, `Toast`, `Charts`, `IconBrowser`, `Callout`, `Role` and `WaypointArrow` ship in the payload unused. It is vendored whole-folder,
+([ARCHITECTURE.md](./docs/ARCHITECTURE.md#skins)), and `Tooltip` at the v1.105.0 adoption with the macro bar's tooltip placement (AD-92-CM, LibKa0s#92; `core/MacroDisplay.lua`, `modules/MacroBar.lua`); `IconBrowser` is reached only through `Options`' icon chooser, the Macros page's Empty macro icon row (IC-CM, v1.124.0), and never called directly; `Pool`, `Glow`, `Sim`, `Toast`, `Charts`, `Callout`, `Role` and `WaypointArrow` ship in the payload unused. It is vendored whole-folder,
 except `media/icons/`, which ships only the declared marks (`tools/prune-icons.lua`; `library-stack-§7`),
 and never patched in place — a fix goes upstream and re-vendors ([docs/testing.md](./docs/testing.md#verifying-the-vendored-libka0s-copies)).
 

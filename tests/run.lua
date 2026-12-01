@@ -564,6 +564,8 @@ local SUITES = {
     -- Where the bar's own tooltips open: beside the whole display, never the cursor (AD-92-CM).
     "test_macrobar_tooltips",
     "test_macromanager",
+    -- The empty-state macro icon and the Macros page's chooser for it (IC-CM).
+    "test_empty_macro_icon",
     "test_mediasetup",
     "test_perfsetup",
     "test_pipeline",

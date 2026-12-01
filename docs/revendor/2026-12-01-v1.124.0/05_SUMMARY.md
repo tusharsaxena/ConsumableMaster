@@ -47,4 +47,18 @@ Written 2026-12-01 by item RV124-CM (the re-vendor) and extended by each M2 item
   on RV124-CM's head, so neither this item nor the re-vendor moved them; perf gates the tag, not the commit.
   `docs/test-cases.md` regenerated and the README badge set to 1609/1609.
 - **PS-CM (placespec).** Pending; this summary is extended with its commit.
-- **IC-CM (iconchooser).** Pending; this summary is extended with its commit.
+- **IC-CM (iconchooser).** New profile setting `emptyMacroIcon` (`defaults/Profile.lua`, default `KCM.EMPTY_ICON`, no
+  migration) and its `macros` schema row (`settings/Category.lua`; FileDataID-only `validate`, recompute on apply).
+  `MacroManager.EmptyIcon` reads it for every empty-state write (`iconFor`, the composite's empty sentinel); active
+  macros keep 134400. `MacroDisplay.Texture`'s never-written fallback follows it. Every Macros tab (single,
+  composite, Retail poison) draws `O.IconChooser` (`fileIdOnly`, `db = KCM.db`) under the drag icon, feature-detected.
+  `search` (the icon browser's search glyph) declared on the `LibKa0s icons:` line and the tag's `prune-icons.lua`
+  re-run (19 files kept). Tests: new `tests/test_empty_macro_icon.lua` (four characterization cases of today's icons
+  first, then eight for the setting, its row, the CLI refusal, the bar fallback and the chooser's pick, path refusal
+  and reset); `tests/test_schema.lua`'s row count 101 -> 102 and its stored-row guard gain the row. Docs:
+  `docs/schema.md`, `docs/settings-panel.md`, the IconBrowser line in `CLAUDE.md` and `docs/ARCHITECTURE.md`. Smoke:
+  MACRO-24, MACRO-25. Gate: luacheck 0 warnings / 0 errors in 168 files; Retail 1627 passed, 0 failed, 1 skipped
+  (1628); Forever 1627 passed, 0 failed, 1 skipped (1628); seeds 34 passed; largest touched authored file 1131 lines
+  (`settings/Category.lua`). `tests/perf.lua`'s two allocation ceilings stay over by the same bytes as before
+  (`recompute` 275885, `dormant` 6400), so this item did not move them. `docs/test-cases.md` regenerated and the README
+  badge set to 1627/1627.

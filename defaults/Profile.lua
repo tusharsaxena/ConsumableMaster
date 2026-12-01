@@ -173,6 +173,13 @@ KCM.dbDefaults = {
         -- This client's categories only (CATEGORY_BUCKETS above).
         categories = clientBuckets(),
         statPriority = {}, -- [specKey] = { primary = "AGI", secondary = {...} }  -- user overrides only
+        -- The icon an EMPTY-STATE macro stores (IC-CM): a FileDataID, chosen on the Macros
+        -- page's icon chooser (settings/Category.lua) and read only by
+        -- modules/MacroManager.lua's EmptyIcon. An active macro always stores 134400 so
+        -- #showtooltip draws the pick, and this never reaches it. The client's own icon
+        -- (core/Compat.lua) by default; a new key with a default, so AceDB merges it into
+        -- every existing profile and no migration is owed.
+        emptyMacroIcon = KCM.EMPTY_ICON,
         -- The skin this addon wears (skinning-§2: per addon, per profile), applied through
         -- core/SkinSetup.lua and written only through the schema seam (settings/General.lua's
         -- skipRender rows; the Skin tab draws them). `source` is "ka0s" (the Ka0s skins) or "eui"
