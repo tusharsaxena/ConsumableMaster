@@ -46,7 +46,18 @@ Written 2026-12-01 by item RV124-CM (the re-vendor) and extended by each M2 item
   (`recompute` 275885 bytes/iter against 252000, `dormant` 6400 against 6144), byte-identical on `master` and
   on RV124-CM's head, so neither this item nor the re-vendor moved them; perf gates the tag, not the commit.
   `docs/test-cases.md` regenerated and the README badge set to 1609/1609.
-- **PS-CM (placespec).** Pending; this summary is extended with its commit.
+- **PS-CM (placespec).** The macro bar's drag strip is built with `place = { extent = bar, grow = <getter for
+  macroBar.growthV> }` (WidgetsDragHandle 18, WidgetsDragPlace 1, LibKa0s#120), no `onDrop` and no snap, so
+  `savePosition` keeps saving the bar's own point. The library centers the strip on the edge the bar grows away
+  from (under the bar while Vertical growth is Up), flips it when that edge would leave the screen and sizes it to
+  max(bar width, label and marks). Retired: the host `SetPoint("BOTTOM", frame, "TOP", 0, HANDLE_GAP)`,
+  `applyLock`'s `ApplyWidth` and `HANDLE_GAP` (2, equal to the library's `DRAG_HANDLE.GAP`). Every host move path
+  calls `handle:Place()` through one `placeHandle()`: a drag stop (`savePosition`), `MB.ResetPosition` and
+  `applyLock`, which `MB.Update` runs after the position and the layout. The three strip marks are untouched; the
+  bar has no sim or test strip, so `dock` has nothing to dock. Tests: a characterization case of today's anchor,
+  then growth Up, a growth switch through the schema, the flip at the screen's top and back on reset, every move
+  path and the saved point (`tests/test_macrobar_chrome.lua` 36 -> 42); no pin re-pinned. Smoke: BAR-49. Totals
+  1615 passed, 1 skipped. Docs: recorded here and in `docs/macro-bar.md` by SD124-CM.
 - **IC-CM (iconchooser).** New profile setting `emptyMacroIcon` (`defaults/Profile.lua`, default `KCM.EMPTY_ICON`, no
   migration) and its `macros` schema row (`settings/Category.lua`; FileDataID-only `validate`, recompute on apply).
   `MacroManager.EmptyIcon` reads it for every empty-state write (`iconFor`, the composite's empty sentinel); active
@@ -62,3 +73,14 @@ Written 2026-12-01 by item RV124-CM (the re-vendor) and extended by each M2 item
   (`settings/Category.lua`). `tests/perf.lua`'s two allocation ceilings stay over by the same bytes as before
   (`recompute` 275885, `dormant` 6400), so this item did not move them. `docs/test-cases.md` regenerated and the README
   badge set to 1627/1627.
+
+## M3
+
+- **SD124-CM (sync-docs).** Docs brought to the branch head: `docs/macro-bar.md` (where the drag strip sits, the
+  place spec), `docs/module-map.md` (the Widgets row's two members, the Tooltip row's minor 2, `O.IconChooser` on
+  the Options row, `MD.HideTooltip`, `MacroManager.EmptyIcon` / `IsFileId`), `docs/macro-manager.md` and
+  `docs/ARCHITECTURE.md` (the empty-state icon is `EmptyIcon()`; v1.124.0's four new majors unused), `CLAUDE.md`,
+  `docs/testing.md` (kit revision 68, `test_toc_paths`), `DEPENDENCIES.md` (ten suites run `git`; the shipped
+  icon set) and one README sentence on the Empty macro icon row. No comment citation needed a fix. Gate at the
+  branch head: Retail and Forever 1627 passed, 0 failed, 1 skipped (1628); luacheck 0 / 0 in 168 files; seeds 34
+  passed. `docs/test-cases.md` and the README badge (1627/1627) were already in step.

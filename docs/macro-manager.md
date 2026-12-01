@@ -13,6 +13,8 @@ KCM.MacroManager.BuildBody(catKey, id)                   -> string         -- pu
 KCM.MacroManager.BuildCompositeBody(cat, pickFor)        -> string|nil     -- pure helper, exposed for /cm dump pick
 KCM.MacroManager.CompositeDisplayPick(cat, inCombat, pickFor) -> id|nil   -- the step #showtooltip shows, for the bar tooltip
 KCM.MacroManager.CompositeConfig(cat)                    -> enabled, orderIn, orderOut | nil  -- the composite config rule; nil with no saved bucket. Selector's flyout list walks it too
+KCM.MacroManager.EmptyIcon()                             -> fileID         -- the empty-state icon: profile.emptyMacroIcon, else KCM.EMPTY_ICON (IC-CM)
+KCM.MacroManager.IsFileId(v)                             -> bool           -- a plain positive integer FileDataID; the Empty macro icon row's validate asks it
 KCM.MacroManager.InvalidateState()                       -- clears macroState + pendingUpdates + oversize warnings + give-up record + stale marks
 KCM.MacroManager.MarkAllStale()                          -- owes every stored macro one write past the early-out; keeps the fingerprints
 KCM.MacroManager.PendingSnapshot()                       -> { {name, catKey, itemID, attempts, composite, bytes}, ... }  -- read-only copy, sorted by name
@@ -55,7 +57,7 @@ Body shape (`buildWeaponEnchantBody`, exposed as `M._buildWeaponEnchantBody` for
 
 Each hand contributes an **application pair** — `/use item:<id>` puts the enhancement on the cursor, `/use <slot>` applies it to that weapon. A hand with a nil pick (no weapon equipped, or nothing owned whose `tt.weaponAffinity` matches that weapon's type — note a ranged weapon matches oils, not stones) contributes **no lines at all**; it is never given the other hand's pick.
 
-- Both picks nil → `buildWeaponEnchantBody` returns nil and the caller falls through to `buildEmptyBody(cat)` with `iconItemID = nil`, so the empty icon (`KCM.EMPTY_ICON`: Retail's cooking pot, Forever's note) renders.
+- Both picks nil → `buildWeaponEnchantBody` returns nil and the caller falls through to `buildEmptyBody(cat)` with `iconItemID = nil`, so the empty icon (`M.EmptyIcon()`: the profile's **Empty macro icon**, else `KCM.EMPTY_ICON`, Retail's cooking pot or Forever's note) renders.
 - Otherwise the stored icon follows `mhPick or ohPick`, so the bar shows the main-hand enhancement when there is one.
 
 Dual-wielding a bladed and a blunt weapon legitimately yields two *different* enhancements (whetstone + weightstone) in one body. Both pairs are unconditional — there are no `[combat]` conditionals here, unlike the composites.
@@ -107,18 +109,19 @@ If exactly one combat-state side ends up empty but the other has picks, an extra
 
 The Lua-conditional gate is necessary because `/run` doesn't accept `[combat]` / `[nocombat]` macro conditionals — those are evaluated by the secure-macro parser, which only attaches them to `/use` / `/cast` / `/castsequence` / `/click` / `/target` / etc.
 
-If both sides end up empty, the body falls through to `buildEmptyBody` and the empty icon (`KCM.EMPTY_ICON`) renders.
+If both sides end up empty, the body falls through to `buildEmptyBody` and the empty icon (`M.EmptyIcon()`) renders.
 
 ## Action-bar icon convention
 
-Two stored-icon constants in `modules/MacroManager.lua`:
+Two stored-icon constants in `modules/MacroManager.lua`, and one reader over the profile:
 
 ```lua
 local DEFAULT_ICON = KCM.EMPTY_ICON   -- per client: 7704166 cooking pot (Retail), 134328 inv_misc_note_02 (Forever)
 local DYNAMIC_ICON = 134400    -- the `?` fileID
+function M.EmptyIcon()         -- profile.emptyMacroIcon when it is a plain FileDataID, else DEFAULT_ICON
 ```
 
-`iconFor(itemID)` returns `DYNAMIC_ICON` when the body is active (`itemID ~= nil`) and `DEFAULT_ICON` when the body is empty.
+`iconFor(itemID)` returns `DYNAMIC_ICON` when the body is active (`itemID ~= nil`) and `M.EmptyIcon()` when the body is empty. `M.EmptyIcon()` reads `emptyMacroIcon`, the **Empty macro icon** row every Macros tab draws (`O.IconChooser` with `fileIdOnly`, IC-CM, LibKa0s v1.124.0; [schema.md](./schema.md), [settings-panel.md](./settings-panel.md)). Anything that is not a plain FileDataID (a path a hand-edited SavedVariables left, a zero) reads as `DEFAULT_ICON`. It is the key's only reader: the composite's empty sentinel (`resolveIcon`) and `MacroDisplay.Texture`'s last fallback go through it, and an active body never stores it.
 
 ### The `?` sentinel rule
 
@@ -127,9 +130,9 @@ WoW (and action-bar addons that render via `GetActionTexture` — ElvUI, Bartend
 So:
 
 - **Active body** stores `DYNAMIC_ICON`. Body keeps `#showtooltip` and either `/use item:N` or `/cast <Spell>`. Action bar adopts the picked item's / spell's icon.
-- **Empty body** stores `DEFAULT_ICON` (Retail's cooking pot, Forever's note: `KCM.EMPTY_ICON`, picked once per client in `core/Compat.lua`, because the Forever client has no file 7704166 and drew the missing-texture fill). Body has no `#showtooltip`. The static cooking pot renders directly.
+- **Empty body** stores `M.EmptyIcon()`: the player's chosen icon, or by default `DEFAULT_ICON` (Retail's cooking pot, Forever's note: `KCM.EMPTY_ICON`, picked once per client in `core/Compat.lua`, because the Forever client has no file 7704166 and drew the missing-texture fill). Body has no `#showtooltip`. The static icon renders directly.
 
-**Never store `DEFAULT_ICON` on an active body** — you'll see the cooking pot on the action bar instead of the picked flask.
+**Never store the empty icon on an active body** — you'll see the cooking pot (or the chosen icon) on the action bar instead of the picked flask.
 
 The Options panel's `KCMMacroDragIcon` widget is exempt — it resolves to `GetItemIcon(lastItemID)` / `C_Spell.GetSpellTexture(spellID)` directly, since the `?` sentinel looks meaningless on a static UI widget.
 
@@ -141,7 +144,7 @@ SetMacro(name, id, catKey):
     if #body > 255:
         body = empty-state stub
         emit one-shot oversize warning to chat + [Macro]-tagged KCM.Debug(...)
-        effectiveItemID = nil       -- so iconFor returns DEFAULT_ICON
+        effectiveItemID = nil       -- so iconFor returns M.EmptyIcon()
     icon = iconFor(effectiveItemID)
     state   = macroState[name]
     pending = pendingUpdates[name]
