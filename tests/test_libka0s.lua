@@ -105,10 +105,12 @@ local MAJORS = {
         -- OptionsSkinPickerQueue (the picker's queue) out of OptionsSkinPicker, paired the same way.
         -- LibKa0s v1.109.0 peeled OptionsComposeMaster (the Master controls block) out of
         -- OptionsCompose, paired the same way.
+        -- OptionsIconChooser joined at LibKa0s v1.123.0 (O.IconChooser, LibKa0s#123), paired the same
+        -- way; it sits after OptionsMedia, as in LibKa0s.xml.
         files = { "Options", "OptionsWidgets", "OptionsTabs", "OptionsScroll", "OptionsCompose", "OptionsNav",
                   "OptionsRegistry", "OptionsIds", "OptionsIdList", "OptionsCombat", "OptionsDrawer",
                   "OptionsKeybinds", "OptionsAppearance", "OptionsSkinPicker", "OptionsSwitch",
-                  "OptionsMedia", "OptionsFlow", "OptionsTabbed", "OptionsIdSuggest",
+                  "OptionsMedia", "OptionsIconChooser", "OptionsFlow", "OptionsTabbed", "OptionsIdSuggest",
                   "OptionsSkinPickerRows", "OptionsHeader", "OptionsSkinPickerQueue",
                   "OptionsComposeMaster" },
         primary = "Options",
@@ -128,6 +130,7 @@ local MAJORS = {
             { file = "OptionsSkinPicker", minor = "__pickerMinor",     shell = "__pickerShellMinor" },
             { file = "OptionsSwitch",     minor = "__switchMinor",     shell = "__switchShellMinor" },
             { file = "OptionsMedia",      minor = "__mediaMinor",      shell = "__mediaShellMinor" },
+            { file = "OptionsIconChooser", minor = "__chooserMinor",   shell = "__chooserShellMinor" },
             { file = "OptionsFlow",       minor = "__flowMinor",       shell = "__flowShellMinor" },
             { file = "OptionsTabbed",     minor = "__tabbedMinor",     shell = "__tabbedShellMinor" },
             { file = "OptionsIdSuggest",  minor = "__suggestMinor",    shell = "__suggestShellMinor" },
