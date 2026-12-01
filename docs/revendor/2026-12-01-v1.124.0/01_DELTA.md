@@ -59,18 +59,21 @@ No file is behind: no cross-major skew.
 
 ## 3d. Diffs before the copy
 
-`diff -rq --strip-trailing-cr` of the v1.124.0 extract against `libs/LibKa0s` (pruned `media/` apart): 17 files differ
-or are new to the addon (the rows above, plus `LibKa0s.xml`), and nothing is `Only in` the addon. Against
+`diff -rq --strip-trailing-cr` of the v1.124.0 extract against `libs/LibKa0s` (pruned `media/` apart): 34 files differ
+or are new to the addon (13 changed: `LibKa0s.xml` and the 12 Lua files whose minor moved; 21 new Lua files: Feed's
+six, ForeverDB, OptionsIconChooser, TooltipBlock, Verdict's eleven and WidgetsDragPlace), and nothing is `Only in`
+the addon. Against
 `tests/_kit`: `README.md`, `bindings_xml.lua`, `client_globals_forever.lua`, `framework.lua`, `inventory.lua`,
 `run-automated-tests.sh` and `vendor_sync.lua` differ; `mock_foreverdb.lua`, `test_toc_paths.lua` and `toc_paths.lua`
 are new. No file removed upstream survives here.
 
 ## 3e. Consumption map
 
-`grep -rnoE 'LibStub\("LibKa0s-[A-Za-z]+-1\.0", true\)' . --include='*.lua' | grep -v '/libs/' | grep -v '/tests/'`:
-Bus, Callout, Charts, Compat, Core, DebugLog, Env, IconBrowser, Item, Launcher, Lifecycle, Media, Options, Perf,
-Pool, Schema, Sim, Skin, Slash, Tooltip, WaypointArrow, Widgets. The new majors TooltipBlock, ForeverDB, Verdict and
-Feed have no lookup: unadopted, and M2 decides them.
+`grep -rnoE 'LibStub\("LibKa0s-[A-Za-z]+-1\.0"' . --include='*.lua' --exclude-dir=libs --exclude-dir=tests`:
+Bus, Compat, Core, DebugLog, Env, Item, Launcher, Lifecycle, Media, Options, Perf, Schema, Skin, Slash, Tooltip,
+Widgets (16 majors). Callout, Charts, IconBrowser, Pool, Sim and WaypointArrow have no lookup in addon code (only the
+library's own files name them). The new majors TooltipBlock, ForeverDB, Verdict and Feed have no lookup: unadopted,
+and M2 decides them.
 
 ## 3f. Kit revision
 

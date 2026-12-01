@@ -13,8 +13,8 @@ Written 2026-12-01 by item RV124-CM. This is the re-vendor half only. Milestone 
   `LibKa0s.xml`. Not owed: the surface-parity case projects only the members this addon calls, so the five
   `O.IconChooser*` names need nothing; no exact-minor pin; TOC comment paths resolve.
 - LibKa0s icons: line kept as written. Prune: icons unchanged (the new non-icon `media/icons/CREDITS.txt` ships with
-  the folder), 362 sound files removed (no `LibKa0s sounds:` line means none). README credits unchanged (Open Iconic,
-  Phosphor). Dead stub mirrors: none.
+  the folder), the tag's 362 sound files pruned from the copy (no `LibKa0s sounds:` line means none; none was
+  vendored before). README credits unchanged (Open Iconic, Phosphor). Dead stub mirrors: none.
 - `docs/test-cases.md` regenerated and the README Tests badge moved 1597 -> 1599 (kit suite test_toc_paths, 2 cases).
 - Gate: `ka0s-bounded lua tests/run.lua` 1599 passed, 0 failed, 1 skipped (1600) under the default profile and under
   `KA0S_KIT_CLIENT=forever`; `ka0s-bounded luacheck .` 0 warnings / 0 errors in 167 files; `python3 -m pytest -q
