@@ -1,0 +1,1 @@
+RV1241-CM pass: libs/LibKa0s == v1.124.1 LibKa0s/ except icon/sound prune (15 open-iconic + ph:question kept = declaration, 0 sounds), tests/_kit == testkit/; diff = provenance line + 8 payload files (= upstream v1.124.0..v1.124.1) + bundle; eol i/lf w/crlf; luacheck 0/0 in 168 files; tests 1627 passed/0 failed/1 skipped (1628) retail and forever; pytest tools/seeds 34 passed
