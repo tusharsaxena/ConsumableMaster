@@ -37,6 +37,7 @@ local warnText            = Page.WarnText
 local makeItemRow         = Page.MakeItemRow
 local makeCheckbox        = Page.MakeCheckbox
 local makeMacroDragIcon   = Page.MakeMacroDragIcon
+local renderEmptyIcon     = Page.RenderEmptyIcon
 local reorderWidgets      = Page.ReorderWidgets
 local cancelReorder       = Page.CancelReorder
 local trackReorder        = Page.TrackReorder
@@ -193,6 +194,7 @@ local function renderComposite(ctx, cat)
     H.Section(ctx, L["Macro"])
     makeMacroDragIcon(scroll, cat.macroName)
     H.AddSpacer(scroll, 6)
+    renderEmptyIcon(ctx)
 
     H.Label(ctx,
         L["Composite macro. Toggle and order the contributing categories below — each category's own ranking and pick logic is edited on its own tab."],

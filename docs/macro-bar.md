@@ -372,9 +372,30 @@ user's own offsets are the only sensible answer.
 
 A full bar has no bare container left to grab — every pixel inside it is a
 button, and a button's `OnDragStart` picks the macro up. So unlocking the bar
-shows a labeled strip above it (`KCMMacroBarHandle`, a child of the container)
+shows a labeled strip beside it (`KCMMacroBarHandle`, a child of the container)
 whose drag scripts call `StartMoving` on the bar. It's sized to the wider of its
-own contents and the bar, and hidden again on lock. The gold wash over the bar
+own contents and the bar, and hidden again on lock.
+
+**Where the strip sits is the library's** (the place spec, WidgetsDragHandle
+minor 18 and WidgetsDragPlace minor 1, LibKa0s#120, adopted by PS-CM at the
+v1.124.0 re-vendor). `buildBar` hands the widget `place = { extent = bar, grow =
+<getter for macroBar.growthV> }`, and the library centers the strip on the edge
+the bar grows away from, `DRAG_HANDLE.GAP` (2 px) clear: on top while
+**Vertical growth** is Down, the default, and under the bar while it is Up,
+where the first row sits. When that edge would put the strip off screen it goes
+on the other edge instead. The spec carries no `onDrop` and no `snap`, so
+`savePosition` keeps saving the bar's own point and a saved position means what
+it always did. Without `onDrop` the library places the strip by itself only on
+its own show and hide and on the bar's resize, so every host move calls
+`handle:Place()` through one `placeHandle()`: a drag stop (`savePosition`), a
+reset (`MB.ResetPosition`) and `applyLock`, which `MB.Update` runs after the
+position and the layout, so a layout pass, a skin change and a profile switch
+re-place it once, at the new size. Until PS-CM this file anchored the strip
+itself, `BOTTOM` on the bar's `TOP` plus `HANDLE_GAP` (2), and refit its width
+in `applyLock` (`ApplyWidth`); both are retired. The bar has no sim or test
+strip, so the spec's `dock` has nothing to dock. `tests/test_macrobar_chrome.lua`
+pins both growths, a growth switch, the flip at the screen's top, every move
+path and the saved point. The gold wash over the bar
 stays as the "this is unlocked" signal: a mouse-off child frame
 (`KCMMacroBarWash`) at bar + `WASH` (30), above every slot's ladder, so it tints
 the icons, borders and labels as well as the gaps between them. It was a texture

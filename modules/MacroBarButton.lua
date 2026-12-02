@@ -657,8 +657,8 @@ function BB.Create(parent, catKey, index)
         if KCM.MacroDisplay then KCM.MacroDisplay.SetTooltip(self, macroName(self.catKey),
             KCM.MacroDisplay.PlaceBody) end
     end)
-    btn:SetScript("OnLeave", function()
-        if GameTooltip then GameTooltip:Hide() end
+    btn:SetScript("OnLeave", function(self)
+        if KCM.MacroDisplay then KCM.MacroDisplay.HideTooltip(self) end
     end)
 
     btn:SetScript("OnDragStart", function(self)

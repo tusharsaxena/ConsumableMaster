@@ -622,7 +622,7 @@ Total.
 - macrobar: dragging one slot onto another stores the swapped order
 - Named state: modules/MacroBar.lua is the only runtime writer of the bar's geometry
 
-### test_macrobar_chrome.lua (36)
+### test_macrobar_chrome.lua (42)
 
 - macrobar button: ApplyStyle sizes the slot and paints the border child
 - macrobar button: ApplyStyle hides the border child when the border is off
@@ -651,6 +651,12 @@ Total.
 - macrobar handle: the mark's lock line is re-read on every hover
 - macrobar handle: the mark lights under the cursor and rests gray again on leave
 - macrobar handle: a layout pass while unlocked refits the strip at the new scale and width
+- macrobar handle: growing down, the strip sits centered on the bar's top edge, 2 px clear
+- macrobar handle: growing up, the strip sits under the bar, where the first row is
+- macrobar handle: switching Vertical growth moves the strip to the other edge
+- macrobar handle: a bar against the screen's top edge flips its strip under the bar
+- macrobar handle: every move path places the strip again
+- macrobar handle: a drag stop still saves the bar's own point
 - macrobar handle: the X hides the bar through macroBar.enabled and says the way back
 - macrobar handle: the X's tooltip says what the click does and the way back
 - macrobar handle: the X and the settings mark widen the label's reserve by a frame each
@@ -790,7 +796,7 @@ Total.
 - layers: a flyout entry uses the slot's ladder (CON-Z04)
 - layers: no strata literal and no unnamed level offset in core, modules or settings
 
-### test_macrobar_tooltips.lua (12)
+### test_macrobar_tooltips.lua (22)
 
 - bar tooltip: a slot's tooltip opens right of the whole bar, top level with the slot
 - bar tooltip: a slot's tooltip flips to the bar's left when the right side has no room
@@ -802,6 +808,16 @@ Total.
 - bar tooltip: a built flyout entry's hover places beside the group
 - bar tooltip: unreadable geometry attaches above the slot, never the cursor
 - bar tooltip: MD.SetTooltip with no placer keeps the Settings canvas's anchor
+- bar tooltip: MD.PlaceBody answers the side placed, or attached
+- bar tooltip: MD.PlaceBody is the library's PlaceOr, remembered as one call
+- bar tooltip: a tooltip that grows after Show is placed again (FollowGrowth)
+- bar tooltip: a flyout entry's tooltip follows its growth too
+- bar tooltip: another owner taking the tooltip ends the follow
+- bar tooltip: the canvas's ANCHOR_RIGHT tooltip is not followed
+- bar tooltip: leaving a slot hides its own tooltip
+- bar tooltip: leaving a slot leaves another frame's tooltip shown (HideFor)
+- bar tooltip: leaving a flyout entry hides only its own tooltip
+- bar tooltip guard: no OnLeave hides a tooltip it does not own
 - bar tooltip guard: no own file anchors a tooltip at the cursor or a corner of a HUD element
 - bar tooltip guard: the check is falsifiable
 
@@ -867,6 +883,21 @@ Total.
 - MacroManager.PendingSnapshot copies the combat queue, sorted by macro name
 - MacroManager.WriteTracking reports oversized categories and given-up macros
 - MacroManager: a landed write leaves one [Macro] line naming what it wrote; an unchanged pass none
+
+### test_empty_macro_icon.lua (12)
+
+- empty macro icon: an empty single macro stores the client's empty icon
+- empty macro icon: an active single macro stores the #showtooltip sentinel
+- empty macro icon: an empty weapon-enchant and composite macro store the empty icon
+- empty macro icon: an unwritten macro's bar slot falls back to the empty icon
+- empty macro icon: the profile ships the client's empty icon and a macros-page row
+- empty macro icon: a chosen icon reaches every empty-state write and no active one
+- empty macro icon: changing the setting rewrites an empty macro already written
+- empty macro icon: a stored value that is not a FileDataID reads as the default
+- empty macro icon: /cm set takes a FileDataID and refuses anything else
+- empty macro icon: a chosen icon is the bar's fallback for an unwritten macro
+- empty macro icon: every Macros tab draws the chooser, FileDataID only, on the default
+- empty macro icon: the browser's pick is written through the schema and Reset puts the default back
 
 ### test_mediasetup.lua (13)
 
@@ -1873,6 +1904,11 @@ Total.
 - client globals: every allowlist row has a reason and a finding to excuse
 - client globals: the check is falsifiable, a planted bare call is flagged for both clients
 
+### test_toc_paths.lua (2)
+
+- toc paths: every core/modules/settings path a TOC comment names exists
+- toc paths: the check is falsifiable, a planted stale path fails and a live one passes
+
 ## Totals
 
 | Suite | Cases |
@@ -1909,14 +1945,15 @@ Total.
 | test_load.lua | 1 |
 | test_locale.lua | 11 |
 | test_macrobar.lua | 36 |
-| test_macrobar_chrome.lua | 36 |
+| test_macrobar_chrome.lua | 42 |
 | test_macrobar_buttons.lua | 14 |
 | test_macrobar_layout.lua | 39 |
 | test_macrobar_display.lua | 31 |
 | test_macrobar_flyout.lua | 21 |
 | test_macrobar_layers.lua | 9 |
-| test_macrobar_tooltips.lua | 12 |
+| test_macrobar_tooltips.lua | 22 |
 | test_macromanager.lua | 60 |
+| test_empty_macro_icon.lua | 12 |
 | test_mediasetup.lua | 13 |
 | test_perfsetup.lua | 11 |
 | test_pipeline.lua | 32 |
@@ -1966,5 +2003,6 @@ Total.
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 49 |
 | test_client_globals.lua | 3 |
+| test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1597** |
+| **Total** | **1627** |

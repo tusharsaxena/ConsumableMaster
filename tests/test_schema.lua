@@ -544,10 +544,10 @@ h.retailTest("schema: stat priority, the composite sections, slot order and visi
             t.eq(ser(def and def.default), ser(defaultAt(KCM, want[1])),
                 want[1] .. "'s default is the shipped one")
         end
-        t.eq(#KCM.Settings.Schema, 101,
+        t.eq(#KCM.Settings.Schema, 102,
             "the 68 rows there were, plus these ten, plus the Minimap button row, plus the Skin tab's eight, "
             .. "plus the macro bar's three HUD style companions, plus its eight color and shadow ones, "
-            .. "plus Retail's three poison rows")
+            .. "plus Retail's three poison rows, plus the Empty macro icon (IC-CM)")
     end)
 
 test("schema: an order row normalizes to its member set and never stores the caller's table", function(t)
@@ -678,6 +678,8 @@ local STORED_GUARD = {
     "categories.POISON.enabled | map | {} | nil | nil | nil | ",
     "categories.POISON.lethal | order | {1=DEADLY,2=AMPLIFYING,3=INSTANT,4=WOUND} | nil | nil | nil | ",
     "categories.POISON.nonLethal | order | {1=ATROPHIC,2=NUMBING,3=CRIPPLING} | nil | nil | nil | ",
+    -- The Macros page's Empty macro icon (IC-CM): a row added after the layout pass, Retail's pot.
+    "emptyMacroIcon | number | 7704166 | nil | nil | nil | ",
     "enabled | bool | true | nil | nil | nil | ",
     "global.minimap.shown | bool | true | nil | nil | nil | ",
     "macroBar.alpha | number | 1 | 0.1 | 1 | 0.05 | ",

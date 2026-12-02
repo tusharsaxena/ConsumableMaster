@@ -395,6 +395,14 @@ legend), then **In combat** / **Out of combat**, each of which is its **own** dr
 "Add-by-ID and the priority list for the %s macro." on a single tab, "Which categories the %s macro
 uses, in and out of combat, and their order." on a composite (item 020).
 
+**Every tab's Macro section draws the Empty macro icon row** (IC-CM, LibKa0s v1.124.0), right under the
+drag icon: `LibKa0s-Options-1.0`'s `O.IconChooser` with `fileIdOnly`, so the preview, **Choose icon...**
+(the library's icon browser with no Markers or Glyphs tab, leased on the first click) and **Reset icon**,
+and no color swatch. It is one profile-wide setting, the `emptyMacroIcon` row, so every tab draws the
+same row and a pick on one tab shows on all of them. It chooses only the icon an empty-state macro
+stores; a macro with a pick keeps `134400` so `#showtooltip` draws the pick ([schema.md](./schema.md)).
+A library copy without `O.IconChooser` draws no row, and `/cm set emptyMacroIcon <fileID>` still writes it.
+
 **The legend is on every tab, in the flavor that tab can draw.** A single-category tab keys three
 glyphs — *in bags*, *not in bags*, *picked in macro* (and the per-hand tabs a fourth line naming the
 MH/OH affinity). A composite tab keys **two**: its rows pass `isPick = false`, because every row on

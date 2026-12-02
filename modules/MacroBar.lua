@@ -47,13 +47,10 @@ local BAR_NAME       = "KCMMacroBar"
 local LAYERS         = KCM.Constants.LAYERS   -- core/Constants.lua: the one layers table
 local FADE_THROTTLE  = 0.1    -- seconds between mouse-over polls in fade mode
 local BACKDROP_TEX   = [[Interface\Buttons\WHITE8X8]]
--- The ONE handle number this file still owns: where the strip sits relative to
--- the bar, which is this file's anchoring business and not the widget's. The
--- strip's own height, its padding, its help-mark size and the last rung of that
--- mark's texture ladder all moved into LibKa0s-Widgets-1.0's `DragHandle` and
--- are `Widgets.DRAG_HANDLE`'s now -- the 18 this file spelled out is that table's
--- `HEIGHT`, and the widget sets it on the strip itself.
-local HANDLE_GAP     = 2      -- gap between the handle and the bar's top edge
+-- No handle number is this file's any more. The strip's height, padding, mark
+-- sizes and its gap from the bar (the HANDLE_GAP of 2 this file kept until PS-CM)
+-- are `Widgets.DRAG_HANDLE`'s, and where the strip sits is the place spec's (see
+-- buildBar).
 
 local bar                     -- container frame, nil until first build
 local buttons = {}            -- catKey -> button frame
@@ -105,8 +102,23 @@ end
 -- Container
 -- ---------------------------------------------------------------------------
 
+-- Place the drag strip again (PS-CM, LibKa0s#120's place spec). The strip is
+-- built with `place` and no `onDrop`, so the library places it by itself only on
+-- its own show and hide and on the bar's OnSizeChanged. Every other move is this
+-- file's to follow: a drag stop (savePosition), a position reset
+-- (MB.ResetPosition), and the lock (applyLock), which MB.Update runs after the
+-- position and the layout, so a layout pass and a profile change re-place once,
+-- at the new size. A programmatic move fires no script, so none of these may be
+-- left to the library. `Place` re-reads the growth, re-decides the flip at the
+-- screen's edge and refits the width, floored at the bar's.
+local function placeHandle()
+    local handle = bar and bar.handle
+    if handle and handle.Place then handle:Place() end
+end
+
 local function savePosition()
     if not bar then return end
+    placeHandle()
     local c = cfg()
     if not c then return end
     local point, _, relPoint, x, y = bar:GetPoint(1)
@@ -242,19 +254,20 @@ local function buildBar()
     wash:Hide()
     frame.moveHint = wash
 
-    -- Drag handle. A labeled strip centered above the bar, shown only while
-    -- unlocked. It exists because a full bar leaves no bare container to grab --
-    -- every pixel inside is a button, and a button swallows the drag to run
-    -- PickupMacro. The handle is a sibling grab point with no such conflict.
+    -- Drag handle. A labeled strip centered on the bar's edge (above it, or
+    -- under it for a bar that grows up), shown only while unlocked. It exists
+    -- because a full bar leaves no bare container to grab -- every pixel inside
+    -- is a button, and a button swallows the drag to run PickupMacro. The handle is a sibling grab point with no such conflict.
     --
     -- THE STRIP ITSELF IS THE LIBRARY'S NOW (LibKa0s-Widgets-1.0 `DragHandle`,
     -- version 9.2). The dark fill and gold edge, the centered gold label, the
     -- help mark and its texture ladder, the two drag scripts, the three-band
     -- tooltip and the width arithmetic were all written out here and were the
     -- same widget AuraMaster drew over each of its containers. What this file
-    -- still owns is what it always should have: every string, where the strip
-    -- sits (HANDLE_GAP, below), when it shows (applyLock) and whether a drag is
-    -- allowed (`canDrag`, which asks the lock).
+    -- still owns is what it always should have: every string, when it shows
+    -- (applyLock), whether a drag is allowed (`canDrag`, which asks the lock) and
+    -- where the moved bar is saved (savePosition). Where the strip sits and how
+    -- wide it is moved into the library too, with the place spec (PS-CM).
     --
     -- A BUILD WITHOUT THE WIDGET DRAWS NO STRIP, and that is the decision rather
     -- than an oversight: a hand-built fallback here would be the second copy the
@@ -283,6 +296,20 @@ local function buildBar()
             return not (not c or c.locked)
         end,
         onDragStop = savePosition,
+        -- The place spec (WidgetsDragHandle 18, LibKa0s#120; PS-CM). The library
+        -- puts the strip centered on the edge the bar grows away from, `GAP` (2)
+        -- clear: under the bar while Vertical growth is Up (the first row is at
+        -- the bottom then), on top otherwise, and on the other edge when that one
+        -- would leave the screen. Its width is max(the bar's width, its own label
+        -- and marks). `grow` is a getter, so a growth change is read on the next
+        -- placement. No `onDrop` and no `snap`: savePosition keeps saving the
+        -- bar's own point, so a saved position means what it always did. Without
+        -- `onDrop` the library places only on show, hide and the bar's resize,
+        -- so placeHandle follows every other move.
+        place = {
+            extent = frame,
+            grow   = function() return (cfg() or {}).growthV end,
+        },
         -- The bar fades by setting (alpha, fade unless hovered, the master
         -- alpha); the strip does not, so the one control that moves the bar is
         -- never a near-invisible click target (frame-layering-§2, DragHandle
@@ -350,11 +377,6 @@ local function buildBar()
             },
         },
     }) or nil
-    -- Where the strip sits is this file's, so the anchor is set here. The widget
-    -- is born hidden and with no width; applyLock gives it both.
-    if handle then
-        handle:SetPoint("BOTTOM", frame, "TOP", 0, HANDLE_GAP)
-    end
 
     frame.handle = handle
     registerTipGroup(frame)
@@ -430,19 +452,17 @@ local function applyLock()
     local tex = bar.moveHint.tex
     if tex and tex.SetColorTexture then tex:SetColorTexture(KCM.SkinColor("menu.hover")) end
     if unlocked then bar.moveHint:Show() else bar.moveHint:Hide() end
-    -- Handle is at least as wide as its own label, and never narrower than the
-    -- bar, so a one-button bar still gets a grabbable strip. Both halves of that
-    -- sentence are `ApplyWidth`: the widget measures its own label in the face it
-    -- draws it in and adds the clearance the help mark needs on each side, and
-    -- the bar's width is the floor it is held to. Nil-tolerant -- a bar with no
-    -- width yet floors at nothing and the strip takes its natural width.
+    -- The strip shows while unlocked. Its place and its width (never narrower
+    -- than the bar, so a one-button bar still gets a grabbable strip) are the
+    -- place spec's: `Place` after the show, because a strip already shown fires
+    -- no OnShow, and this pass also follows a layout pass that resized the bar.
     --
     -- Called from HERE and not from the widget: geometry beside a protected
     -- frame is this file's to schedule (see the combat contract at the top).
     local handle = bar.handle
     if handle then
-        handle:ApplyWidth(bar:GetWidth())
         handle:SetShown(unlocked)
+        placeHandle()
     end
 end
 
@@ -688,6 +708,7 @@ function MB.ResetPosition()
         holdUpdate("position reset")      -- re-anchoring moves protected children
     else
         applyPosition()
+        placeHandle()
     end
     return true
 end
