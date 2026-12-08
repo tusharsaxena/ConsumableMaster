@@ -14,7 +14,7 @@ local test = h.test
 -- Record every KCM.Debug line as "[Tag] message", formatted as the sink formats
 -- it (each argument stringified first). A pure load has no sink, so install
 -- one; the full load's call sites reach KCM.Debug at call time too, so the same
--- recorder captures them. The quiet gate is reset so each case starts clean.
+-- recorder captures them. Each case loads afresh, so every gate starts clean.
 --
 -- The console's change gates (KCM.DebugOnce / KCM.DebugChanged, LibKa0s
 -- v1.65.0) write through the console instance's Add, not through KCM.Debug, so
@@ -42,7 +42,6 @@ local function record(KCM)
             return add(self, tag, msg)
         end
     end
-    KCM.DebugQuiet.Reset()
     return lines
 end
 
@@ -70,43 +69,49 @@ end
 -- The quiet gate itself
 -- ---------------------------------------------------------------------------
 
-test("DebugQuiet.Changed answers nil on a repeat and the unlogged count on the next change", function(t)
-    local KCM = h.loader.loadPure()
-    local Q = KCM.DebugQuiet
-    Q.Reset()
-    t.eq(Q.Changed("k", "a"), 0, "the first summary logs, with nothing unlogged before it")
-    t.eq(Q.Changed("k", "a"), nil, "the same summary again does not")
-    t.eq(Q.Changed("k", "a"), nil, "nor a third time")
-    t.eq(Q.Changed("k", "b"), 2, "a change logs, and says two passes went unlogged")
-    t.eq(Q.Suffix(2), " (after 2 unchanged pass(es))", "the suffix a change-gated line carries")
-    t.eq(Q.Suffix(0), "", "and none when nothing was held back")
-    Q.Forget("k")
-    t.eq(Q.Changed("k", "b"), 0, "a forgotten key logs whatever it says next")
-    -- red under: a First (or any "log once" memo) coming back here. Log-once is
-    -- the console's KCM.DebugOnce from LibKa0s v1.65.0 (debug-logging-§9).
-    t.eq(Q.First, nil, "no hand-rolled log-once memo")
+-- red under: core/DebugLogSetup.lua not passing unchangedSuffix = true (LibKa0s
+-- v1.129.0, DebugLogGates minor 2, CM-17), or a host counted gate (the old
+-- KCM.DebugQuiet) coming back beside the console's. The console's change gate
+-- counts the calls it held back and the line that finally writes says so.
+test("the console's change gate counts what it held back, and the host keeps no gate of its own", function(t)
+    local KCM = h.loader.loadConsole()
+    local lines = record(KCM)
+    t.eq(KCM.DebugQuiet, nil, "no host counted gate (CM-17)")
+    t.truthy(KCM.DebugChanged("k", "T", "state %s", "a"), "the first line writes")
+    t.falsy(KCM.DebugChanged("k", "T", "state %s", "a"), "the same line is held")
+    t.falsy(KCM.DebugChanged("k", "T", "state %s", "a"), "and held again")
+    t.truthy(KCM.DebugChanged("k", "T", "state %s", "b"), "a change writes")
+    t.truthy(find(lines, "[T] state b (after 2 unchanged passes)"), "naming the two passes it held back")
+    t.falsy(KCM.DebugChanged("k", "T", "state %s", "b"), "held once")
+    t.truthy(KCM.DebugChanged("k", "T", "state %s", "c"), "then a change")
+    t.truthy(find(lines, "[T] state c (after 1 unchanged pass)"), "in the singular for one")
+    t.truthy(KCM.DebugChanged("k", "T", "state %s", "d"), "a change straight after a change")
+    t.truthy(find(lines, "[T] state d"), "writes")
+    t.falsy(find(lines, "[T] state d ("), "with no suffix when nothing was held back")
+    KCM.DebugForget("k")
+    t.truthy(KCM.DebugChanged("k", "T", "state %s", "d"), "a forgotten key writes whatever it says next")
+    local lib = LibStub("LibKa0s-DebugLog-1.0")
+    h.assertLibraryConstant(lib.UNCHANGED_SUFFIX_FORMAT, "LibKa0s-DebugLog-1.0", "UNCHANGED_SUFFIX_FORMAT")
 end)
 
 -- red under: KCM.DebugOnce / KCM.DebugChanged binding a memo of the host's own
--- rather than the console's gates, or core/DebugLogSetup.lua passing no
--- onClear, so a Clear left the counted gate holding a line nobody can see.
-test("a Clear re-arms every change gate: the console's two and the counted one", function(t)
+-- rather than the console's gates, so a Clear left a gate holding a line nobody
+-- can see, or the held count surviving the Clear.
+test("a Clear re-arms both change gates and the count they hold", function(t)
     local KCM = h.loader.loadConsole()
     local D = KCM.DebugLog.instance
     local lines = record(KCM)
-    local Q = KCM.DebugQuiet
     t.truthy(KCM.DebugOnce("k1", "T", "once %s", 1), "the first once line writes")
     t.falsy(KCM.DebugOnce("k1", "T", "once %s", 1), "the second is held")
     t.truthy(KCM.DebugChanged("k2", "T", "changed %s", "a"), "the first changed line writes")
     t.falsy(KCM.DebugChanged("k2", "T", "changed %s", "a"), "the same line is held")
-    t.eq(Q.Changed("k3", "s"), 0, "the counted gate logs its first summary")
-    t.eq(Q.Changed("k3", "s"), nil, "and holds the repeat")
+    t.falsy(KCM.DebugChanged("k2", "T", "changed %s", "a"), "and held again, counted")
     D:Clear()
     t.truthy(KCM.DebugOnce("k1", "T", "once %s", 1), "after a Clear the once line writes again")
     t.truthy(KCM.DebugChanged("k2", "T", "changed %s", "a"), "and the changed line")
-    t.eq(Q.Changed("k3", "s"), 0, "and the counted gate starts over")
     t.eq(count(lines, "[T] once 1"), 2, "each once line landed in the console")
     t.eq(count(lines, "[T] changed a"), 2, "each changed line too")
+    t.eq(count(lines, "unchanged pass"), 0, "and the line after the Clear carries no count from before it")
 end)
 
 test("the console's gates write nothing, and remember nothing, while logging is off", function(t)
@@ -142,7 +147,7 @@ end)
 -- change nothing were five [Scan] and five [Calc] lines, which a dungeon turns
 -- into hundreds and which evict the lines that matter from the buffer.
 test("repeated bag-update passes that change nothing log one [Scan] and one [Calc] line", function(t)
-    local KCM, mock = h.loader.loadPure(), h.loader.mock
+    local KCM, mock = h.loader.loadConsole(), h.loader.mock
     ownFood(mock, 950001)
     KCM.Pipeline.RunAutoDiscovery("setup")   -- discover it and write every macro once, logging off
     KCM.Pipeline.Recompute("setup")
@@ -159,7 +164,7 @@ test("repeated bag-update passes that change nothing log one [Scan] and one [Cal
     ownFood(mock, 950002)
     KCM.Pipeline.RunAutoDiscovery("bag_update_delayed")
     t.eq(count(lines, "[Scan] "), 2, "a pass that finds a new item is logged")
-    t.truthy(find(lines, "(after 4 unchanged pass(es))"), "and names the passes left unlogged")
+    t.truthy(find(lines, "(after 4 unchanged passes)"), "and names the passes left unlogged")
 end)
 
 test("a pass that writes, or a pass on an edge reason, always logs its [Calc] line", function(t)
@@ -183,8 +188,8 @@ test("a gated line logs again after logging is switched off and back on", functi
     DL.SetEnabled(false)
     DL.SetEnabled(true)
     KCM.Pipeline.RunAutoDiscovery("bag_update_delayed")
-    -- red under: setEnabled not resetting KCM.DebugQuiet, so a fresh logging
-    -- window hides the current state as "the same as an earlier window's line".
+    -- red under: the change gate surviving a logging window, so a fresh one
+    -- hides the current state as "the same as an earlier window's line".
     t.eq(count(lines, "[Scan] "), 2, "a fresh logging window shows the current state")
     DL.SetEnabled(false)
 end)
@@ -265,7 +270,7 @@ end)
 -- every pass. The check runs before the unchanged early-out, so an oversized
 -- pick wrote its body to the log on every bag update while nothing changed.
 test("an oversized body that stays picked logs its oversize line once", function(t)
-    local KCM, mock = h.loader.loadPure(), h.loader.mock
+    local KCM, mock = h.loader.loadConsole(), h.loader.mock
     ownFood(mock, 950011)
     local realBuild = KCM.MacroManager.BuildBody
     KCM.MacroManager.BuildBody = function() return string.rep("x", 300) end
@@ -275,7 +280,7 @@ test("an oversized body that stays picked logs its oversize line once", function
     KCM.MacroManager.BuildBody = function() return string.rep("y", 300) end
     KCM.MacroManager.SetMacro("KCM_FOOD", 950011, "FOOD")
     t.eq(count(lines, "FOOD body exceeds 255 bytes"), 2, "a different oversized body logs again")
-    t.truthy(find(lines, "(after 3 unchanged pass(es))"), "naming the passes left unlogged")
+    t.truthy(find(lines, "(after 3 unchanged passes)"), "naming the passes left unlogged")
     KCM.MacroManager.BuildBody = realBuild
     KCM.MacroManager.SetMacro("KCM_FOOD", 950011, "FOOD")
     KCM.MacroManager.BuildBody = function() return string.rep("y", 300) end

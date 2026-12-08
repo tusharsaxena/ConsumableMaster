@@ -245,8 +245,8 @@ Total.
 
 ### test_debugcoverage.lua (19)
 
-- DebugQuiet.Changed answers nil on a repeat and the unlogged count on the next change
-- a Clear re-arms every change gate: the console's two and the counted one
+- the console's change gate counts what it held back, and the host keeps no gate of its own
+- a Clear re-arms both change gates and the count they hold
 - the console's gates write nothing, and remember nothing, while logging is off
 - without a console the gates answer false and write nothing
 - repeated bag-update passes that change nothing log one [Scan] and one [Calc] line

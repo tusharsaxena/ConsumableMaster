@@ -78,7 +78,6 @@ if not lib then
     function DL.SetEnabled(on)
         on = on and true or false
         if KCM.State then KCM.State.debug = on end
-        if on and KCM.DebugQuiet then KCM.DebugQuiet.Reset() end
         if KCM.Say then
             KCM.Say("debug logging " .. (on and "|cff40ff40ON|r" or "|cffff4040OFF|r"))
         end
@@ -207,6 +206,14 @@ local D = lib:New({
     -- The library appends its own " — Debug", composing today's literal title.
     title = "Consumable Master",
 
+    -- The change gate counts the identical calls it holds back, and the line
+    -- that finally writes ends "(after N unchanged passes)" (LibKa0s v1.129.0,
+    -- DebugLogGates minor 2, CM-17). The [Scan] and no-write [Calc] pass
+    -- summaries and the oversize line lean on it; it replaced the host's own
+    -- counted gate (KCM.DebugQuiet), which the library re-arms on Clear and on
+    -- turning logging on.
+    unchangedSuffix = true,
+
     -- Resolved EAGERLY and as a string, never lazily: lib:New type-checks the
     -- field and raises at construction, which would abort this whole file's
     -- load rather than just the window. Safe here — LibSharedMedia is vendored
@@ -220,12 +227,9 @@ local D = lib:New({
     isEnabled  = function() return KCM.State and KCM.State.debug == true end,
     setEnabled = function(on)
         if KCM.State then KCM.State.debug = on end
-        -- A fresh logging window starts from the current state: the counted
-        -- change gate (core/ConsumableMaster.lua's KCM.DebugQuiet) forgets what
-        -- an earlier window logged, so its first pass is written, not hidden.
-        -- The console's own gates (KCM.DebugOnce / KCM.DebugChanged) the
+        -- A fresh logging window starts from the current state: the console's
+        -- gates (KCM.DebugOnce / KCM.DebugChanged, and the held-pass count) the
         -- library re-arms itself on this same edge.
-        if on and KCM.DebugQuiet then KCM.DebugQuiet.Reset() end
         -- The one thing the library's own SetEnabled has no hook for. Resolved
         -- at call time: settings/Panel.lua creates KCM.Options long after this
         -- file loads.
@@ -277,13 +281,9 @@ local D = lib:New({
         if KCM.Options and KCM.Options.Refresh then KCM.Options.Refresh() end
     end,
 
-    -- A Clear re-arms the counted change gate too (DebugLog minor 18). Without
-    -- it a cleared console stayed silent over an unchanged bag update until the
-    -- next change, and "nothing written" read as "nothing happening". The
-    -- console's own gates are re-armed by the library on the same Clear.
-    onClear = function()
-        if KCM.DebugQuiet and KCM.DebugQuiet.Reset then KCM.DebugQuiet.Reset() end
-    end,
+    -- No onClear: a Clear re-arms the console's change gates and their held
+    -- count in the library (DebugLogGates minor 2), so nothing of the host's
+    -- remembers a line nobody can see any more (CM-17).
 
     -- Composes the library's console-checkbox tooltip. Inert today —
     -- settings/General.lua still renders its own checkbox — but passed so the

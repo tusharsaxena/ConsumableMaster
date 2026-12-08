@@ -123,54 +123,17 @@ end
 -- its own summary, never on every pass; and an error a repeating path catches
 -- is one line per distinct error, not one per pass (debug-logging-§8).
 --
--- Most of that is the CONSOLE'S now (LibKa0s v1.65.0): a "log once" line goes
+-- All of that is the CONSOLE'S (LibKa0s v1.65.0): a "log once" line goes
 -- through KCM.DebugOnce and a "log when it changes" line whose text is its own
 -- summary through KCM.DebugChanged (core/Debug.lua), both re-armed by the
--- console on Clear and on turning logging on. What stays here is the one thing
--- those gates cannot do: COUNT the passes a change-gated line held back, so the
--- line that finally logs can end `(after N unchanged pass(es))`. The console's
--- DebugChanged compares the whole line, and a line carrying its own count
--- differs from the last one by construction, so the count needs a memory keyed
--- on the summary alone -- which is this, and only this. Its three callers are
--- the [Scan] and no-write [Calc] pass summaries and the oversize line.
---
--- Every caller reaches it behind its own debug gate, so with logging off
--- nothing is built or compared. Reset on every debug-enable and on every Clear
--- (core/DebugLogSetup.lua's setEnabled and onClear), so a fresh logging window
--- and a cleared console both start by showing the current state rather than
--- hiding it as "same as a line nobody can see any more".
-KCM.DebugQuiet = KCM.DebugQuiet or {}
-local Q = KCM.DebugQuiet
-local lastLogged, quietPasses = {}, {}
-
---- nil when `summary` is the one last logged under `key` (the pass is counted);
---- otherwise the count of identical passes left unlogged since then (0 at first),
---- and `summary` becomes the new last-logged one.
-function Q.Changed(key, summary)
-    if lastLogged[key] == summary then
-        quietPasses[key] = (quietPasses[key] or 0) + 1
-        return nil
-    end
-    lastLogged[key] = summary
-    local n = quietPasses[key] or 0
-    quietPasses[key] = 0
-    return n
-end
-
---- Forget one key, so its next summary logs whatever it says.
-function Q.Forget(key)
-    lastLogged[key], quietPasses[key] = nil, nil
-end
-
-function Q.Reset()
-    lastLogged, quietPasses = {}, {}
-end
-
--- The suffix a change-gated line carries when passes went unlogged before it.
-function Q.Suffix(n)
-    if not n or n == 0 then return "" end
-    return (" (after %d unchanged pass(es))"):format(n)
-end
+-- console on Clear and on turning logging on. Since LibKa0s v1.129.0 the
+-- console also COUNTS the calls a change-gated line held back, so the line that
+-- finally logs ends `(after N unchanged passes)` (core/DebugLogSetup.lua's
+-- unchangedSuffix, DebugLogGates minor 2), which retired the host's own
+-- counted gate (CM-17). Its users are the [Scan] and no-write [Calc] pass
+-- summaries and the oversize line. Every caller reaches it behind its own debug
+-- gate, so with logging off nothing is built or compared; with no console a
+-- gated line writes nothing (core/Debug.lua).
 
 -- The reasons whose passes repeat with nothing changed: every bag update and
 -- every bag item's info arriving. Their [Scan] and no-write [Calc] lines are
@@ -281,12 +244,11 @@ end
 local function traceCalc(reason, rewrote, skipped, total, held, failed)
     local summary = P.CalcSummary(reason, rewrote, total, skipped, held, failed)
     if rewrote > 0 or not REPEATING_REASON[reason] then
-        Q.Forget("calc")
+        if KCM.DebugForget then KCM.DebugForget("calc") end
         KCM.Debug("Calc", "%s", summary)
         return
     end
-    local unlogged = Q.Changed("calc", summary)
-    if unlogged then KCM.Debug("Calc", "%s%s", summary, Q.Suffix(unlogged)) end
+    if KCM.DebugChanged then KCM.DebugChanged("calc", "Calc", "%s", summary) end
 end
 
 -- Tell the panel and the macro bar the pass is done.
@@ -455,14 +417,14 @@ local function traceScan(reason, scanned, newIds)
     table.sort(scanned)
     table.sort(newIds)
     local scannedList, newList = table.concat(scanned, ","), table.concat(newIds, ",")
-    local suffix = ""
+    local fmt = "reason=%s scanned %s items, %s new. Scanned=[%s]. New=[%s]"
     if REPEATING_REASON[reason] then
-        local unlogged = Q.Changed("scan", tostring(reason) .. "|" .. scannedList .. "|" .. newList)
-        if not unlogged then return end
-        suffix = Q.Suffix(unlogged)
+        if KCM.DebugChanged then
+            KCM.DebugChanged("scan", "Scan", fmt, reason, #scanned, #newIds, scannedList, newList)
+        end
+        return
     end
-    KCM.Debug("Scan", "reason=%s scanned %s items, %s new. Scanned=[%s]. New=[%s]%s",
-        reason, #scanned, #newIds, scannedList, newList, suffix)
+    KCM.Debug("Scan", fmt, reason, #scanned, #newIds, scannedList, newList)
 end
 
 local function runAutoDiscovery(reason)

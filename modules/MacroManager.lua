@@ -408,21 +408,15 @@ end
 -- as it stays picked. Logs again when the oversized body changes, and after the
 -- body has fit once (traceBodyFits forgets the key).
 local function traceOversize(body, catKey, opts)
-    if not isDebugOn() then return end
-    local Q = KCM.DebugQuiet
-    local unlogged = 0
-    if Q then
-        unlogged = Q.Changed("oversize:" .. tostring(catKey), body)
-        if not unlogged then return end
-    end
-    KCM.Debug("Macro", (opts.oversizeDebugFmt or "%s body exceeds %s bytes: %s") .. "%s",
-        tostring(catKey), MACRO_BODY_LIMIT, body, Q and Q.Suffix(unlogged) or "")
+    if not (isDebugOn() and KCM.DebugChanged) then return end
+    KCM.DebugChanged("oversize:" .. tostring(catKey), "Macro",
+        opts.oversizeDebugFmt or "%s body exceeds %s bytes: %s",
+        tostring(catKey), MACRO_BODY_LIMIT, body)
 end
 
 local function traceBodyFits(catKey)
-    if not isDebugOn() then return end
-    local Q = KCM.DebugQuiet
-    if Q then Q.Forget("oversize:" .. tostring(catKey)) end
+    if not (isDebugOn() and KCM.DebugForget) then return end
+    KCM.DebugForget("oversize:" .. tostring(catKey))
 end
 
 -- Enforce Blizzard's 255-byte cap. Silent truncation corrupted the macro (e.g.
