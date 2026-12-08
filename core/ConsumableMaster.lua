@@ -240,7 +240,7 @@ end
 
 -- One write pass over every category, returning the tally the Calc line
 -- reports. A "deferred" answer is HELD, not rewritten: it is counted apart, so
--- a pass in combat reads `rewrote 0/15 (skipped 12, held 3)` rather than
+-- a pass in combat reads `rewrote 0/16 (skipped 13, held 3)` rather than
 -- claiming three writes that have not happened. An "error" answer (a refused
 -- write, such as a full macro quota) is FAILED and counted apart too, so a pass
 -- that wrote nothing stays a no-write pass and stays change-gated.
@@ -313,7 +313,7 @@ end
 function P.Recompute(reason)
     if not KCM.Categories or not KCM.Categories.LIST then return end
     -- Perf bucket. One bracket around the whole pass — at most one call per
-    -- frame, since RequestRecompute coalesces — covering the 15-category walk,
+    -- frame, since RequestRecompute coalesces — covering the 16-category walk,
     -- the composite re-picks and every macro write. Gated the same way the
     -- cooldown bracket is, and for the same reason: Note() records whether or
     -- not a capture is open.
@@ -878,7 +878,7 @@ end
 -- mid-key the action bar drew the `#showtooltip` icons blank and kept them
 -- blank, because every later pass found the body unchanged and wrote nothing.
 -- The write itself is what re-resolves the icon (MarkAllStale,
--- modules/MacroManager.lua). Every non-combat lift counts: 15 identical writes
+-- modules/MacroManager.lua). Every non-combat lift counts: 16 identical writes
 -- at an encounter's end is the whole cost, coalesced into one pass and
 -- combat-deferred like any write.
 function KCM:OnRestrictionChanged(event, restrictionType, active)

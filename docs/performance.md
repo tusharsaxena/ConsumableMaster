@@ -38,7 +38,7 @@ Two, both declared in `core/PerfSetup.lua`'s descriptor. Membership controls **p
 | Bucket | Bracketed at | What it covers |
 |---|---|---|
 | `cooldown` | `modules/MacroBar.lua`, `MB.RefreshCooldowns` | every bar button's cooldown swipe plus every shown flyout row's — the near-frame-frequency path |
-| `recompute` | `core/ConsumableMaster.lua`, `Pipeline.Recompute` | the whole pass: the 15-category walk, the composite re-picks and every macro write |
+| `recompute` | `core/ConsumableMaster.lua`, `Pipeline.Recompute` | the whole pass: the 16-category walk, the composite re-picks and every macro write |
 
 Both use the same gate, and the gate is not decoration:
 

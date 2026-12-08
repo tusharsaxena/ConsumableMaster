@@ -7,8 +7,9 @@
 -- which replays the queue. We never call macro APIs in combat.
 --
 -- Macro scope: the third arg to CreateMacro is `perCharacter`. We pass false
--- to get account-wide macros, matching docs/scope.md (one set of 15
--- macros shared across the account).
+-- to get account-wide macros, matching docs/scope.md (one set of 16
+-- macros, fourteen singles plus two composites per client, shared across
+-- the account).
 
 local _, NS = ...
 local KCM = NS
@@ -499,7 +500,7 @@ local function queueForCombat(macroName, body, iconItemID, catKey, opts, pending
     }
     -- No line per macro here (debug-logging-§9): every pass in a fight re-queues
     -- the macros it could not write, so a per-macro line repeated one line per
-    -- held macro per pass -- fifteen at once after a forced rewrite. The queue is
+    -- held macro per pass -- sixteen at once after a forced rewrite. The queue is
     -- reported once per change by M.TraceHeld, after the pass.
     return "deferred"
 end
