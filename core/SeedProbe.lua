@@ -1,7 +1,7 @@
 -- SeedProbe.lua -- `/cm probe seed mouseover|vendor|auction|status|purge`.
 --
 -- The probe records item data for building the seed lists, on Retail and on WoW
--- Forever, into ConsumableMasterProbeDB (core/SeedProbeStore.lua holds the store
+-- Forever, into db.global.probe (core/SeedProbeStore.lua holds the store
 -- and the record; docs/seed-probe.md is the player's and the maintainer's page).
 -- Slash commands only, no settings panel (the owner's ruling of 2026-11-08).
 --
@@ -561,7 +561,7 @@ end
 local function writeStatus(out)
     local db = SP.Store()
     local c = sourceCounts(db.items)
-    out(("store: ConsumableMasterProbeDB, schema %s, %d items (%s)")
+    out(("store: db.global.probe, schema %s, %d items (%s)")
         :format(tostring(db.schemaVersion), SP.Count(), clientText(c.clients)))
     out(("  sources: mouseover %d, vendor %d (from %d vendors), auction house %d")
         :format(c.seen.mouseover, c.seen.vendor, countKeys(c.vendors), c.seen.auctionhouse))
@@ -603,7 +603,7 @@ local SEED_COMMANDS = {
 SP.SEED_COMMANDS = SEED_COMMANDS
 
 local function seedHelp()
-    say("seed probe: records item data for the seed lists into ConsumableMasterProbeDB")
+    say("seed probe: records item data for the seed lists into db.global.probe")
     for _, row in ipairs(KCM.SlashCommands.CommandRows("/cm probe seed", SEED_COMMANDS, "  ")) do say(row) end
 end
 

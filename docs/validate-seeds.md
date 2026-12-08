@@ -118,7 +118,7 @@ holds `<itemID><TAB><source><TAB><kind>` rows, `kind` one of `vendor`, `ah`, `se
 | --- | --- | --- |
 | `fdb` | ForeverDB, `_forever_/Interface/AddOns/ForeverDB/ForeverDB*.lua` (GPL-3.0) | an item of `D.item` with a row in `D.vend` (vendor), `D.drop` (drop), `D.idrop` (container), `D.odrop` (object) or `D.rew` (quest); every item an obtainable `Recipe:/Plans:/Formula:/Pattern:/Schematic:/Manual:` item names (recipe) |
 | `ah` | Auctionator, `<client>/WTF/Account/<the largest account file>/SavedVariables/Auctionator.lua` | every item key of `AUCTIONATOR_PRICE_DATABASE` (each realm's block CBOR-decoded with the addon's own `LibCBOR`) and `AUCTIONATOR_POSTING_HISTORY` (`seen`) |
-| `probe` | `ConsumableMasterProbeDB` in the client's `ConsumableMaster.lua` SavedVariables | each item's `sources` (`auctionhouse` -> `ah`, `vendor` -> `vendor`) |
+| `probe` | `ConsumableMasterDB.global.probe` in the client's `ConsumableMaster.lua` SavedVariables (`ConsumableMasterProbeDB` in a file written before CM-8) | each item's `sources` (`auctionhouse` -> `ah`, `vendor` -> `vendor`) |
 
 Cite ForeverDB as "Evidence: ForeverDB" and copy none of its rows. DB2's own create-item effect adds a
 `db2:crafted` tag, which counts as a source for `HS` alone (a ghost recipe crafts a ghost item), and a

@@ -2,9 +2,10 @@
 
 The seed probe records item data from the live client so the seed lists (`defaults/Defaults_*.lua`)
 can be built from it, on Retail and on WoW Forever. It is a core part of the addon, driven by slash
-commands only; there is no settings panel for it. The data goes to its own SavedVariables global,
-`ConsumableMasterProbeDB`, which the owner later asks Claude to read. The owner's rulings are in
-`docs/superpowers/specs/2026-11-08-seed-probe-design.md`.
+commands only; there is no settings panel for it. The data goes to `db.global.probe`, the
+account-wide half of the addon's AceDB tree, which the owner later asks Claude to read. The owner's
+rulings are in `docs/superpowers/specs/2026-11-08-seed-probe-design.md`, and the move out of the
+probe's own `ConsumableMasterProbeDB` global is the ruling of 2026-12-08 (CM-8).
 
 Code: `core/SeedProbe.lua` (the commands, the events, the pacing) and `core/SeedProbeStore.lua`
 (the store, the record and the merge). Tests: `tests/test_seedprobe.lua`.
@@ -38,21 +39,26 @@ What each command says in chat:
 ## The store
 
 ```lua
-ConsumableMasterProbeDB = {
+ConsumableMasterDB.global.probe = {   -- db.global.probe in code
     schemaVersion = 1,
     lastAuctionScan = 1762600000,   -- when this install last asked for a full scan (epoch seconds)
     items = { [itemID] = record, ... },
 }
 ```
 
-It is a third SavedVariables global, beside `ConsumableMasterDB` and `ConsumableMasterPerfDB`, and an
-accepted deviation from `toc-file-§2` and `savedvariables-§4` (the row in
-[ARCHITECTURE.md](./ARCHITECTURE.md#documented-deviations) says why). It is never AceDB's, so a
-profile copy, reset or switch never reaches it, and the probe never writes `ConsumableMasterDB`, the
-macros or the picks. WoW writes it into the same file as the other two,
-`WTF/Account/<account>/SavedVariables/ConsumableMaster.lua`, on `/reload` or logout. Each install has
-its own file, so a Retail client never sees Forever's data, and every record names its client and
-build as well.
+It lives under `db.global.probe` (`slash-commands-§2`: the probe verb stores there, never in a
+SavedVariables global of its own). `global` is AceDB's account-wide section, never a profile, so a
+profile copy, reset or switch never reaches it, and the probe never writes the profile, the macros or
+the picks. WoW writes it into `WTF/Account/<account>/SavedVariables/ConsumableMaster.lua` on `/reload`
+or logout. Each install has its own file, so a Retail client never sees Forever's data, and every
+record names its client and build as well.
+
+**The move out of `ConsumableMasterProbeDB` (CM-8).** Through 2026-12-08 the store was its own
+global. On load `SP.MigrateLegacy` moves an old store under `db.global.probe` once and clears the old
+global: whole when `db.global.probe` is empty, and otherwise filling only the ids it lacks and keeping
+the later `lastAuctionScan`. The TOC still declares the old global for one release so an upgrading
+client's file is read at all; the release after drops it
+([ARCHITECTURE.md](./ARCHITECTURE.md#documented-deviations)).
 
 `KCM:OnInitialize` builds the store if the file had none, and `SP.Store` rebuilds a broken one rather
 than raising.
@@ -176,6 +182,6 @@ it during the walk records what was read and says so.
 ## Reading the data
 
 After a `/reload` or a logout, the probe's data is in
-`WTF/Account/<account>/SavedVariables/ConsumableMaster.lua`, under `ConsumableMasterProbeDB`. Ask
+`WTF/Account/<account>/SavedVariables/ConsumableMaster.lua`, under `ConsumableMasterDB.global.probe`. Ask
 Claude to read it from there. `/cm probe seed status` gives the counts in game, and `/cm dump item
 <id>` still shows the live parse of one item.

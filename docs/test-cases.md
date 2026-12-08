@@ -1199,10 +1199,12 @@ Total.
 - Selector: two pins on the same position keep both items in the list
 - Selector.GetEffectivePriority returns an empty list for an unknown category
 
-### test_seedprobe.lua (27)
+### test_seedprobe.lua (29)
 
-- Probe store: its own global, built at initialize with schema 1, never inside AceDB
-- Probe store: the TOC declares ConsumableMasterProbeDB third
+- Probe store: db.global.probe, built at initialize with schema 1, never a profile or a global
+- Probe store: an old ConsumableMasterProbeDB is moved under db.global.probe once, then cleared
+- Probe store: with both stores, the old one fills only the ids db.global.probe lacks
+- Probe store: the TOC still declares ConsumableMasterProbeDB third, for the migration
 - Probe store: a broken store is rebuilt, not raised on
 - Probe mouseover: records every field the item dump shows, and acks in chat
 - Probe mouseover: any item class is recorded, because the player pointed at it
@@ -1982,7 +1984,7 @@ Total.
 | test_selector.lua | 39 |
 | test_selector_discovery.lua | 14 |
 | test_selector_pins.lua | 14 |
-| test_seedprobe.lua | 27 |
+| test_seedprobe.lua | 29 |
 | test_skin.lua | 10 |
 | test_skin_surfaces.lua | 23 |
 | test_icon_rule.lua | 5 |
@@ -2019,4 +2021,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1641** |
+| **Total** | **1643** |

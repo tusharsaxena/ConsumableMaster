@@ -10,6 +10,12 @@ AceDB schema, the opaque-numeric ID convention, the composite-bucket shape, and 
 db.global
 ├── schemaVersion        7          -- migration marker; default 0, walked to 7 by
 │                                   -- RunMigrations (core/Database.lua)
+├── probe                           -- the seed probe's store (core/SeedProbeStore.lua,
+│                                   -- seed-probe.md): schemaVersion, items,
+│                                   -- lastAuctionScan. No default and no schema row;
+│                                   -- built on first use. Moved here from its own
+│                                   -- ConsumableMasterProbeDB global by CM-8
+│                                   -- (slash-commands-§2), once, by SP.MigrateLegacy.
 └── minimap                         -- LibDBIcon-1.0's OWN table, handed straight to
     ├── hide             boolean    -- :Register (launcher-§3). GLOBAL and not profile:
     │                                -- a minimap button belongs to the INSTALLATION, so a

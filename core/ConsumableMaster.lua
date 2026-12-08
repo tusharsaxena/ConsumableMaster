@@ -37,9 +37,9 @@ function KCM.ID.SpellID(id) return (type(id) == "number" and id < 0) and -id or 
 
 function KCM:OnInitialize()
     self.db = LibStub("AceDB-3.0"):New("ConsumableMasterDB", KCM.dbDefaults, true)
-    -- The seed probe's own SavedVariables global, ConsumableMasterProbeDB, never
-    -- AceDB's (core/SeedProbeStore.lua; an accepted deviation in
-    -- docs/ARCHITECTURE.md). Built here because the client has read the file by now.
+    -- The seed probe's store, db.global.probe (core/SeedProbeStore.lua), built here
+    -- because AceDB has just built db.global; the one-time move out of the old
+    -- ConsumableMasterProbeDB global runs first (CM-8).
     if KCM.SeedProbe and KCM.SeedProbe.InitStore then KCM.SeedProbe.InitStore() end
     if KCM.Database and KCM.Database.RunMigrations then
         KCM.Database.RunMigrations()
