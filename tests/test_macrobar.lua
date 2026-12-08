@@ -676,7 +676,7 @@ end)
 -- tests/test_macrobar_buttons.lua, which took the two checkbox cases that used to
 -- sit here when the checkbox grid became a draggable list.
 
--- The architecture-§5 named-state claim ARCHITECTURE.md makes -- MacroBar owns the
+-- The architecture-§5 named-state claim docs/schema.md makes -- MacroBar owns the
 -- bar's drag-only geometry, and savePosition and ResetPosition are its only
 -- writers -- checked against the source rather than trusted. A write the naming
 -- leaves out is a MUST failure, so a new writer in another file must fail here

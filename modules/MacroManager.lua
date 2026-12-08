@@ -7,8 +7,9 @@
 -- which replays the queue. We never call macro APIs in combat.
 --
 -- Macro scope: the third arg to CreateMacro is `perCharacter`. We pass false
--- to get account-wide macros, matching docs/scope.md (one set of 15
--- macros shared across the account).
+-- to get account-wide macros, matching docs/scope.md (one set of 16
+-- macros, fourteen singles plus two composites per client, shared across
+-- the account).
 
 local _, NS = ...
 local KCM = NS
@@ -407,21 +408,15 @@ end
 -- as it stays picked. Logs again when the oversized body changes, and after the
 -- body has fit once (traceBodyFits forgets the key).
 local function traceOversize(body, catKey, opts)
-    if not isDebugOn() then return end
-    local Q = KCM.DebugQuiet
-    local unlogged = 0
-    if Q then
-        unlogged = Q.Changed("oversize:" .. tostring(catKey), body)
-        if not unlogged then return end
-    end
-    KCM.Debug("Macro", (opts.oversizeDebugFmt or "%s body exceeds %s bytes: %s") .. "%s",
-        tostring(catKey), MACRO_BODY_LIMIT, body, Q and Q.Suffix(unlogged) or "")
+    if not (isDebugOn() and KCM.DebugChanged) then return end
+    KCM.DebugChanged("oversize:" .. tostring(catKey), "Macro",
+        opts.oversizeDebugFmt or "%s body exceeds %s bytes: %s",
+        tostring(catKey), MACRO_BODY_LIMIT, body)
 end
 
 local function traceBodyFits(catKey)
-    if not isDebugOn() then return end
-    local Q = KCM.DebugQuiet
-    if Q then Q.Forget("oversize:" .. tostring(catKey)) end
+    if not (isDebugOn() and KCM.DebugForget) then return end
+    KCM.DebugForget("oversize:" .. tostring(catKey))
 end
 
 -- Enforce Blizzard's 255-byte cap. Silent truncation corrupted the macro (e.g.
@@ -499,7 +494,7 @@ local function queueForCombat(macroName, body, iconItemID, catKey, opts, pending
     }
     -- No line per macro here (debug-logging-§9): every pass in a fight re-queues
     -- the macros it could not write, so a per-macro line repeated one line per
-    -- held macro per pass -- fifteen at once after a forced rewrite. The queue is
+    -- held macro per pass -- sixteen at once after a forced rewrite. The queue is
     -- reported once per change by M.TraceHeld, after the pass.
     return "deferred"
 end
@@ -752,7 +747,7 @@ function M.FlushPending()
 end
 
 --- The combat queue in one line, logged only when it moved (debug-logging-§8's
---- deferred work, §9's quiet steady state). Called after each pipeline pass
+--- deferred work, debug-logging-§9's quiet steady state). Called after each pipeline pass
 --- behind the caller's debug gate; the name list is built only then. An empty
 --- queue logs nothing and forgets the last line, so the next hold is shown.
 function M.TraceHeld()

@@ -64,7 +64,7 @@ See [schema.md](./schema.md#composite-bucket-shape) for the composite bucket sha
 
 ## Add a category whose model differs per client
 
-POISON (issue #47) is the worked example: one key on both clients, with the pick made differently on each. Keep it one row with no `clients`, and make the model **data** chosen once at load, never a client branch in feature code (clients-§3, §5):
+POISON (issue #47) is the worked example: one key on both clients, with the pick made differently on each. Keep it one row with no `clients`, and make the model **data** chosen once at load, never a client branch in feature code (clients-§3, clients-§5):
 
 1. Declare the model as a per-client table in the category's seed file, through `KCM.PerClient` (`KCM.POISON_MODEL` in `defaults/Defaults_Poison.lua`). Keep it out of `KCM.SEED`, which `tools/seeds/seeds.py` reads as id lists.
 2. Give the bucket a per-client shape the same way in `defaults/Profile.lua`'s `CATEGORY_BUCKETS` (`KCM.PerClient({ retail = {...}, forever = {...} })`).
@@ -82,7 +82,7 @@ Updating a defaults file is a zero-migration upgrade for existing users — the 
 ## Fix a misclassification
 
 1. Run `/cm dump item <id>` to see the live `classID`/`subClassID` (`instant:` line) + parsed tooltip.
-2. **Wrong class?** Classification keys on the numeric `classID`/`subClassID` (Consumable=0; Potion=1, Flask/Phial=3, Food & Drink=5; WoW Forever adds its own per-client subclasses, [ARCHITECTURE.md → Per-client features](./ARCHITECTURE.md#per-client-features)) — locale-independent, and unchanged across Blizzard's display-string renames, so a subtype rename needs no code change. Only a genuinely new consumable subclass would need a `core/Classifier.lua` edit (add its subclass constant + matcher).
+2. **Wrong class?** Classification keys on the numeric `classID`/`subClassID` (Consumable=0; Potion=1, Flask/Phial=3, Food & Drink=5; WoW Forever adds its own per-client subclasses, [module-map.md → Per-client features](./module-map.md#per-client-features)) — locale-independent, and unchanged across Blizzard's display-string renames, so a subtype rename needs no code change. Only a genuinely new consumable subclass would need a `core/Classifier.lua` edit (add its subclass constant + matcher).
 3. **Tooltip parse missing a field?** Check `PATTERNS` in `core/TooltipCache.lua`. Watch for non-breaking spaces (U+00A0 — Lua `%s` does not match) and `|4singular:plural;` grammar escapes. Both are normalized in `normalizeTooltipText`; don't bypass it.
 4. Re-run `/cm dump item <id>` to confirm the fix.
 5. Run `/cm resync` to rebuild the candidate set, then `/cm dump pick <catKey>` to confirm the item now lands where expected.

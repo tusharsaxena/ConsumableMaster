@@ -277,17 +277,33 @@ end)
 -- used to flip MacroBarModel.IsEnabled(), which also answers false under any
 -- stand-down hold -- a perf capture's suspended arm included -- so during a
 -- capture a bar that was on read as off and every bare `/cm bar` wrote true.
+--
+-- CM-5 moved the dispatcher in front of that: a feature verb under the perf hold
+-- alone answers `Not available during a performance capture.` and does not act
+-- (slash-commands-§7, tests/test_disabled.lua 7h). The verb BODY is still reached
+-- here directly, because the stored-flag read is a property of the body, not of
+-- the gate, and the gate is one edit away from letting it through again.
 test("bare /cm bar toggles the stored flag during a perf hold", function(t)
     local KCM, mock = load()
     KCM.Settings.Helpers.SetAndRefresh("macroBar.enabled", true)
     KCM.Perf.Suspend()
     t.falsy(KCM.MacroBarModel.IsEnabled(), "precondition: the hold makes IsEnabled answer false")
 
-    local line = say(KCM, mock, "bar")
-    t.eq(KCM.db.profile.macroBar.enabled, false, "the first bare /cm bar turns the stored flag off")
+    local refused = say(KCM, mock, "bar")
+    t.truthy(refused:find("Not available during a performance capture.", 1, true) ~= nil,
+        "the dispatcher refuses the verb under the capture: " .. refused)
+    t.eq(KCM.db.profile.macroBar.enabled, true, "and nothing was written")
+
+    local function body()
+        mock.output = {}
+        KCM.SlashCommands.Verbs.RunBar("")
+        return table.concat(mock.output, "\n")
+    end
+    local line = body()
+    t.eq(KCM.db.profile.macroBar.enabled, false, "the first bare bar body turns the stored flag off")
     t.truthy(line:find("OFF", 1, true) ~= nil, "and says OFF: " .. line)
 
-    line = say(KCM, mock, "bar")
+    line = body()
     t.eq(KCM.db.profile.macroBar.enabled, true, "the second turns it back on")
     t.truthy(line:find("ON", 1, true) ~= nil, "and says ON: " .. line)
     KCM.Perf.Resume()
@@ -450,6 +466,22 @@ test("Slash: a disabled addon refuses resync rather than reporting a pass that w
         t.eq(ran, 0, "and the pipeline never ran")
         t.eq(line:find("recomputed", 1, true), nil, "nothing claims a recompute happened")
     end)
+
+-- red under: gc on LIVE_VERBS, or a gc that sweeps before the gate answers.
+test("Slash: a disabled addon refuses gc and leaves the discovered set alone", function(t)
+    local KCM, mock = load()
+    KCM.Selector.MarkDiscovered("FOOD", 931104, nil, time() - 31 * 86400)
+    local swept = 0
+    local realSweep = KCM.Selector.SweepStaleDiscovered
+    KCM.Selector.SweepStaleDiscovered = function(...) swept = swept + 1; return realSweep(...) end
+    KCM.Settings.Helpers.SetAndRefresh("enabled", false)
+
+    local line = say(KCM, mock, "gc")
+    KCM.Selector.SweepStaleDiscovered = realSweep
+    t.truthy(line:find(refusalLine(KCM), 1, true) ~= nil, "it refuses: " .. line)
+    t.eq(swept, 0, "the sweep never ran")
+    t.truthy(KCM.Selector.GetBucket("FOOD").discovered[931104], "and the stale entry is still stored")
+end)
 
 -- red under: a guard pasted into some verb bodies and not others, which is what
 -- the table-level wrap exists to make impossible. The list is DERIVED from

@@ -526,7 +526,7 @@ local SUITES = {
     "test_database",
     "test_debug",
     "test_debuglog",
-    -- What the log carries and what it holds back (debug-logging-§8/§9, DL-CM-02).
+    -- What the log carries and what it holds back (debug-logging-§8/debug-logging-§9, DL-CM-02).
     "test_debugcoverage",
     "test_docmap",
     "test_defaults",
@@ -541,6 +541,8 @@ local SUITES = {
     -- The rogue poison category (issue #47): Forever's per-hand items, Retail's spells.
     "test_poison",
     "test_itemsetup",
+    -- The item row's crafting-quality glyph, memoized per item ID (issue #12).
+    "test_itemrow_quality",
     "test_events",
     "test_harness",
     "test_id",
@@ -583,7 +585,7 @@ local SUITES = {
     "test_selector_pins",
     -- The seed probe (core/SeedProbe.lua, core/SeedProbeStore.lua; docs/seed-probe.md).
     "test_seedprobe",
-    -- The LibKa0s-Skin-1.0 seam (core/SkinSetup.lua; skinning-§1/§2/§3).
+    -- The LibKa0s-Skin-1.0 seam (core/SkinSetup.lua; skinning-§1/skinning-§2/skinning-§3).
     "test_skin",
     "test_skin_surfaces",
     -- The icon rule on the settings pages (R5-ICON).
@@ -597,6 +599,7 @@ local SUITES = {
     "test_settingsui",
     "test_settingsui_category",
     "test_settingsui_optionsui",
+    "test_settings_gaps",
     -- Item 020 (settings layout): what the General, Macros and Stat Priority pages say.
     "test_settings_layout",
     "test_slash",

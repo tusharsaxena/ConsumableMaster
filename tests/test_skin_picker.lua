@@ -153,6 +153,74 @@ test("Skin picker: the notice's combat retry repeats until combat ends", functio
     if not ok then error(err, 0) end
 end)
 
+-- red under: the hand-rolled NOTICE_RETRY block coming back in core/SkinSetup.lua (LIB-PCS-25, LibKa0s
+-- v1.129.0): the combat retry is the library's O.SkinNoticeArm, built once, on this addon's spec
+-- builder, its account-wide store and its stand-down predicate, armed through KCM.After.
+test("Skin picker: the notice's combat retry is the library's O.SkinNoticeArm, built once", function(t)
+    local KCM = load()
+    local mock = h.loader.mock
+    local UI = KCM.Settings.Helpers.instance
+    local real = UI.SkinNoticeArm
+    t.truthy(type(real) == "function", "the vendored Options carries O.SkinNoticeArm")
+    local built = {}
+    UI.SkinNoticeArm = function(spec, store, opts)
+        built[#built + 1] = { spec = spec, store = store, opts = opts }
+        return real(spec, store, opts)
+    end
+    KCM.db.global.skinNotice = nil
+    UI.__noticeClaimed = nil
+    mock.setCombat(true)
+    local ok, err = pcall(function()
+        spying(KCM, function()
+            local _, why = KCM.MaybeShowSkinNotice()
+            t.eq(why, "combat", "combat: the notice waits")
+            KCM.MaybeShowSkinNotice()
+        end)
+    end)
+    mock.setCombat(false)
+    UI.SkinNoticeArm = real
+    if not ok then error(err, 0) end
+    t.eq(#built, 1, "one arm for the session, however often it is asked")
+    local b = built[1] or {}
+    t.eq(b.spec, KCM.SkinPickerSpec, "the spec is the builder, run on every ask")
+    t.truthy(type(b.store) == "table" and type(b.store.get) == "function" and type(b.store.set) == "function",
+        "the store is the account-wide record")
+    t.eq(b.opts and b.opts.isStoodDown, KCM.IsStoodDown, "the stand-down predicate is the latch's")
+    t.truthy(b.opts and type(b.opts.schedule) == "function", "the retry arms on this addon's own timer seam")
+end)
+
+-- red under: a stand-down that cancels the armed retry but leaves it counted as pending, so the
+-- notice never arms again once the addon is back up and meets combat.
+test("Skin picker: a retry the stand-down canceled arms again after stand-up", function(t)
+    local KCM = load()
+    local mock = h.loader.mock
+    local realTimer = _G.C_Timer
+    _G.C_Timer = mock.base.C_Timer
+    mock.base.__fireTimers()
+    local ok, err = pcall(function()
+        KCM.db.global.skinNotice = nil
+        local UI = KCM.Settings.Helpers.instance
+        UI.__noticeClaimed = nil
+        mock.setCombat(true)
+        local _, why = KCM.MaybeShowSkinNotice()
+        t.eq(why, "combat", "combat: the retry is armed")
+        local armed = #mock.base.__timers()
+        t.truthy(armed >= 1, "one timer live")
+        mock.setCombat(false)
+        KCM.OnEnabledChanged(false)
+        t.eq(#mock.base.__timers(), 0, "the stand-down put it out")
+        KCM.OnEnabledChanged(true)
+        mock.setCombat(true)
+        _, why = KCM.MaybeShowSkinNotice()
+        t.eq(why, "combat", "back up and in combat")
+        t.truthy(#mock.base.__timers() >= 1, "the retry arms again")
+    end)
+    mock.setCombat(false)
+    mock.base.__fireTimers()
+    _G.C_Timer = realTimer
+    if not ok then error(err, 0) end
+end)
+
 -- red under: a picker shown, or a held start kept, while the addon is off.
 test("Skin picker: a stood-down addon shows nothing and drops a held start", function(t)
     local KCM = load()

@@ -37,9 +37,9 @@ function KCM.ID.SpellID(id) return (type(id) == "number" and id < 0) and -id or 
 
 function KCM:OnInitialize()
     self.db = LibStub("AceDB-3.0"):New("ConsumableMasterDB", KCM.dbDefaults, true)
-    -- The seed probe's own SavedVariables global, ConsumableMasterProbeDB, never
-    -- AceDB's (core/SeedProbeStore.lua; an accepted deviation in
-    -- docs/ARCHITECTURE.md). Built here because the client has read the file by now.
+    -- The seed probe's store, db.global.probe (core/SeedProbeStore.lua), built here
+    -- because AceDB has just built db.global; the one-time move out of the old
+    -- ConsumableMasterProbeDB global runs first (CM-8).
     if KCM.SeedProbe and KCM.SeedProbe.InitStore then KCM.SeedProbe.InitStore() end
     if KCM.Database and KCM.Database.RunMigrations then
         KCM.Database.RunMigrations()
@@ -123,54 +123,17 @@ end
 -- its own summary, never on every pass; and an error a repeating path catches
 -- is one line per distinct error, not one per pass (debug-logging-§8).
 --
--- Most of that is the CONSOLE'S now (LibKa0s v1.65.0): a "log once" line goes
+-- All of that is the CONSOLE'S (LibKa0s v1.65.0): a "log once" line goes
 -- through KCM.DebugOnce and a "log when it changes" line whose text is its own
 -- summary through KCM.DebugChanged (core/Debug.lua), both re-armed by the
--- console on Clear and on turning logging on. What stays here is the one thing
--- those gates cannot do: COUNT the passes a change-gated line held back, so the
--- line that finally logs can end `(after N unchanged pass(es))`. The console's
--- DebugChanged compares the whole line, and a line carrying its own count
--- differs from the last one by construction, so the count needs a memory keyed
--- on the summary alone -- which is this, and only this. Its three callers are
--- the [Scan] and no-write [Calc] pass summaries and the oversize line.
---
--- Every caller reaches it behind its own debug gate, so with logging off
--- nothing is built or compared. Reset on every debug-enable and on every Clear
--- (core/DebugLogSetup.lua's setEnabled and onClear), so a fresh logging window
--- and a cleared console both start by showing the current state rather than
--- hiding it as "same as a line nobody can see any more".
-KCM.DebugQuiet = KCM.DebugQuiet or {}
-local Q = KCM.DebugQuiet
-local lastLogged, quietPasses = {}, {}
-
---- nil when `summary` is the one last logged under `key` (the pass is counted);
---- otherwise the count of identical passes left unlogged since then (0 at first),
---- and `summary` becomes the new last-logged one.
-function Q.Changed(key, summary)
-    if lastLogged[key] == summary then
-        quietPasses[key] = (quietPasses[key] or 0) + 1
-        return nil
-    end
-    lastLogged[key] = summary
-    local n = quietPasses[key] or 0
-    quietPasses[key] = 0
-    return n
-end
-
---- Forget one key, so its next summary logs whatever it says.
-function Q.Forget(key)
-    lastLogged[key], quietPasses[key] = nil, nil
-end
-
-function Q.Reset()
-    lastLogged, quietPasses = {}, {}
-end
-
--- The suffix a change-gated line carries when passes went unlogged before it.
-function Q.Suffix(n)
-    if not n or n == 0 then return "" end
-    return (" (after %d unchanged pass(es))"):format(n)
-end
+-- console on Clear and on turning logging on. Since LibKa0s v1.129.0 the
+-- console also COUNTS the calls a change-gated line held back, so the line that
+-- finally logs ends `(after N unchanged passes)` (core/DebugLogSetup.lua's
+-- unchangedSuffix, DebugLogGates minor 2), which retired the host's own
+-- counted gate (CM-17). Its users are the [Scan] and no-write [Calc] pass
+-- summaries and the oversize line. Every caller reaches it behind its own debug
+-- gate, so with logging off nothing is built or compared; with no console a
+-- gated line writes nothing (core/Debug.lua).
 
 -- The reasons whose passes repeat with nothing changed: every bag update and
 -- every bag item's info arriving. Their [Scan] and no-write [Calc] lines are
@@ -240,7 +203,7 @@ end
 
 -- One write pass over every category, returning the tally the Calc line
 -- reports. A "deferred" answer is HELD, not rewritten: it is counted apart, so
--- a pass in combat reads `rewrote 0/15 (skipped 12, held 3)` rather than
+-- a pass in combat reads `rewrote 0/16 (skipped 13, held 3)` rather than
 -- claiming three writes that have not happened. An "error" answer (a refused
 -- write, such as a full macro quota) is FAILED and counted apart too, so a pass
 -- that wrote nothing stays a no-write pass and stays change-gated.
@@ -281,12 +244,11 @@ end
 local function traceCalc(reason, rewrote, skipped, total, held, failed)
     local summary = P.CalcSummary(reason, rewrote, total, skipped, held, failed)
     if rewrote > 0 or not REPEATING_REASON[reason] then
-        Q.Forget("calc")
+        if KCM.DebugForget then KCM.DebugForget("calc") end
         KCM.Debug("Calc", "%s", summary)
         return
     end
-    local unlogged = Q.Changed("calc", summary)
-    if unlogged then KCM.Debug("Calc", "%s%s", summary, Q.Suffix(unlogged)) end
+    if KCM.DebugChanged then KCM.DebugChanged("calc", "Calc", "%s", summary) end
 end
 
 -- Tell the panel and the macro bar the pass is done.
@@ -313,7 +275,7 @@ end
 function P.Recompute(reason)
     if not KCM.Categories or not KCM.Categories.LIST then return end
     -- Perf bucket. One bracket around the whole pass — at most one call per
-    -- frame, since RequestRecompute coalesces — covering the 15-category walk,
+    -- frame, since RequestRecompute coalesces — covering the 16-category walk,
     -- the composite re-picks and every macro write. Gated the same way the
     -- cooldown bracket is, and for the same reason: Note() records whether or
     -- not a capture is open.
@@ -360,7 +322,9 @@ function P.RequestRecompute(reason)
     -- C_Timer.After(0, ...) defers to the end of the current frame, which
     -- collapses a flurry of events (e.g. multiple BAG_UPDATE_DELAYED during
     -- loot) into a single pipeline run.
-    C_Timer.After(0, function()
+    -- KCM.After rather than a bare C_Timer.After, so a stand-down cancels it (core/Namespace.lua);
+    -- the cancel clears the scheduled flag, or the first request after the stand-up would never arm.
+    KCM.After(0, function()
         KCM._recomputeScheduled = false
         if KCM._recomputePending then
             local r = KCM._recomputeReason
@@ -368,7 +332,7 @@ function P.RequestRecompute(reason)
             KCM._recomputeReason  = nil
             P.Recompute(r)
         end
-    end)
+    end, function() KCM._recomputeScheduled = false end)
 end
 
 -- ---------------------------------------------------------------------------
@@ -453,14 +417,14 @@ local function traceScan(reason, scanned, newIds)
     table.sort(scanned)
     table.sort(newIds)
     local scannedList, newList = table.concat(scanned, ","), table.concat(newIds, ",")
-    local suffix = ""
+    local fmt = "reason=%s scanned %s items, %s new. Scanned=[%s]. New=[%s]"
     if REPEATING_REASON[reason] then
-        local unlogged = Q.Changed("scan", tostring(reason) .. "|" .. scannedList .. "|" .. newList)
-        if not unlogged then return end
-        suffix = Q.Suffix(unlogged)
+        if KCM.DebugChanged then
+            KCM.DebugChanged("scan", "Scan", fmt, reason, #scanned, #newIds, scannedList, newList)
+        end
+        return
     end
-    KCM.Debug("Scan", "reason=%s scanned %s items, %s new. Scanned=[%s]. New=[%s]%s",
-        reason, #scanned, #newIds, scannedList, newList, suffix)
+    KCM.Debug("Scan", fmt, reason, #scanned, #newIds, scannedList, newList)
 end
 
 local function runAutoDiscovery(reason)
@@ -498,6 +462,22 @@ local function discoverAndSweep(reason)
 end
 
 KCM.Pipeline.DiscoverAndSweep = discoverAndSweep
+
+-- `/cm gc` (issue #15): the same sweep on demand, then the recompute the login
+-- and stand-up callers run themselves, so a pick that pointed at a swept entry
+-- is re-picked and an open Macros tab repaints. Answers totalSwept, touchedCats.
+-- Kept apart from discoverAndSweep so neither caller of that one recomputes twice.
+local function sweepNow(reason)
+    KCM.Pipeline.RunAutoDiscovery(reason)
+    local swept, cats = 0, 0
+    if KCM.Selector and KCM.Selector.SweepStaleDiscovered then
+        swept, cats = KCM.Selector.SweepStaleDiscovered(time())
+    end
+    KCM.Pipeline.Recompute(reason)
+    return swept, cats
+end
+
+KCM.Pipeline.SweepNow = sweepNow
 
 -- Pure recompute-summary formatter (debug-logging-§8/debug-logging-§9, unit-tested).
 -- `held`, the writes the pass queued for combat's end, and `failed`, the writes
@@ -786,11 +766,11 @@ function KCM:OnPlayerEnteringWorld(event, isLogin, isReload)
     end
     -- The first-run skin picker (core/SkinSetup.lua), once per session, on a profile that has not
     -- closed it: two seconds in, off the login spike. The stored skin was applied in
-    -- OnInitialize; a stand-down inside the two seconds finds the addon down and shows nothing,
-    -- and in combat it holds for PLAYER_REGEN_ENABLED.
+    -- OnInitialize; a stand-down inside the two seconds cancels the timer (KCM.After), and in
+    -- combat it holds for PLAYER_REGEN_ENABLED.
     if not skinPickerOffered then
         skinPickerOffered = true
-        C_Timer.After(2, function()
+        KCM.After(2, function()
             if KCM.MaybeShowSkinPicker then KCM.MaybeShowSkinPicker() end
         end)
     end
@@ -876,7 +856,7 @@ end
 -- mid-key the action bar drew the `#showtooltip` icons blank and kept them
 -- blank, because every later pass found the body unchanged and wrote nothing.
 -- The write itself is what re-resolves the icon (MarkAllStale,
--- modules/MacroManager.lua). Every non-combat lift counts: 15 identical writes
+-- modules/MacroManager.lua). Every non-combat lift counts: 16 identical writes
 -- at an encounter's end is the whole cost, coalesced into one pass and
 -- combat-deferred like any write.
 function KCM:OnRestrictionChanged(event, restrictionType, active)
@@ -933,15 +913,52 @@ function KCM:OnLearnedSpell()
     requestRecompute("learned_spell")
 end
 
--- The player's own auras moved (Retail only, KCM.EVENTS): the poison macro is
--- rebuilt when its next cast changed. UNIT_AURA fires for every unit in the
--- group, so the unit test comes first; the aura reads behind AuraChanged are
--- out of combat only and cost no pass when nothing moved.
+-- The player's own auras moved (a Retail rogue only): the poison macro is
+-- rebuilt when its next cast changed. The aura reads behind AuraChanged are out
+-- of combat only and cost no pass when nothing moved. The unit test stays as a
+-- guard; the registration below already filters to the player.
 function KCM:OnUnitAura(event, unit)
     if unit ~= "player" then return end
     if KCM.Poison and KCM.Poison.AuraChanged and KCM.Poison.AuraChanged() then
         requestRecompute("unit_aura")
     end
+end
+
+-- UNIT_AURA ON A PRIVATE UNIT-FILTER FRAME, not in KCM.EVENTS (review F-001).
+-- Through AceEvent it had no unit filter, so every aura change on every unit in
+-- the group entered Lua, for every class. events-frames-taint-§1's unit-filter
+-- carve-out is the sanctioned shape: one plain frame, RegisterUnitEvent for
+-- "player" only, and only where the poison macro reads auras at all, a Retail
+-- rogue (WoW Forever's body does not depend on what is applied). KCM:OnEnable
+-- raises it, standDown lowers it with UnregisterAllEvents, and `/cm dump events`
+-- shows it.
+local auraFrame, auraLive
+
+function KCM.AuraFilterWanted()
+    local admit = KCM.Compat and KCM.Compat.ForClient
+    if not (admit and admit({ "retail" })) then return false end
+    local _, classFile = UnitClass("player")
+    return classFile == "ROGUE"
+end
+
+function KCM.AuraFilterUp()
+    if not KCM.AuraFilterWanted() then return false end
+    if not auraFrame then
+        auraFrame = CreateFrame("Frame")
+        auraFrame:SetScript("OnEvent", function(_, event, unit) KCM:OnUnitAura(event, unit) end)
+    end
+    auraLive = pcall(auraFrame.RegisterUnitEvent, auraFrame, "UNIT_AURA", "player")
+    return auraLive
+end
+
+function KCM.AuraFilterDown()
+    if auraFrame then auraFrame:UnregisterAllEvents() end
+    auraLive = false
+end
+
+--- Whether the filter frame holds its registration now (`/cm dump events`).
+function KCM.AuraFilterLive()
+    return auraLive == true
 end
 
 -- A talent loadout was saved (Retail only): Dragon-Tempered Blades and the
@@ -985,10 +1002,10 @@ KCM.EVENTS = {
     { "MERCHANT_CLOSED",               "OnProbeEvent" },
     { "AUCTION_HOUSE_SHOW",            "OnProbeEvent" },
     { "AUCTION_HOUSE_CLOSED",          "OnProbeEvent" },
-    -- Retail's poison macro (issue #47, modules/Poison.lua): the buffs it
-    -- keeps up, and the talents that decide which it may cast. WoW Forever's
-    -- poison macro does not depend on what is applied, so it registers neither.
-    { "UNIT_AURA",                     "OnUnitAura",       { "retail" } },
+    -- Retail's poison macro (issue #47, modules/Poison.lua): the talents that
+    -- decide which it may cast. The buffs it keeps up arrive on the unit-filter
+    -- frame above (UNIT_AURA, player only, rogues only), never through this list.
+    -- WoW Forever's poison macro does not depend on either, so it registers neither.
     { "TRAIT_CONFIG_UPDATED",          "OnTalentsChanged", { "retail" } },
 }
 
@@ -1026,4 +1043,5 @@ function KCM:OnEnable()
     for _, e in ipairs(KCM.ClientEvents()) do
         KCM.SafeRegisterEvent(self, e[1], e[2], KCM.RejectedEvents)
     end
+    KCM.AuraFilterUp()
 end

@@ -2,12 +2,16 @@
 --
 -- The seed probe (`/cm probe seed ...`, core/SeedProbe.lua) captures everything
 -- needed to build the seed lists (defaults/Defaults_*.lua) from a live client, on
--- Retail and on WoW Forever, into ITS OWN SavedVariables global,
--- ConsumableMasterProbeDB. That third global is an accepted deviation from
--- toc-file-§2 and savedvariables-§4 (docs/ARCHITECTURE.md, Documented deviations;
--- the owner's ruling of 2026-11-08). It is never AceDB's: nothing here touches
--- ConsumableMasterDB, the macros or the picks, and a profile copy, reset or switch
--- never reaches it. The record shape is written up in docs/seed-probe.md.
+-- Retail and on WoW Forever, into `db.global.probe` -- the account-wide half of
+-- AceDB's tree, never a profile, so a profile copy, reset or switch never reaches
+-- it (slash-commands-§2: the probe verb "stores under db.global.probe, never in a
+-- SavedVariables global of its own"). Through 2026-12-08 it kept its own global,
+-- ConsumableMasterProbeDB, under a register row the v2.127.0 rule reopened; the
+-- owner ruled the move (CM-8), and SP.MigrateLegacy below carries an existing
+-- store across once. The TOC keeps declaring the old global for one release so
+-- that migration can read it (docs/ARCHITECTURE.md, Documented deviations).
+-- Nothing here touches the macros or the picks. The record shape is written up in
+-- docs/seed-probe.md.
 --
 -- This file is the half with no events and no timers: the store, the capture of
 -- one item into its record, and the merge of one source into it. Everything that
@@ -40,22 +44,88 @@ local function now()
 end
 SP.Now = now
 
--- The store, built on first use. Defensive on every field, because the file is
--- hand-editable and a broken one must not take the probe down with it.
+-- The SavedVariables global the store lived in before CM-8. Read once, by the
+-- migration below, and never written except to clear it.
+SP.LEGACY_GLOBAL = "ConsumableMasterProbeDB"
+
+local function fresh()
+    return { schemaVersion = SP.SCHEMA_VERSION, items = {} }
+end
+
+-- Before AceDB exists (a load that never reached OnInitialize) the probe still
+-- answers, into a store that lasts the session and is never saved.
+local sessionStore
+
+-- The store, built on first use under db.global.probe. Defensive on every field,
+-- because the file is hand-editable and a broken one must not take the probe down
+-- with it.
 function SP.Store()
-    local db = ConsumableMasterProbeDB
-    if type(db) ~= "table" then
-        db = { schemaVersion = SP.SCHEMA_VERSION, items = {} }
-        ConsumableMasterProbeDB = db
+    local g = KCM.db and KCM.db.global
+    local db
+    if type(g) == "table" then
+        db = g.probe
+        if type(db) ~= "table" then
+            db = fresh()
+            g.probe = db
+        end
+    else
+        if type(sessionStore) ~= "table" then sessionStore = fresh() end
+        db = sessionStore
     end
     if type(db.items) ~= "table" then db.items = {} end
     db.schemaVersion = db.schemaVersion or SP.SCHEMA_VERSION
     return db
 end
 
+--- The one-time move out of the old global (CM-8, the owner's ruling of
+--- 2026-12-08). Runs on every load and is idempotent by construction: it clears
+--- the old global as it goes, so the next load finds nothing to move. With no
+--- store under db.global.probe yet (or an empty one) the old store is adopted
+--- whole; with both, the old store's items fill only the ids db.global.probe does
+--- not hold, and the later auction-scan stamp is kept, since Blizzard's throttle
+--- does not care which table remembered it. Answers the number of items moved,
+--- or nil when there was nothing to move.
+function SP.MigrateLegacy()
+    local legacy = _G[SP.LEGACY_GLOBAL]
+    if legacy == nil then return nil end
+    local g = KCM.db and KCM.db.global
+    if type(g) ~= "table" then return nil end
+    _G[SP.LEGACY_GLOBAL] = nil
+    if type(legacy) ~= "table" then return nil end
+    local items = type(legacy.items) == "table" and legacy.items or {}
+    local cur = g.probe
+    local moved = 0
+    if type(cur) ~= "table" or type(cur.items) ~= "table" or next(cur.items) == nil then
+        legacy.items = items
+        if type(cur) == "table" and type(cur.lastAuctionScan) == "number"
+            and (tonumber(legacy.lastAuctionScan) or 0) < cur.lastAuctionScan then
+            legacy.lastAuctionScan = cur.lastAuctionScan
+        end
+        g.probe = legacy
+        for _ in pairs(items) do moved = moved + 1 end
+    else
+        for id, rec in pairs(items) do
+            if cur.items[id] == nil then
+                cur.items[id] = rec
+                moved = moved + 1
+            end
+        end
+        local stamp = tonumber(legacy.lastAuctionScan)
+        if stamp and (tonumber(cur.lastAuctionScan) or 0) < stamp then cur.lastAuctionScan = stamp end
+    end
+    if KCM.State and KCM.State.debug and KCM.Debug then
+        KCM.Debug("DB", "migrated seed probe store %s -> db.global.probe: %s items",
+            SP.LEGACY_GLOBAL, moved)
+    end
+    return moved
+end
+
 -- Called from KCM:OnInitialize (core/ConsumableMaster.lua), the first moment the
--- client has read the SavedVariables file.
-SP.InitStore = SP.Store
+-- client has read the SavedVariables file and AceDB has built db.global.
+function SP.InitStore()
+    SP.MigrateLegacy()
+    return SP.Store()
+end
 
 function SP.Count()
     local n = 0
@@ -170,17 +240,19 @@ end
 -- effect (TooltipCache's partial-tooltip guard: a Craftsman's Writ, wrapping
 -- paper, an Iron Shield Spike). For the probe that is a finished read, not a
 -- loading one: the record keeps `parsed = nil` and `noEffect = true`, and is
--- complete. A read that has not loaded leaves an earlier parse alone.
+-- complete. A read that has not loaded leaves an earlier parse alone. Once the cache's
+-- bounded hold finalizes such an item (`effectless`, review F-002) the record reads the same.
 local function captureParse(rec, id, loaded)
     local TC = KCM.TooltipCache
     local entry = TC and TC.Get and TC.Get(id)
-    if entry and not entry.pending then
+    local effectless = entry and entry.effectless
+    if entry and not entry.pending and not effectless then
         rec.parsed = SP.CopyPlain(entry)
         rec.noEffect = nil
         local ok, reason = TC.IsUsableByPlayer(id)
         rec.usable = ok and true or false
         rec.unusableReason = (not ok) and clean(reason) or nil
-    elseif loaded then
+    elseif loaded or effectless then
         rec.parsed, rec.usable, rec.unusableReason = nil, nil, nil
         rec.noEffect = true
     end

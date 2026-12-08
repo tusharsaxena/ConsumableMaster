@@ -1,4 +1,4 @@
--- test_skin.lua — the LibKa0s-Skin-1.0 seam, core/SkinSetup.lua (skinning-§1/§2/§3).
+-- test_skin.lua — the LibKa0s-Skin-1.0 seam, core/SkinSetup.lua (skinning-§1/skinning-§2/skinning-§3).
 --
 -- What CM-01 of the 2026-10-29 skinning rollout owes: the owner registered at FILE LOAD under the
 -- folder name, with this addon's owner tokens; a degraded facade that answers every vocabulary

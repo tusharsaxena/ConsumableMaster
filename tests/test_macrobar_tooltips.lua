@@ -15,7 +15,7 @@
 -- modules/MacroBarFlyout.lua cache CreateFrame at load.
 --
 -- THE GUARD at the bottom holds the addon's own code to no cursor anchor at all, and the
--- `ANCHOR_RIGHT` sites to the Settings-canvas pages the rule does not bind (docs/ARCHITECTURE.md,
+-- `ANCHOR_RIGHT` sites to the Settings-canvas pages the rule does not bind (docs/macro-bar.md,
 -- *Tooltip placement*).
 
 local h = _G.KCM_TEST
@@ -489,7 +489,7 @@ end)
 -- ---------------------------------------------------------------------------
 
 -- The closed list of the own code lines that still own a tooltip at ANCHOR_RIGHT, each a Settings
--- canvas page's (docs/ARCHITECTURE.md, *Tooltip placement*, out of scope): per file, the one
+-- canvas page's (docs/macro-bar.md, *Tooltip placement*, out of scope): per file, the one
 -- allowed line, whitespace-trimmed. A file may carry that line once and no other ANCHOR_RIGHT, so a
 -- HUD path added to a file that also serves the canvas (core/MacroDisplay.lua) is still caught.
 local CANVAS_RIGHT = {

@@ -203,6 +203,61 @@ test("TooltipCache: partial consumable tooltip stays pending until body loads", 
     t.eq(full.statBuffs[1].amount, 25, "STR amount now parsed")
 end)
 
+-- Review F-002: an effectless consumable whose body HAS arrived stayed pending forever, so every
+-- Get re-fetched and re-parsed it (about nine per discovery pass). It is now re-fetched at most once
+-- per moment and finalized after TC.BODY_TRIES moments.
+-- red under: the unbounded `pending` stub (no bodyTries count).
+test("TooltipCache: an effectless consumable body is fetched a bounded number of times, then final", function(t)
+    local TC, mock = newTC()
+    mock.setItem(770101, { subType = "Other", classID = 0 })  -- Consumable
+    local fetches = 0
+    _G.C_TooltipInfo.GetItemByID = function(qid)
+        if qid ~= 770101 then return nil end
+        fetches = fetches + 1
+        return { lines = { { leftText = "Odd Trinket Snack" }, { leftText = "Use: Does something unparsed." } } }
+    end
+    local realGetTime, now = _G.GetTime, 100
+    _G.GetTime = function() return now end
+    TC.Invalidate(770101)
+    for _ = 1, 9 do TC.Get(770101) end
+    t.eq(fetches, 1, "nine Gets in one moment fetch the tooltip once")
+    t.truthy(TC.Get(770101).pending, "and the entry is still pending after one try")
+    for _ = 1, 20 do
+        now = now + 1
+        TC.Get(770101)
+    end
+    _G.GetTime = realGetTime
+    t.eq(fetches, TC.BODY_TRIES, "twenty more moments fetch it only up to the bound")
+    local tt = TC.Get(770101)
+    t.falsy(tt.pending, "then the parse is final")
+    t.eq(tt.effectless, true, "and marked effectless")
+    t.eq(type(tt.itemName), "string", "with its name")
+end)
+
+test("TooltipCache: a name-only consumable stays pending past the bound and resolves once its body lands", function(t)
+    local TC, mock = newTC()
+    mock.setItem(770102, { subType = "Other", classID = 0 })  -- Consumable
+    local lines = { { leftText = "Void-Touched Augment Rune" } }
+    _G.C_TooltipInfo.GetItemByID = function(qid)
+        if qid ~= 770102 then return nil end
+        return { lines = lines }
+    end
+    local realGetTime, now = _G.GetTime, 200
+    _G.GetTime = function() return now end
+    TC.Invalidate(770102)
+    for _ = 1, TC.BODY_TRIES + 3 do
+        now = now + 1
+        t.truthy(TC.Get(770102).pending, "a name-only tooltip is never finalized")
+    end
+    lines = { lines[1], { leftText = "Use: Increases Strength by 25 for 1 hrs.  Augment Rune." } }
+    now = now + 1
+    local full = TC.Get(770102)
+    _G.GetTime = realGetTime
+    t.falsy(full.pending, "the body resolves it")
+    t.eq(full.statBuffs[1].amount, 25, "with its effect parsed")
+    t.falsy(full.effectless, "and not marked effectless")
+end)
+
 -- Non-consumables (armor/weapons/etc.) legitimately have no consumable effect,
 -- so they must NOT be held pending — that would churn every discovery pass.
 test("TooltipCache: effectless NON-consumable is cached, not pending", function(t)

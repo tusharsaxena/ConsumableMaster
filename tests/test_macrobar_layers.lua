@@ -1,6 +1,6 @@
 -- tests/test_macrobar_layers.lua — where every frame the addon draws sits: the one layers
 -- table (KCM.Constants.LAYERS, core/Constants.lua) and the strata, level, clamp and parent
--- alpha of each frame class the macro bar builds (frame-layering-§1 to §5, item 030).
+-- alpha of each frame class the macro bar builds (frame-layering-§1 to frame-layering-§5, item 030).
 --
 -- THE RECORDER. The kit's opt-in frame-layer recorder (tests/_kit/mock_layers.lua) answers
 -- strata and level back, inherited through parents, where this repo's stub answers 0 for every

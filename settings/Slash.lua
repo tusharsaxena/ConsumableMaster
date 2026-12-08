@@ -142,7 +142,7 @@ V.SetEnabled = setEnabled
 -- as a file local rather than inline in the library descriptor because the
 -- degraded dispatcher at the foot of this file applies the same map, and two
 -- alias tables for one addon is exactly the drift LIBKA0S-13 collapsed.
-local ALIASES = { rewrite = "rewritemacros" }
+local ALIASES = { rewrite = "rewritemacros", sweep = "gc" }
 
 -- The verbs that actually ROUTE THROUGH LibKa0s, and therefore stop answering
 -- when it is absent (slash-commands-§1). `help` and the four schema CLI verbs
@@ -238,6 +238,7 @@ local COMMANDS = {
             if KCM.TooltipCache and KCM.TooltipCache.InvalidateAll then
                 KCM.TooltipCache.InvalidateAll()
             end
+            if KCM.ResetQualityAtlasMemo then KCM.ResetQualityAtlasMemo() end
             if KCM.Pipeline and KCM.Pipeline.RunAutoDiscovery then
                 local n = KCM.Pipeline.RunAutoDiscovery("manual_resync")
                 say(("auto-discovery found %d new item(s)"):format(n))
@@ -246,6 +247,18 @@ local COMMANDS = {
                 KCM.Pipeline.Recompute("manual_resync")
                 say("recomputed all categories.")
             end
+        end},
+    -- The login sweep of the discovered set, on demand (issue #15). Destructive, so a
+    -- verb of its own rather than a change to resync. Off LIVE_VERBS: it writes the
+    -- profile and recomputes, so the library gate refuses it while disabled.
+    {"gc",            "Sweep stale discovered items now (30-day rule) — the login sweep, on demand",
+        function()
+            if InCombatLockdown and InCombatLockdown() then
+                say("in combat — picks computed now; macro writes will apply when combat ends.")
+            end
+            local swept, cats = KCM.Pipeline.SweepNow("manual_gc")
+            say(("swept %d stale discovered item(s) across %d %s."):format(
+                swept, cats, cats == 1 and "category" or "categories"))
         end},
     {"rewritemacros", "Force a full rewrite of every KCM macro (icon + body)",
         function()
@@ -380,6 +393,22 @@ local LIVE_VERBS = {
 local function addonEnabled()
     local H = helpers()
     return not (H and H.Get(ENABLED_PATH) == false)
+end
+
+-- WHICH REFUSAL, BY HOLD (slash-commands-§7). The latch has two holds and a feature verb
+-- answers each in its own words, both decided by the library's dispatcher before a verb body runs:
+-- `disabled` through isEnabled below, on its one DisabledLine; `perf` ALONE -- a capture's
+-- suspended arm, which the player started and did not switch anything off for -- through
+-- isPerfHeld (Slash minor 24, LibKa0s v1.129.0, LIB-ABT-6), on lib.PERF_HELD_LINE, with one
+-- `[Cmd] refused <verb>: perf` line through the descriptor's debug seam. With both holds taken
+-- the disabled line wins. This file wrapped every feature row in a perf refusal of its own until
+-- that minor, because the library's gate knew only the disabled hold (CM-5).
+local PERF_HOLD = "perf"
+
+--- True while the perf capture's suspended arm holds the latch. Asked by the dispatcher.
+local function perfHeld()
+    local lc = KCM.Lifecycle
+    return (lc and lc.IsHeld and lc:IsHeld(PERF_HOLD)) and true or false
 end
 
 -- THE GATE IS THE LIBRARY'S NOW, and the wrap that used to sit here is gone.
@@ -586,6 +615,8 @@ if slashLib then
         -- checkbox and `/cm get enabled` read (slash-commands-§2's "no state of
         -- their own").
         isEnabled    = addonEnabled,
+        -- The perf hold's refusal (Slash minor 24): see WHICH REFUSAL, BY HOLD above.
+        isPerfHeld   = perfHeld,
         -- The brand name in plain text, and the SAME string core/LauncherSetup.lua
         -- gives the LDB object as `label` (launcher-§1 forbids escapes in that
         -- field, which is what makes it safe to drop into a colored line). Spelled

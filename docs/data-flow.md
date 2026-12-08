@@ -9,7 +9,7 @@ event ──▶ bus:SendMessage(KCM.MSG.RECOMPUTE, reason)
             │  the pipeline owns the only subscriber; it forwards to ↓
             ▼
           RequestRecompute(reason)
-            │  sets _recomputePending, schedules C_Timer.After(0, ...)
+            │  sets _recomputePending, schedules KCM.After(0, ...)
             │  multiple events in the same frame collapse to one run
             ▼
           Recompute(reason)
@@ -70,7 +70,7 @@ function P.RequestRecompute(reason)
     KCM._recomputeReason  = reason or KCM._recomputeReason or "unknown"
     if KCM._recomputeScheduled then return end
     KCM._recomputeScheduled = true
-    C_Timer.After(0, function()
+    KCM.After(0, function()
         KCM._recomputeScheduled = false
         if KCM._recomputePending then
             local r = KCM._recomputeReason
@@ -78,11 +78,11 @@ function P.RequestRecompute(reason)
             KCM._recomputeReason  = nil
             P.Recompute(r)
         end
-    end)
+    end, function() KCM._recomputeScheduled = false end)
 end
 ```
 
-`C_Timer.After(0, ...)` defers to end-of-frame, which collapses a flurry of events (e.g. multiple `BAG_UPDATE_DELAYED` during loot) into a single pipeline run. Event handlers publish `KCM.MSG.RECOMPUTE` (which lands in `RequestRecompute`), never `Recompute` directly — except the rare direct paths (the profile-callback resync that follows a switch, copy or reset, `/cm resync`, `/cm rewritemacros`) where the write should land this tick.
+`KCM.After(0, ...)` (`core/Namespace.lua`, a `C_Timer.NewTimer` whose handle a stand-down cancels; the third argument clears the scheduled flag when it does) defers to end-of-frame, which collapses a flurry of events (e.g. multiple `BAG_UPDATE_DELAYED` during loot) into a single pipeline run. Event handlers publish `KCM.MSG.RECOMPUTE` (which lands in `RequestRecompute`), never `Recompute` directly — except the rare direct paths (the profile-callback resync that follows a switch, copy or reset, `/cm resync`, `/cm rewritemacros`) where the write should land this tick.
 
 ## Per-category isolation — `pcall`
 
@@ -132,7 +132,7 @@ Declared in `KCM.EVENTS` and wired in `OnEnable` (`core/ConsumableMaster.lua`), 
 | `PLAYER_EQUIPMENT_CHANGED` | `OnEquipmentChanged` | Ignored except for slot 16 (main hand) / 17 (off hand); on a main-hand or off-hand swap, publish `RECOMPUTE` (`"equip"`) so `KCM_WPN_ENCH` re-derives each hand's weapon-type affinity (`core/WeaponSlots.lua`) and re-picks per hand. |
 | `ADDON_RESTRICTION_STATE_CHANGED` | `OnRestrictionChanged` | Acts only on a lift (`state == 0`) of a non-combat restriction type; type `0`, combat, is left to `PLAYER_REGEN_ENABLED`. `MacroManager.MarkAllStale()` owes every stored macro one write past the fingerprint early-out, then publish `RECOMPUTE` (`"restriction_lifted"`). The write is what makes the client re-resolve a `#showtooltip` icon left blank by a `/reload` or relog mid-key. |
 | `SPELL_UPDATE_COOLDOWN`, `BAG_UPDATE_COOLDOWN` | `OnCooldownUpdate` | `MacroBar.RefreshCooldowns()`, gated on the bar being enabled — slots and their flyout entries alike. Bar-only and cheap: these exist to catch the *start* of a cooldown, since the `Cooldown` frame animates itself once set. Repainting a `Cooldown` is unprotected, so unlike flyout *content* this works mid-fight — provided the swipe is set from a duration object, because the spell cooldown numbers themselves go secret in combat (`MacroBarButton.ApplyCooldown`; see [midnight-quirks.md](./midnight-quirks.md#secret-values)). No pipeline involvement. |
-| `UNIT_AURA` (Retail only) | `OnUnitAura` | Player only: any other unit returns at once. Publish `RECOMPUTE` (`"unit_aura"`) only when `KCM.Poison.AuraChanged()` says the poison macro's next cast moved since it was last built (a poison applied or worn off); every other aura change costs a handful of out-of-combat `GetPlayerAuraBySpellID` reads and no pass. In combat it reads nothing. |
+| `UNIT_AURA` (Retail rogues only; a player-only unit-filter frame, `KCM.AuraFilterUp`, not `KCM.EVENTS`) | `OnUnitAura` | Player only, filtered by the registration itself. Publish `RECOMPUTE` (`"unit_aura"`) only when `KCM.Poison.AuraChanged()` says the poison macro's next cast moved since it was last built (a poison applied or worn off); every other aura change costs a handful of out-of-combat `GetPlayerAuraBySpellID` reads and no pass. In combat it reads nothing. |
 | `TRAIT_CONFIG_UPDATED` (Retail only) | `OnTalentsChanged` | A talent loadout was saved: publish `RECOMPUTE` (`"talents"`), since Dragon-Tempered Blades and the talented poisons change what the poison macro may cast. |
 | `MERCHANT_SHOW`, `MERCHANT_CLOSED`, `AUCTION_HOUSE_SHOW`, `AUCTION_HOUSE_CLOSED` | `OnProbeEvent` | The seed probe's window flags (`KCM.SeedProbe.OnEvent`, `core/SeedProbe.lua`); `AUCTION_HOUSE_SHOW` also starts an armed `/cm probe seed auction` scan. No pipeline involvement ([seed-probe.md](./seed-probe.md)). |
 
@@ -181,7 +181,7 @@ No protected API is called during combat. Selector, Ranker, Classifier, BagScann
 
 `OnInitialize` (`core/ConsumableMaster.lua`):
 
-1. `self.db = LibStub("AceDB-3.0"):New("ConsumableMasterDB", KCM.dbDefaults, true)`, then `core/Database.lua`'s `RunMigrations()`, then `KCM.ApplySkinChoice()`, so the profile's skin is worn before anything is built ([ARCHITECTURE.md → Skins](./ARCHITECTURE.md#skins)).
+1. `self.db = LibStub("AceDB-3.0"):New("ConsumableMasterDB", KCM.dbDefaults, true)`, then `core/Database.lua`'s `RunMigrations()`, then `KCM.ApplySkinChoice()`, so the profile's skin is worn before anything is built ([skins.md](./skins.md)).
 2. `db.global.schemaVersion` is seeded at `0` from `dbDefaults` (the pre-migration floor, never a real version, so AceDB's logout strip cannot erase a stamp the runner wrote — `savedvariables-§1`) and then walked forward by `RunMigrations` to `Database.CURRENT_SCHEMA` (`7`); every step is idempotent, so a genuinely fresh account passes through them as a no-op that just stamps the version. The steps that write the **profile** are gated on `db.profile.schemaVersion` instead, which is not a shipped default and is written by `RunMigrations` the first time it walks that profile — including a profile arriving on a switch, which is the only moment it can be walked. See [schema.md](./schema.md#migrations).
 3. Defaults files are Lua constants (`KCM.SEED.<CAT> = { ... }`), **not** copied into SavedVariables. The candidate set is computed at recompute time as `(seed ∪ added ∪ discovered) − blocked`.
 4. Stat-priority defaults follow the same model: `KCM.SEED.STAT_PRIORITY[<spec>]`. Only user overrides go into SavedVariables.
@@ -194,9 +194,11 @@ Hot paths: PEW (login + reload), `BAG_UPDATE_DELAYED` storms, `GET_ITEM_INFO_REC
 Per-recompute cost:
 
 1. **`BagScanner.Scan`** — one pass, ~5 bags × ~30 slots. ~1 ms.
-2. **Score cache** — on a full 15-category recompute covering ~50 total candidates, TooltipCache + scorer work is incurred once per `(catKey, id)`. Estimated 3–5× reduction vs no-cache on warm cache, 8–10× on cold cache.
+2. **Score cache** — on a full 16-category recompute covering ~50 total candidates, TooltipCache + scorer work is incurred once per `(catKey, id)`. Estimated 3–5× reduction vs no-cache on warm cache, 8–10× on cold cache.
 3. **`BagScanner.HasItem`** — single `C_Item.GetItemCount` call. `GET_ITEM_INFO_RECEIVED` bursts during first panel open are near-free.
 4. **`MacroManager.SetMacro`** — early-returns "unchanged" when body matches; M-5 dedupe also clears redundant queued pending writes.
 5. **Pipeline `pcall` guard** — 15 per recompute. Negligible.
+
+Per-render cost on the Options panel: each item row's crafting-quality glyph is memoized per item ID for the session (`modules/KCMItemRow.lua`, #12), so a `PANEL_REFRESH` repaint asks `C_TradeSkillUI` once per item rather than once per render. A not-yet-loaded link and a client with no `C_TradeSkillUI` are not memoized; `/cm resync` and the Force resync button drop the memo (`KCM.ResetQualityAtlasMemo`) beside `TooltipCache.InvalidateAll()`.
 
 Recompute is frame-coalesced to ≤1 per frame. End-to-end target is ~3 ms per recompute under normal conditions, dropping below 1 ms when the score cache is warm.

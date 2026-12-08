@@ -25,6 +25,13 @@ local TOUCHED = {
 local function newTimers()
     local T = { q = {} }
     _G.C_Timer = { After = function(delay, fn) T.q[#T.q + 1] = { d = delay, fn = fn } end }
+    -- KCM.After arms through NewTimer (core/Namespace.lua): the same queue, behind a cancelable handle.
+    _G.C_Timer.NewTimer = function(delay, fn)
+        local handle = {}
+        handle.Cancel = function() handle.canceled = true end
+        _G.C_Timer.After(delay, function() if not handle.canceled then fn() end end)
+        return handle
+    end
     -- One frame: run the zero-delay callbacks queued before it. Answers how many ran.
     function T.frame()
         local due, keep = {}, {}
@@ -175,8 +182,8 @@ local function buildWorld(KCM, mock)
         KCM:OnSlashCommand(line)
         return mock.output
     end
-    function W.store() return _G.ConsumableMasterProbeDB end
-    function W.rec(id) return _G.ConsumableMasterProbeDB.items[id] end
+    function W.store() return KCM.db.global.probe end
+    function W.rec(id) return KCM.db.global.probe.items[id] end
     function W.said(pattern)
         for _, l in ipairs(mock.output) do
             if tostring(l):find(pattern, 1, true) then return l end
@@ -188,11 +195,14 @@ end
 
 -- One case: a fresh addon, enabled, with the world laid over it; the touched
 -- globals are restored afterwards whatever happened.
-local function case(name, fn)
+-- `preload`, when given, runs after the old global is cleared and before the load,
+-- so a case can seed what an upgrading client's SavedVariables file would hold.
+local function case(name, fn, preload)
     test(name, function(t)
         local saved = {}
         for _, g in ipairs(TOUCHED) do saved[g] = { v = _G[g] } end
         _G.ConsumableMasterProbeDB = nil
+        if preload then preload() end
         local ok, err = pcall(function()
             local KCM = h.loader.loadFullAddon()
             local mock = h.loader.mock
@@ -208,15 +218,61 @@ end
 -- The store
 -- ---------------------------------------------------------------------------
 
-case("Probe store: its own global, built at initialize with schema 1, never inside AceDB", function(t, KCM, W)
+-- slash-commands-§2: the probe "stores under db.global.probe, never in a SavedVariables
+-- global of its own" (CM-8). red under: SP.Store back on the ConsumableMasterProbeDB global.
+case("Probe store: db.global.probe, built at initialize with schema 1, never a profile or a global", function(t, KCM, W)
     local db = W.store()
-    t.truthy(type(db) == "table", "ConsumableMasterProbeDB exists after OnInitialize")
+    t.truthy(type(db) == "table", "db.global.probe exists after OnInitialize")
     t.eq(db.schemaVersion, 1, "schema version 1")
     t.eq(next(db.items), nil, "and no items")
-    t.falsy(KCM.db.sv and KCM.db.sv.items, "AceDB's tree carries none of it")
+    t.eq(_G.ConsumableMasterProbeDB, nil, "no SavedVariables global of its own")
+    t.eq(KCM.db.profile.probe, nil, "and nothing in the profile, which a copy or reset would reach")
+    W.item(171009, { name = "Mended Draught" })
+    W.hover = 171009
+    W.run("probe seed mouseover")
+    t.truthy(KCM.db.global.probe.items[171009], "a capture lands under db.global.probe")
+    t.eq(_G.ConsumableMasterProbeDB, nil, "and still not in a global")
 end)
 
-test("Probe store: the TOC declares ConsumableMasterProbeDB third", function(t)
+-- THE ONE-TIME MIGRATION (CM-8): an upgrading client's file still holds the old global, and
+-- the TOC still declares it for one release so this can read it.
+-- red under: drop SP.MigrateLegacy from SP.InitStore (the old records are stranded).
+case("Probe store: an old ConsumableMasterProbeDB is moved under db.global.probe once, then cleared",
+    function(t, KCM, W)
+        local db = W.store()
+        t.truthy(db.items[171010], "the old record arrived")
+        t.eq(db.items[171010].name, "Old Draught", "whole")
+        t.eq(db.lastAuctionScan, 1234, "with the auction-scan stamp the throttle needs")
+        t.eq(_G.ConsumableMasterProbeDB, nil, "and the old global is cleared, so it is written as nil")
+        t.eq(KCM.SeedProbe.MigrateLegacy(), nil, "a second pass finds nothing to move")
+        t.eq(KCM.SeedProbe.Count(), 1, "and moves nothing twice")
+    end,
+    function()
+        _G.ConsumableMasterProbeDB = { schemaVersion = 1, lastAuctionScan = 1234,
+            items = { [171010] = { id = 171010, name = "Old Draught", sources = {} } } }
+    end)
+
+case("Probe store: with both stores, the old one fills only the ids db.global.probe lacks", function(t, KCM)
+    local g = KCM.db.global
+    g.probe = { schemaVersion = 1, lastAuctionScan = 500,
+        items = { [171011] = { id = 171011, name = "Kept" } } }
+    _G.ConsumableMasterProbeDB = { schemaVersion = 1, lastAuctionScan = 900, items = {
+        [171011] = { id = 171011, name = "Stale" },
+        [171012] = { id = 171012, name = "New" },
+    } }
+    t.eq(KCM.SeedProbe.MigrateLegacy(), 1, "one item moved")
+    t.eq(g.probe.items[171011].name, "Kept", "db.global.probe's own record wins")
+    t.eq(g.probe.items[171012].name, "New", "the missing id is filled in")
+    t.eq(g.probe.lastAuctionScan, 900, "and the later scan stamp is kept")
+    t.eq(_G.ConsumableMasterProbeDB, nil, "the old global is cleared")
+    _G.ConsumableMasterProbeDB = "oops"
+    t.eq(KCM.SeedProbe.MigrateLegacy(), nil, "a broken old global moves nothing")
+    t.eq(_G.ConsumableMasterProbeDB, nil, "and is cleared all the same")
+end)
+
+-- The old global stays declared for ONE release after CM-8, so the migration above can read an
+-- upgrading client's file. The release after drops it, and this case with it.
+test("Probe store: the TOC still declares ConsumableMasterProbeDB third, for the migration", function(t)
     local root = _G.KCM_TEST_ROOT or "."
     local f = assert(io.open(root .. "/ConsumableMaster.toc", "r"))
     local line
@@ -228,8 +284,8 @@ test("Probe store: the TOC declares ConsumableMasterProbeDB third", function(t)
         "the three globals, in order")
 end)
 
-case("Probe store: a broken store is rebuilt, not raised on", function(t, _, W)
-    _G.ConsumableMasterProbeDB = { schemaVersion = 1, items = "oops" }
+case("Probe store: a broken store is rebuilt, not raised on", function(t, KCM, W)
+    KCM.db.global.probe = { schemaVersion = 1, items = "oops" }
     W.item(171001, { name = "Mended Draught" })
     W.hover = 171001
     W.run("probe seed mouseover")
@@ -368,7 +424,9 @@ case("Probe mouseover: a loaded tooltip that parses to no effect is complete, no
                   { leftText = "Bring this writ to the Argent Dawn." } } })
     W.hover = 10000
     local out = W.run("probe seed mouseover")
-    t.eq(KCM.TooltipCache.Get(10000).pending, true, "the cache still holds it pending (its own guard, unchanged)")
+    local entry = KCM.TooltipCache.Get(10000)
+    t.truthy(entry.pending or entry.effectless,
+        "the cache holds it pending, or final as effectless once its bounded hold runs out (F-002)")
     local rec = W.rec(10000)
     t.falsy(rec.pending, "the record is complete")
     t.eq(rec.parsed, nil, "with no parsed entry")
@@ -612,7 +670,7 @@ case("Probe status: a report in the debug console and one pointer line in chat",
     local text = {}
     for i = from + 1, #D.buffer do text[#text + 1] = D.buffer[i] end
     text = table.concat(text, "\n")
-    t.truthy(text:find("ConsumableMasterProbeDB, schema 1, 1 items", 1, true), "the store's size")
+    t.truthy(text:find("db.global.probe, schema 1, 1 items", 1, true), "the store's size")
     t.truthy(text:find("mouseover 1", 1, true), "the sources")
     t.truthy(text:find("auction house scan: idle", 1, true), "the scan state")
 end)

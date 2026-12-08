@@ -307,7 +307,7 @@ local function addResolvedID(cat, specKey, id)
         and KCM.Selector.AddItem(cat.key, kind.store(id), specKey)
     if changed then
         sayIfUnpickable(kind.store(id))
-        C_Timer.After(0, function() afterMutation("options_add_item") end)
+        KCM.After(0, function() afterMutation("options_add_item") end)
     end
 end
 
@@ -369,7 +369,7 @@ local function renderAddByID(ctx, scroll, cat, specKey)
             O._addKind[cat.key] = v
             local typed = box and box.GetText and box:GetText()
             carriedText[cat.key] = type(typed) == "string" and typed ~= "" and typed or nil
-            C_Timer.After(0, function() H.RefreshAllPanels() end)
+            KCM.After(0, function() H.RefreshAllPanels() end)
         end,
     })
     local _, eb = H.IdInput(ctx, scroll, {

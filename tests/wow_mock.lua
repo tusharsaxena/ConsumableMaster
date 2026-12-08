@@ -274,6 +274,14 @@ local NUMERIC_GETTERS = {
     GetLeft = 0, GetRight = 0, GetTop = 0, GetBottom = 0,
 }
 
+-- One getter per distinct numeric value, built once. `__index` used to build a fresh closure on
+-- every lookup, which the offline perf runner counted as addon allocation (ConsumableMaster#50):
+-- a real frame's methods are C functions, so a lookup there allocates nothing.
+local NUMERIC_FNS = {}
+for _, v in pairs(NUMERIC_GETTERS) do
+    if not NUMERIC_FNS[v] then NUMERIC_FNS[v] = function() return v end end
+end
+
 local TEMPLATE_METHODS = {
     -- SecureHandler*Template — the secure-snippet surface
     SetFrameRef = "SecureHandler", GetFrameRef = "SecureHandler",
@@ -314,16 +322,21 @@ local function makeStub(template, name)
         local fn = (rawget(self, "__scripts") or t.__scripts)[which]
         if fn then return fn(self, ...) end
     end
+    -- The callables are built ONCE per stub, and every lookup hands back the same one
+    -- (`f.Clear == f.Clear`, as on a real frame). `chain` is deliberately not vararg: a 5.1
+    -- `function(...)` whose body never reads `...` builds the compat `arg` table on every call,
+    -- and that table plus a per-lookup closure was the whole of the dormant perf figure
+    -- (ConsumableMaster#50).
+    local function chain() return t end
+    local function nameGetter(self) return (self and self._name) or t._name or "MockFrame" end
     mt.__index = function(_, key)
         local need = TEMPLATE_METHODS[key]
         if need and not template:find(need, 1, true) then
             return nil          -- the client wouldn't have this method either
         end
         local num = NUMERIC_GETTERS[key]
-        if num then return function() return num end end
-        if STRING_GETTERS[key] then
-            return function(self) return (self and self._name) or t._name or "MockFrame" end
-        end
+        if num then return NUMERIC_FNS[num] end
+        if STRING_GETTERS[key] then return nameGetter end
         -- A DATA field the client never set answers nil, exactly as a real frame does; only a
         -- METHOD name -- capitalized, which every Blizzard frame method is -- gets the chaining
         -- no-op. The blanket `return function() return t end` answered a callable for a plain
@@ -334,7 +347,7 @@ local function makeStub(template, name)
         -- pages silently drew nothing while their cases reported a missing widget. Same rule as
         -- the kit's own stubFrame (tests/_kit/mock_base.lua).
         if not (type(key) == "string" and key:match("^%u")) then return nil end
-        return function(...) return t end
+        return chain
     end
     setmetatable(t, mt)
     t.frame = t
@@ -904,7 +917,20 @@ function M.install(NS)
     end
 
     -- Namespaced client tables
-    _G.C_Timer = { After = function(_, fn) if fn then fn() end end }
+    -- Inline: the callback runs before the call returns. NewTimer (what KCM.After arms through,
+    -- core/Namespace.lua) goes THROUGH C_Timer.After, looked up at call time, and hands back a
+    -- cancelable handle as the client's does, so a case that swaps in its own After to queue or
+    -- clock callbacks queues NewTimer's too. tests/test_disabled.lua swaps in the kit's RECORDING
+    -- C_Timer instead, for its timer census.
+    local timerApi = {}
+    timerApi.After = function(_, fn) if fn then fn() end end
+    timerApi.NewTimer = function(delay, fn)
+        local handle = {}
+        handle.Cancel = function() handle.canceled = true end
+        timerApi.After(delay, function() if not handle.canceled and fn then fn() end end)
+        return handle
+    end
+    _G.C_Timer = timerApi
     -- Answers "" for a field the fixture does not carry, exactly as the client
     -- does for a TOC key that is not there -- and for an addon name that is not
     -- this one, which is what a hardcoded folder-name literal would ask for.

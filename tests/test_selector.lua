@@ -803,7 +803,7 @@ test("Selector.ResetAllBuckets clears every bucket, spec buckets included, and k
             "stat priorities are a setting, not registry membership, and are not this verb's")
     end)
 
--- The architecture-§5 claim ARCHITECTURE.md makes -- Selector is the item-list
+-- The architecture-§5 claim docs/schema.md makes -- Selector is the item-list
 -- registry's only runtime writer -- checked against the source rather than trusted.
 --
 -- red under: any file but modules/Selector.lua assigning a bucket's added /

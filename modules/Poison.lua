@@ -2,7 +2,7 @@
 --
 -- ONE category key on both clients, TWO models, and the model is data
 -- (KCM.POISON_MODEL, defaults/Defaults_Poison.lua, picked once at load by
--- KCM.PerClient), so nothing here asks which client it is on (clients-§3, §5):
+-- KCM.PerClient), so nothing here asks which client it is on (clients-§3, clients-§5):
 --
 --   hands   WoW Forever. Poisons are items, applied per weapon hand. Each hand
 --           names a FAMILY (categories.POISON.mainHand / offHand); the hand

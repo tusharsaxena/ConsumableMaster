@@ -2,10 +2,10 @@
 
 `/cm` and `/consumablemaster` reach one dispatcher: the **LibKa0s-Slash-1.0** instance built in
 `settings/Slash.lua`. The library owns the parse, the help renderer, the row and value formatters and
-the schema CLI. This addon owns twenty-five verbs, six sub-command tables with three different handler
+the schema CLI. This addon owns twenty-six verbs, six sub-command tables with three different handler
 arities, the dump targets and the codecs that keep a `/cm set` round-trip in this addon's own shape.
 
-Both halves of `documentation-§3`'s trigger fire here — twenty-five verbs is over eight, and six verbs
+Both halves of `documentation-§3`'s trigger fire here — twenty-six verbs is over eight, and six verbs
 carry a subcommand tree — which is why this page exists rather than a table in `ARCHITECTURE.md`.
 
 ## Where the pieces live
@@ -33,7 +33,7 @@ asks `KCM.SlashCommands.GetLandingRows()`, which delegates to the library instan
 same table — so `KCM.COMMANDS` is the identity handle the suite asserts against rather than a second
 renderer's input.
 
-The twenty-five verbs, in declaration order, which is also the order `/cm help` and the About page
+The twenty-six verbs, in declaration order, which is also the order `/cm help` and the About page
 print them:
 
 | Verb | Backed by | Behavior |
@@ -47,7 +47,8 @@ print them:
 | `perf` | LibKa0s-Perf | Resolves `KCM.Perf` at **call** time, prints the lines it returns. |
 | `debug` | host | Bare toggles the console window; `on`/`off` set logging through `DebugLog.SetEnabled`; `diagnostics`, tested first in any case, writes the diagnostics report. Any other word, `diag` included, toggles the window. |
 | `diagnostics` | LibKa0s-DebugLog | Writes the diagnostics report (`debug-logging-§14`) into the debug console through `DebugLog.RunDiagnostics`, after whatever trace is there, turning logging on for the session first when it is off. The sections are `core/Diagnostics.lua`'s. On the live set, so it answers while the addon is disabled. With the library absent the stub prints the one library-absent line. |
-| `resync` | host | Invalidate the tooltip cache, run auto-discovery, recompute every category. |
+| `resync` | host | Invalidate the tooltip cache and the item rows' crafting-quality memo, run auto-discovery, recompute every category. |
+| `gc` (alias `sweep`) | host | The login sweep of the discovered set, on demand (issue #15): `Pipeline.SweepNow` runs auto-discovery, `Selector.SweepStaleDiscovered` (the 30-day rule, this client's categories only), then a recompute, and prints one `swept N stale discovered item(s) across M categories.` line. Destructive, so a verb of its own rather than a change to `resync`. Refuses while disabled. |
 | `rewritemacros` (alias `rewrite`) | host | Invalidate macro state and rewrite every body and icon. |
 | `reset <path>` | library | Reset **one** schema row to its default. |
 | `resetall` | host | The confirm-gated whole-profile reset, via `StaticPopup_Show("KCM_CONFIRM_RESET")` — the same popup the General page's *Reset all settings* raises. |
@@ -63,8 +64,8 @@ print them:
 | `dump` | host | The dump targets. |
 | `probe` | host | The seed probe: `/cm probe seed mouseover`, `vendor`, `auction`, `status` and `purge` ([seed-probe.md](./seed-probe.md)). `status` is a report; the rest acknowledge or refuse in chat. |
 
-`config`, `resync` and `rewritemacros` all say something when they cannot do the thing: `resync` and
-`rewritemacros` announce that picks are computed now and macro writes land when combat ends, rather
+`config`, `resync`, `gc` and `rewritemacros` all say something when they cannot do the thing: `resync`,
+`gc` and `rewritemacros` announce that picks are computed now and macro writes land when combat ends, rather
 than appearing to have worked.
 
 ## `reset` takes a path; `resetall` is the wipe
@@ -232,11 +233,23 @@ no-op leaves them no clue why nothing happened. This addon's no-op really was si
 pipeline and then announced *recomputed all categories.* over a pass that wrote no macro at all.
 
 **The gate is the dispatcher library's** (`LibKa0s-Slash-1.0` minor 13), not this addon's. The host's
-half is three descriptor fields in `settings/Slash.lua` — `isEnabled`, `brandName` and `liveVerbs` —
-and nothing else. `isEnabled` is asked at dispatch time and never cached, so the command after an
+half is four descriptor fields in `settings/Slash.lua` — `isEnabled`, `isPerfHeld`, `brandName` and
+`liveVerbs` — and nothing else. `isEnabled` is asked at dispatch time and never cached, so the command after an
 `/cm enable` works. The table-level wrap this addon carried before minor 12 is gone: a second gate
 beside the library's would have to agree with it about which verbs are live and about how the
 refusal is worded, which is the drift the shared dispatcher exists to end.
+
+**A perf capture's suspended arm refuses in its own words** (`slash-commands-§7`, *Which refusal, by
+hold*). The perf hold stands the addon down as surely as the disabled one, while the stored `enabled`
+path still says on. Since LibKa0s v1.129.0 (Slash minor 24, LIB-ABT-6) the library's gate reads both
+holds: the descriptor's `isPerfHeld` (the latch's `IsHeld("perf")`) is asked at dispatch time, and
+with the perf hold alone a verb off `LIVE_VERBS` answers `lib.PERF_HELD_LINE`, `Not available during
+a performance capture.`, one line and nothing else, with one `[Cmd] refused <verb>: perf` line
+through the descriptor's `debug` seam; with both holds taken the disabled line wins. Until that minor
+this file wrapped every feature row in a refusal of its own (`holdRefusal`, CM-5), because the
+library's gate knew only the disabled line; the rows now hold the bare verb bodies.
+`tests/test_disabled.lua` 7h pins the string against `PERF_HELD_LINE`, and 7i that no row carries a
+wrap.
 
 **The live set is `liveVerbs`, named once as data**, and it **WIDENS** the library's thirteen by two —
 it must never be used to narrow them. The thirteen are `slash-commands-§2`'s, and the reasoning is that
@@ -246,7 +259,7 @@ one-way:
 
 | Live while disabled | Refuses while disabled |
 |---|---|
-| `help`, `config`, `version`, `enable`, `disable`, `debug`, `perf`, `diagnostics`, `get`, `set`, `list`, `reset`, `resetall`, **`dump`**, **`profile`** | `skin`, `resync`, `rewritemacros`, `bar`, `lock`, `unlock`, `priority`, `stat`, `aio`, `probe` |
+| `help`, `config`, `version`, `enable`, `disable`, `debug`, `perf`, `diagnostics`, `get`, `set`, `list`, `reset`, `resetall`, **`dump`**, **`profile`** | `skin`, `resync`, `gc`, `rewritemacros`, `bar`, `lock`, `unlock`, `priority`, `stat`, `aio`, `probe` |
 
 `diagnostics` joined the reserved set with `LibKa0s-Slash-1.0` minor 16 (LibKa0s v1.60.0,
 `debug-logging-§14`). A literal `liveVerbs` array does not inherit the library's default, so the
@@ -290,7 +303,8 @@ not act, because a case reading only the chat line passes over a verb that print
 then did the thing anyway — which, given the silent no-op above, would look exactly like the bug. One
 of them sweeps every entry in `KCM.COMMANDS`, so a verb added tomorrow is covered on the day it is
 declared. `tests/test_disabled.lua` is where the surface as a whole is pinned — all thirteen reserved
-verbs, the bare `/cm`, `profile`, and the shape of the refusal line itself.
+verbs, the bare `/cm`, `profile`, the shape of the refusal line itself, and (step 7g) a walk of every
+`KCM.COMMANDS` row, each answering or refusing as the suite's pin of the live set says.
 
 ## When the library is absent
 
@@ -309,10 +323,10 @@ than one that answers every time — this line only ever fires because the user 
 
 `degradedDispatch` (`settings/Slash.lua`) is deliberately **not** a second dispatcher: no help
 renderer, no sub-command tables, no landing rows. It trims, splits, lowercases the verb, applies the
-one alias and looks the verb up in `COMMANDS`, through the same split and exact lookup the degraded
+alias table and looks the verb up in `COMMANDS`, through the same split and exact lookup the degraded
 arm publishes for the sub levels (`stubSplitVerb`, `stubFindCommand`) — the same five steps the library's own `OnSlash`
 takes, because doing fewer would change what the same typed line means depending on whether the
-library loaded. The one alias, `rewrite` → `rewritemacros`, is a file local read by both arms, because
+library loaded. The aliases, `rewrite` → `rewritemacros` and `sweep` → `gc`, are one file-local `ALIASES` table read by both arms, because
 two alias tables for one addon is the drift the convergence collapsed. A bare line runs `config` here
 too, as the library's `OnSlash` does, and on this path `config` answers that the panel is unavailable. The host's sub levels still dispatch on
 this arm, and their help prints plain `cmd  desc` rows — no color escape, no em dash between command

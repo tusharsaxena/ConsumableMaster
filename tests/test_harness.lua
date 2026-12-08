@@ -79,6 +79,23 @@ test("Harness: a string-method bus registration calls the target's method", func
     t.eq(got[3], 5, "then the payload")
 end)
 
+-- ConsumableMaster#50: the stub built a fresh closure per method lookup (and a vararg one, so
+-- every call built 5.1's compat `arg` table too), which tests/perf.lua counted as addon bytes.
+-- red under: `return function(...) return t end` in makeStub's __index.
+test("Harness: a frame stub returns the same method function on every lookup", function(t)
+    h.loader.loadPure()
+    local f = h.loader.mock.makeStub()
+    t.truthy(f.Clear == f.Clear, "two lookups of one method are the same function")
+    t.truthy(f.Clear == f.SetDrawBling, "every chaining method shares the one callable")
+    t.eq(f:Clear(), f, "and it still chains back to the stub")
+    t.truthy(f.GetWidth == f.GetHeight, "numeric getters of one value share a function")
+    t.eq(f:GetWidth(), 0, "and still answer a number")
+    t.eq(type(f:GetName()), "string", "the name getter still answers a string")
+    t.truthy(f.GetName == f.GetName, "and is one function per stub")
+    t.eq(f.SetBackdrop, nil, "a template-gated method is still absent without the template")
+    t.eq(f.someField, nil, "a data field still answers nil")
+end)
+
 test("Harness: OnEnable registers every game event without raising", function(t)
     local KCM = h.loader.loadPure()
     local ok, err = pcall(function() KCM:OnEnable() end)

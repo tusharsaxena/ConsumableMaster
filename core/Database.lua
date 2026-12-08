@@ -35,9 +35,13 @@ local KCM = NS
 KCM.Database = KCM.Database or {}
 local D = KCM.Database
 
--- Latest schema version the code understands. Bump when you add a migration
--- step below.
-D.CURRENT_SCHEMA = 7
+-- Latest schema version the code understands, published on the addon namespace
+-- (savedvariables-§1: the migration target is NS.SCHEMA_VERSION). It is the `to`
+-- of the last row of D.STEPS below, and tests/test_database.lua holds the two
+-- together, so a new step moves both in the same change. D.CURRENT_SCHEMA is its
+-- alias, kept for the readers that already name it.
+KCM.SCHEMA_VERSION = 7
+D.CURRENT_SCHEMA = KCM.SCHEMA_VERSION
 
 -- v2 — introduce the macro bar to a profile written before it existed.
 --
@@ -267,7 +271,9 @@ end
 -- between where it is and where this build stands, in order.
 --
 -- A profile with no stamp is a pre-stamp v1 profile, hence `or 1` rather than
--- the account's 0 floor: that is the one-time cost documented above.
+-- the account's 0 floor: that is the one-time cost documented above. The floor is
+-- live, not dead: defaults/Profile.lua ships a `schemaVersion` default for
+-- `global` only, so a profile the runner has never walked really does read nil.
 --
 -- THE INVARIANT: each stamp line sits AFTER its step call. A step that raises
 -- never reaches its stamp, so the profile is left at the last completed version
@@ -278,42 +284,36 @@ end
 -- RunMigrations on each profile as it arrives, and the per-profile stamp decides
 -- what is left to do. They are never gated on the account stamp alone. That is
 -- savedvariables-§1's second allowed shape for a profile-scoped step.
+-- THE STEPS, as data, in the order they run. `to` is the version a gated step
+-- stamps once its function returns; `fn` names the D function, looked up at CALL
+-- time so a test that replaces D.MigrateHudSkinV4 reaches the runner. v6 is
+-- `ungated`: its gate is its own per-profile record, not the stamp
+-- (D.FollowSkinV6), so it runs on every pass and stamps nothing, exactly where the
+-- inline block sat. A future PROFILE migration is one row at the foot, and
+-- KCM.SCHEMA_VERSION moves to its `to`.
+D.STEPS = {
+    { to = 2, fn = "MigrateMacroBarV2" },
+    { to = 3, fn = "MigrateLabelFlagsV3" },
+    { to = 4, fn = "MigrateHudSkinV4" },
+    { to = 5, fn = "MigrateLabelFlagsV5" },
+    { to = 6, fn = "FollowSkinV6", ungated = true },
+    { to = 7, fn = "RetireFontsV7" },
+}
+
 local function migrateProfile(p)
     p.schemaVersion = p.schemaVersion or 1
     local pFrom = p.schemaVersion
 
-    if p.schemaVersion < 2 then
-        D.MigrateMacroBarV2(p)
-        p.schemaVersion = 2
+    for _, step in ipairs(D.STEPS) do
+        if step.ungated then
+            D[step.fn](p)
+        elseif p.schemaVersion < step.to then
+            D[step.fn](p)
+            p.schemaVersion = step.to
+        end
     end
 
-    if p.schemaVersion < 3 then
-        D.MigrateLabelFlagsV3(p)
-        p.schemaVersion = 3
-    end
-
-    if p.schemaVersion < 4 then
-        D.MigrateHudSkinV4(p)
-        p.schemaVersion = 4
-    end
-
-    if p.schemaVersion < 5 then
-        D.MigrateLabelFlagsV5(p)
-        p.schemaVersion = 5
-    end
-
-    -- v6's gate is its own per-profile record, not the stamp (D.FollowSkinV6).
-    D.FollowSkinV6(p)
-
-    if p.schemaVersion < 7 then
-        D.RetireFontsV7(p)
-        p.schemaVersion = 7
-    end
-
-    -- Future PROFILE migrations go here, e.g.:
-    --   if p.schemaVersion < 8 then ... ; p.schemaVersion = 8 end
-
-    p.schemaVersion = D.CURRENT_SCHEMA
+    p.schemaVersion = KCM.SCHEMA_VERSION
     return pFrom
 end
 
@@ -327,10 +327,10 @@ local function reportMigrations(db, accountFrom, accountTo, profileFrom)
     if accountFrom ~= accountTo then
         KCM.Debug("DB", "migrated account schema v%s -> v%s", accountFrom, accountTo)
     end
-    if profileFrom and profileFrom ~= D.CURRENT_SCHEMA then
+    if profileFrom and profileFrom ~= KCM.SCHEMA_VERSION then
         local key = db.GetCurrentProfile and db:GetCurrentProfile() or "?"
         KCM.Debug("DB", "migrated profile '%s' schema v%s -> v%s",
-            key, profileFrom, D.CURRENT_SCHEMA)
+            key, profileFrom, KCM.SCHEMA_VERSION)
     end
 end
 
@@ -354,6 +354,6 @@ function D.RunMigrations()
         pFrom = migrateProfile(p)
     end
 
-    g.schemaVersion = D.CURRENT_SCHEMA
+    g.schemaVersion = KCM.SCHEMA_VERSION
     reportMigrations(db, from, g.schemaVersion, pFrom)
 end

@@ -702,3 +702,11 @@ test("Forever: a Retail profile's Vantus data loads, is not read, and survives a
             t.eq(KCM.MacroBarModel.Order()[1], "VANTUS", "and the bar's order is the player's")
         end)
     end)
+
+-- red under: a /cm gc that sweeps every stored bucket, not this client's categories (clients-§4).
+test("Forever: /cm gc leaves a Retail-only category's bucket untouched", asForever(function(t)
+    local KCM = h.loader.loadFullAddon()
+    KCM.db.profile.categories.VANTUS = { added = {}, blocked = {}, pins = {}, discovered = { [245880] = 1 } }
+    KCM:OnSlashCommand("gc")
+    t.eq(KCM.db.profile.categories.VANTUS.discovered[245880], 1, "the Vantus bucket is left as it was")
+end))

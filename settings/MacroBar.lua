@@ -788,12 +788,12 @@ local function drawButtons(ctx)
     H.Label(ctx, L["Drag a button by its handle to change its place, here or on the bar itself. Click its tick to take it off the bar: hidden buttons wait below the line, and one you put back joins the end of the bar."],
         "medium")
     local scroll = H.EnsureScroll(ctx)
-    H.AddSpacer(scroll, 8)
+    H.AddSpacer(scroll, H.ROW_VSPACER)
     -- settings/MacroBarSlots.lua's, reached at RENDER time and guarded: a load that
     -- lost that file costs the tab its list, not the page.
     local slots = KCM.Settings.MacroBarSlots
     if slots and slots.Render then slots.Render(ctx, scroll) end
-    H.AddSpacer(scroll, 8)
+    H.AddSpacer(scroll, H.ROW_VSPACER)
     H.Button(ctx, {
         text    = L["Reset slot order"],
         tooltip = L["Put the buttons back in the shipped order, undoing any drag-and-drop rearranging."],

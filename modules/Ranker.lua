@@ -511,45 +511,63 @@ function R.BuildContext(catKey, itemIDs, existing, scoreCache)
 end
 
 -- Returns two values:
---   1. sorted array of itemIDs (highest score first)
---   2. parallel array of { id, score } rows — handy for debug dumps
+--   1. a fresh sorted array of itemIDs (highest score first); callers may keep it
+--   2. only when `wantRows` is true, a parallel array of { id, score, base, spell }
+--      rows for a debug view; nil otherwise. No production caller asks for rows.
 -- A ranked (WoW Forever) score can reach RANK_BASE^16 x amount, so two guarantees the
 -- magnitudes alone gave Retail need saying out loud there (issue #48 review):
 --   * a spell sorts above every item. SPELL_SCORE (1e9) is below a ranked score
 --     a few places up the list, so the sentinel alone no longer keeps it on top.
 --   * item level and quality still break a tie. Past ~1e16 a double cannot add an
 --     ilvl to the stat score, so two items with the same buffs score the same; the
---     row carries ilvl + quality (`base`) to order them. Rounding is monotonic, so
+--     sort carries ilvl + quality (`base`) to order them. Rounding is monotonic, so
 --     this only orders what the sum already tied and never inverts it.
 -- A Retail priority has no `ranked`: `base` is 0 and every item scores below the
 -- sentinel, so the order there is exactly score, then id, as before.
-local function sortRow(catKey, id, ctx, scoreCache, ranked)
-    local row = { id = id, score = R.Score(catKey, id, ctx, scoreCache), base = 0 }
-    row.spell = KCM.ID and KCM.ID.IsSpell(id) or false
-    if ranked and not row.spell then
-        local quality, ilvl = itemFields(id, scoreCache)
-        row.base = ilvl + quality * QUALITY_WEIGHT
-    end
-    return row
+--
+-- The sort works over an index permutation into module-level scratch ARRAYS, reused across
+-- calls, instead of one row table per candidate (ConsumableMaster#50: ~57 KB of garbage per
+-- recompute). Arrays indexed by input position, never maps keyed by id: overwriting an array
+-- slot inside its size allocates nothing in 5.1, while a map meeting new keys rehashes.
+-- NOT REENTRANT: nothing R.Score, itemFields or KCM.ID.IsSpell reaches may call
+-- SortCandidates. A scorer that ever needs to sort must stop and give this its own scratch.
+local sId, sScore, sBase, sSpell, sOrder = {}, {}, {}, {}, {}
+
+-- The same four keys, in the same order, as the old per-row comparator.
+local function orderBefore(i, j)
+    local si, sj = sSpell[i], sSpell[j]
+    if si ~= sj then return si end
+    local a, b = sScore[i], sScore[j]
+    if a ~= b then return a > b end
+    a, b = sBase[i], sBase[j]
+    if a ~= b then return a > b end
+    return sId[i] < sId[j]
 end
 
-local function sortRowBefore(a, b)
-    if a.spell ~= b.spell then return a.spell end
-    if a.score ~= b.score then return a.score > b.score end
-    if a.base ~= b.base then return a.base > b.base end
-    return a.id < b.id
-end
-
-function R.SortCandidates(catKey, itemIDs, ctx, scoreCache)
+function R.SortCandidates(catKey, itemIDs, ctx, scoreCache, wantRows)
     ctx = R.BuildContext(catKey, itemIDs, ctx, scoreCache)
     local ranked = ctx and ctx.specPriority and ctx.specPriority.ranked ~= nil
-    local rows = {}
+    local isSpell = KCM.ID and KCM.ID.IsSpell
+    local n = 0
     for _, id in ipairs(itemIDs or {}) do
-        table.insert(rows, sortRow(catKey, id, ctx, scoreCache, ranked))
+        n = n + 1
+        local spell = isSpell and isSpell(id) or false
+        local base = 0
+        if ranked and not spell then
+            local quality, ilvl = itemFields(id, scoreCache)
+            base = ilvl + quality * QUALITY_WEIGHT
+        end
+        sId[n], sScore[n], sBase[n], sSpell[n], sOrder[n] =
+            id, R.Score(catKey, id, ctx, scoreCache), base, spell, n
     end
-    table.sort(rows, sortRowBefore)
-    local ids = {}
-    for i, row in ipairs(rows) do ids[i] = row.id end
+    for i = n + 1, #sOrder do sOrder[i] = nil end   -- a shorter call leaves no stale tail to sort
+    table.sort(sOrder, orderBefore)
+    local ids, rows = {}, (wantRows and {} or nil)
+    for k = 1, n do
+        local i = sOrder[k]
+        ids[k] = sId[i]
+        if rows then rows[k] = { id = sId[i], score = sScore[i], base = sBase[i], spell = sSpell[i] } end
+    end
     return ids, rows
 end
 

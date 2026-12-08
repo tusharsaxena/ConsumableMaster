@@ -94,7 +94,15 @@ scroll, naming what the page is editing (`options-ui-§14`). It was a `Selection
 scroll before, which put the control that governs the dropdowns below it out of sight the moment you
 scrolled to them.
 
-It is the **only** picker for that state, which is `options-ui-§14`'s rule — a banner replaces a picker, it never
+Beside the picker, on the band's one row, sits a **Follow my current spec** checkbox, the banner's
+one act (`O.PageBanner`'s `acts`, issue #13). It shows and sets the page's mode: ticked, the viewed spec
+follows the player through a respec; unticked, it stays pinned, the current spec included. Picking
+another spec unticks it, picking the current spec leaves it as it is, and ticking it jumps the picker
+to the current spec. It is session view state like the viewed spec itself (`KCM.Options._viewedSpecAuto`,
+never saved, so a `/reload` starts ticked), not a schema row, so no Defaults button resets it. It is a
+mode switch, not a second picker.
+
+The banner's picker is the **only** picker for that state, which is `options-ui-§14`'s rule — a banner replaces a picker, it never
 mirrors one. The spec-aware tabs on the Macros page (Flask, Combat Potion, Stat Food, Weapon Enchant, and Elixir and Scroll on WoW Forever)
 therefore **state** the viewed spec as a sentence and offer no second picker of their own; two
 controls over one piece of session state is a synchronization problem the design would have invented
@@ -214,7 +222,7 @@ row engine does not), so the General page's **Defaults** and the global reset re
 get|set skin.skin` validates against the registered skins. `skin.pickerSeen` is an eighth row
 drawn by nothing: the page's Defaults leaves it, and the global reset clears it.
 
-What the skin reaches on the other pages is in [ARCHITECTURE.md → Skins](./ARCHITECTURE.md#skins):
+What the skin reaches on the other pages is in [skins.md](./skins.md):
 the library's chrome and rows (stock while *Ignore settings panel* is on), the AceGUI widgets
 this addon acquires (through `KCM.SkinAcquire`), the four `KCM*` widgets and the raw reorder rows
 (painted from `KCM.Skin` through the panel helpers, so they too stay stock while *Ignore settings
@@ -409,7 +417,11 @@ MH/OH affinity). A composite tab keys **two**: its rows pass `isPick = false`, b
 it is a category whose pick goes into the macro and a star on all of them would say nothing, so a
 key naming the star would name a glyph that cannot appear on the page it heads. The composite tabs
 carried no key at all until this pass, which left a player who had not opened *Food* first looking
-at a red cross beside *Healthstone* with nothing on the page explaining it.
+at a red cross beside *Healthstone* with nothing on the page explaining it. The key sits one row gap
+(the library's `ROW_VSPACER`, 8) above the list it keys, as does the Poison tab's hand note on WoW
+Forever and its *known / not known* key on Retail; it was a copied 4 until the LibKa0s v1.129.0
+re-vendor (LibKa0s#127). The Buttons tab's note and the Stat Priority lists' notes take the same
+constant where they copied its 8.
 
 ### The Macro Bar strip, in tab order
 
@@ -668,7 +680,7 @@ not gaps:
 
 - The **per-category priority lists** are a collection, not a scalar. They are the addon's one
   structural registry, and `modules/Selector.lua` is their registry writer (`architecture-§5`, named
-  in [ARCHITECTURE.md → Settings Schema](./ARCHITECTURE.md#settings-schema)). No row shape describes
+  in [schema.md → Settings schema](./schema.md#settings-schema)). No row shape describes
   them, which is also why `/cm resetall` stays host-owned rather than adopting the library's
   `Sl:CliResetAll` (closed issue [LIBKA0S-12](https://github.com/tusharsaxena/ConsumableMaster/issues/27)).
   The **per-spec stat priorities** used to sit here too. They are a preference, not a registry, so
@@ -758,7 +770,7 @@ not gaps:
   there is no tab left to name each block with (`options-ui-§7`).
 - **Tab strips** come from `H.TabStrip(ctx, { tabs, value, onSelect })` (`options-ui-§13`), or on the
   General page from `H.RenderTabbedSchema(ctx, "general", afterGroup, nil, { tabs = … })`, and the page
-  banner from `H.PageBanner(ctx, { label, list, order, value, onSelect })` (`options-ui-§14`). Both are the
+  banner from `H.PageBanner(ctx, { label, list, order, value, onSelect, acts })` (`options-ui-§14`). Both are the
   library's, both live in the page's chrome band above the scroll, and the banner is drawn first
   because it reserves the share of the band the strip then places itself under.
 - **Action buttons** use `H.ButtonPair` / `H.Button`, and a destructive one is confirm-gated through a

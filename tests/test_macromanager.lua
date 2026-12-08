@@ -726,10 +726,11 @@ test("MacroManager: the debug gate is a predicate — diagnostic arguments are n
     t.eq(stringified, 0, "debug off → the oversize diagnostic's tostring(catKey) never runs")
 
     -- loadPure does not load core/Debug.lua, so the sink has to be stood up
-    -- before the gate is allowed to open.
-    -- Counts the oversize line only: a landed write now leaves a [Macro] line too.
+    -- before the gate is allowed to open. The oversize line is change-gated
+    -- through the console's KCM.DebugChanged (CM-17), so that is its sink.
     local sunk = 0
-    KCM.Debug = function(_, fmt)
+    KCM.Debug = function() end   -- the landed write's own [Macro] line
+    KCM.DebugChanged = function(_, _, fmt)
         if tostring(fmt):find("exceeds", 1, true) then sunk = sunk + 1 end
     end
     KCM.State.debug = true
@@ -873,7 +874,7 @@ test("MacroManager.SetCompositeMacro guards a non-composite category and a missi
     t.eq(result, "error", "no DB is an error")
 end)
 
--- The architecture-§5 named-state claim ARCHITECTURE.md makes -- MacroManager owns
+-- The architecture-§5 named-state claim docs/schema.md makes -- MacroManager owns
 -- the macro fingerprint cache, and commitMacro and InvalidateState are its only
 -- writers -- checked against the source rather than trusted. A write the naming
 -- leaves out is a MUST failure, so a new writer in another file must fail here

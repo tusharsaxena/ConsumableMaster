@@ -880,6 +880,63 @@ test("/cm resync drops cached tooltip parses first", function(t)
     t.eq(invalidated, 1, "stale parses cannot survive an explicit resync")
 end)
 
+-- /cm gc (issue #15): the login sweep of the discovered set, on demand.
+local DAY = 86400
+
+-- red under: no gc verb, so a stale entry waits for the next /reload.
+test("/cm gc sweeps an entry past the TTL and reports the count", function(t)
+    local KCM, mock = load()
+    local S = KCM.Selector
+    S.MarkDiscovered("FOOD", 931101, nil, time() - 31 * DAY)
+    local text = say(KCM, mock, "gc")
+    t.eq(S.GetBucket("FOOD").discovered[931101], nil, "the stale entry is gone")
+    t.truthy(text:find("swept 1 stale discovered item(s) across 1 category.", 1, true), "one line says so: " .. text)
+end)
+
+-- red under: a sweep that runs before discovery, or one that drops an owned item.
+test("/cm gc keeps an item that is in the bags and bumps it", function(t)
+    local KCM, mock = load()
+    local S = KCM.Selector
+    local old = time() - 90 * DAY
+    S.MarkDiscovered("FOOD", 931102, nil, old)
+    mock.setBag(931102, 1)
+    local text = say(KCM, mock, "gc")
+    local ts = S.GetBucket("FOOD").discovered[931102]
+    t.truthy(ts and ts > old, "the owned item survives with its clock reset")
+    t.truthy(text:find("swept 0 stale discovered item(s) across 0 categories.", 1, true), "and the line reports 0: " .. text)
+end)
+
+-- red under: a gc that skips discovery or the recompute, or runs them out of order.
+test("/cm gc runs discovery before the sweep and recomputes after", function(t)
+    local KCM, mock = load()
+    local order = {}
+    local P, S = KCM.Pipeline, KCM.Selector
+    local realDiscover, realSweep, realRecompute = P.RunAutoDiscovery, S.SweepStaleDiscovered, P.Recompute
+    P.RunAutoDiscovery = function() order[#order + 1] = "discover"; return 0 end
+    S.SweepStaleDiscovered = function() order[#order + 1] = "sweep"; return 0, 0 end
+    P.Recompute = function() order[#order + 1] = "recompute" end
+    local ok, err = pcall(say, KCM, mock, "gc")
+    P.RunAutoDiscovery, S.SweepStaleDiscovered, P.Recompute = realDiscover, realSweep, realRecompute
+    t.truthy(ok, tostring(err))
+    t.eqList(order, { "discover", "sweep", "recompute" }, "discover, sweep, recompute")
+end)
+
+test("/cm gc warns that macro writes are deferred while in combat", function(t)
+    local KCM, mock = load()
+    mock.setCombat(true)
+    local text = say(KCM, mock, "gc")
+    t.truthy(text:find("in combat", 1, true), "the user is told the writes will land after combat")
+end)
+
+-- red under: no alias, so `/cm sweep` falls to the unknown-command line.
+test("/cm sweep is gc by another name", function(t)
+    local KCM, mock = load()
+    KCM.Selector.MarkDiscovered("FOOD", 931103, nil, time() - 31 * DAY)
+    local text = say(KCM, mock, "sweep")
+    t.eq(KCM.Selector.GetBucket("FOOD").discovered[931103], nil, "the stale entry is gone")
+    t.truthy(text:find("swept 1 stale", 1, true), "with the same line: " .. text)
+end)
+
 test("/cm rewritemacros clears the fingerprint cache before recomputing", function(t)
     local KCM, mock = load()
     mock.setItem(960021, { subType = "Food & Drink", tt = { healValue = 500 } })

@@ -762,7 +762,7 @@ local STORED_GUARD = {
     "macroBar.useClassColorFlyoutShade | bool | false | nil | nil | nil | ",
     "macroBar.useClassColorLabel | bool | false | nil | nil | nil | ",
     "scale | number | 1 | 0.5 | 2 | 0.05 | ",
-    -- The Skin tab's eight rows (skinning-§2/§3; CM-01 of the 2026-10-29 skinning rollout, and
+    -- The Skin tab's eight rows (skinning-§2/skinning-§3; CM-01 of the 2026-10-29 skinning rollout, and
     -- skin.outline at the LibKa0s v1.82.0 re-vendor, D-06, its default "hud" at v1.83.0).
     "skin.font | string |  | nil | nil | nil | ",
     "skin.ignoreFonts | bool | false | nil | nil | nil | ",

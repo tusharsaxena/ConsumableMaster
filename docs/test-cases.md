@@ -169,9 +169,11 @@ Total.
 - CoreSetup: with the library absent there is no wrapper to call, and no error
 - CoreSetup: the shared color decoder answers nil for a channel that is not stored
 
-### test_database.lua (27)
+### test_database.lua (29)
 
 - Database.CURRENT_SCHEMA is the version the code understands
+- Database: KCM.SCHEMA_VERSION is published, and it is the highest step's target
+- Database: a profile stamped 0 runs every profile step, in order, once
 - Database.RunMigrations stamps a fresh account at the current schema
 - Database.RunMigrations is idempotent across repeated logins
 - Database.RunMigrations is a safe no-op when the DB has no global scope
@@ -243,8 +245,8 @@ Total.
 
 ### test_debugcoverage.lua (19)
 
-- DebugQuiet.Changed answers nil on a repeat and the unlogged count on the next change
-- a Clear re-arms every change gate: the console's two and the counted one
+- the console's change gate counts what it held back, and the host keeps no gate of its own
+- a Clear re-arms both change gates and the count they hold
 - the console's gates write nothing, and remember nothing, while logging is off
 - without a console the gates answer false and write nothing
 - repeated bag-update passes that change nothing log one [Scan] and one [Calc] line
@@ -298,18 +300,24 @@ Total.
 - Defaults: every seeded secondary list is ordered, valid, and duplicate-free
 - Defaults: a seeded spec resolves through SpecHelper without falling back
 
-### test_disabled.lua (23)
+### test_disabled.lua (29)
 
 - Disabled 1: enabled, the addon registers a non-empty set
+- Disabled 1b: enabled, the armed-timer set T_on and the shown-frame set F_on
 - Disabled 3: the registration set is EMPTY, by count and by name
+- Disabled 3c: a Retail rogue's UNIT_AURA unit filter leaves the set, and comes back
 - Disabled 3b: /cm disable takes the same route as the checkbox
 - Disabled 4: no OnUpdate and no state driver is left armed
+- Disabled 4b: no one-shot timer is left armed, whatever its body checks
 - Disabled 5: the bar is hidden, and its show ladder answers no
 - Disabled 6: firing every event it used to watch reaches nothing
 - Disabled 6b: the harness WOULD have caught a survivor
 - Disabled 7: every reserved verb still answers normally
 - Disabled 7b: the bare /cm opens the settings panel
 - Disabled 7c: a feature verb refuses on exactly one line, and reaches no seam
+- Disabled 7g: every NS.COMMANDS row answers or refuses as its class says
+- Disabled 7h: with the perf hold alone, a feature verb answers the capture line and acts not
+- Disabled 7i: the perf refusal is the dispatcher's alone, no host wrap on the COMMANDS rows
 - Disabled 7e: both forms of the diagnostics report still write one while disabled
 - Disabled 7d: the refusal line is the collection's shape, not a re-spelling
 - Disabled 7f: /cm profile answers while disabled, and a switch to an enabled profile stands it up
@@ -352,7 +360,7 @@ Total.
 - EnvSetup: Meta never reads the bare GetAddOnMetadata global
 - EnvSetup: Notes comes through the seam, not a hardcoded folder name
 
-### test_forever.lua (43)
+### test_forever.lua (44)
 
 - Forever: the category list is exactly its sixteen keys
 - Forever: an empty macro's icon is the note Forever ships, never Retail's cooking pot
@@ -397,8 +405,9 @@ Total.
 - Forever: stones and weightstones rank by their 'by N', oils by their 'up to N'
 - Retail: a WPN_ENCH score and its explanation are unchanged without the Forever value
 - Forever: a Retail profile's Vantus data loads, is not read, and survives a return to Retail
+- Forever: /cm gc leaves a Retail-only category's bucket untouched
 
-### test_poison.lua (27)
+### test_poison.lua (29)
 
 - Poison: the category exists on both clients, with its own model on each
 - Forever: every seeded rank has a family the dropdowns offer
@@ -419,6 +428,8 @@ Total.
 - Retail: a secret or raising aura read leaves the macro as it is
 - Retail: the player's aura event rebuilds the macro only when its next cast moved
 - Poison: the aura and talent events are Retail's alone
+- Poison: a Retail rogue watches UNIT_AURA for the player alone, on a unit filter
+- Poison: no other class, and no WoW Forever rogue, watches UNIT_AURA at all
 - Poison: each client registers its own model's rows and none of the other's
 - Forever: a hand's family is written through its row, and an unknown one is refused
 - Retail: a lethal order is normalized to its members
@@ -441,6 +452,17 @@ Total.
 - ItemSetup: HydrateItem ignores a nil or non-numeric id
 - ItemSetup: with no library, HydrateItem is inert and does not raise
 - ItemSetup: an item row with an uncached name asks HydrateItem for it
+
+### test_itemrow_quality.lua (8)
+
+- Quality glyph: the C_TradeSkillUI getters run once per item, however many renders
+- Quality glyph: an item with no crafting quality is memoized as none and still draws no glyph
+- Quality glyph: a render before the item loads is not memoized; the glyph appears once the link resolves
+- Quality glyph: with C_TradeSkillUI absent nothing is memoized
+- Quality glyph: KCM.ResetQualityAtlasMemo drops the memo, so the getters run again
+- Quality glyph: /cm resync drops the memo
+- Quality glyph: the Force resync button drops the memo
+- Quality glyph on Forever: no getters, no glyph, one lookup per item
 
 ### test_events.lua (30)
 
@@ -475,7 +497,7 @@ Total.
 - the state-changing events each leave one [Event] line while logging is on
 - a non-weapon equipment change and a quiet session leave no [Event] line
 
-### test_harness.lua (10)
+### test_harness.lua (11)
 
 - Harness: the addon object is published as _G.KCM and is the namespace
 - Harness: AceGUI:Create hands back the permissive widget, logged in creation order
@@ -483,6 +505,7 @@ Total.
 - Harness: LibStub answers nil for an unknown major, silent flag or not
 - Harness: LibSharedMedia serves the fonts and borders the settings pages read
 - Harness: a string-method bus registration calls the target's method
+- Harness: a frame stub returns the same method function on every lookup
 - Harness: OnEnable registers every game event without raising
 - Harness: AceConsole's Printf reaches the addon object, as in the client
 - Harness: perf suspend drops every game event, through the recorded event half
@@ -989,7 +1012,7 @@ Total.
 - /cm reset: resetting a color row stores a copy, not the dbDefaults table
 - /cm reset: a profile switch after a color reset leaves the shipped default intact
 
-### test_ranker.lua (26)
+### test_ranker.lua (30)
 
 - Ranker: spell sentinel scores SPELL_SCORE for any category
 - Ranker: nil/unknown guards score 0
@@ -1006,6 +1029,10 @@ Total.
 - Ranker: VANTUS prefers higher ilvl (current tier) then quality
 - Ranker: SortCandidates orders by score desc, ties by id asc
 - Ranker: spell sentinel sorts first and empty input is safe
+- Ranker: SortCandidates returns no rows unless asked
+- Ranker: rows carry base and spell when asked
+- Ranker: a shorter sort after a longer one leaves no stale tail
+- Ranker: SortCandidates allocates no per-candidate table
 - Ranker: AP weights as primary for STR/AGI specs, 0 for INT; SP mirrors
 - Ranker: AUG_RUNE ranks by amount, reusable breaks ties, amount dominates
 - Ranker: BLOODLUST prefers a higher affect-cap, and an uncapped drum outranks every capped one
@@ -1187,10 +1214,12 @@ Total.
 - Selector: two pins on the same position keep both items in the list
 - Selector.GetEffectivePriority returns an empty list for an unknown category
 
-### test_seedprobe.lua (27)
+### test_seedprobe.lua (29)
 
-- Probe store: its own global, built at initialize with schema 1, never inside AceDB
-- Probe store: the TOC declares ConsumableMasterProbeDB third
+- Probe store: db.global.probe, built at initialize with schema 1, never a profile or a global
+- Probe store: an old ConsumableMasterProbeDB is moved under db.global.probe once, then cleared
+- Probe store: with both stores, the old one fills only the ids db.global.probe lacks
+- Probe store: the TOC still declares ConsumableMasterProbeDB third, for the migration
 - Probe store: a broken store is rebuilt, not raised on
 - Probe mouseover: records every field the item dump shows, and acks in chat
 - Probe mouseover: any item class is recorded, because the player pointed at it
@@ -1331,7 +1360,7 @@ Total.
 - Skin outline: a profile switch applies the incoming profile's mode, and back
 - Skin outline: without the skin engine the apply is a quiet no-op
 
-### test_skin_picker.lua (17)
+### test_skin_picker.lua (19)
 
 - Skin picker: skin.pickerSeen defaults to false, a skip-render row no page reset reaches
 - Skin picker: the spec names this owner, its seams, the General page's Skin tab and the unlock eye
@@ -1339,6 +1368,8 @@ Total.
 - Skin picker: it is offered once per session, two seconds after the first entering-world
 - Skin picker: in combat a start waits for PLAYER_REGEN_ENABLED, once
 - Skin picker: the notice's combat retry repeats until combat ends
+- Skin picker: the notice's combat retry is the library's O.SkinNoticeArm, built once
+- Skin picker: a retry the stand-down canceled arms again after stand-up
 - Skin picker: a stood-down addon shows nothing and drops a held start
 - Skin picker: a profile event takes it down first and shows it for a profile that has not seen it
 - Skin picker: the player's close marks it seen; this addon's own take-down does not
@@ -1453,6 +1484,11 @@ Total.
 - Settings: Options.Open hands a page key to the library's opener
 - Settings: /cm config in combat answers false and prints the library's refusal once
 
+### test_settings_gaps.lua (2)
+
+- Settings gaps: the Buttons tab's note and the stat lists' notes sit one row gap above their lists
+- Settings gaps: each Macros tab's glyph key sits one row gap above the list it keys
+
 ### test_settings_layout.lua (7)
 
 - Layout: Master controls takes the preview Lock frame tooltip and the two Macro Bar notes
@@ -1463,7 +1499,7 @@ Total.
 - Layout: a composite tab reads Macro, In combat, Out of combat, with In macro ticks
 - Layout: the Stat Priority banner lists the spec-aware tabs in strip order
 
-### test_slash.lua (90)
+### test_slash.lua (95)
 
 - /cm set toggles a bool setting through the schema
 - /cm disable prints exactly one line, the enabled echo
@@ -1544,6 +1580,11 @@ Total.
 - /cm resync rediscovers, recomputes, and reports the count
 - /cm resync warns that macro writes are deferred while in combat
 - /cm resync drops cached tooltip parses first
+- /cm gc sweeps an entry past the TTL and reports the count
+- /cm gc keeps an item that is in the bags and bumps it
+- /cm gc runs discovery before the sweep and recomputes after
+- /cm gc warns that macro writes are deferred while in combat
+- /cm sweep is gc by another name
 - /cm rewritemacros clears the fingerprint cache before recomputing
 - /cm debug on and off drive the logging flag through the DebugLog seam
 - /cm debug with no argument toggles the window and leaves the flag alone
@@ -1601,7 +1642,7 @@ Total.
 - Report: SlashDump.Serialize renders through the library's D:Serialize
 - Report: without the library the serializer answers one line, as the library's stub does
 
-### test_slash_store.lua (25)
+### test_slash_store.lua (26)
 
 - /cm stat primary, secondary and reset leave exactly the stored map they always did
 - /cm aio toggle, down and reset leave exactly the stored sections they always did
@@ -1625,6 +1666,7 @@ Total.
 - Slash: a disabled addon refuses a feature verb and does not act on it
 - Slash: a disabled addon refuses the macro-bar verb without touching the bar
 - Slash: a disabled addon refuses resync rather than reporting a pass that wrote nothing
+- Slash: a disabled addon refuses gc and leaves the discovered set alone
 - Slash: every verb outside the live set refuses while disabled, and every live one answers
 - Slash: enable itself still works while disabled, or the pair is one-way
 - Slash: with LibKa0s absent there is no refusal to print, and the verb acts
@@ -1658,7 +1700,7 @@ Total.
 - Slash: an unknown sub-verb still names itself in lowercase
 - Slash: the sub-command vocabulary IS the library's, published at the seam
 
-### test_statpriority.lua (31)
+### test_statpriority.lua (37)
 
 - Forever: the stat model is one ranked list over Forever's stats
 - Retail: the stat model is the primary and the four secondaries, unchanged
@@ -1691,6 +1733,12 @@ Total.
 - Forever: the split runs over Forever's stats
 - Forever: /cm stat order writes the ranked list; primary and secondary are absent
 - Retail: /cm stat has no order verb
+- Follow checkbox: the Stat Priority banner carries one Follow my current spec act
+- Follow checkbox: ticking it jumps the page to the current spec and follows a respec
+- Follow checkbox: unticking pins the CURRENT spec through a respec
+- Picker: choosing another spec unticks Follow; choosing the current spec leaves Follow as it was
+- Follow checkbox: ticking with no current spec keeps the viewed spec
+- Follow checkbox: the Stat Priority banner draws the Follow act on Forever
 
 ### test_spechelper.lua (16)
 
@@ -1722,7 +1770,7 @@ Total.
 - Parity: the LibKa0s-Schema stub instance carries the whole live instance
 - Parity: KCM.SchemaStub carries the LibKa0s-Schema-1.0 library surface
 
-### test_tooltipcache.lua (24)
+### test_tooltipcache.lua (26)
 
 - TooltipCache: parses combined flat 'health and mana' into both values
 - TooltipCache: parses health-only food with no manaValue
@@ -1735,6 +1783,8 @@ Total.
 - TooltipCache: sets isAugmentRune from the category marker line
 - TooltipCache: isAugmentRune fires on an inline 'Augment Rune' marker
 - TooltipCache: partial consumable tooltip stays pending until body loads
+- TooltipCache: an effectless consumable body is fetched a bounded number of times, then final
+- TooltipCache: a name-only consumable stays pending past the bound and resolves once its body lands
 - TooltipCache: effectless NON-consumable is cached, not pending
 - TooltipCache: parses a 'cannot be used by players higher than level' cap
 - TooltipCache: parses a drums 'above level' affect cap
@@ -1922,20 +1972,21 @@ Total.
 | test_compat.lua | 26 |
 | test_constants.lua | 12 |
 | test_coresetup.lua | 12 |
-| test_database.lua | 27 |
+| test_database.lua | 29 |
 | test_debug.lua | 14 |
 | test_debuglog.lua | 22 |
 | test_debugcoverage.lua | 19 |
 | test_docmap.lua | 1 |
 | test_defaults.lua | 28 |
-| test_disabled.lua | 23 |
+| test_disabled.lua | 29 |
 | test_diagnostics.lua | 16 |
 | test_envsetup.lua | 6 |
-| test_forever.lua | 43 |
-| test_poison.lua | 27 |
+| test_forever.lua | 44 |
+| test_poison.lua | 29 |
 | test_itemsetup.lua | 11 |
+| test_itemrow_quality.lua | 8 |
 | test_events.lua | 30 |
-| test_harness.lua | 10 |
+| test_harness.lua | 11 |
 | test_id.lua | 8 |
 | test_libka0s.lua | 8 |
 | test_librarylines.lua | 10 |
@@ -1958,7 +2009,7 @@ Total.
 | test_perfsetup.lua | 11 |
 | test_pipeline.lua | 32 |
 | test_profiles.lua | 22 |
-| test_ranker.lua | 26 |
+| test_ranker.lua | 30 |
 | test_register.lua | 1 |
 | test_runner_list.lua | 4 |
 | test_sample_names.lua | 2 |
@@ -1968,30 +2019,31 @@ Total.
 | test_selector.lua | 39 |
 | test_selector_discovery.lua | 14 |
 | test_selector_pins.lua | 14 |
-| test_seedprobe.lua | 27 |
+| test_seedprobe.lua | 29 |
 | test_skin.lua | 10 |
 | test_skin_surfaces.lua | 23 |
 | test_icon_rule.lua | 5 |
 | test_skin_hud.lua | 20 |
 | test_skin_flip.lua | 28 |
 | test_skin_outline.lua | 10 |
-| test_skin_picker.lua | 17 |
+| test_skin_picker.lua | 19 |
 | test_skin_verb.lua | 6 |
 | test_skin_settings.lua | 11 |
 | test_settingsui.lua | 34 |
 | test_settingsui_category.lua | 14 |
 | test_settingsui_optionsui.lua | 22 |
+| test_settings_gaps.lua | 2 |
 | test_settings_layout.lua | 7 |
-| test_slash.lua | 90 |
+| test_slash.lua | 95 |
 | test_slash_degraded.lua | 15 |
 | test_slash_profile.lua | 9 |
 | test_slash_report.lua | 12 |
-| test_slash_store.lua | 25 |
+| test_slash_store.lua | 26 |
 | test_slashsetup.lua | 26 |
-| test_statpriority.lua | 31 |
+| test_statpriority.lua | 37 |
 | test_spechelper.lua | 16 |
 | test_surface_parity.lua | 8 |
-| test_tooltipcache.lua | 24 |
+| test_tooltipcache.lua | 26 |
 | test_vendor_sync.lua | 3 |
 | test_weaponslots.lua | 9 |
 | test_widgets.lua | 8 |
@@ -2005,4 +2057,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1627** |
+| **Total** | **1671** |

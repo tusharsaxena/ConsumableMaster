@@ -215,7 +215,7 @@ test("Ranker: SortCandidates orders by score desc, ties by id asc", function(t)
     mock.setItem(20, { subType = "Food & Drink", tt = { healValue = 2000 } })
     mock.setItem(30, { subType = "Food & Drink", tt = { healValue = 2000 } })  -- tie w/ 20
     mock.setItem(40, { subType = "Food & Drink", tt = { healValue = 500 } })
-    local ids, rows = R.SortCandidates("FOOD", { 40, 10, 30, 20 }, nil, nil)
+    local ids, rows = R.SortCandidates("FOOD", { 40, 10, 30, 20 }, nil, nil, true)
     -- 20 & 30 tie at 2000 -> id asc -> 20,30 ; then 10 ; then 40
     t.eqList(ids, { 20, 30, 10, 40 }, "sorted score desc, ties by id asc")
     t.eq(#rows, 4, "rows parallel to ids")
@@ -236,9 +236,95 @@ test("Ranker: spell sentinel sorts first and empty input is safe", function(t)
     t.eq(sIds[1], AsSpell(999), "spell sentinel sorts first")
 
     -- Empty input is safe.
-    local eIds, eRows = R.SortCandidates("FOOD", {}, nil, nil)
+    local eIds, eRows = R.SortCandidates("FOOD", {}, nil, nil, true)
     t.eq(#eIds, 0, "empty candidate set -> empty ids")
     t.eq(#eRows, 0, "empty candidate set -> empty rows")
+end)
+
+-- ConsumableMaster#50: SortCandidates used to build one { id, score, base, spell } row per
+-- candidate on every call, though no production caller reads them. Rows now come only on request.
+-- red under: returning `rows` unconditionally.
+test("Ranker: SortCandidates returns no rows unless asked", function(t)
+    local KCM  = h.loader.loadPure()
+    local mock = h.loader.mock
+    local R    = KCM.Ranker
+    mock.setItem(10, { subType = "Food & Drink", tt = { healValue = 1000 } })
+    mock.setItem(20, { subType = "Food & Drink", tt = { healValue = 2000 } })
+    local ids, rows = R.SortCandidates("FOOD", { 10, 20 }, nil, nil)
+    t.eq(rows, nil, "no second return without the fifth argument")
+    t.eqList(ids, { 20, 10 }, "and the ids are unchanged")
+end)
+
+test("Ranker: rows carry base and spell when asked", function(t)
+    local KCM  = h.loader.loadPure()
+    local mock = h.loader.mock
+    local R    = KCM.Ranker
+    local AsSpell = KCM.ID.AsSpell
+    mock.setItem(10, { subType = "Food & Drink", tt = { healValue = 1000 }, ilvl = 30, quality = 2 })
+    mock.setItem(20, { subType = "Food & Drink", tt = { healValue = 2000 }, ilvl = 10, quality = 1 })
+    local ctx = { specPriority = { ranked = {} } }
+    local ids, rows = R.SortCandidates("FOOD", { 10, AsSpell(999), 20 }, ctx, nil, true)
+    t.eq(ids[1], AsSpell(999), "the spell first")
+    t.eq(rows[1].spell, true, "its row says spell")
+    t.eq(rows[1].base, 0, "and a spell carries no item base")
+    for k = 2, 3 do
+        t.eq(rows[k].id, ids[k], "row " .. k .. " is parallel to ids")
+        t.eq(rows[k].spell, false, "an item row is no spell")
+    end
+    local byId = { [rows[2].id] = rows[2], [rows[3].id] = rows[3] }
+    t.eq(byId[10].base, 30 + 2 * 100, "a ranked item's base is ilvl + quality x 100")
+    t.eq(byId[20].base, 10 + 1 * 100, "for each item")
+end)
+
+test("Ranker: a shorter sort after a longer one leaves no stale tail", function(t)
+    local KCM  = h.loader.loadPure()
+    local mock = h.loader.mock
+    local R    = KCM.Ranker
+    for id = 101, 105 do mock.setItem(id, { subType = "Food & Drink", tt = { healValue = id } }) end
+    mock.setItem(201, { subType = "Food & Drink", tt = { healValue = 1 } })
+    mock.setItem(202, { subType = "Food & Drink", tt = { healValue = 2 } })
+    t.eqList(R.SortCandidates("FOOD", { 101, 102, 103, 104, 105 }, nil, nil), { 105, 104, 103, 102, 101 },
+        "the long sort")
+    local short = R.SortCandidates("FOOD", { 201, 202 }, nil, nil)
+    t.eqList(short, { 202, 201 }, "exactly the two new ids, none of the first call's")
+end)
+
+-- The characterization case: what one sort allocates beyond the scoring it has to do anyway.
+-- red under: one row table per candidate (40 x 120 bytes or more).
+test("Ranker: SortCandidates allocates no per-candidate table", function(t)
+    local KCM  = h.loader.loadPure()
+    local mock = h.loader.mock
+    local R    = KCM.Ranker
+    local ids = {}
+    for i = 1, 40 do
+        ids[i] = 300 + i
+        mock.setItem(ids[i], { subType = "Food & Drink", tt = { healValue = 1000 + (i * 7) % 13 } })
+    end
+    local function scoreOnly()
+        local ctx = R.BuildContext("FOOD", ids, nil, nil)
+        local out = {}
+        for i, id in ipairs(ids) do
+            local _ = R.Score("FOOD", id, ctx, nil)
+            out[i] = id
+        end
+        return out
+    end
+    local function bytes(fn)
+        collectgarbage("collect")
+        collectgarbage("stop")
+        local before = collectgarbage("count")
+        fn()
+        local after = collectgarbage("count")
+        collectgarbage("restart")
+        return (after - before) * 1024
+    end
+    R.SortCandidates("FOOD", ids, nil, nil)                      -- warm-up: the scratch grows once
+    scoreOnly()
+    local sortCost  = bytes(function() R.SortCandidates("FOOD", ids, nil, nil) end)
+    local scoreCost = bytes(scoreOnly)
+    t.truthy(sortCost - scoreCost < 40 * 64,
+        string.format("the sort adds %.0f bytes over scoring alone, under one table per candidate",
+            sortCost - scoreCost))
 end)
 
 test("Ranker: AP weights as primary for STR/AGI specs, 0 for INT; SP mirrors", function(t)

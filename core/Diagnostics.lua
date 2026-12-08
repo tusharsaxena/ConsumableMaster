@@ -145,7 +145,7 @@ local function state(out)
         yn(p.enabled ~= false), yn(KCM.IsStoodDown and KCM.IsStoodDown()), holds())
     local profileKey = db and db.GetCurrentProfile and db:GetCurrentProfile() or "?"
     out:add("State", "schema: global=%s profile=%s code=%s, profile '%s'", global.schemaVersion,
-        p.schemaVersion, KCM.Database and KCM.Database.CURRENT_SCHEMA, profileKey)
+        p.schemaVersion, KCM.SCHEMA_VERSION, profileKey)
     perfLine(out)
     out:list("State", "rejected events:", KCM.RejectedEvents)
 end
