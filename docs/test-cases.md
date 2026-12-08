@@ -475,7 +475,7 @@ Total.
 - the state-changing events each leave one [Event] line while logging is on
 - a non-weapon equipment change and a quiet session leave no [Event] line
 
-### test_harness.lua (10)
+### test_harness.lua (11)
 
 - Harness: the addon object is published as _G.KCM and is the namespace
 - Harness: AceGUI:Create hands back the permissive widget, logged in creation order
@@ -483,6 +483,7 @@ Total.
 - Harness: LibStub answers nil for an unknown major, silent flag or not
 - Harness: LibSharedMedia serves the fonts and borders the settings pages read
 - Harness: a string-method bus registration calls the target's method
+- Harness: a frame stub returns the same method function on every lookup
 - Harness: OnEnable registers every game event without raising
 - Harness: AceConsole's Printf reaches the addon object, as in the client
 - Harness: perf suspend drops every game event, through the recorded event half
@@ -1935,7 +1936,7 @@ Total.
 | test_poison.lua | 27 |
 | test_itemsetup.lua | 11 |
 | test_events.lua | 30 |
-| test_harness.lua | 10 |
+| test_harness.lua | 11 |
 | test_id.lua | 8 |
 | test_libka0s.lua | 8 |
 | test_librarylines.lua | 10 |
@@ -2005,4 +2006,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1627** |
+| **Total** | **1628** |
