@@ -290,7 +290,8 @@ not act, because a case reading only the chat line passes over a verb that print
 then did the thing anyway — which, given the silent no-op above, would look exactly like the bug. One
 of them sweeps every entry in `KCM.COMMANDS`, so a verb added tomorrow is covered on the day it is
 declared. `tests/test_disabled.lua` is where the surface as a whole is pinned — all thirteen reserved
-verbs, the bare `/cm`, `profile`, and the shape of the refusal line itself.
+verbs, the bare `/cm`, `profile`, the shape of the refusal line itself, and (step 7g) a walk of every
+`KCM.COMMANDS` row, each answering or refusing as the suite's pin of the live set says.
 
 ## When the library is absent
 

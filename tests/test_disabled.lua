@@ -100,23 +100,94 @@ local function resetPrinted() mock.output = {} end
 -- The build
 -- ---------------------------------------------------------------------------
 
+--- frame -> true while its last call was Show, false after a Hide. Rebuilt per build().
+local shownState = {}
+
+--- Every frame build() recorded, mapped to its parent (or `true`). Rebuilt per build().
+local madeFrames = {}
+
+--- Is `f` VISIBLE, in the client's sense: shown, and so is every recorded ancestor? A child
+--- of a hidden bar is not on screen whatever its own last call was, which is what IsVisible
+--- answers in game. A parent build() did not record (UIParent) counts as visible.
+local function visible(f)
+    while type(f) == "table" and madeFrames[f] ~= nil do
+        if not shownState[f] then return false end
+        f = madeFrames[f]
+    end
+    return true
+end
+
+--- The library's off-screen measuring host, if it was built: LibKa0s-Widgets parks a 1x1
+--- frame SHOWN at UIParent's edge so the client measures a label in its real face
+--- (WidgetsDragHandle.lua). It is the library's, shared by every consumer, and draws nothing,
+--- so it is not one of this addon's frames.
+local function measureHost()
+    local W = LibStub("LibKa0s-Widgets-1.0", true)
+    if not (W and W.__DragHandleMeasurer) then return nil end
+    return select(2, W.__DragHandleMeasurer())
+end
+
+--- The shown-frame set (slash-commands-§7 step 1's F_on): every frame build() recorded that
+--- is visible, as sorted names so two snapshots compare as lists.
+local function shownFrames()
+    local out = {}
+    local host = measureHost()
+    for f in pairs(madeFrames) do
+        if f ~= host and visible(f) then out[#out + 1] = tostring(rawget(f, "_name") or f) end
+    end
+    table.sort(out)
+    return out
+end
+
+--- Live one-shot timers: the kit's own survey over its RECORDING C_Timer queue (armed, not
+--- canceled, not yet fired), which also counts an AceTimer handle or a kit frame's OnUpdate.
+local function liveTimers()
+    return #mock.base.__timers()
+end
+
+--- The armed-timer set (step 1's T_on): every live timer in the kit's queue, plus every
+--- recorded frame holding an OnUpdate script, which is this addon's other way to wake up.
+local function armedTimers()
+    local out = {}
+    for i = 1, liveTimers() do out[#out + 1] = "timer#" .. i end
+    for f in pairs(madeFrames) do
+        if f:GetScript("OnUpdate") ~= nil then
+            out[#out + 1] = "OnUpdate:" .. tostring(rawget(f, "_name") or f)
+        end
+    end
+    table.sort(out)
+    return out
+end
+
 --- The whole addon, enabled, with the macro bar ON and its frames captured.
 ---
 --- The bar is switched on deliberately: it is the only thing this addon DRAWS,
 --- so with it off the "every frame is hidden" step would pass over an addon that
 --- never had a frame to hide.
 local function build()
+    shownState = setmetatable({}, { __mode = "k" })
+    madeFrames = setmetatable({}, { __mode = "k" })
     local KCM = loader.loadFullAddon()
     local H = KCM.Settings.Helpers
 
     -- The recorder goes on BEFORE the row is written, not after: the row's own
     -- onChange builds the bar, so a wrapper installed afterwards would watch a
     -- second Update that has nothing left to create and hand back no frame.
+    --
+    -- Every frame the window makes also gets a Show / Hide that RECORDS, so step 1 can take
+    -- the shown-frame snapshot F_on: the repo's stub swallows both (every capitalized method
+    -- chains), and the kit's `__shownFrames` cannot see this stub's frames. `IsShown` is left
+    -- alone on purpose, so nothing the addon decides on reads a different answer than before.
     local frames = {}
     local realCreate = _G.CreateFrame
     _G.CreateFrame = function(kind, name, parent, template)
         local f = realCreate(kind, name, parent, template)
         if name then frames[name] = f end
+        if type(f) == "table" then
+            madeFrames[f] = parent or true
+            f.Show = function(self) shownState[self] = true; return self end
+            f.Hide = function(self) shownState[self] = false; return self end
+        end
         return f
     end
     H.SetAndRefresh("macroBar.enabled", true)
@@ -170,6 +241,35 @@ test("Disabled 1: enabled, the addon registers a non-empty set", function(t)
     t.truthy(names["message:Ka0s_ConsumableMaster_MacroBarRefresh"], "the macro bar is subscribed")
     t.truthy(KCM.Lifecycle, "and the latch exists")
     t.falsy(KCM.IsStoodDown(), "with no hold taken")
+end)
+
+-- The other two snapshots step 1 takes, T_on and F_on, and what each must come to once the
+-- addon is disabled through the write seam (steps 4 and 5 against the baseline, not a guess).
+test("Disabled 1b: enabled, the armed-timer set T_on and the shown-frame set F_on", function(t)
+    local KCM, H = build()
+    -- The fade tick is the addon's one OnUpdate; arm it so T_on is not empty by construction.
+    H.SetAndRefresh("macroBar.fadeUnlessHover", true)
+    local T_on, F_on = armedTimers(), shownFrames()
+
+    t.truthy(#T_on > 0, "the enabled addon has something armed: " .. table.concat(T_on, ", "))
+    t.truthy(#F_on > 0, "and something shown")
+    local barShown = false
+    for _, name in ipairs(F_on) do if name == "KCMMacroBar" then barShown = true end end
+    t.truthy(barShown, "the macro bar is in F_on: " .. table.concat(F_on, ", "))
+    t.falsy(KCM.IsStoodDown(), "with no hold taken")
+
+    H.SetAndRefresh("enabled", false)
+
+    -- red under: drop the fade tick's SetScript("OnUpdate", nil) from the bar's disable branch
+    -- (modules/MacroBar.lua), or the `KCM.CancelTimers()` call from standDown.
+    t.eq(#armedTimers(), 0, "nothing in T_on is still armed (was " .. table.concat(T_on, ", ")
+        .. ", left " .. table.concat(armedTimers(), ", ") .. ")")
+    -- red under: drop the bar's Hide from MB.Update's disable branch (modules/MacroBar.lua).
+    local still = {}
+    local now = {}
+    for _, name in ipairs(shownFrames()) do now[name] = true end
+    for _, name in ipairs(F_on) do if now[name] then still[#still + 1] = name end end
+    t.eq(#still, 0, "every frame in F_on is hidden (left " .. table.concat(still, ", ") .. ")")
 end)
 
 -- ---------------------------------------------------------------------------
@@ -274,12 +374,6 @@ test("Disabled 4: no OnUpdate and no state driver is left armed", function(t)
     local _, n_off = combatDriverFrames()
     t.eq(n_off, 0, "no flyout attribute driver is left registered (was " .. n_on .. ")")
 end)
-
---- Live one-shot timers: the kit's own survey over its RECORDING C_Timer queue (armed, not
---- canceled, not yet fired), which also counts an AceTimer handle or a kit frame's OnUpdate.
-local function liveTimers()
-    return #mock.base.__timers()
-end
 
 -- The timer census (audit CM-102.1). This repo's own C_Timer runs every callback inline, so no arm
 -- was ever queued for step 4 to count; the kit's recording C_Timer is swapped in for this case.
@@ -395,6 +489,25 @@ test("Disabled 6: firing every event it used to watch reaches nothing", function
     t.eq(storedState(KCM), before, "no SavedVariables write originated from a game event")
     t.eq(printed(), "", "nothing was said to the player")
     t.eq(seen.shows, 0, "and nothing was shown")
+
+    -- PER EVENT, the fire WOULD have reached a handler. Zero writes after zero dispatches
+    -- proves nothing (testing-§12), and a summed total hides an event that reached nothing
+    -- behind one that reached two, so every event in R_on is fired UNCONDITIONALLY at the
+    -- target that registered it and must answer at least 1. After the three zeros above,
+    -- because this half runs the handlers on purpose.
+    --
+    -- red under: a harness whose unconditional dispatch reaches nothing (stub
+    -- `mock.base.__fireUnconditional` to return 0), or an event registered under a handler
+    -- name KCM does not define, which no fire could ever reach.
+    local fired = 0
+    for _, r in ipairs(R_on) do
+        if r.kind ~= "message" then
+            fired = fired + 1
+            local n = mock.base.__fireUnconditional(r.target, r.event) or 0
+            t.truthy(n >= 1, r.kind .. ":" .. r.event .. " reached a handler (got " .. n .. ")")
+        end
+    end
+    t.eq(fired, #events, "every event in R_on was fired for reach")
 end)
 
 test("Disabled 6b: the harness WOULD have caught a survivor", function(t)
@@ -506,6 +619,47 @@ test("Disabled 7c: a feature verb refuses on exactly one line, and reaches no se
     -- declined it would assert its feature verbs act normally instead, and either
     -- is conformant. What must not happen is the choice drifting in silence.
     t.eq(storedState(KCM), before, "and no write seam was reached")
+end)
+
+-- THE WHOLE TABLE, not a sample. Disabled 7 walks the thirteen reserved verbs and 7c one feature
+-- verb; this walks every row of KCM.COMMANDS (settings/Slash.lua) through the real dispatcher,
+-- so a verb added to the table is classified here unasked. The live set below is this suite's
+-- PIN of settings/Slash.lua's LIVE_VERBS: the reserved thirteen, plus `dump` and `profile`.
+-- `skin` is a feature verb and is refused like the rest; slash-commands-§2 MUSTs that whatever
+-- the addon chose (tests/test_skin_verb.lua pins its line on its own as well).
+local LIVE = { dump = true, profile = true }
+for _, verb in ipairs(RESERVED) do LIVE[verb] = true end
+
+-- red under: adding a feature verb to settings/Slash.lua's LIVE_VERBS (it answers instead of
+-- refusing), or dropping a live one from it (it answers the one refusal line).
+test("Disabled 7g: every NS.COMMANDS row answers or refuses as its class says", function(t)
+    local KCM, H = build()
+    local refusal = KCM.SlashCommands.instance:DisabledLine()
+    H.SetAndRefresh("enabled", false)
+    t.truthy(#KCM.COMMANDS > #RESERVED, "the table carries feature verbs to walk")
+
+    local walked, refused = 0, 0
+    for _, row in ipairs(KCM.COMMANDS) do
+        local verb = row[1]
+        local before = storedState(KCM)
+        local out = dispatch(KCM, verb)
+        local lines = select(2, out:gsub("\n", "")) + 1
+        local isRefusal = out:find(refusal, 1, true) ~= nil and lines == 1
+        if LIVE[verb] then
+            if not SILENT[verb] then
+                t.truthy(out ~= "", "'" .. verb .. "' answered something")
+            end
+            t.falsy(isRefusal, "live '" .. verb .. "' was not refused: " .. out)
+        else
+            refused = refused + 1
+            t.truthy(isRefusal, "feature verb '" .. verb .. "' refused on exactly one line: " .. out)
+            t.eq(storedState(KCM), before, "and '" .. verb .. "' reached no write seam")
+        end
+        walked = walked + 1
+        H.SetAndRefresh("enabled", false)
+    end
+    t.eq(walked, #KCM.COMMANDS, "every row was dispatched")
+    t.truthy(refused >= 1, "and at least one was a feature verb")
 end)
 
 test("Disabled 7e: both forms of the diagnostics report still write one while disabled", function(t)

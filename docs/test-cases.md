@@ -298,9 +298,10 @@ Total.
 - Defaults: every seeded secondary list is ordered, valid, and duplicate-free
 - Defaults: a seeded spec resolves through SpecHelper without falling back
 
-### test_disabled.lua (25)
+### test_disabled.lua (27)
 
 - Disabled 1: enabled, the addon registers a non-empty set
+- Disabled 1b: enabled, the armed-timer set T_on and the shown-frame set F_on
 - Disabled 3: the registration set is EMPTY, by count and by name
 - Disabled 3c: a Retail rogue's UNIT_AURA unit filter leaves the set, and comes back
 - Disabled 3b: /cm disable takes the same route as the checkbox
@@ -312,6 +313,7 @@ Total.
 - Disabled 7: every reserved verb still answers normally
 - Disabled 7b: the bare /cm opens the settings panel
 - Disabled 7c: a feature verb refuses on exactly one line, and reaches no seam
+- Disabled 7g: every NS.COMMANDS row answers or refuses as its class says
 - Disabled 7e: both forms of the diagnostics report still write one while disabled
 - Disabled 7d: the refusal line is the collection's shape, not a re-spelling
 - Disabled 7f: /cm profile answers while disabled, and a switch to an enabled profile stands it up
@@ -1939,7 +1941,7 @@ Total.
 | test_debugcoverage.lua | 19 |
 | test_docmap.lua | 1 |
 | test_defaults.lua | 28 |
-| test_disabled.lua | 25 |
+| test_disabled.lua | 27 |
 | test_diagnostics.lua | 16 |
 | test_envsetup.lua | 6 |
 | test_forever.lua | 43 |
@@ -2016,4 +2018,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1638** |
+| **Total** | **1640** |
