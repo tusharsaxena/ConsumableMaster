@@ -716,6 +716,14 @@ if not Skin then
         if fromSkin or value == S.FROM_SKIN then return S.Token(kind) end
         return value
     end
+    -- LibKa0s v1.129.0 (Skin minor 19, LIB-TC-35): the facade's inline escape, here over the host
+    -- copy of Ka0s Default; the text alone for a token the skin leaves alone, as the live one.
+    S.Escape = function(token, text)
+        local r, g, b = color(token)
+        if type(r) ~= "number" then return tostring(text) end
+        local function ch(x) return math.floor(math.max(0, math.min(1, x)) * 255 + 0.5) end
+        return ("|cff%02x%02x%02x%s|r"):format(ch(r), ch(g), ch(b), tostring(text))
+    end
     S.OnLooksChanged = function(fn) return fn end   -- the skin never changes without the library
     S.IsEnabled = function() return false end
     S.GetStyle = function() return "ka0s:" .. DEFAULT end
