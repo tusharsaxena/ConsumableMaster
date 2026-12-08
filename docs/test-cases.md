@@ -1359,7 +1359,7 @@ Total.
 - Skin outline: a profile switch applies the incoming profile's mode, and back
 - Skin outline: without the skin engine the apply is a quiet no-op
 
-### test_skin_picker.lua (17)
+### test_skin_picker.lua (19)
 
 - Skin picker: skin.pickerSeen defaults to false, a skip-render row no page reset reaches
 - Skin picker: the spec names this owner, its seams, the General page's Skin tab and the unlock eye
@@ -1367,6 +1367,8 @@ Total.
 - Skin picker: it is offered once per session, two seconds after the first entering-world
 - Skin picker: in combat a start waits for PLAYER_REGEN_ENABLED, once
 - Skin picker: the notice's combat retry repeats until combat ends
+- Skin picker: the notice's combat retry is the library's O.SkinNoticeArm, built once
+- Skin picker: a retry the stand-down canceled arms again after stand-up
 - Skin picker: a stood-down addon shows nothing and drops a held start
 - Skin picker: a profile event takes it down first and shows it for a profile that has not seen it
 - Skin picker: the player's close marks it seen; this addon's own take-down does not
@@ -2018,7 +2020,7 @@ Total.
 | test_skin_hud.lua | 20 |
 | test_skin_flip.lua | 28 |
 | test_skin_outline.lua | 10 |
-| test_skin_picker.lua | 17 |
+| test_skin_picker.lua | 19 |
 | test_skin_verb.lua | 6 |
 | test_skin_settings.lua | 11 |
 | test_settingsui.lua | 34 |
@@ -2048,4 +2050,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1666** |
+| **Total** | **1668** |

@@ -615,9 +615,10 @@ end
 -- A release that wants every account to learn skins exist raises lib.SKIN_NOTICE_VERSION. The first
 -- addon to ask in a session claims the notice and shows the picker; every other addon records the
 -- version and stays quiet. The record is `db.global.skinNotice`, a number: account-wide, so a profile
--- switch never shows it twice. In combat nothing is claimed; it asks again every NOTICE_RETRY seconds until combat ends.
-local NOTICE_RETRY = 5   -- seconds between asks while the player is in combat
-local noticeWaiting = false
+-- switch never shows it twice. In combat nothing is claimed; it asks again every five seconds until
+-- combat ends. That retry is the library's O.SkinNoticeArm (OptionsSkinPickerQueue minor 2, LibKa0s
+-- v1.129.0, LIB-PCS-25), which replaced this file's hand-rolled NOTICE_RETRY block: it records only
+-- while stood down, arms one retry on "combat", and a retry that fires stood down does nothing.
 
 local function noticeGlobal()
     local d = KCM.db
@@ -629,27 +630,21 @@ local noticeStore = {
     set = function(v) local g = noticeGlobal(); if g then g.skinNotice = v end end,
 }
 
+local notice   -- the O.SkinNoticeArm handle, built on the first ask
+
 function KCM.MaybeShowSkinNotice()
     local H = pickerHost()
-    if not (H and type(H.SkinNotice) == "function" and noticeGlobal()) then return nil, "unavailable" end
-    if KCM.IsStoodDown and KCM.IsStoodDown() then
-        -- A stood-down addon shows nothing, but a seen record still silences the rest (SG-L3).
-        H.SkinNotice(nil, noticeStore, true)
-        return nil, "standdown"
-    end
-    local spec = KCM.SkinPickerSpec()
-    local frame, why = H.SkinNotice(spec, noticeStore)
-    -- KCM.After, so a stand-down cancels the retry rather than letting it fire into the stood-down
-    -- branch above and write db.global.skinNotice (core/Namespace.lua); the cancel clears the flag.
-    if why == "combat" and not noticeWaiting then
-        noticeWaiting = true
-        local armed = KCM.After(NOTICE_RETRY, function()
-            noticeWaiting = false
-            KCM.MaybeShowSkinNotice()
-        end, function() noticeWaiting = false end)
-        if not armed then noticeWaiting = false end
-    end
-    return frame, why
+    if not (H and type(H.SkinNoticeArm) == "function" and noticeGlobal()) then return nil, "unavailable" end
+    -- The retry arms through KCM.After, so the stand-down's KCM.CancelTimers puts it out with every
+    -- other one-shot (core/Namespace.lua); its cancel hook tells the arm, so it can arm again once
+    -- the addon is back up.
+    notice = notice or H.SkinNoticeArm(KCM.SkinPickerSpec, noticeStore, {
+        isStoodDown = KCM.IsStoodDown,
+        schedule = function(delay, fn)
+            return KCM.After(delay, fn, function() if notice then notice.Cancel() end end)
+        end,
+    })
+    return notice.Ask()
 end
 
 local pickerFirstRun = KCM.MaybeShowSkinPicker
