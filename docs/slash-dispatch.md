@@ -322,10 +322,10 @@ than one that answers every time — this line only ever fires because the user 
 
 `degradedDispatch` (`settings/Slash.lua`) is deliberately **not** a second dispatcher: no help
 renderer, no sub-command tables, no landing rows. It trims, splits, lowercases the verb, applies the
-one alias and looks the verb up in `COMMANDS`, through the same split and exact lookup the degraded
+alias table and looks the verb up in `COMMANDS`, through the same split and exact lookup the degraded
 arm publishes for the sub levels (`stubSplitVerb`, `stubFindCommand`) — the same five steps the library's own `OnSlash`
 takes, because doing fewer would change what the same typed line means depending on whether the
-library loaded. The one alias, `rewrite` → `rewritemacros`, is a file local read by both arms, because
+library loaded. The aliases, `rewrite` → `rewritemacros` and `sweep` → `gc`, are one file-local `ALIASES` table read by both arms, because
 two alias tables for one addon is the drift the convergence collapsed. A bare line runs `config` here
 too, as the library's `OnSlash` does, and on this path `config` answers that the panel is unavailable. The host's sub levels still dispatch on
 this arm, and their help prints plain `cmd  desc` rows — no color escape, no em dash between command
