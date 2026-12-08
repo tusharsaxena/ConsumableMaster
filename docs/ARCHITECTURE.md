@@ -4,7 +4,7 @@ Orient-yourself map for **Ka0s Consumable Master**. This file is the high-level 
 
 ## Overview
 
-Sixteen account-wide global macros per client (on Retail `KCM_FOOD`, `KCM_DRINK`, `KCM_HP_POT`, `KCM_MP_POT`, `KCM_HS`, `KCM_VANTUS`, `KCM_FLASK`, `KCM_CMBT_POT`, `KCM_STAT_FOOD`, `KCM_WPN_ENCH`, `KCM_POISON`, `KCM_AUG_RUNE`, `KCM_BLOODLUST`, `KCM_BATTLE_REZ`, `KCM_HP_AIO`, `KCM_MP_AIO`; on WoW Forever the four Retail-only ones give way to `KCM_ELIXIR`, `KCM_SCROLL`, `KCM_BANDAGE` and `KCM_PROT_POT`, [Per-client features](#per-client-features)) whose bodies auto-rewrite to point at the best consumable currently in your bags. Fourteen macros run a per-category scorer; two are composites that compose other categories' picks via combat conditionals. Identified by name, never by slot — coexists with every other macro in the user's account-wide pool.
+Sixteen account-wide global macros per client (on Retail `KCM_FOOD`, `KCM_DRINK`, `KCM_HP_POT`, `KCM_MP_POT`, `KCM_HS`, `KCM_VANTUS`, `KCM_FLASK`, `KCM_CMBT_POT`, `KCM_STAT_FOOD`, `KCM_WPN_ENCH`, `KCM_POISON`, `KCM_AUG_RUNE`, `KCM_BLOODLUST`, `KCM_BATTLE_REZ`, `KCM_HP_AIO`, `KCM_MP_AIO`; on WoW Forever the four Retail-only ones give way to `KCM_ELIXIR`, `KCM_SCROLL`, `KCM_BANDAGE` and `KCM_PROT_POT`, [Per-client features](./per-client-features.md)) whose bodies auto-rewrite to point at the best consumable currently in your bags. Fourteen macros run a per-category scorer; two are composites that compose other categories' picks via combat conditionals. Identified by name, never by slot — coexists with every other macro in the user's account-wide pool.
 
 Those macros are also hosted on a **CM-only macro bar** (on by default) — one secure slot per category, each with a hover flyout listing every currently-usable candidate in that category. It is the addon's only protected-frame surface; see [macro-bar.md](./macro-bar.md).
 
@@ -80,86 +80,12 @@ WoW events ─▶ KCM.bus (RECOMPUTE) ─▶ Core.Pipeline ─▶ Selector ─�
 
 ### Per-client features
 
-The addon serves Retail and WoW Forever from one codebase (Interface 120105, 16001; clients-§1, the
-roster's Clients value flips to `Retail · Forever` with this port). The client is asked in one place,
-`core/Compat.lua`, through `LibKa0s-Compat-1.0`'s `ClientKey` and `ForClient` (clients-§3); without
-the library both answer as Retail, the build a degraded install was already running.
-
-**The categories are the per-client features** (owner ruling 2026-11-08). Each row in
-`defaults/Categories.lua` declares `clients`, and `KCM.Categories.LIST` / `BY_KEY` are filtered once,
-at load, to the rows the running client admits (clients-§4). Every reader works off those two, so an
-absent category has no macro, no Macros tab, no macro-bar slot, no slash name, no profile bucket
-(`defaults/Profile.lua` builds the buckets, `perRow` and the slot order from `BY_KEY`) and no schema
-row: it is never registered and then hidden.
-
-| Category | Client | Gated in |
-|---|---|---|
-| FOOD, DRINK, HP_POT, MP_POT, HS, FLASK, CMBT_POT, STAT_FOOD, WPN_ENCH, POISON, HP_AIO, MP_AIO | both | — (no declaration) |
-| POISON's model: items per weapon hand (Forever), spells by missing buff (Retail) | per client | `defaults/Defaults_Poison.lua` (`KCM.POISON_MODEL`, a per-client table picked by `KCM.PerClient`) |
-| POISON's schema rows: `mainHand` / `offHand` (Forever), `lethal` / `nonLethal` / `enabled` (Retail) | per client | `settings/CategoryPoison.lua` (declared for the running model only) |
-| `TRAIT_CONFIG_UPDATED` (the poison macro's talent rebuild) | Retail | `core/ConsumableMaster.lua` (`KCM.EVENTS`' `clients` field, gated by `KCM.ClientEvents`) |
-| `UNIT_AURA` for the player (the poison macro's aura rebuild) | Retail, rogues only | `core/ConsumableMaster.lua` (`KCM.AuraFilterUp`: a private unit-filter frame, `RegisterUnitEvent("UNIT_AURA", "player")`, raised by `OnEnable` and lowered by `standDown`; events-frames-taint-§1's unit-filter carve-out) |
-| VANTUS, AUG_RUNE, BLOODLUST, BATTLE_REZ (and BATTLE_REZ's `mouseover` row) | Retail | `defaults/Categories.lua` (`clients = { "retail" }`) |
-| ELIXIR, SCROLL, BANDAGE, PROT_POT | WoW Forever | `defaults/Categories.lua` (`clients = { "forever" }`) |
-| The Macros strip's tab order | per client | `settings/Panel.lua` (`KCM.Settings.macroOrder`, filtered by `BY_KEY`) |
-| The macro bar's default slot order | per client | `defaults/Profile.lua` (`SLOT_ORDER`, filtered by `BY_KEY`) |
-| `/cm stat primary`, `/cm stat secondary` | Retail | `core/SlashCommands.lua` (`STAT_COMMAND_ROWS`, `clients = { "retail" }`, through `Compat.ForClient`) |
-| `/cm stat order` | WoW Forever | `core/SlashCommands.lua` (`STAT_COMMAND_ROWS`, `clients = { "forever" }`) |
-| The Stat Priority page's shape (Retail: primary dropdown + four secondaries; Forever: one ranked list) | per client | `core/SpecHelper.lua` (`SpecHelper.STATS`, picked once by `KCM.PerClient`); `settings/StatPriority.lua` reads it |
-
-**The stat priority is per client** (issue #48, owner ruling 2026-11-27). `SpecHelper.STATS` is the
-running client's stat model, picked once by `KCM.PerClient`: Retail's `{ primary, secondary }` shape over
-Crit/Haste/Mastery/Versatility, unchanged, or Forever's `{ ranked }` shape, one ordered list over
-STR, AGI, INT, STA, SPI, AP, SP, FIRE_SP, FROST_SP, SHADOW_SP, HEAL, HIT, CRIT, ARMOR, HEALTH, MANA and
-MANA_REGEN. The Ranker scores a ranked stat `RANK_BASE^(N - k) × amount` (`RANK_BASE` 1e4, above any
-vanilla amount, so one place up outweighs any amount) and, on Stat Food, Flask and Combat Potion, adds
-the stat tier so a ranked stat beats item level. Near the top of a long list a ranked score passes
-`SPELL_SCORE` and the precision a double has left for an ilvl, so `Ranker.SortCandidates` sorts spells
-first and breaks an equal score on ilvl + quality itself (Retail, whose scores stay below both, sorts
-exactly as before). Weapon Enhancement is outside the ruling and weighs no stat under a ranked
-priority: Forever's stones and oils keep ranking by their own value. Retail's weights, scores and
-explanations do not move.
-`core/TooltipCache.lua` picks its stat parser the same way: Retail's tokens, or Forever's vanilla-wording
-reader. A Retail-shaped override stored on Forever before #48 reads as no override (the spec takes its
-shipped Forever order) and is dropped by the row's normalizer on the next write, never on read.
-
-Every other module, page, verb, launcher entry and event registration serves both clients.
-
-**POISON is one category with a model per client** (issue #47, owner rulings 2026-11-27). Two keys
-were the alternative, and were not taken: the macro, the tab, the slot and the slash name are one
-thing a player meets on either client, and only how the pick is made differs. So the row carries no
-`clients` and the *model* is data, `KCM.POISON_MODEL`, chosen once at load like the seed lists
-(clients-§5), with the profile bucket picked the same way (`defaults/Profile.lua`). `modules/Poison.lua`
-reads the model's `kind` and never asks which client it is on (clients-§3's per-client table, not a
-client branch). WoW Forever's `hands` model picks a family per weapon hand and writes the Weapon
-Enchant body; Retail's `spells` model casts the first wanted poison whose buff is missing, reading
-auras out of combat only and through `pcall` and `KCM.Compat.IsSecret`. A non-rogue's macro is the
-empty-state line on both: there is no class gate.
-
-**Seed data is two lists per file** (clients-§5). Each `defaults/Defaults_*.lua` hands a
-`{ retail = …, forever = … }` pair to `KCM.PerClient` (`core/Compat.lua`), which answers the running
-client's list once at load; nothing that reads `KCM.SEED` asks which client it is on. Forever's item
-lists seed the **top tier per ~10-level band** (per stat, school or weapon kind), built from Forever's
-own DB2 and offline stores (owner ruling 2026-11-27, issue #46, which lifted the 2026-11-08 "empty by
-decision" ruling; [defaults/README.md](../defaults/README.md#wow-forevers-lists)); the bag scan finds
-every other tier, and the POISON lists ship every rank of vanilla's five families (issue #47). Its
-`STAT_PRIORITY` is its own since issue #48: a ranked order for each of the nine classes (one spec
-each, ids 1482–1491), with the rationale per class in the file's header; an unseeded spec ranks by
-its class's primary stat alone. The Healthstone whitelist in `core/Classifier.lua` (`HEALTHSTONE_IDS`) is one list
-per client: Retail's two stones, and every vanilla rank on Forever. The Ranker's healthstone preference
-follows (`modules/Ranker.lua`, `HEALTHSTONE_PREFERENCE`): Retail's modern-over-legacy table names
-5512, which is vanilla's Minor rank, so Forever has none and its ranks sort by ilvl alone.
-
-**Per-client tables in the Classifier.** `core/Classifier.lua` picks two subclass lists the same way:
-the subclasses that read as a Potion (Retail: 1; Forever: 1 and Draught 13) and the ones that are a
-weapon enchant on their own (Retail: none; Forever: ItemenhancementTemporary 15 only, since Forever
-reports Item Enhancement 6 as "Permanent", the Light Armor Kit in the owner's dump of 2026-11-08). A third table, `WEAPON_ENHANCE_RULES`, holds WPN_ENCH's two Forever rules: the subclass-8 stones and oils match through their own tooltip flag (`isVanillaWeaponEnhance`, poisons left out), and subclass 6 never matches, even with Retail's "your … weapon" flag set (the Steel Weapon Chain, 6041). Retail's table is empty. Retail's lists are exactly what it matched before the port. Vanilla's tooltip wording is read
-into fields only the Forever paths use ([forever-quirks.md](./forever-quirks.md#wow-forevers-consumable-subclasses)).
-
-The headless suite runs under both kit profiles (clients-§6). A case that pins Retail's content runs
-as Retail under both (`h.retailTest`), `tests/test_forever.lua` pins each client's set on both,
-`tests/test_statpriority.lua` pins each client's stat priority (shape, seeds, scoring, parser, page, verbs), and the
-kit's `test_client_globals` suite checks the tracked source against both clients' API sets.
+Retail and WoW Forever run from one codebase (Interface 120105, 16001). The client is asked in one
+place, `core/Compat.lua` (`ClientKey`, `ForClient`); the categories are the per-client features,
+filtered once at load from `defaults/Categories.lua`'s `clients`, and the stat priority, the POISON
+model, the seed lists and the Classifier's subclass tables are per-client tables picked once by
+`KCM.PerClient`. Every other module, page, verb and event serves both. The full table and the
+reasoning are in [per-client-features.md](./per-client-features.md).
 
 ## Settings Schema
 
@@ -402,7 +328,7 @@ line is `MD.SetTooltip`'s no-placer branch, so a HUD path owning at `ANCHOR_RIGH
 - **Seed lists are data, not code.** Updating a `defaults/Defaults_*.lua` is a zero-migration upgrade — `added`/`discovered`/`blocked` live in SavedVariables and union with the seed at runtime.
 - **English-only — tracked deviation** (localization-§4 / anti-pattern #37; see [scope.md](./scope.md)). Classification keys on the locale-independent numeric `classID`/`subClassID` (`core/Classifier.lua`, `core/WeaponSlots.lua`), so category and weapon-affinity detection work on every client, Forever's POISON apart. The remaining English dependency is TooltipCache's tooltip-TEXT parsing (heal/mana/stat magnitudes, the `Augment Rune` marker, weapon-application effect, Forever's poison wording) and the poison family's item-name fallback. One exception, WoW Forever's POISON (issue #47): a poison item is matched by its English tooltip wording (`core/TooltipCache.lua` `parseVanillaPoison`, read by the POISON matcher in `core/Classifier.lua`), and a rank the seed does not name takes its family from its English item name (`modules/Poison.lua` `NAME_FAMILIES` / `P.FamilyOf`). `locales/enUS.lua` is a shell, not localization plumbing; full tooltip localization is a planned future release.
 - **Private-namespace publishing pattern:** every file does `local addonName, NS = ...; local KCM = NS; KCM.Foo = KCM.Foo or {}; local F = KCM.Foo`. The `or {}` is load-bearing — another file may have reached `KCM.Foo` first, and overwriting it drops whatever it published. Never let the local shadow the namespace (`local KCM = {}` breaks everything downstream). Public API goes on `F`; helpers stay `local` to the file.
-- **Blizzard API churn goes through `core/Compat.lua`.** `KCM.Compat` wraps the spec, spell and item APIs Blizzard keeps renaming (`GetSpecialization*`, `GetSpecializationInfoForClassID`, spell-name lookup, `GetItemInfo`) and the client's `issecretvalue` (`Compat.IsSecret`). Four of those seven are `LibKa0s-Compat-1.0`'s members bound onto the table, and so are the two client helpers, `ClientKey` and `ForClient`, which answer which client is running ([Per-client features](#per-client-features)); the seam is still the only thing callers name. SpecHelper, SlashCommands, MacroManager, MacroDisplay, the Ranker, the tooltip cache, the Classifier, WeaponSlots, KCMItemRow and the settings pages call through `Compat.*` and never the raw global, so a rename is one edit. Any gate over client data a combat restriction could turn secret must ask `IsSecret` *before* comparing ([midnight-quirks.md](./midnight-quirks.md#secret-values)).
+- **Blizzard API churn goes through `core/Compat.lua`.** `KCM.Compat` wraps the spec, spell and item APIs Blizzard keeps renaming (`GetSpecialization*`, `GetSpecializationInfoForClassID`, spell-name lookup, `GetItemInfo`) and the client's `issecretvalue` (`Compat.IsSecret`). Four of those seven are `LibKa0s-Compat-1.0`'s members bound onto the table, and so are the two client helpers, `ClientKey` and `ForClient`, which answer which client is running ([Per-client features](./per-client-features.md)); the seam is still the only thing callers name. SpecHelper, SlashCommands, MacroManager, MacroDisplay, the Ranker, the tooltip cache, the Classifier, WeaponSlots, KCMItemRow and the settings pages call through `Compat.*` and never the raw global, so a rename is one edit. Any gate over client data a combat restriction could turn secret must ask `IsSecret` *before* comparing ([midnight-quirks.md](./midnight-quirks.md#secret-values)).
 - **Reset is centralized, and it is a PROFILE reset plus a session sweep.** `KCM.ResetAllToDefaults(reason)` (`core/ConsumableMaster.lua`) restores every `sessionOnly` schema row to its default and then runs one `db:ResetProfile()` — the same act as AceDBOptions' Reset Profile (`options-ui-§12`), with the row sweep `options-ui-§12` also makes a MUST because a profile reset by construction cannot reach a row whose storage is its own `set()` (`state.debugConsole`, stamped in `settings/General.lua`). It is the only PROFILE reset path; the General page's **Reset all settings** button (the Master controls tab's closing pair, `options-ui-§15`) and `/cm resetall` both raise the one `KCM_CONFIRM_RESET` popup (`core/SlashCommands.lua`), whose `OnAccept` is its only caller, behind the collection's one confirmation wording. The combat refusal (`false, "combat"`, before any write) and the closing `RefreshAllPanels` repaint are inside the function too, so neither door adds anything the other lacks. Don't add a third door, or a second popup. **Reset all priorities…**, on the General page's **Maintenance** tab beside Master controls, is a different and narrower act — every category's added/blocked/pinned items and every spec's stat-priority override, and nothing else — behind its own confirmation (`KCM.ResetAllPriorities`, `settings/General.lua`); the button used to carry that name and run the profile reset. The resync (`afterReset`: invalidate → discover → recompute) is **not** called from there: `OnProfileReset` reaches it through the profile callbacks `KCM.RegisterProfileCallbacks` installs, so it runs on exactly one path — the one a profile *switch* takes too. The same handler logs the act, once: `[Set] reset profile '<name>' to defaults: N rows` (and `[Set] copied profile 'A' → 'B'` for a copy; a switch rewrites no rows and logs `[Profile] switched to '<name>'` instead of a `[Set]` line). On a switch or copy it also forgets the macro fingerprints before the resync, and on all three it ends by publishing `PROFILE_CHANGED`, off which the macro bar re-applies itself whole and every open settings page rebuilds ([profiles.md](./profiles.md)). `ResetAllToDefaults` runs both halves inside `Helpers.MuteSetLog`, so the session sweep's write logs no row and the whole reset is one line (`debug-logging-§10`). The handler also silences any `Helpers.Bulk` bracket open around it (the seam's `ConsumeResetCount` marks the open bracket as a profile reset), so a reset or copy run inside one is still that one line. N is the rows the reset actually changed, counted by the seam's `ResetCounted` before `db:ResetProfile()` replaces the profile. AceDBOptions' own Reset Profile button gives no earlier hook, so its line carries no count. The hand-written reset function it replaced, which named `categories`, `statPriority` and `enabled` and nothing else, is gone with it: a list of profile keys is the shape that quietly stops being true. `/cm reset path` is unrelated — the library's one-row schema reset ([LIBKA0S-12](https://github.com/tusharsaxena/ConsumableMaster/issues/27)), which never touches `categories` or `statPriority` ([schema.md](./schema.md)).
 - **All addon chat carries the cyan `[CM]` prefix, and no layer calls `print` directly.** `KCM.PREFIX` (`core/Constants.lua`) is the single source of truth; one-shot chat routes through the secret-safe `KCM.Say(fmt, ...)` seam and gated verbose output through `KCM.Debug(tag, fmt, ...)`. The sole sanctioned raw `print` is the one embedded in generated macro-body `/run print(...)` strings ([scope.md](./scope.md)).
 - **Recompute is coalesced.** Callers fire `KCM.MSG.RECOMPUTE` on the bus (or call `Pipeline.RequestRecompute`), never `Pipeline.Recompute` directly — except the rare direct paths (the profile-callback resync, `/cm resync`, `/cm rewritemacros`) where the write should land this tick.
@@ -679,7 +605,7 @@ HUD size, the reserved `/cm skin` verb, the v5 step and the faces below.
 
 Things that are true today, understood, and not bugs. Each is either a ratified deviation with its own register row below, or a consequence of a client rule this addon cannot argue with.
 
-- **Retail and WoW Forever** (Interface 120105, 16001), one codebase. The categories differ per client ([Per-client features](#per-client-features)); no Classic flavor. Forever's item seed lists hold the top tier per ~10-level band (issue #46), the bag scan finding every other tier; its stat priority is one ranked list per class over Forever's own stats (issue #48).
+- **Retail and WoW Forever** (Interface 120105, 16001), one codebase. The categories differ per client ([Per-client features](./per-client-features.md)); no Classic flavor. Forever's item seed lists hold the top tier per ~10-level band (issue #46), the bag scan finding every other tier; its stat priority is one ranked list per class over Forever's own stats (issue #48).
 - **A slot order saved on one client loses the other client's categories when it is next written.** `macroBar.order` is normalized on write (`core/MacroBarModel.lua`), so a profile carried from Retail to WoW Forever and reordered there drops VANTUS and the other Retail-only slots; back on Retail they are appended at the end. The buckets themselves are untouched. Saved variables live per client folder, so this needs a hand-copied profile.
 - **English clients only, for tooltip magnitudes.** Category and weapon-affinity detection are locale-independent (numeric `classID` / `subClassID`), but `core/TooltipCache.lua` reads heal / mana / stat magnitudes, the `Augment Rune` marker and the weapon-application effect out of English tooltip text. On WoW Forever, POISON detection itself is English: the poison wording in the tooltip, and an unseeded rank's family from its item name (issue #47). Ratified below against `localization-§4`; reasoning in [scope.md](./scope.md).
 - **A flyout cannot auto-close mid-combat.** The idle auto-close is a `C_Timer`, and there is no timer inside the secure environment, so a flyout opened as combat starts stays open until the hover state changes or combat ends. It deliberately stands down rather than attempting a hide the client would refuse ([macro-bar.md](./macro-bar.md#closing)).
@@ -753,6 +679,7 @@ generated directories are named once each and never enumerated per run: `docs/au
 |---|---|
 | `macro-bar.md` | The optional on-screen macro bar — its model, slots and repaint path |
 | `macro-manager.md` | Macro ownership, fingerprints, and the rewrite protocol |
+| `per-client-features.md` | What differs between Retail and WoW Forever (the categories, the stat priority, the POISON model, the seed lists, the Classifier's subclass tables) and where each difference is decided |
 | `seed-probe.md` | The seed probe's commands (`/cm probe seed ...`), its store and record shape, and how a scan is paced |
 | `validate-seeds.md` | The seed-validation contract `/dev-copilot:validate-seeds` runs: `tools/seeds/seeds.py`, its flavors (`retail`, `forever`), the precedent a ruling follows, and the gate. Each run is a frozen bundle under `docs/seed-research/` |
 
