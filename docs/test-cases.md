@@ -169,9 +169,11 @@ Total.
 - CoreSetup: with the library absent there is no wrapper to call, and no error
 - CoreSetup: the shared color decoder answers nil for a channel that is not stored
 
-### test_database.lua (27)
+### test_database.lua (29)
 
 - Database.CURRENT_SCHEMA is the version the code understands
+- Database: KCM.SCHEMA_VERSION is published, and it is the highest step's target
+- Database: a profile stamped 0 runs every profile step, in order, once
 - Database.RunMigrations stamps a fresh account at the current schema
 - Database.RunMigrations is idempotent across repeated logins
 - Database.RunMigrations is a safe no-op when the DB has no global scope
@@ -1938,7 +1940,7 @@ Total.
 | test_compat.lua | 26 |
 | test_constants.lua | 12 |
 | test_coresetup.lua | 12 |
-| test_database.lua | 27 |
+| test_database.lua | 29 |
 | test_debug.lua | 14 |
 | test_debuglog.lua | 22 |
 | test_debugcoverage.lua | 19 |
@@ -2021,4 +2023,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1643** |
+| **Total** | **1645** |

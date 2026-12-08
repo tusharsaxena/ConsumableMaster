@@ -7,6 +7,44 @@ test("Database.CURRENT_SCHEMA is the version the code understands", function(t)
     local KCM = h.loader.loadPure()
     t.eq(KCM.Database.CURRENT_SCHEMA, 7, "current schema is v7")
 end)
+-- savedvariables-§1: the migration target is the namespace's SCHEMA_VERSION, and it is the
+-- highest step's target, not a number kept beside the steps (CM-11). D.CURRENT_SCHEMA stays
+-- as an alias for the readers that name it.
+-- red under: a step added to D.STEPS without moving KCM.SCHEMA_VERSION, or the reverse.
+test("Database: KCM.SCHEMA_VERSION is published, and it is the highest step's target", function(t)
+    local KCM = h.loader.loadPure()
+    t.eq(KCM.SCHEMA_VERSION, 7, "the namespace publishes v7")
+    t.eq(KCM.Database.CURRENT_SCHEMA, KCM.SCHEMA_VERSION, "CURRENT_SCHEMA is its alias")
+    local steps = KCM.Database.STEPS
+    t.eq(type(steps), "table", "the profile steps are a table")
+    local top, last = 0, 0
+    for i, step in ipairs(steps) do
+        t.truthy(type(KCM.Database[step.fn]) == "function", "step " .. i .. " names a D function")
+        t.truthy(step.to > last, "step " .. i .. " targets past the one before it")
+        last = step.to
+        if step.to > top then top = step.to end
+    end
+    t.eq(top, KCM.SCHEMA_VERSION, "the highest step targets SCHEMA_VERSION")
+end)
+
+-- red under: a step gated on anything but its own stamp, or the loop skipping one.
+test("Database: a profile stamped 0 runs every profile step, in order, once", function(t)
+    local KCM = h.loader.loadPure()
+    local D = KCM.Database
+    local ran, saved = {}, {}
+    for _, step in ipairs(D.STEPS) do
+        local name = step.fn
+        saved[name] = D[name]
+        D[name] = function() ran[#ran + 1] = name end
+    end
+    KCM.db = { global = { schemaVersion = 0 }, profile = { schemaVersion = 0 } }
+    D.RunMigrations()
+    local want = {}
+    for _, step in ipairs(D.STEPS) do want[#want + 1] = step.fn end
+    for name, fn in pairs(saved) do D[name] = fn end
+    t.eqList(ran, want, "every step ran, in table order")
+    t.eq(KCM.db.profile.schemaVersion, KCM.SCHEMA_VERSION, "and the profile is stamped current")
+end)
 
 test("Database.RunMigrations stamps a fresh account at the current schema", function(t)
     local KCM = h.loader.loadPure()
