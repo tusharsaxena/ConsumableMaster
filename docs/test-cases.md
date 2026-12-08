@@ -990,7 +990,7 @@ Total.
 - /cm reset: resetting a color row stores a copy, not the dbDefaults table
 - /cm reset: a profile switch after a color reset leaves the shipped default intact
 
-### test_ranker.lua (26)
+### test_ranker.lua (30)
 
 - Ranker: spell sentinel scores SPELL_SCORE for any category
 - Ranker: nil/unknown guards score 0
@@ -1007,6 +1007,10 @@ Total.
 - Ranker: VANTUS prefers higher ilvl (current tier) then quality
 - Ranker: SortCandidates orders by score desc, ties by id asc
 - Ranker: spell sentinel sorts first and empty input is safe
+- Ranker: SortCandidates returns no rows unless asked
+- Ranker: rows carry base and spell when asked
+- Ranker: a shorter sort after a longer one leaves no stale tail
+- Ranker: SortCandidates allocates no per-candidate table
 - Ranker: AP weights as primary for STR/AGI specs, 0 for INT; SP mirrors
 - Ranker: AUG_RUNE ranks by amount, reusable breaks ties, amount dominates
 - Ranker: BLOODLUST prefers a higher affect-cap, and an uncapped drum outranks every capped one
@@ -1959,7 +1963,7 @@ Total.
 | test_perfsetup.lua | 11 |
 | test_pipeline.lua | 32 |
 | test_profiles.lua | 22 |
-| test_ranker.lua | 26 |
+| test_ranker.lua | 30 |
 | test_register.lua | 1 |
 | test_runner_list.lua | 4 |
 | test_sample_names.lua | 2 |
@@ -2006,4 +2010,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1628** |
+| **Total** | **1632** |
