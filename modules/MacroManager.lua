@@ -752,7 +752,7 @@ function M.FlushPending()
 end
 
 --- The combat queue in one line, logged only when it moved (debug-logging-§8's
---- deferred work, §9's quiet steady state). Called after each pipeline pass
+--- deferred work, debug-logging-§9's quiet steady state). Called after each pipeline pass
 --- behind the caller's debug gate; the name list is built only then. An empty
 --- queue logs nothing and forgets the last line, so the next hold is shown.
 function M.TraceHeld()

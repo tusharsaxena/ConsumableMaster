@@ -5,7 +5,7 @@ helpers, the macro bar's HUD style, the first-run picker, the migrations and the
 [ARCHITECTURE.md → Skins](./ARCHITECTURE.md#skins), which keeps the summary.
 
 The 2026-10-29 skinning rollout (Ka0sAddonsCommonTasks `docs/2026-10-29-SKINNING_ROLLOUT/`, items
-CM-RV and CM-01 to CM-05) adopted `LibKa0s-Skin-1.0` (skinning-§1 to §7) at LibKa0s v1.80.0. The
+CM-RV and CM-01 to CM-05) adopted `LibKa0s-Skin-1.0` (skinning-§1 to skinning-§7) at LibKa0s v1.80.0. The
 shape is LootHistory's, the collection's first adopter; the paths, the brand, the owner tokens and
 the HUD are this addon's. The 2026-10-30 skin library follow-ups (`docs/2026-10-30-SKIN_LIBRARY_FOLLOWUPS/`,
 CM-RV to CM-02) re-vendored LibKa0s v1.81.0 and deleted the workarounds it made unnecessary: the

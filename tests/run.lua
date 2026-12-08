@@ -526,7 +526,7 @@ local SUITES = {
     "test_database",
     "test_debug",
     "test_debuglog",
-    -- What the log carries and what it holds back (debug-logging-§8/§9, DL-CM-02).
+    -- What the log carries and what it holds back (debug-logging-§8/debug-logging-§9, DL-CM-02).
     "test_debugcoverage",
     "test_docmap",
     "test_defaults",
@@ -583,7 +583,7 @@ local SUITES = {
     "test_selector_pins",
     -- The seed probe (core/SeedProbe.lua, core/SeedProbeStore.lua; docs/seed-probe.md).
     "test_seedprobe",
-    -- The LibKa0s-Skin-1.0 seam (core/SkinSetup.lua; skinning-§1/§2/§3).
+    -- The LibKa0s-Skin-1.0 seam (core/SkinSetup.lua; skinning-§1/skinning-§2/skinning-§3).
     "test_skin",
     "test_skin_surfaces",
     -- The icon rule on the settings pages (R5-ICON).

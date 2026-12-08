@@ -64,7 +64,7 @@ See [schema.md](./schema.md#composite-bucket-shape) for the composite bucket sha
 
 ## Add a category whose model differs per client
 
-POISON (issue #47) is the worked example: one key on both clients, with the pick made differently on each. Keep it one row with no `clients`, and make the model **data** chosen once at load, never a client branch in feature code (clients-§3, §5):
+POISON (issue #47) is the worked example: one key on both clients, with the pick made differently on each. Keep it one row with no `clients`, and make the model **data** chosen once at load, never a client branch in feature code (clients-§3, clients-§5):
 
 1. Declare the model as a per-client table in the category's seed file, through `KCM.PerClient` (`KCM.POISON_MODEL` in `defaults/Defaults_Poison.lua`). Keep it out of `KCM.SEED`, which `tools/seeds/seeds.py` reads as id lists.
 2. Give the bucket a per-client shape the same way in `defaults/Profile.lua`'s `CATEGORY_BUCKETS` (`KCM.PerClient({ retail = {...}, forever = {...} })`).

@@ -1,5 +1,5 @@
 -- tests/test_debugcoverage.lua — what the debug log carries, and what it does not
--- (debug-logging-§8's diagnosis list, §9's quiet steady state).
+-- (debug-logging-§8's diagnosis list, debug-logging-§9's quiet steady state).
 --
 -- The flows each have their own suite (test_events, test_macromanager,
 -- test_pipeline, test_bulklog). This one pins the lines a support read of the
