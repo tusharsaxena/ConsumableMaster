@@ -926,7 +926,7 @@ Also under `modules/`. Loaded between `MacroManager` / `DebugLog` and `settings/
 
 | File | Purpose |
 |------|---------|
-| `modules/KCMItemRow.lua` | Priority-list row: status glyphs (green check / red / yellow star) + item icon + name + quality tier. Hover renders the real in-game item or spell tooltip (forks on `KCM.ID.IsSpell`). Spell name via `KCM.Compat`. |
+| `modules/KCMItemRow.lua` | Priority-list row: status glyphs (green check / red / yellow star) + item icon + name + quality tier. The tier atlas is memoized per item ID for the session; `KCM.ResetQualityAtlasMemo()` drops it, called by `/cm resync` and the Force resync button (#12). Hover renders the real in-game item or spell tooltip (forks on `KCM.ID.IsSpell`). Spell name via `KCM.Compat`. |
 | `modules/KCMIconButton.lua` | Icon button used for ↑ / ↓ / ×, with the owner token `cm.iconHover`'s hover wash (Ka0s Default's gold). Paints its label and disabled art from `KCM.Skin`, as the other three widgets do. |
 | `modules/KCMScoreButton.lua` | The blue "i" info button. Hover renders the per-item `Ranker.Explain` breakdown. No-op `SetLabel` so the caller can pass an arbitrary tooltip-title string without rendering a text label under the icon. |
 | `modules/KCMMacroDragIcon.lua` | Pickable macro icon at the top of each category tab on the Macros page. Icon + tooltip come from `core/MacroDisplay.lua` — pick-first, because the stored `?` sentinel is meaningless on a static UI widget. |

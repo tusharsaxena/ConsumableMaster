@@ -199,4 +199,6 @@ Per-recompute cost:
 4. **`MacroManager.SetMacro`** — early-returns "unchanged" when body matches; M-5 dedupe also clears redundant queued pending writes.
 5. **Pipeline `pcall` guard** — 15 per recompute. Negligible.
 
+Per-render cost on the Options panel: each item row's crafting-quality glyph is memoized per item ID for the session (`modules/KCMItemRow.lua`, #12), so a `PANEL_REFRESH` repaint asks `C_TradeSkillUI` once per item rather than once per render. A not-yet-loaded link and a client with no `C_TradeSkillUI` are not memoized; `/cm resync` and the Force resync button drop the memo (`KCM.ResetQualityAtlasMemo`) beside `TooltipCache.InvalidateAll()`.
+
 Recompute is frame-coalesced to ≤1 per frame. End-to-end target is ~3 ms per recompute under normal conditions, dropping below 1 ms when the score cache is warm.

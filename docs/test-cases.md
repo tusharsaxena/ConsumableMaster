@@ -451,6 +451,17 @@ Total.
 - ItemSetup: with no library, HydrateItem is inert and does not raise
 - ItemSetup: an item row with an uncached name asks HydrateItem for it
 
+### test_itemrow_quality.lua (8)
+
+- Quality glyph: the C_TradeSkillUI getters run once per item, however many renders
+- Quality glyph: an item with no crafting quality is memoized as none and still draws no glyph
+- Quality glyph: a render before the item loads is not memoized; the glyph appears once the link resolves
+- Quality glyph: with C_TradeSkillUI absent nothing is memoized
+- Quality glyph: KCM.ResetQualityAtlasMemo drops the memo, so the getters run again
+- Quality glyph: /cm resync drops the memo
+- Quality glyph: the Force resync button drops the memo
+- Quality glyph on Forever: no getters, no glyph, one lookup per item
+
 ### test_events.lua (30)
 
 - OnEnable registers every client event the addon reacts to
@@ -1952,6 +1963,7 @@ Total.
 | test_forever.lua | 43 |
 | test_poison.lua | 29 |
 | test_itemsetup.lua | 11 |
+| test_itemrow_quality.lua | 8 |
 | test_events.lua | 30 |
 | test_harness.lua | 11 |
 | test_id.lua | 8 |
@@ -2023,4 +2035,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1645** |
+| **Total** | **1653** |

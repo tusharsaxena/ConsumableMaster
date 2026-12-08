@@ -135,24 +135,41 @@ end
 -- don't have to guess atlas naming conventions (which differ across
 -- DF/TWW/Midnight). Tries Crafted first (for crafted consumables) then
 -- Reagent (for reagent-typed consumables).
+--
+-- Memoized per item ID for the session (issue #12): crafted ranks are distinct
+-- item IDs, so the answer never changes, and every panel refresh repaints every
+-- visible row. The memo holds the atlas, or false for a definite "no quality".
+-- Two misses are NOT memoized, because neither is an answer: a link that has
+-- not loaded yet (the GET_ITEM_INFO_RECEIVED repaint asks again) and a client
+-- with no C_TradeSkillUI. On Forever neither getter exists, so each item
+-- memoizes false on its first loaded render. Never saved; /cm resync and the
+-- Force resync button drop it through KCM.ResetQualityAtlasMemo.
+local qualityAtlasMemo = {}
+
+local function atlasFrom(fn, link)
+    if not fn then return nil end
+    local info = fn(link)
+    local atlas = info and (info.iconSmall or info.icon)
+    if atlas and atlas ~= "" then return atlas end
+    return nil
+end
+
 local function craftingQualityAtlas(itemID)
     if not itemID then return nil end
+    local memo = qualityAtlasMemo[itemID]
+    if memo ~= nil then return memo or nil end
     local _, link = KCM.Compat.GetItemInfo(itemID)
     if not link then return nil end
     local tsi = C_TradeSkillUI
     if not tsi then return nil end
-    local getters = { tsi.GetItemCraftedQualityInfo, tsi.GetItemReagentQualityInfo }
-    for _, fn in ipairs(getters) do
-        if fn then
-            local info = fn(link)
-            if info then
-                local atlas = info.iconSmall or info.icon
-                if atlas and atlas ~= "" then return atlas end
-            end
-        end
-    end
-    return nil
+    local atlas = atlasFrom(tsi.GetItemCraftedQualityInfo, link)
+        or atlasFrom(tsi.GetItemReagentQualityInfo, link)
+    qualityAtlasMemo[itemID] = atlas or false
+    return atlas
 end
+
+--- Drop the crafting-quality memo, so the next render of each row asks the client again.
+function KCM.ResetQualityAtlasMemo() wipe(qualityAtlasMemo) end
 
 -- RefreshDisplay, split by concern. It was one 53-NLOC anonymous table value doing icon, glyph,
 -- anchor, tag and text in a single body, which is the combination that makes a stack trace

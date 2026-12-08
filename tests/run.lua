@@ -541,6 +541,8 @@ local SUITES = {
     -- The rogue poison category (issue #47): Forever's per-hand items, Retail's spells.
     "test_poison",
     "test_itemsetup",
+    -- The item row's crafting-quality glyph, memoized per item ID (issue #12).
+    "test_itemrow_quality",
     "test_events",
     "test_harness",
     "test_id",

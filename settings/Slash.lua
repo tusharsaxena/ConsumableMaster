@@ -238,6 +238,7 @@ local COMMANDS = {
             if KCM.TooltipCache and KCM.TooltipCache.InvalidateAll then
                 KCM.TooltipCache.InvalidateAll()
             end
+            if KCM.ResetQualityAtlasMemo then KCM.ResetQualityAtlasMemo() end
             if KCM.Pipeline and KCM.Pipeline.RunAutoDiscovery then
                 local n = KCM.Pipeline.RunAutoDiscovery("manual_resync")
                 say(("auto-discovery found %d new item(s)"):format(n))

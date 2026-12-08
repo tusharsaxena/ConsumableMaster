@@ -83,6 +83,7 @@ local function resyncPipeline(reason)
     if KCM.TooltipCache and KCM.TooltipCache.InvalidateAll then
         KCM.TooltipCache.InvalidateAll()
     end
+    if KCM.ResetQualityAtlasMemo then KCM.ResetQualityAtlasMemo() end
     if KCM.Pipeline and KCM.Pipeline.RunAutoDiscovery then
         KCM.Pipeline.RunAutoDiscovery(reason)
     end
