@@ -137,7 +137,9 @@ What it *does* assert is the deterministic half, which is machine-independent:
 
 * a recompute pass allocates no more than its **kit profile's ceiling**: **147300 bytes/iter** on
   `retail` (measured 144525.1) and **299100** on `forever` (measured 293500.9), both re-pinned
-  2026-12-08 over three runs per profile (ConsumableMaster#50). The margin is the file's 1.9% rule,
+  2026-12-08 over three runs per profile (ConsumableMaster#50). The same day's CM-2 added 528 bytes
+  to both (145053.1 / 294028.9): the pass's one one-shot timer now goes through `KCM.After`'s
+  cancelable `C_Timer.NewTimer` handle, spent on purpose so a stand-down can cancel it. The margin is the file's 1.9% rule,
   under half of the last real step (POISON-01's sixteenth category, 5602 bytes) on Retail. Before
   that the one ceiling was Retail's 252000, and the Forever run had never been under it;
 * the dormant arm allocates no more than an **absolute ceiling** (128 bytes/iter, two empty
@@ -160,7 +162,7 @@ as absolute numbers to compare across machines.
 ### Byte figures read with the collector stopped
 
 `measure` stops the collector across the loop, so a byte column is what the loop allocated. A
-`recompute` pass allocates **144525.1 bytes** under the mock on the `retail` profile (293500.9 on
+`recompute` pass allocates **145053.1 bytes** under the mock on the `retail` profile (294028.9 on
 `forever`), identical to the tenth from run to run.
 
 **ConsumableMaster#50 (2026-12-08): most of the old figures was the mock.** The frame stub in

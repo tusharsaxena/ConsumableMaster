@@ -143,6 +143,10 @@ local CLIENT = KCM.SEED_CLIENT or "retail"
 --
 --   measured   retail  144525.1 bytes/iter, identical to the tenth in all three runs.
 --              forever 293500.9 bytes/iter, likewise.
+--              Then +528 on both (145053.1 / 294028.9), CM-2: the pass arms one one-shot, and
+--              KCM.After's cancelable NewTimer handle and its wrapper closures cost that much
+--              more than a bare C_Timer.After. Spent on purpose, so a stand-down can cancel it;
+--              the ceilings below stand.
 --   ceiling    retail  147300 = the measured figure plus 1.9%.
 --              forever 299100 = the measured figure plus 1.9%.
 --   margin     DERIVED from the last real step. POISON-01 (#47), the sixteenth category, added
