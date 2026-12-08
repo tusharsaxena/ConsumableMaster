@@ -665,10 +665,11 @@ end)
 -- WHICH REFUSAL, BY HOLD (slash-commands-§7 step 7). The perf hold stands the addon down as
 -- surely as the disabled one, but the player switched nothing off: a feature verb during a
 -- capture's suspended arm answers the perf line, never the disabled line, and does not act.
--- The suite pins the string, since no library constant carries it.
+-- The refusal is the library's since LibKa0s v1.129.0 (Slash minor 24, LIB-ABT-6): the descriptor's
+-- isPerfHeld, so the line is lib.PERF_HELD_LINE and the host keeps no wrap of its own.
 --
--- red under: drop the perf branch from settings/Slash.lua's holdRefusal (the verb acts
--- under the capture), or route it to the library's DisabledLine (the wrong refusal).
+-- red under: drop isPerfHeld from settings/Slash.lua's descriptor (the verb acts under the
+-- capture), or route it to the library's DisabledLine (the wrong refusal).
 test("Disabled 7h: with the perf hold alone, a feature verb answers the capture line and acts not", function(t)
     local KCM, H = build()
     local refusal = KCM.SlashCommands.instance:DisabledLine()
@@ -681,6 +682,8 @@ test("Disabled 7h: with the perf hold alone, a feature verb answers the capture 
     local out = dispatch(KCM, "bar off")
     t.truthy(out:find("Not available during a performance capture.", 1, true) ~= nil,
         "it is the capture line: " .. out)
+    h.assertLibraryConstant("Not available during a performance capture.", "LibKa0s-Slash-1.0",
+        "PERF_HELD_LINE")
     t.eq(select(2, out:gsub("\n", "")), 0, "exactly one line")
     t.falsy(out:find(refusal, 1, true), "and not the disabled line")
     t.eq(storedState(KCM), before, "and no write seam was reached")
@@ -703,6 +706,32 @@ test("Disabled 7h: with the perf hold alone, a feature verb answers the capture 
     local after = dispatch(KCM, "bar off")
     t.falsy(after:find("performance capture", 1, true), "released, the verb acts again: " .. after)
     t.eq(H.Get("macroBar.enabled"), false, "and it did")
+end)
+
+-- ONE GATE, the dispatcher's. Under the perf hold the refusal is decided before a handler runs
+-- (Slash minor 24's isPerfHeld), so the COMMANDS rows hold the bare verb bodies: a row called
+-- directly, past the dispatcher, acts, as it does under the disabled gate.
+--
+-- red under: the host's holdRefusal wrap coming back around every feature row in
+-- settings/Slash.lua (a second gate beside the library's, which the two would have to agree on).
+test("Disabled 7i: the perf refusal is the dispatcher's alone, no host wrap on the COMMANDS rows", function(t)
+    local KCM, H = build()
+    KCM.Lifecycle:Hold(PERF)
+    local said = {}
+    local realSay = KCM.Say
+    KCM.Say = function(line) said[#said + 1] = tostring(line) end
+    local ok, err = pcall(function()
+        for _, row in ipairs(KCM.COMMANDS) do
+            if row[1] == "bar" then row[3]("off") end
+        end
+    end)
+    KCM.Say = realSay
+    KCM.Lifecycle:Release(PERF)
+    if not ok then error(err, 0) end
+    for _, line in ipairs(said) do
+        t.falsy(line:find("performance capture", 1, true), "the row itself refuses nothing: " .. line)
+    end
+    t.eq(H.Get("macroBar.enabled"), false, "the bare body acted")
 end)
 
 test("Disabled 7e: both forms of the diagnostics report still write one while disabled", function(t)

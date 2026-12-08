@@ -396,46 +396,19 @@ local function addonEnabled()
 end
 
 -- WHICH REFUSAL, BY HOLD (slash-commands-§7). The latch has two holds and a feature verb
--- answers each in its own words. `disabled` is the library gate's, decided before a verb body
--- runs (isEnabled below) on its one DisabledLine. `perf` ALONE -- a capture's suspended arm,
--- which the player started and did not switch anything off for -- is this host's: the library's
--- gate knows only the disabled line, so it reads the stored path, finds the addon enabled and
--- would let the verb act under the capture. Read in that order, so with both holds taken the
--- disabled line wins and this answers nil.
+-- answers each in its own words, both decided by the library's dispatcher before a verb body runs:
+-- `disabled` through isEnabled below, on its one DisabledLine; `perf` ALONE -- a capture's
+-- suspended arm, which the player started and did not switch anything off for -- through
+-- isPerfHeld (Slash minor 24, LibKa0s v1.129.0, LIB-ABT-6), on lib.PERF_HELD_LINE, with one
+-- `[Cmd] refused <verb>: perf` line through the descriptor's debug seam. With both holds taken
+-- the disabled line wins. This file wrapped every feature row in a perf refusal of its own until
+-- that minor, because the library's gate knew only the disabled hold (CM-5).
 local PERF_HOLD = "perf"
 
---- The refusal a feature verb owes right now beyond the library's gate, or nil.
-local function holdRefusal()
-    if not addonEnabled() then return nil end
+--- True while the perf capture's suspended arm holds the latch. Asked by the dispatcher.
+local function perfHeld()
     local lc = KCM.Lifecycle
-    if lc and lc.IsHeld and lc:IsHeld(PERF_HOLD) then
-        return L["Not available during a performance capture."]
-    end
-    return nil
-end
-
--- Every verb off the live set is a FEATURE verb, and each gets the perf refusal in front of its
--- body, once, here -- on both dispatch arms, since the wrap is on the table itself. Derived from
--- LIVE_VERBS rather than listed, so a verb added to COMMANDS is gated unasked: the direction an
--- omission should fail in, as the library's own gate. One `[Cmd] refused <verb>: perf` line
--- beside the chat line, in the library's shape for its own refusals (debug-logging-§4).
-do
-    local live = {}
-    for _, verb in ipairs(LIVE_VERBS) do live[verb] = true end
-    for _, entry in ipairs(COMMANDS) do
-        local verb, body = entry[1], entry[3]
-        if not live[verb] then
-            entry[3] = function(...)
-                local line = holdRefusal()
-                if line then
-                    say(line)
-                    if KCM.Debug then KCM.Debug("Cmd", "refused %s: %s", verb, PERF_HOLD) end
-                    return
-                end
-                return body(...)
-            end
-        end
-    end
+    return (lc and lc.IsHeld and lc:IsHeld(PERF_HOLD)) and true or false
 end
 
 -- THE GATE IS THE LIBRARY'S NOW, and the wrap that used to sit here is gone.
@@ -642,6 +615,8 @@ if slashLib then
         -- checkbox and `/cm get enabled` read (slash-commands-§2's "no state of
         -- their own").
         isEnabled    = addonEnabled,
+        -- The perf hold's refusal (Slash minor 24): see WHICH REFUSAL, BY HOLD above.
+        isPerfHeld   = perfHeld,
         -- The brand name in plain text, and the SAME string core/LauncherSetup.lua
         -- gives the LDB object as `label` (launcher-§1 forbids escapes in that
         -- field, which is what makes it safe to drop into a colored line). Spelled

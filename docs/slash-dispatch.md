@@ -233,22 +233,23 @@ no-op leaves them no clue why nothing happened. This addon's no-op really was si
 pipeline and then announced *recomputed all categories.* over a pass that wrote no macro at all.
 
 **The gate is the dispatcher library's** (`LibKa0s-Slash-1.0` minor 13), not this addon's. The host's
-half is three descriptor fields in `settings/Slash.lua` — `isEnabled`, `brandName` and `liveVerbs` —
-and nothing else. `isEnabled` is asked at dispatch time and never cached, so the command after an
+half is four descriptor fields in `settings/Slash.lua` — `isEnabled`, `isPerfHeld`, `brandName` and
+`liveVerbs` — and nothing else. `isEnabled` is asked at dispatch time and never cached, so the command after an
 `/cm enable` works. The table-level wrap this addon carried before minor 12 is gone: a second gate
 beside the library's would have to agree with it about which verbs are live and about how the
 refusal is worded, which is the drift the shared dispatcher exists to end.
 
 **A perf capture's suspended arm refuses in its own words** (`slash-commands-§7`, *Which refusal, by
-hold*). The perf hold stands the addon down as surely as the disabled one, but the library's gate
-knows only the disabled line and reads the stored `enabled` path, which still says on, so on its own
-it would let a feature verb act under the capture. `settings/Slash.lua`'s `holdRefusal` reads the
-holds in order: `disabled` is the library's (decided before any verb body runs, on its one
-`DisabledLine`), and `perf` alone answers `Not available during a performance capture.` through
-`KCM.Say`, one line and nothing else, with one `[Cmd] refused <verb>: perf` debug line in the
-library's shape. Every row off `LIVE_VERBS` has its body wrapped once, at load, so a new feature verb
-is gated unasked; with both holds taken the disabled line wins. `tests/test_disabled.lua` step 7h pins
-the string, since no library constant carries it.
+hold*). The perf hold stands the addon down as surely as the disabled one, while the stored `enabled`
+path still says on. Since LibKa0s v1.129.0 (Slash minor 24, LIB-ABT-6) the library's gate reads both
+holds: the descriptor's `isPerfHeld` (the latch's `IsHeld("perf")`) is asked at dispatch time, and
+with the perf hold alone a verb off `LIVE_VERBS` answers `lib.PERF_HELD_LINE`, `Not available during
+a performance capture.`, one line and nothing else, with one `[Cmd] refused <verb>: perf` line
+through the descriptor's `debug` seam; with both holds taken the disabled line wins. Until that minor
+this file wrapped every feature row in a refusal of its own (`holdRefusal`, CM-5), because the
+library's gate knew only the disabled line; the rows now hold the bare verb bodies.
+`tests/test_disabled.lua` 7h pins the string against `PERF_HELD_LINE`, and 7i that no row carries a
+wrap.
 
 **The live set is `liveVerbs`, named once as data**, and it **WIDENS** the library's thirteen by two —
 it must never be used to narrow them. The thirteen are `slash-commands-§2`'s, and the reasoning is that
