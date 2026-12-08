@@ -661,6 +661,9 @@ generated directories are named once each and never enumerated per run: `docs/au
 | `compat-layer.md` | Present | `core/Compat.lua` publishes three addon-specific shims (`grep -cE '^\s*function\s+Compat\.' core/Compat.lua` answers 3; `KCM.PerClient` beside them is a seed-list helper, not a shim), at the three-or-more threshold since `GetItemInfo` joined the two class-ID spec readers. The other six are `LibKa0s-Compat-1.0`'s, which the library documents ([module-map.md → LibKa0s adoption](./module-map.md#libka0s-adoption)) |
 | `profiles.md` | Present | A profile control ships: the Profiles page (`settings/Profiles.lua`, AceDBOptions), and every setting the addon stores is profile-resident |
 | `perf-analysis/README.md` | Present | The performance harness is wired (`core/PerfSetup.lua`) |
+| `forever-probes.md` | Present | Clients includes Forever and one WoW Forever probe is unanswered: which consumables carry Draught 13, Device 14 and ItemenhancementTemporary 15 (P1), cited from `forever-quirks.md`'s own section |
+| `known-limitations.md` | Not applicable | `ARCHITECTURE.md` → `## Known Limitations` is 17 lines; the spill threshold is roughly 60 |
+| `taint.md` | Not applicable | `ARCHITECTURE.md` → `## Taint Notes` is 8 lines; the spill threshold is roughly 60 |
 
 ### Verification and record
 
