@@ -94,7 +94,15 @@ scroll, naming what the page is editing (`options-ui-§14`). It was a `Selection
 scroll before, which put the control that governs the dropdowns below it out of sight the moment you
 scrolled to them.
 
-It is the **only** picker for that state, which is `options-ui-§14`'s rule — a banner replaces a picker, it never
+Beside the picker, on the band's one row, sits a **Follow my current spec** checkbox, the banner's
+one act (`O.PageBanner`'s `acts`, issue #13). It shows and sets the page's mode: ticked, the viewed spec
+follows the player through a respec; unticked, it stays pinned, the current spec included. Picking
+another spec unticks it, picking the current spec leaves it as it is, and ticking it jumps the picker
+to the current spec. It is session view state like the viewed spec itself (`KCM.Options._viewedSpecAuto`,
+never saved, so a `/reload` starts ticked), not a schema row, so no Defaults button resets it. It is a
+mode switch, not a second picker.
+
+The banner's picker is the **only** picker for that state, which is `options-ui-§14`'s rule — a banner replaces a picker, it never
 mirrors one. The spec-aware tabs on the Macros page (Flask, Combat Potion, Stat Food, Weapon Enchant, and Elixir and Scroll on WoW Forever)
 therefore **state** the viewed spec as a sentence and offer no second picker of their own; two
 controls over one piece of session state is a synchronization problem the design would have invented
@@ -758,7 +766,7 @@ not gaps:
   there is no tab left to name each block with (`options-ui-§7`).
 - **Tab strips** come from `H.TabStrip(ctx, { tabs, value, onSelect })` (`options-ui-§13`), or on the
   General page from `H.RenderTabbedSchema(ctx, "general", afterGroup, nil, { tabs = … })`, and the page
-  banner from `H.PageBanner(ctx, { label, list, order, value, onSelect })` (`options-ui-§14`). Both are the
+  banner from `H.PageBanner(ctx, { label, list, order, value, onSelect, acts })` (`options-ui-§14`). Both are the
   library's, both live in the page's chrome band above the scroll, and the banner is drawn first
   because it reserves the share of the band the strip then places itself under.
 - **Action buttons** use `H.ButtonPair` / `H.Button`, and a destructive one is confirm-gated through a

@@ -61,9 +61,11 @@ local AceGUI = LibStub("AceGUI-3.0", true)
 KCM.Options = KCM.Options or {}
 local O = KCM.Options
 O._viewedSpec = O._viewedSpec or nil
--- True while _viewedSpec is auto-tracking the player's current spec; flipped
--- false when the user manually picks a spec from the dropdown so an explicit
--- pin survives respec. Re-armed only by the auto-resolve path.
+-- True while _viewedSpec is auto-tracking the player's current spec. The
+-- banner's Follow my current spec checkbox owns it (#13): unticked, the viewed
+-- spec is pinned through a respec, including the current spec; a pick of
+-- another spec unticks it. Session view state like _viewedSpec, never saved,
+-- so a /reload starts the page following again.
 if O._viewedSpecAuto == nil then O._viewedSpecAuto = true end
 
 -- The page's one tab. A literal, because the strip is hand-drawn: this page's
@@ -806,9 +808,23 @@ local function render(ctx)
         value   = O._viewedSpec,
         onSelect = function(v)
             O._viewedSpec = v
-            O._viewedSpecAuto = (v == currentSpecKey())
+            -- The checkbox owns the mode. A pick of ANOTHER spec turns follow off (the
+            -- next respec would otherwise undo it); a pick of the CURRENT spec leaves
+            -- the mode as the checkbox has it.
+            if v ~= currentSpecKey() then O._viewedSpecAuto = false end
             H.RefreshAllPanels()
         end,
+        acts = { {
+            label   = L["Follow my current spec"],
+            tooltip = L["On: this page and the Macros page's spec-aware tabs switch to your spec when you change it. Off: they stay on the spec picked here."],
+            get     = function() return O._viewedSpecAuto == true end,
+            set     = function(on)
+                O._viewedSpecAuto = on and true or false
+                local cur = on and currentSpecKey()
+                if cur then O._viewedSpec = cur end
+                H.RefreshAllPanels()
+            end,
+        } },
     })
 
     -- ONE TAB, AND IT IS STILL A STRIP (options-ui-§13). The page has a single

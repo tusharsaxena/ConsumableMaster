@@ -549,3 +549,124 @@ test("Retail: /cm stat has no order verb", asRetail(function(t)
     t.falsy(say(KCM, mock, "stat"):find("stat order", 1, true), "the help does not name order")
     t.truthy(say(KCM, mock, "stat order CRIT"):find("unknown stat subcommand", 1, true), "order is no verb on Retail")
 end))
+
+-- ---------------------------------------------------------------------------
+-- The banner's Follow my current spec checkbox (issue #13)
+-- ---------------------------------------------------------------------------
+--
+-- The banner picker had a hidden mode: picking the current spec re-armed follow,
+-- any other spec pinned it, so the current spec could never be pinned and the
+-- mode was never shown. The checkbox act owns KCM.Options._viewedSpecAuto now.
+
+local FOLLOW = "Follow my current spec"
+
+--- Render the Stat Priority page with the current spec stubbed to `cur`, and hand back the banner
+--- spec it drew. The stub stays in place so a later SPEC_CHANGED reads the same seam.
+local function bannerFor(KCM, cur, viewed, auto)
+    KCM.SpecHelper.GetCurrent = function()
+        if not cur then return 7, nil, nil, nil end
+        local classID, specID = cur:match("^(%d+)_(%d+)$")
+        return tonumber(classID), tonumber(specID), cur, "Spec " .. cur
+    end
+    local UI = KCM.Settings.Helpers.instance
+    local spec
+    local realBanner = UI.PageBanner
+    UI.PageBanner = function(ctx, s) spec = s; return realBanner(ctx, s) end
+    local ok, err = pcall(function()
+        KCM.Options._viewedSpec, KCM.Options._viewedSpecAuto = viewed, auto
+        if not UI.__panelFor("statpriority") then KCM.Settings.builders.statpriority({}) end
+        local ctx = UI.__panelFor("statpriority")
+        ctx.panel.IsShown = function() return true end
+        KCM.Settings.Helpers.RefreshAllPanels()
+    end)
+    UI.PageBanner = realBanner
+    if not ok then error(err, 0) end
+    return spec
+end
+
+local function followAct(spec)
+    for _, act in ipairs(spec and spec.acts or {}) do
+        if act.label == FOLLOW then return act end
+    end
+    return nil
+end
+
+local function respec(KCM, key)
+    KCM.SpecHelper.GetCurrent = function()
+        local classID, specID = key:match("^(%d+)_(%d+)$")
+        return tonumber(classID), tonumber(specID), key, "Spec " .. key
+    end
+    KCM.bus:SendMessage(KCM.MSG.SPEC_CHANGED)
+end
+
+-- red under: a banner with no act, or an act that is not a checkbox.
+test("Follow checkbox: the Stat Priority banner carries one Follow my current spec act", asRetail(function(t)
+    local KCM = h.loader.loadFullAddon()
+    local spec = bannerFor(KCM, "7_263", "7_263", true)
+    t.eq(spec and spec.acts and #spec.acts, 1, "exactly one act beside the picker")
+    local act = followAct(spec)
+    t.truthy(act, "and it is Follow my current spec")
+    t.eq(act and type(act.get), "function", "a checkbox: it reads with get")
+    t.eq(act and type(act.set), "function", "and writes with set")
+    t.truthy(act and act.tooltip and act.tooltip:find("Macros", 1, true), "its tooltip names the Macros tabs")
+    t.truthy(act and act.get(), "ticked while following")
+end))
+
+-- red under: no checkbox, so a pin on another spec cannot be turned back into follow.
+test("Follow checkbox: ticking it jumps the page to the current spec and follows a respec", asRetail(function(t)
+    local KCM = h.loader.loadFullAddon()
+    local act = followAct(bannerFor(KCM, "7_263", "7_264", false))
+    t.falsy(act and act.get(), "unticked while pinned to another spec")
+    act.set(true)
+    t.eq(KCM.Options._viewedSpec, "7_263", "the page jumps to the current spec")
+    t.truthy(KCM.Options._viewedSpecAuto, "and follows")
+    respec(KCM, "7_262")
+    t.eq(KCM.Options._viewedSpec, "7_262", "a respec moves it")
+end))
+
+-- red under: today's code, which has no way to clear follow while on the current spec.
+test("Follow checkbox: unticking pins the CURRENT spec through a respec", asRetail(function(t)
+    local KCM = h.loader.loadFullAddon()
+    local act = followAct(bannerFor(KCM, "7_263", "7_263", true))
+    t.truthy(act, "the act is drawn")
+    act.set(false)
+    t.falsy(KCM.Options._viewedSpecAuto, "follow is off")
+    respec(KCM, "7_262")
+    t.eq(KCM.Options._viewedSpec, "7_263", "the current spec stays pinned")
+    t.eq(KCM.Options.ResolveViewedSpec(), "7_263", "and the page resolves to it")
+end))
+
+-- red under: the old onSelect, which forced follow on for a pick of the current spec.
+test("Picker: choosing another spec unticks Follow; choosing the current spec leaves Follow as it was",
+    asRetail(function(t)
+        local KCM = h.loader.loadFullAddon()
+        local spec = bannerFor(KCM, "7_263", "7_263", true)
+        spec.onSelect("7_264")
+        t.falsy(KCM.Options._viewedSpecAuto, "another spec turns follow off")
+        t.eq(KCM.Options._viewedSpec, "7_264", "and pins it")
+        spec = bannerFor(KCM, "7_263", "7_264", false)
+        spec.onSelect("7_263")
+        t.eq(KCM.Options._viewedSpec, "7_263", "the current spec is viewed")
+        t.falsy(KCM.Options._viewedSpecAuto, "and follow stays off, as the box had it")
+        spec = bannerFor(KCM, "7_263", "7_263", true)
+        spec.onSelect("7_263")
+        t.truthy(KCM.Options._viewedSpecAuto, "and stays on when it was on")
+    end))
+
+-- red under: ticking with no current spec wiping the viewed spec.
+test("Follow checkbox: ticking with no current spec keeps the viewed spec", asRetail(function(t)
+    local KCM = h.loader.loadFullAddon()
+    local act = followAct(bannerFor(KCM, nil, "7_264", false))
+    t.truthy(act, "the act is drawn")
+    act.set(true)
+    t.eq(KCM.Options._viewedSpec, "7_264", "the viewed spec stays where it was")
+    t.truthy(KCM.Options._viewedSpecAuto, "follow is armed for the next SPEC_CHANGED")
+end))
+
+-- red under: a client gate that leaves Forever's banner without the act.
+test("Follow checkbox: the Stat Priority banner draws the Follow act on Forever", asForever(function(t)
+    local KCM = h.loader.loadFullAddon()
+    local act = followAct(bannerFor(KCM, "4_1488", "4_1488", true))
+    t.truthy(act, "the act is drawn on Forever")
+    t.truthy(act and act.get(), "ticked while following")
+end))

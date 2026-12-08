@@ -1685,7 +1685,7 @@ Total.
 - Slash: an unknown sub-verb still names itself in lowercase
 - Slash: the sub-command vocabulary IS the library's, published at the seam
 
-### test_statpriority.lua (31)
+### test_statpriority.lua (37)
 
 - Forever: the stat model is one ranked list over Forever's stats
 - Retail: the stat model is the primary and the four secondaries, unchanged
@@ -1718,6 +1718,12 @@ Total.
 - Forever: the split runs over Forever's stats
 - Forever: /cm stat order writes the ranked list; primary and secondary are absent
 - Retail: /cm stat has no order verb
+- Follow checkbox: the Stat Priority banner carries one Follow my current spec act
+- Follow checkbox: ticking it jumps the page to the current spec and follows a respec
+- Follow checkbox: unticking pins the CURRENT spec through a respec
+- Picker: choosing another spec unticks Follow; choosing the current spec leaves Follow as it was
+- Follow checkbox: ticking with no current spec keeps the viewed spec
+- Follow checkbox: the Stat Priority banner draws the Follow act on Forever
 
 ### test_spechelper.lua (16)
 
@@ -2018,7 +2024,7 @@ Total.
 | test_slash_report.lua | 12 |
 | test_slash_store.lua | 25 |
 | test_slashsetup.lua | 26 |
-| test_statpriority.lua | 31 |
+| test_statpriority.lua | 37 |
 | test_spechelper.lua | 16 |
 | test_surface_parity.lua | 8 |
 | test_tooltipcache.lua | 26 |
@@ -2035,4 +2041,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1653** |
+| **Total** | **1659** |
