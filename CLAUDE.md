@@ -86,7 +86,7 @@ launcher adoption, `Lifecycle` at v1.41.0 with the stand-down
 ([ARCHITECTURE.md](./docs/ARCHITECTURE.md#the-disabled-state-is-total)), and `Compat` and `Bus` at
 v1.55.0, and `Schema` at v1.56.0 with the write seam
 ([#39](https://github.com/tusharsaxena/ConsumableMaster/issues/39)), and `Skin` at v1.80.0 with the skinning rollout
-([ARCHITECTURE.md](./docs/ARCHITECTURE.md#skins)), and `Tooltip` at the v1.105.0 adoption with the macro bar's tooltip placement (AD-92-CM, LibKa0s#92; `core/MacroDisplay.lua`, `modules/MacroBar.lua`); `IconBrowser` is reached only through `Options`' icon chooser, the Macros page's Empty macro icon row (IC-CM, v1.124.0), and never called directly; `Pool`, `Glow`, `Sim`, `Toast`, `Charts`, `Callout`, `Role`, `WaypointArrow`, `TooltipBlock`, `ForeverDB`, `Verdict` and `Feed` ship in the payload unused. It is vendored whole-folder,
+([skins.md](./docs/skins.md)), and `Tooltip` at the v1.105.0 adoption with the macro bar's tooltip placement (AD-92-CM, LibKa0s#92; `core/MacroDisplay.lua`, `modules/MacroBar.lua`); `IconBrowser` is reached only through `Options`' icon chooser, the Macros page's Empty macro icon row (IC-CM, v1.124.0), and never called directly; `Pool`, `Glow`, `Sim`, `Toast`, `Charts`, `Callout`, `Role`, `WaypointArrow`, `TooltipBlock`, `ForeverDB`, `Verdict` and `Feed` ship in the payload unused. It is vendored whole-folder,
 except `media/icons/`, which ships only the declared marks (`tools/prune-icons.lua`; `library-stack-§7`),
 and never patched in place — a fix goes upstream and re-vendors ([docs/testing.md](./docs/testing.md#verifying-the-vendored-libka0s-copies)).
 

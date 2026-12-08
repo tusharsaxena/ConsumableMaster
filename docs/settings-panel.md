@@ -214,7 +214,7 @@ row engine does not), so the General page's **Defaults** and the global reset re
 get|set skin.skin` validates against the registered skins. `skin.pickerSeen` is an eighth row
 drawn by nothing: the page's Defaults leaves it, and the global reset clears it.
 
-What the skin reaches on the other pages is in [ARCHITECTURE.md → Skins](./ARCHITECTURE.md#skins):
+What the skin reaches on the other pages is in [skins.md](./skins.md):
 the library's chrome and rows (stock while *Ignore settings panel* is on), the AceGUI widgets
 this addon acquires (through `KCM.SkinAcquire`), the four `KCM*` widgets and the raw reorder rows
 (painted from `KCM.Skin` through the panel helpers, so they too stay stock while *Ignore settings
@@ -668,7 +668,7 @@ not gaps:
 
 - The **per-category priority lists** are a collection, not a scalar. They are the addon's one
   structural registry, and `modules/Selector.lua` is their registry writer (`architecture-§5`, named
-  in [ARCHITECTURE.md → Settings Schema](./ARCHITECTURE.md#settings-schema)). No row shape describes
+  in [schema.md → Settings schema](./schema.md#settings-schema)). No row shape describes
   them, which is also why `/cm resetall` stays host-owned rather than adopting the library's
   `Sl:CliResetAll` (closed issue [LIBKA0S-12](https://github.com/tusharsaxena/ConsumableMaster/issues/27)).
   The **per-spec stat priorities** used to sit here too. They are a preference, not a registry, so

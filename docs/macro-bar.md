@@ -117,7 +117,7 @@ and `Solid` a flat one. The bar family governs the bar's thickness the same way.
 size. With the Skin tab's *Ignore fonts* ticked, the count goes back to the game's number font and
 the label to the player's own *Labels font*, live. Each swatch and the label shadow has its own *Use
 the skin's …* companion too, and a class color comes first; the stack count takes `hud.text`. Sizes
-and the offset stay the player's ([ARCHITECTURE.md → Skins](./ARCHITECTURE.md#skins)).
+and the offset stay the player's ([skins.md](./skins.md)).
 
 ## The flyout
 
@@ -463,7 +463,71 @@ cursor and never on the slot's corner. The bar, its drag strip and every open
 flyout are one window group (`buildBar` registers it with LibKa0s-Tooltip-1.0's
 `SetGroup`), so a tooltip clears an open flyout and the strip too.
 `core/MacroDisplay.lua`'s `MD.PlaceBody` places them; see
-[ARCHITECTURE.md → Tooltip placement](./ARCHITECTURE.md#tooltip-placement).
+[Tooltip placement](#tooltip-placement).
+
+## Tooltip placement
+
+standalone-windows' *Tooltip placement* (v2.113.0, adopted by AD-92-CM, LibKa0s#92) binds every
+tooltip of a HUD display. The macro bar is this addon's one HUD display, and every tooltip it
+places itself goes through `LibKa0s-Tooltip-1.0`: owned at `ANCHOR_NONE`, placed after `Show` so
+the tooltip's real size is read, never at the cursor and never at a corner offset. The addon has
+no `ANCHOR_CURSOR`, no cursor-following `OnUpdate` and no chart.
+
+- **A slot and a flyout entry: body, beside the bar's window group.** `MD.SetTooltip(owner,
+  macroName, MD.PlaceBody)` (the slot's `OnEnter`) and `MD.SetTooltipForID` (a flyout entry's)
+  fill the tooltip, show it, then `MD.PlaceBody` (`core/MacroDisplay.lua`) calls the library's
+  `PlaceOr` (Tooltip minor 2, adopted by RV124A-CM at the v1.124.0 re-vendor; its body kind is
+  `PlaceBeside`): the tooltip's `TOPLEFT` `TIP_GAP` (2 px) right of the group's right edge, else its
+  `TOPRIGHT` `TIP_GAP` left of its left edge, its top level with the hovered element's top, clamped
+  on screen; the client's comparison tooltips open further out on the same side. The **window
+  group** is the bar plus the drag strip and every open flyout: `buildBar` (`modules/MacroBar.lua`)
+  registers the bar with `SetGroup`, its companions re-read on each hover (the strip and
+  `FO.Built()`'s flyouts, the shown ones only), so a tooltip never covers an open flyout or the
+  strip. No side is forced: a slot is in the main window, so it opens right, else left; an open
+  flyout is a companion docked to the bar, so an entry's tooltip prefers the flyout's side of the
+  bar's center, away from the bar (body rule 1), and goes outside the group's other edge when that
+  side has no room. A **Flyout side** Left flyout opens its entries' tooltips left of it, a Right
+  one right of it, and a Top or Bottom one on whichever side of the bar's center its slot sits.
+  Until the AD-92-CM review fixes every member was forced right (`prefer = "right"`), on the
+  mistaken ground that a flyout stays inside the bar's span. With no room on
+  either side the library attaches the tooltip above the element; with the element unreadable,
+  `PlaceOr` attaches it centered above the element (`BOTTOM` on its `TOP`, `TIP_GAP` up), and
+  `MD.PlaceBody` does the same itself only when no minor-2 copy of the library is loaded. After
+  placing, `MD.PlaceBody` calls `FollowGrowth`, so a tooltip the client refills after `Show` (an
+  uncached item) is placed again at its new size while its slot or entry owns it, and stays on
+  screen. Every `OnLeave` that hides `GameTooltip` (the slot, the flyout entry and the four
+  Settings canvas rows) goes through `MD.HideTooltip`, the library's `HideFor`: it hides only a
+  tooltip its own element owns, so crossing a slot with **Show tooltips** off leaves another
+  frame's tooltip up. Until AD-92-CM both owned the tooltip at `ANCHOR_RIGHT`, on the slot's
+  corner, over the next slot. `tests/test_macrobar_tooltips.lua` pins it on the kit's fake screen.
+- **The drag strip: chrome, attached above, placed by the library.** The strip is the bar's title
+  bar, so its tooltip and its `?`, X and settings marks' are chrome tooltips: centered on the
+  strip, `TIP_GAP` above it, below only without room above. The spec hands the widget no
+  `tooltipPlace` hook, so `LibKa0s-Widgets-1.0`'s DragHandle places them through `PlaceAttached`
+  (WidgetsDragHandleTip minor 1); a mark places by its strip, and an unreadable or secret read places
+  above the strip's nearest readable ancestor, the bar, by the same absolute point (minor 3, LibKa0s
+  v1.108.0, LibKa0s#99), or hides the tooltip when nothing up the tree reads. `MB.PlaceTooltipBeside` (TP-CM-02), which put them
+  beside the strip, is retired. `tests/test_macrobar_chrome.lua` pins it.
+
+**Left where they are, and why.** Each is outside what this rule binds, or the library's to place:
+
+| Tooltip | Placed by | Why it stays |
+|---|---|---|
+| The Macros page's drag icon (`modules/KCMMacroDragIcon.lua`, `MD.SetTooltip` with no placer, `ANCHOR_RIGHT`) | this addon, on the Settings canvas | *What it does not bind*: a Settings canvas page |
+| A priority row's item or spell tooltip on the Macros page (`modules/KCMItemRow.lua`, `ANCHOR_RIGHT`) | this addon, on the Settings canvas | *What it does not bind*: a Settings canvas page |
+| A slot row's tick on the Macro Bar page's Buttons tab (`settings/MacroBarSlots.lua`, `ANCHOR_RIGHT`) | this addon, on the Settings canvas | *What it does not bind*: a Settings canvas page |
+| A stat row's tick on the Stat Priority page (`settings/StatPriority.lua`, `ANCHOR_RIGHT`) | this addon, on the Settings canvas | *What it does not bind*: a Settings canvas page |
+| Every other settings row, tab, nav, picker and score-button tooltip (General, Macro Bar, Appearance, Profiles, the Skin tab, the Ka0sMedia_* pickers, AceConfigDialog's) | `LibKa0s-Options-1.0` and Ace3, on the Settings canvas | *What it does not bind*: settings canvas pages are options-ui's, not this rule's |
+| The launcher's right-click options menu | the client's menu system | *What it does not bind*: a client-placed tooltip |
+| The broker row on a LibDataBroker display | the display (Titan Panel, ChocolateBar, ...) | *What it does not bind*: an LDB display places its own tooltip |
+| The minimap button | `LibKa0s-Launcher-1.0`, `PlaceLauncher` | bound (launcher-§7), but the library's code; the addon fills no tooltip (no `onTooltipShow`) |
+| The debug console and its Copy window, the perf panel, the skin picker | the library's own windows | bound, but the library's to place (LibKa0s v1.105.0) |
+| An action-bar button holding a `KCM_*` macro | the client (`#showtooltip`) | *What it does not bind*: a Blizzard frame |
+
+The `ANCHOR_RIGHT` sites above are a closed list: `tests/test_macrobar_tooltips.lua`'s guard holds
+the addon's own files to no cursor or corner anchor, and to `ANCHOR_RIGHT` only on one allowed
+line in each of those four files, once: in `core/MacroDisplay.lua`, which also serves the HUD, that
+line is `MD.SetTooltip`'s no-placer branch, so a HUD path owning at `ANCHOR_RIGHT` there is caught.
 
 ## Defaults & the v2 / v3 / v4 migrations
 

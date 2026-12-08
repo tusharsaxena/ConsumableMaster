@@ -873,7 +873,7 @@ test("MacroManager.SetCompositeMacro guards a non-composite category and a missi
     t.eq(result, "error", "no DB is an error")
 end)
 
--- The architecture-§5 named-state claim ARCHITECTURE.md makes -- MacroManager owns
+-- The architecture-§5 named-state claim docs/schema.md makes -- MacroManager owns
 -- the macro fingerprint cache, and commitMacro and InvalidateState are its only
 -- writers -- checked against the source rather than trusted. A write the naming
 -- leaves out is a MUST failure, so a new writer in another file must fail here
