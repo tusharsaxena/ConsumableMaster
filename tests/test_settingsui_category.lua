@@ -490,3 +490,94 @@ h.retailTest("Settings: every Stat Priority, composite and mouseover control wri
             "categories.BATTLE_REZ.mouseover",
         }, "the Enabled checkbox, the drag, the section reset and the mouseover toggle")
     end)
+
+-- ---------------------------------------------------------------------
+-- The Macros page's header Defaults: every tab, behind a popup (options-ui-§13)
+-- ---------------------------------------------------------------------
+--
+-- Settings rework 2026-12-09, D-1 and A-2. The button used to reset the tab on screen only --
+-- the same act as that tab's Reset category… -- so no button reset the page, and options-ui-§13
+-- says the page's Defaults "MUST NOT narrow to the visible tab".
+
+-- Render the Macros page on `catKey`'s tab and answer its ctx, with every StaticPopup_Show
+-- recorded as { which, text } in `shown`.
+local function macrosPageOn(KCM, catKey, shown)
+    local UI = KCM.Settings.Helpers.instance
+    KCM.Settings.builders["macros"]({})
+    local ctx = UI.__panelFor("macros")
+    KCM.Options.SetMacroTab(catKey)
+    ctx.panel.IsShown = function() return true end
+    KCM.Settings.Helpers.RefreshAllPanels()
+    _G.StaticPopup_Show = function(which, a1)
+        local dialog = StaticPopupDialogs[which]
+        shown[#shown + 1] = { which = which, text = dialog and dialog.text, arg = a1 }
+    end
+    return ctx
+end
+
+-- red under: the header Defaults scoped to activeCategory(ctx) again (it raised
+-- KCM_RESET_CATEGORY for the tab on screen, and the other two categories kept their edits).
+test("Settings: the Macros page's Defaults resets every tab, not the one on screen", function(t)
+    local KCM = loader.loadFullAddon()
+    local shown = {}
+    local ctx = macrosPageOn(KCM, "FOOD", shown)
+
+    -- Two OTHER categories edited: a composite's rows, and a single category's list.
+    local aio = KCM.db.profile.categories.HP_AIO
+    local aioDefaults = KCM.dbDefaults.profile.categories.HP_AIO
+    t.truthy(KCM.Schema:Set("categories.HP_AIO.enabled", { HS = false }), "a composite row is edited")
+    t.truthy(KCM.Selector.MoveCompositeRef("HP_AIO", "orderInCombat", 1, 2), "and its order dragged")
+    local drink = KCM.Selector.GetBucket("DRINK")
+    drink.added, drink.blocked, drink.pins = { 111 }, { [222] = true }, { 333 }
+    drink.discovered = { [444] = 1 }
+    t.truthy(KCM.Schema:Set("emptyMacroIcon", 136243), "and the band's icon is chosen")
+    KCM.db.profile.statPriority = { ["8_262"] = { primary = "AGI", secondary = { "HASTE" } } }
+
+    ctx.panel.defaultsOnClick()
+    t.eq(#shown, 1, "the press raises one popup and writes nothing yet")
+    t.eq(shown[1] and shown[1].which, "KCM_RESET_MACROS_PAGE", "the page's popup, not the category's")
+    t.truthy(shown[1] and shown[1].text and shown[1].text:find("every tab on the Macros page", 1, true),
+        "and its text names the scope")
+    t.eq(drink.added[1], 111, "nothing moved before the confirmation")
+
+    StaticPopupDialogs["KCM_RESET_MACROS_PAGE"].OnAccept()
+    t.eq(aio.enabled.HS, aioDefaults.enabled.HS, "the composite's row came back")
+    t.eqList(aio.orderInCombat, aioDefaults.orderInCombat, "and its order")
+    t.eq(#drink.added + #drink.pins, 0, "the other category's added and pinned items are gone")
+    t.eq(next(drink.blocked), nil, "and its blocked items")
+    t.eq(KCM.db.profile.emptyMacroIcon, KCM.EMPTY_ICON, "the band's icon is back on the default")
+    -- What the tooltip promises is kept.
+    t.eq(drink.discovered[444], 1, "discovered items survive")
+    t.eq(KCM.db.profile.statPriority["8_262"].primary, "AGI", "and stat priorities are another page's")
+end)
+
+-- red under: the accept writing in combat (the popup can sit open into a pull).
+test("Settings: the Macros page reset is refused in combat", function(t)
+    local KCM = loader.loadFullAddon()
+    local drink = KCM.Selector.GetBucket("DRINK")
+    drink.added = { 111 }
+    t.truthy(KCM.Schema:Set("emptyMacroIcon", 136243), "a chosen icon")
+    loader.mock.setCombat(true)
+    StaticPopupDialogs["KCM_RESET_MACROS_PAGE"].OnAccept()
+    loader.mock.setCombat(false)
+    t.eq(drink.added[1], 111, "the lists are untouched")
+    t.eq(KCM.db.profile.emptyMacroIcon, 136243, "and so are the rows")
+end)
+
+-- red under: a page's Defaults button losing its tooltip body (options-ui-§13, "Its tooltip
+-- says what it resets"; Helpers.CreatePanel forwarding no defaultsTooltip was D-2).
+test("Settings: every page's Defaults button says what it resets", function(t)
+    local KCM = loader.loadFullAddon()
+    local UI = KCM.Settings.Helpers.instance
+    local want = {
+        general      = "every Master controls row except Minimap button",
+        macros       = "Discovered items and stat priorities are kept.",
+        statpriority = "Other specs are not changed.",
+        macrobar     = "move the bar back to its default position",
+    }
+    for key, phrase in pairs(want) do
+        KCM.Settings.builders[key]({})
+        local tip = UI.__panelFor(key).panel.defaultsTooltip
+        t.truthy(type(tip) == "string" and tip:find(phrase, 1, true), key .. ": " .. tostring(tip))
+    end
+end)

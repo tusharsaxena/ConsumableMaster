@@ -139,9 +139,10 @@ end)
 -- ---------------------------------------------------------------------------
 
 -- Render the Macros page on `catKey`'s tab with every AceGUI widget recorded, and answer the
--- chooser's handle (the library hangs it on its row as `__iconChooser`) from the last render.
--- Create is patched on the mock's own AceGUI table, as tests/test_settingsui_category.lua's
--- add-by-ID line does, because the page files captured that table at load.
+-- chooser's handle (the library hangs it on its row as `__iconChooser`) from the last render,
+-- then every handle that render built, and the page ctx. Create is patched on the mock's own
+-- AceGUI table, as tests/test_settingsui_category.lua's add-by-ID line does, because the page
+-- files captured that table at load. AddChild records each widget's container.
 local function renderChooser(KCM, catKey)
     local mock = h.loader.mock
     local made = {}
@@ -156,6 +157,7 @@ local function renderChooser(KCM, catKey)
         w.SetText = function(self, v) self._text = v; return self end
         w.GetText = function(self) return self._text end
         w.SetImage = function(self, v) self._image = v; return self end
+        w.AddChild = function(self, child) rawset(child, "_parent", self); return self end
         made[#made + 1] = w
         return w
     end
@@ -164,19 +166,62 @@ local function renderChooser(KCM, catKey)
     local ctx = UI.__panelFor("macros")
     KCM.Options.SetMacroTab(catKey)
     ctx.panel.IsShown = function() return true end
+    local from, bands, header = #made, 0, UI.PageHeader
+    UI.PageHeader = function(c, spec) bands = bands + 1; return header(c, spec) end
     KCM.Settings.Helpers.RefreshAllPanels()
+    UI.PageHeader = header
     local handles = {}
-    for _, w in ipairs(made) do
-        if w.__iconChooser then handles[#handles + 1] = w.__iconChooser end
+    for i = from + 1, #made do
+        if made[i].__iconChooser then handles[#handles + 1] = made[i].__iconChooser end
     end
-    return handles[#handles]
+    return handles[#handles], handles, ctx, bands
 end
 
-test("empty macro icon: every Macros tab draws the chooser, FileDataID only, on the default", function(t)
+-- Settings rework 2026-12-09, D-4: one setting for every macro, drawn once in the page band
+-- (options-ui-§14) instead of inside every tab's Macro section, where it read as per-category.
+--
+-- red under: renderCategoryHeader (or the composite or Poison tab) drawing the chooser again.
+test("empty macro icon: the chooser is drawn once, in the page band, whichever tab is open", function(t)
+    for _, key in ipairs({ "FOOD", "HP_AIO", "POISON" }) do
+        -- A fresh load per tab: building the page twice registers two panels, and both render.
+        local chooser, all, ctx, bands = renderChooser(h.loader.loadFullAddon(), key)
+        t.truthy(bands > 0, key .. ": the page draws its band")
+        t.eq(#all, bands, key .. ": one chooser per band drawn, and none inside the tab")
+        t.truthy(chooser and ctx.__emptyIconGroup, key .. ": the band holds it")
+        t.truthy(chooser and chooser.row._parent == ctx.__emptyIconGroup,
+            key .. ": drawn into the band's group, not the tab's scroll")
+        t.truthy(chooser.spec.tooltip:find("Shared by every macro on every tab.", 1, true),
+            "and its tooltip says it is shared")
+    end
+end)
+
+-- red under: the band drawn after the strip (the strip's reservation would not know its height),
+-- or the strip losing its generated order.
+test("empty macro icon: the Macros page draws the band, then the strip in macroOrder", function(t)
+    local KCM = h.loader.loadFullAddon()
+    local UI = KCM.Settings.Helpers.instance
+    local calls, strip = {}, nil
+    local header, tabStrip = UI.PageHeader, UI.TabStrip
+    UI.PageHeader = function(ctx, spec) calls[#calls + 1] = "band"; return header(ctx, spec) end
+    UI.TabStrip = function(ctx, spec)
+        calls[#calls + 1] = "strip"
+        strip = spec
+        return tabStrip(ctx, spec)
+    end
+    renderChooser(KCM, "DRINK")
+    UI.PageHeader, UI.TabStrip = header, tabStrip
+    t.eqList(calls, { "band", "strip" }, "the band first, then the strip")
+    local keys, want = {}, {}
+    for i, tab in ipairs(strip and strip.tabs or {}) do keys[i] = tab.key end
+    for i, key in ipairs(KCM.Settings.macroOrder) do want[i] = key:upper() end
+    t.eqList(keys, want, "one tab per category, in macroOrder")
+end)
+
+test("empty macro icon: the band's chooser is FileDataID only, on the default", function(t)
     local KCM = h.loader.loadFullAddon()
     for _, key in ipairs({ "FOOD", "HP_AIO" }) do
         local chooser = renderChooser(KCM, key)
-        t.truthy(chooser, key .. "'s tab draws the icon chooser")
+        t.truthy(chooser, key .. ": the band draws the icon chooser")
         t.eq(chooser and chooser.spec.fileIdOnly, true, "FileDataID only: no glyphs, no markers, no color")
         t.falsy(chooser and chooser.swatch, "so no color swatch")
         t.eq(chooser and chooser.texture, KCM.EMPTY_ICON, "the preview draws the client's empty icon")

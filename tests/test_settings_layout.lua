@@ -68,9 +68,10 @@ test("Layout: Master controls takes the preview Lock frame tooltip and the two M
     local lock = F("macroBar.locked").tooltip
     t.truthy(lock:find("this is the addon's test mode", 1, true), "Lock frame says unlocking is the preview")
     t.falsy(lock:find("combat", 1, true), "and adds no combat clause: the lock is honored in combat")
-    t.truthy(F("scale").tooltip:find(" Multiplies the Macro Bar page's Bar scale.", 1, true),
+    -- In '<Page> > <Tab>' form since the settings rework of 2026-12-09 (D-7, options-ui-§21).
+    t.truthy(F("scale").tooltip:find(" Multiplies Bar scale (Macro Bar > Layout).", 1, true),
         "Master scale names the row it multiplies")
-    t.truthy(F("alpha").tooltip:find(" Multiplies the Macro Bar page's Bar opacity and Faded opacity.", 1, true),
+    t.truthy(F("alpha").tooltip:find(" Multiplies Bar opacity and Faded opacity (Macro Bar > General).", 1, true),
         "Master opacity names both rows it multiplies")
     t.eq(F("alpha").label, "Master opacity", "the composer's label, untouched")
 end)
@@ -154,8 +155,12 @@ test("Layout: the Stat Priority banner lists the spec-aware tabs in strip order"
     KCM.Options._viewedSpec, KCM.Options._viewedSpecAuto = "8_262", false
     local got = renderPage(KCM, "statpriority")
     local tip = got.banners[1] and got.banners[1].tooltip or ""
-    t.truthy(tip:find("the Macros page's Flask, Combat Potion, Stat Food and Weapon Enchant tabs.", 1, true),
-        "Flask, Combat Potion, Stat Food, Weapon Enchant: " .. tip)
+    -- Each client's own spec-aware tabs: WoW Forever adds Elixir and Scroll (settings rework
+    -- 2026-12-09, A-5). Red under the Retail list written out on both clients.
+    local want = KCM.Categories.BY_KEY.ELIXIR
+        and "the spec-aware Macros tabs: Flask, Elixir, Combat Potion, Stat Food, Scroll and Weapon Enchant."
+        or "the spec-aware Macros tabs: Flask, Combat Potion, Stat Food and Weapon Enchant."
+    t.truthy(tip:find(want, 1, true), want .. " in: " .. tip)
     t.truthy(buttonNamed(got, "Reset this spec's stat priority"), "the reset says its scope, with no ellipsis")
     t.eq(KCM.Options.FormatSpec(nil), "(no spec)", "the picker's empty placeholder")
 end)

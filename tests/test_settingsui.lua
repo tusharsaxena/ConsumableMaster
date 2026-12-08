@@ -758,7 +758,7 @@ test("Settings: the Macro Bar page keeps its seven tabs in order", function(t)
     local keys = renderPageTab(KCM, "macrobar", "General")
     t.eqList(keys, {
         "General", "Layout", "Bar appearance", "Button appearance",
-        "Labels", "Flyout", "Buttons",
+        "Text", "Flyout", "Buttons",
     }, "the Macro Bar strip")
 end)
 
@@ -767,7 +767,7 @@ end)
 test("Settings: every Macro Bar tab draws exactly its group's schema rows", function(t)
     local KCM = loader.loadFullAddon()
     local groups = { "General", "Layout", "Bar appearance", "Button appearance",
-        "Labels", "Flyout" }
+        "Text", "Flyout" }
     for _, group in ipairs(groups) do
         local _, rendered = renderPageTab(KCM, "macrobar", group)
         local want = schemaPaths(KCM, "macrobar", group)
@@ -784,16 +784,25 @@ end)
 -- out longhand, because derived from the schema it would agree with the schema
 -- whatever that said. Labels are the on-screen words (options-ui-§21).
 --
+-- The settings rework of 2026-12-09 moved Show tooltips to the last line of
+-- Visibility (D-3: the master switch leads alone, options-ui-§7 U-05b) and renamed
+-- Labels to Text with its first heading Content (D-8, options-ui-§16 U-10d).
+--
 -- red under: a row moved back to its old tab or heading, a pair split or
 -- re-paired, a relabel reverted, or the slot-order reset leaving the Buttons tab.
 local MACROBAR_LAYOUT = {
     General = {
         { "macroBar.enabled",         nil,                "Enable macro bar",     false },
-        { "macroBar.tooltips",        nil,                "Show tooltips",        false },
         { "macroBar.combatMode",      "Visibility",       "Combat visibility",    true  },
         { "macroBar.fadeUnlessHover", "Visibility",       "Fade unless hovered",  false },
         { "macroBar.alpha",           "Visibility",       "Bar opacity",          true  },
         { "macroBar.fadeAlpha",       "Visibility",       "Faded opacity",        false },
+        { "macroBar.tooltips",        "Visibility",       "Show tooltips",        true  },
+    },
+    Text = {
+        { "macroBar.buttonLabel",     "Content",          "Show button labels",   true  },
+        { "macroBar.labelText",       "Content",          "Label text",           false },
+        { "macroBar.labelPoint",      "Position",         "Label position",       true  },
     },
     Layout = {
         { "macroBar.orientation", "Arrangement",      "Orientation",         true  },
@@ -840,6 +849,13 @@ test("Settings: the Macro Bar rows sit where the layout pass put them", function
     for _, path in ipairs({ "macroBar.barBorder", "macroBar.buttonBorder" }) do
         t.eq(H.FindSchema(path).label, "Show border", path .. " keeps the composer's canonical label")
     end
+    -- Each background swatch is "Background color" under its own Background heading
+    -- (options-ui-§16, U-10b), and Font size keeps the composer's label (anti-pattern #106).
+    for _, path in ipairs({ "macroBar.barBackdropColor", "macroBar.buttonBackdropColor",
+            "macroBar.flyoutBackdropColor" }) do
+        t.eq(H.FindSchema(path).label, "Background color", path)
+    end
+    t.eq(H.FindSchema("macroBar.labelScale").label, "Font size", "labelScale keeps the canonical label")
     t.eq(H.FindSchema("macroBar.labelOffsetX").label, "Label X offset (px)", "labelOffsetX")
     t.eq(H.FindSchema("macroBar.labelOffsetY").label, "Label Y offset (px)", "labelOffsetY")
     -- The value texts match General visibility's; the declared order and the

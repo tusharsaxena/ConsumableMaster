@@ -123,7 +123,9 @@ test("schema: the Macro Bar page partitions into its designed tabs", function(t)
         -- appearance +2, Labels +2, Flyout +2.
         { "Bar appearance",    11 },
         { "Button appearance", 15 },
-        { "Labels",            15 },
+        -- The settings rework of 2026-12-09 renamed Labels to Text (options-ui-§16, U-10d)
+        -- and moved Show tooltips within General: no count moved.
+        { "Text",              15 },
         { "Flyout",            18 },
         { "Buttons",           2  },
     }
@@ -384,7 +386,7 @@ test("schema: every mixed tab breaks its blocks up with subsection headings", fu
         ["Layout"]            = { "Arrangement", "Size and spacing" },
         ["Bar appearance"]    = { "Background", "Border" },
         ["Button appearance"] = { "Background", "Border", "Icon" },
-        ["Labels"]            = { "Text", "Position", "Font" },
+        ["Text"]              = { "Content", "Position", "Font" },
         ["Flyout"]            = { "Behavior", "Placement", "Background", "Indicator" },
     }
     local function repeatsTabName(subgroup, group)

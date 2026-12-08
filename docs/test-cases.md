@@ -907,7 +907,7 @@ Total.
 - MacroManager.WriteTracking reports oversized categories and given-up macros
 - MacroManager: a landed write leaves one [Macro] line naming what it wrote; an unchanged pass none
 
-### test_empty_macro_icon.lua (12)
+### test_empty_macro_icon.lua (14)
 
 - empty macro icon: an empty single macro stores the client's empty icon
 - empty macro icon: an active single macro stores the #showtooltip sentinel
@@ -919,7 +919,9 @@ Total.
 - empty macro icon: a stored value that is not a FileDataID reads as the default
 - empty macro icon: /cm set takes a FileDataID and refuses anything else
 - empty macro icon: a chosen icon is the bar's fallback for an unwritten macro
-- empty macro icon: every Macros tab draws the chooser, FileDataID only, on the default
+- empty macro icon: the chooser is drawn once, in the page band, whichever tab is open
+- empty macro icon: the Macros page draws the band, then the strip in macroOrder
+- empty macro icon: the band's chooser is FileDataID only, on the default
 - empty macro icon: the browser's pick is written through the schema and Reset puts the default back
 
 ### test_mediasetup.lua (13)
@@ -1442,7 +1444,7 @@ Total.
 - Settings UI: a storm that never goes quiet still rebuilds at the max wait
 - Settings UI: a timer that fires early rebuilds instead of re-arming forever
 
-### test_settingsui_category.lua (14)
+### test_settingsui_category.lua (17)
 
 - Settings: the category reset popup restores a composite's AIO fields from defaults
 - Settings: the category reset popup clears added/blocked/pins but keeps discovered
@@ -1458,6 +1460,9 @@ Total.
 - Settings: the Stat Priority Defaults button drops only the viewed spec's override
 - Settings: a composite's Enabled checkbox stores a real boolean for its sub-category
 - Settings: every Stat Priority, composite and mouseover control writes through the schema helper
+- Settings: the Macros page's Defaults resets every tab, not the one on screen
+- Settings: the Macros page reset is refused in combat
+- Settings: every page's Defaults button says what it resets
 
 ### test_settingsui_optionsui.lua (22)
 
@@ -2004,7 +2009,7 @@ Total.
 | test_macrobar_layers.lua | 9 |
 | test_macrobar_tooltips.lua | 22 |
 | test_macromanager.lua | 60 |
-| test_empty_macro_icon.lua | 12 |
+| test_empty_macro_icon.lua | 14 |
 | test_mediasetup.lua | 13 |
 | test_perfsetup.lua | 11 |
 | test_pipeline.lua | 32 |
@@ -2030,7 +2035,7 @@ Total.
 | test_skin_verb.lua | 6 |
 | test_skin_settings.lua | 11 |
 | test_settingsui.lua | 34 |
-| test_settingsui_category.lua | 14 |
+| test_settingsui_category.lua | 17 |
 | test_settingsui_optionsui.lua | 22 |
 | test_settings_gaps.lua | 2 |
 | test_settings_layout.lua | 7 |
@@ -2057,4 +2062,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1671** |
+| **Total** | **1676** |

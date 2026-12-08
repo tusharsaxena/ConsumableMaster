@@ -208,10 +208,11 @@ local masterRows, masterTail = H.MasterControls{
     -- The only way a host extends the composed words (options-ui-§15): one
     -- sentence after the canonical tooltip, naming the Macro Bar rows these
     -- multiply. Those rows say the reverse ("Multiplied by Master ... on the
-    -- General page > Master controls.").
+    -- General page > Master controls."), and these name them in the same
+    -- '<Page> > <Tab>' form (options-ui-§21; settings rework 2026-12-09, D-7).
     notes     = {
-        scale = L["Multiplies the Macro Bar page's Bar scale."],
-        alpha = L["Multiplies the Macro Bar page's Bar opacity and Faded opacity."],
+        scale = L["Multiplies Bar scale (Macro Bar > Layout)."],
+        alpha = L["Multiplies Bar opacity and Faded opacity (Macro Bar > General)."],
     },
     keys      = { locked = "macroBar.locked" },
     defaults  = {
@@ -557,7 +558,10 @@ local function Build(mainCategory)
         panelKey = "general",
         -- Top-right Defaults button (options-ui-§5) → resets this page only,
         -- every tab of it, NOT the whole DB.
-        defaultsAction = doResetGeneralPage,
+        defaultsAction  = doResetGeneralPage,
+        -- What it resets, on the button (options-ui-§13). No O.KEYBINDS_UNCHANGED
+        -- tail: this addon ships no key bindings (options-ui-§20).
+        defaultsTooltip = L["Restore this page's settings to their defaults: every Master controls row except Minimap button, and the Skin tab. Your macros' lists, stat priorities and the Macro Bar page are not changed."],
     })
     H.SetRenderer(ctx, render)
     return Settings.RegisterCanvasLayoutSubcategory(mainCategory, ctx.panel, L["General"])

@@ -127,7 +127,8 @@ test("Skin settings: every AceGUI widget a settings file acquires goes through K
         end
     end
     t.eq(table.concat(raw, ", "), "", "no raw AceGUI:Create in settings/")
-    t.eq(routed, 19, "the nineteen acquisitions are routed")
+    -- Twenty since the settings rework of 2026-12-09: the Macros page band's group (Category.lua).
+    t.eq(routed, 20, "the twenty acquisitions are routed")
 end)
 
 -- red under: KCM.SkinAcquire losing its KCM.SkinPaintAce (the raw handle paints nothing itself).

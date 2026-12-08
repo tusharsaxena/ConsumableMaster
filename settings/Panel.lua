@@ -438,6 +438,9 @@ function Helpers.CreatePanel(name, title, opts)
         -- this ctx in its registry.
         pageKey        = opts.panelKey,
         defaultsButton = opts.defaultsAction and true or false,
+        -- What the page's Defaults resets, as the button's tooltip body (options-ui-§13: "Its
+        -- tooltip says what it resets"). Every page that passes a defaultsAction passes this too.
+        defaultsTooltip = opts.defaultsTooltip,
     })
 
     ctx.panelKey  = opts.panelKey
