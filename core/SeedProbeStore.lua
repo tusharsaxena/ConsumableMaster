@@ -170,17 +170,19 @@ end
 -- effect (TooltipCache's partial-tooltip guard: a Craftsman's Writ, wrapping
 -- paper, an Iron Shield Spike). For the probe that is a finished read, not a
 -- loading one: the record keeps `parsed = nil` and `noEffect = true`, and is
--- complete. A read that has not loaded leaves an earlier parse alone.
+-- complete. A read that has not loaded leaves an earlier parse alone. Once the cache's
+-- bounded hold finalizes such an item (`effectless`, review F-002) the record reads the same.
 local function captureParse(rec, id, loaded)
     local TC = KCM.TooltipCache
     local entry = TC and TC.Get and TC.Get(id)
-    if entry and not entry.pending then
+    local effectless = entry and entry.effectless
+    if entry and not entry.pending and not effectless then
         rec.parsed = SP.CopyPlain(entry)
         rec.noEffect = nil
         local ok, reason = TC.IsUsableByPlayer(id)
         rec.usable = ok and true or false
         rec.unusableReason = (not ok) and clean(reason) or nil
-    elseif loaded then
+    elseif loaded or effectless then
         rec.parsed, rec.usable, rec.unusableReason = nil, nil, nil
         rec.noEffect = true
     end

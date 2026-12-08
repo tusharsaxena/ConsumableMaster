@@ -368,7 +368,9 @@ case("Probe mouseover: a loaded tooltip that parses to no effect is complete, no
                   { leftText = "Bring this writ to the Argent Dawn." } } })
     W.hover = 10000
     local out = W.run("probe seed mouseover")
-    t.eq(KCM.TooltipCache.Get(10000).pending, true, "the cache still holds it pending (its own guard, unchanged)")
+    local entry = KCM.TooltipCache.Get(10000)
+    t.truthy(entry.pending or entry.effectless,
+        "the cache holds it pending, or final as effectless once its bounded hold runs out (F-002)")
     local rec = W.rec(10000)
     t.falsy(rec.pending, "the record is complete")
     t.eq(rec.parsed, nil, "with no parsed entry")

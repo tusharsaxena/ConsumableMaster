@@ -1727,7 +1727,7 @@ Total.
 - Parity: the LibKa0s-Schema stub instance carries the whole live instance
 - Parity: KCM.SchemaStub carries the LibKa0s-Schema-1.0 library surface
 
-### test_tooltipcache.lua (24)
+### test_tooltipcache.lua (26)
 
 - TooltipCache: parses combined flat 'health and mana' into both values
 - TooltipCache: parses health-only food with no manaValue
@@ -1740,6 +1740,8 @@ Total.
 - TooltipCache: sets isAugmentRune from the category marker line
 - TooltipCache: isAugmentRune fires on an inline 'Augment Rune' marker
 - TooltipCache: partial consumable tooltip stays pending until body loads
+- TooltipCache: an effectless consumable body is fetched a bounded number of times, then final
+- TooltipCache: a name-only consumable stays pending past the bound and resolves once its body lands
 - TooltipCache: effectless NON-consumable is cached, not pending
 - TooltipCache: parses a 'cannot be used by players higher than level' cap
 - TooltipCache: parses a drums 'above level' affect cap
@@ -1996,7 +1998,7 @@ Total.
 | test_statpriority.lua | 31 |
 | test_spechelper.lua | 16 |
 | test_surface_parity.lua | 8 |
-| test_tooltipcache.lua | 24 |
+| test_tooltipcache.lua | 26 |
 | test_vendor_sync.lua | 3 |
 | test_weaponslots.lua | 9 |
 | test_widgets.lua | 8 |
@@ -2010,4 +2012,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1632** |
+| **Total** | **1634** |

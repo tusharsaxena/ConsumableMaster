@@ -44,6 +44,8 @@
 --                                     parsed from tooltip text; nil when uncapped
 --   itemName                       -- plain name for friendly dumps
 --   pending = true                 -- tooltip data not loaded yet; retry later
+--   effectless = true              -- a consumable whose delivered body parsed no effect, finalized
+--                                     after BODY_TRIES moments rather than held pending forever
 --
 -- When C_TooltipInfo returns nothing yet, the entry is cached with
 -- `pending = true`, which is the whole record of pendingness — a later Get()
@@ -185,6 +187,11 @@ end
 -- A pending entry is recorded in `cache` itself, with `pending = true`, so a
 -- re-`Get()` re-fetches it. There is no separate pending set to keep in step.
 local cache = {}
+
+-- How many distinct moments a consumable whose tooltip body has arrived (more than the name line)
+-- may still parse no effect before Get() finalizes it as effectless instead of pending.
+local BODY_TRIES = 3
+TC.BODY_TRIES = BODY_TRIES
 
 function TC.Invalidate(itemID)
     cache[itemID] = nil
@@ -713,6 +720,8 @@ function TC.Get(itemID)
     if not itemID then return nil end
     local hit = cache[itemID]
     if hit and not hit.pending then return hit end
+    -- A delivered-but-effectless body was already fetched this moment: no new fetch, no new try.
+    if hit and hit.bodyTries and hit.triedAt == GetTime() then return hit end
 
     if not C_TooltipInfo or not C_TooltipInfo.GetItemByID then
         local stub = { pending = true, unsupported = true, statBuffs = {} }
@@ -751,10 +760,25 @@ function TC.Get(itemID)
     -- Consumable with no parsed effect, stay pending so a later Get() re-parses
     -- once the body arrives. (This was the augment-rune mis-ranking: every rune
     -- read as amount 0, leaving only the reusable bonus to sort them.)
+    --
+    -- The hold is BOUNDED once the body is there. A tooltip carrying more than its name line is a
+    -- delivered body; one that still parses no effect is an effectless consumable (or a wording
+    -- PATTERNS does not know), and holding it pending forever re-fetched and re-parsed it on every
+    -- Get, about nine times per discovery pass (review F-002). Such a stub is re-fetched at most
+    -- once per moment (GetTime(), so once per frame in the client) and finalized as an effectless
+    -- parse after BODY_TRIES distinct moments. A name-only tooltip stays pending, unbounded, as
+    -- above. GET_ITEM_INFO_RECEIVED's Invalidate starts the count again.
     if not hasParsedEffect(parsed) and isConsumableItem(itemID) then
         local stub = { pending = true, statBuffs = {} }
-        cache[itemID] = stub
-        return stub
+        if #data.lines > 1 then
+            stub.bodyTries = ((hit and hit.bodyTries) or 0) + 1
+            stub.triedAt = GetTime()
+        end
+        if (stub.bodyTries or 0) < BODY_TRIES then
+            cache[itemID] = stub
+            return stub
+        end
+        parsed.effectless = true
     end
 
     parsed.itemName = name

@@ -482,7 +482,7 @@ KCM.TooltipCache.IsUsableByPlayer(itemID) -> bool
 KCM.TooltipCache.Snapshot() -> { total, pending, unsupported, pendingIds }  -- read-only, fetches nothing
 ```
 
-`pending` also covers the partial-tooltip case: a Consumable whose parse yields no recognizable effect (no heal/mana/stat/duration, not a weapon enhance, not an augment rune) stays pending rather than caching as final, because `GET_ITEM_INFO_RECEIVED` does not re-fire for an item whose basic info was already cached. `unsupported` marks the build where `C_TooltipInfo.GetItemByID` is missing entirely.
+`pending` also covers the partial-tooltip case: a Consumable whose parse yields no recognizable effect (no heal/mana/stat/duration, not a weapon enhance, not an augment rune) stays pending rather than caching as final, because `GET_ITEM_INFO_RECEIVED` does not re-fire for an item whose basic info was already cached. That hold is bounded once the body has arrived (more than the name line): such a stub is re-fetched at most once per moment (`GetTime()`, so once per frame) and, after `TC.BODY_TRIES` (3) distinct moments that still parse no effect, cached as final with `effectless = true` (review F-002; it was re-fetched about nine times per discovery pass, forever). A name-only tooltip stays pending without a bound; `Invalidate` resets the count. The seed probe records an `effectless` entry as `noEffect`, exactly like a pending one. `unsupported` marks the build where `C_TooltipInfo.GetItemByID` is missing entirely.
 
 If `C_TooltipInfo.GetItemByID` returns nil or empty, the cache marks the id `pending`. The first `GET_ITEM_INFO_RECEIVED` for that id invalidates the entry and triggers a recompute (for bag items only — see [data-flow.md GIIR split](./data-flow.md#giir-bagnon-bag-split)).
 
