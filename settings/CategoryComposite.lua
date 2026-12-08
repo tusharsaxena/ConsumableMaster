@@ -204,7 +204,7 @@ local function renderComposite(ctx, cat)
     -- paragraph reads as a fourth line of it.
     H.AddSpacer(scroll, 6)
     renderCompositeLegend(ctx)
-    H.AddSpacer(scroll, 4)
+    H.AddSpacer(scroll, H.ROW_VSPACER)
 
     for _, section in ipairs(AIO_SECTIONS) do
         renderCompositeSection(ctx, cat.key, scroll, cfg, section)

@@ -740,7 +740,7 @@ end
 local function renderRankedList(ctx, scroll, specKey, cur)
     H.Section(ctx, L["Stats"])
     H.Label(ctx, L["Drag to rank. Position 1 weighs the most, and one place up outweighs any amount; an excluded stat is not weighed at all."], "medium")
-    H.AddSpacer(scroll, 8)
+    H.AddSpacer(scroll, H.ROW_VSPACER)
     renderSecondaries(ctx, scroll, specKey, cur)
 end
 
@@ -767,7 +767,7 @@ local function renderPrimaryAndSecondaries(ctx, scroll, specKey, cur)
     H.Label(ctx, L["Drag to rank. Position 1 weighs the most; an excluded stat is not weighed at all."], "medium")
     -- Room between the sentence and the first row. It was 4, which read as the
     -- text sitting on top of the list.
-    H.AddSpacer(scroll, 8)
+    H.AddSpacer(scroll, H.ROW_VSPACER)
     renderSecondaries(ctx, scroll, specKey, cur)
 end
 

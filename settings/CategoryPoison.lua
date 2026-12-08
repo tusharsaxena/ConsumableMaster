@@ -167,7 +167,7 @@ local function renderHands(ctx, scroll)
     end
     H.AddSpacer(scroll, 6)
     H.Label(ctx, L["Each hand takes the best rank of its family you carry, and the best poison you carry of any family when you have none of it."], "medium")
-    H.AddSpacer(scroll, 4)
+    H.AddSpacer(scroll, H.ROW_VSPACER)
 end
 
 -- ---------------------------------------------------------------------
@@ -244,7 +244,7 @@ local function renderSpells(ctx, cat)
     H.Label(ctx, L["Out of combat, the macro casts the first poison below that you know and that is not on your weapons: lethal first, then non-lethal. One of each is kept up, two with Dragon-Tempered Blades. With all of them up it does nothing."], "medium")
     H.AddSpacer(scroll, 6)
     H.Label(ctx, (L["%s known    %s not known"]):format(OWNED_ICON, NOT_OWNED_ICON), "medium")
-    H.AddSpacer(scroll, 4)
+    H.AddSpacer(scroll, H.ROW_VSPACER)
 
     for _, section in ipairs(SPELL_SECTIONS) do renderSpellSection(ctx, scroll, cfg, section) end
 

@@ -417,7 +417,11 @@ MH/OH affinity). A composite tab keys **two**: its rows pass `isPick = false`, b
 it is a category whose pick goes into the macro and a star on all of them would say nothing, so a
 key naming the star would name a glyph that cannot appear on the page it heads. The composite tabs
 carried no key at all until this pass, which left a player who had not opened *Food* first looking
-at a red cross beside *Healthstone* with nothing on the page explaining it.
+at a red cross beside *Healthstone* with nothing on the page explaining it. The key sits one row gap
+(the library's `ROW_VSPACER`, 8) above the list it keys, as does the Poison tab's hand note on WoW
+Forever and its *known / not known* key on Retail; it was a copied 4 until the LibKa0s v1.129.0
+re-vendor (LibKa0s#127). The Buttons tab's note and the Stat Priority lists' notes take the same
+constant where they copied its 8.
 
 ### The Macro Bar strip, in tab order
 

@@ -937,7 +937,7 @@ local function renderSingle(ctx, cat)
 
     H.Section(ctx, L["Priority list"])
     renderPriorityLegend(ctx, cat, mhAff, ohAff)
-    H.AddSpacer(scroll, 4)
+    H.AddSpacer(scroll, H.ROW_VSPACER)
     renderPriorityList(ctx, scroll, cat, specKey, mh, oh, mhAff, ohAff)
 
     -- Inline reset

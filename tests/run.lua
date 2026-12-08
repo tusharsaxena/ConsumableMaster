@@ -599,6 +599,7 @@ local SUITES = {
     "test_settingsui",
     "test_settingsui_category",
     "test_settingsui_optionsui",
+    "test_settings_gaps",
     -- Item 020 (settings layout): what the General, Macros and Stat Priority pages say.
     "test_settings_layout",
     "test_slash",

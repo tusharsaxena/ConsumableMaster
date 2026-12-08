@@ -1483,6 +1483,11 @@ Total.
 - Settings: Options.Open hands a page key to the library's opener
 - Settings: /cm config in combat answers false and prints the library's refusal once
 
+### test_settings_gaps.lua (2)
+
+- Settings gaps: the Buttons tab's note and the stat lists' notes sit one row gap above their lists
+- Settings gaps: each Macros tab's glyph key sits one row gap above the list it keys
+
 ### test_settings_layout.lua (7)
 
 - Layout: Master controls takes the preview Lock frame tooltip and the two Macro Bar notes
@@ -2026,6 +2031,7 @@ Total.
 | test_settingsui.lua | 34 |
 | test_settingsui_category.lua | 14 |
 | test_settingsui_optionsui.lua | 22 |
+| test_settings_gaps.lua | 2 |
 | test_settings_layout.lua | 7 |
 | test_slash.lua | 95 |
 | test_slash_degraded.lua | 15 |
@@ -2050,4 +2056,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1668** |
+| **Total** | **1670** |
