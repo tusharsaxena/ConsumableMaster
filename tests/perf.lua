@@ -124,27 +124,41 @@ end
 
 local BURST = 200
 
--- 1. The recompute pass — the 15-category walk, the composite re-picks and every macro write.
+-- 1. The recompute pass — the category walk (sixteen on Retail: fourteen singles and the two
+--    composites), the composite re-picks and every macro write.
 --    Coalesced to at most one per frame by RequestRecompute, and skipped outright in combat, so
 --    this is an out-of-combat cost.
 local recompute = measure("recompute", BURST, function()
     KCM.Pipeline.Recompute("perf")
 end)
 
--- PINNED 2026-10-31, three consecutive runs, once `measure` stopped the collector.
+-- The pass walks a different category list and seed on each client, so each kit profile
+-- (KA0S_KIT_CLIENT, clients-§6) carries its own ceiling; the single ceiling before 2026-12-08 was
+-- Retail's, and the Forever run had never been under it.
+local CLIENT = KCM.SEED_CLIENT or "retail"
+
+-- PINNED 2026-12-08 (ConsumableMaster#50), three consecutive runs per profile, after the frame
+-- stub stopped building a closure per method lookup (74 KB of the old figure was the mock) and
+-- Ranker.SortCandidates stopped building a row table per candidate (57 KB, 16.5 KB of it #48's).
 --
---   measured   247385.5 bytes/iter, identical to the tenth in all three runs.
---   ceiling    252000 = the measured figure plus 1.9%.
---   margin     DERIVED from the last real step. CM-06 (1824054), sharing one scoreCache across a
---              bar refresh's flyouts, moved this figure 226657.8 -> 246905.8: one memo row per
---              candidate, spent on purpose so each candidate is scored once per refresh. This
---              line trips at under a quarter of a step that size.
+--   measured   retail  144525.1 bytes/iter, identical to the tenth in all three runs.
+--              forever 293500.9 bytes/iter, likewise.
+--   ceiling    retail  147300 = the measured figure plus 1.9%.
+--              forever 299100 = the measured figure plus 1.9%.
+--   margin     DERIVED from the last real step. POISON-01 (#47), the sixteenth category, added
+--              5602 bytes: the Retail line trips at under half a step that size, and the Forever
+--              line at about one. The rest of the figure is CM-06's per-pass scoreCache memo
+--              rows, spent on purpose (one row per candidate, scored once per refresh).
 --
--- Raise it only by filling in those three lines again; a rise IS the finding.
-local RECOMPUTE_BYTES_CEILING = 252000
+-- History: pinned 247385.5 / 252000 on 2026-10-31; the 2026-11-27 batch (#47, #48) and earlier
+-- drift carried Retail to 275885.1 before the fixes above recovered it.
+--
+-- Lower it freely; raise it only by filling in those lines again — a rise IS the finding.
+local RECOMPUTE_BYTES_CEILINGS = { retail = 147300, forever = 299100 }
+local RECOMPUTE_BYTES_CEILING = RECOMPUTE_BYTES_CEILINGS[CLIENT] or RECOMPUTE_BYTES_CEILINGS.retail
 assert_(recompute.bytesPerIter <= RECOMPUTE_BYTES_CEILING,
-    ("a recompute pass allocated %.1f bytes/iter, over the %d-byte ceiling")
-        :format(recompute.bytesPerIter, RECOMPUTE_BYTES_CEILING))
+    ("a recompute pass allocated %.1f bytes/iter, over the %d-byte %s ceiling")
+        :format(recompute.bytesPerIter, RECOMPUTE_BYTES_CEILING, CLIENT))
 
 -- 2. The cooldown repaint — SPELL_UPDATE_COOLDOWN and BAG_UPDATE_COOLDOWN both land here, and each
 --    one walks every bar button plus every shown flyout row. THE near-frame-frequency path in
@@ -177,22 +191,22 @@ KCM.Perf.on = false
 -- The dormant arm therefore also carries an ABSOLUTE ceiling. Raise it only with a recorded
 -- reason — a rise IS the finding, and the headroom below is deliberately thin.
 --
--- RE-VERIFIED 2026-10-31, three consecutive runs with the collector stopped in `measure`, and left
--- where it stands.
+-- RE-PINNED 2026-12-08 (ConsumableMaster#50), three consecutive runs per profile, both profiles.
 --
---   measured   6000.0 bytes/iter with the brackets dormant, identical to the tenth in all three
---              runs and EXACTLY cooldownRefresh's figure — which is the point: the probe
---              contributes none of it. The walk is deterministic under the mock (fifteen slots,
---              one duration object each).
---   ceiling    6144 = 6000 plus one 144-byte slot's worth of headroom, i.e. 2.4%.
---   margin     Measured rather than asserted: one empty table added to this scenario's body moves
---              the figure 6000.0 -> 6064.0, so a table costs 64 bytes/pass under this interpreter
---              and the 144-byte margin ADMITS TWO of them before it trips. Stated plainly because
---              it is the limit of what this line catches. A regression that adds a table PER SLOT
---              — the realistic shape — costs fifteen of them and trips this immediately.
+--   measured   0.0 bytes/iter with the brackets dormant, on retail and forever alike. The old
+--              6000.0 (6400.0 once POISON made sixteen slots) was never a duration object, as
+--              this comment used to say: no slot is active under the mock, so none is built. It
+--              was the mock's frame stub, three method lookups per slot (`cd.SetDrawBling`,
+--              `cd:SetDrawBling(...)`, `cd:Clear()`), each building a fresh closure and, being
+--              vararg, a 5.1 compat `arg` table per call: 48 + (48 + 136) + (48 + 120) = 400
+--              bytes a slot. In the client those are C methods and the path allocates nothing.
+--   ceiling    128 = two empty tables.
+--   margin     Measured rather than asserted: one empty table costs 64 bytes/pass under this
+--              interpreter, so the line ADMITS TWO before it trips. A regression that adds a
+--              table PER SLOT — the realistic shape — costs sixteen of them and trips at once.
 --
 -- Raise it only by filling in those three lines again — a rise IS the finding.
-local PROBE_OFF_BYTES_CEILING = 6144
+local PROBE_OFF_BYTES_CEILING = 128
 
 assert_(probeOff.bytesPerIter <= PROBE_OFF_BYTES_CEILING,
     ("a dormant pass allocated %.1f bytes/iter, over the %d-byte ceiling — the cooldown path grew")

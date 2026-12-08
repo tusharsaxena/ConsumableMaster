@@ -135,13 +135,16 @@ it gate the **tag**, never the run and never the commit.
 
 What it *does* assert is the deterministic half, which is machine-independent:
 
-* a recompute pass allocates no more than **252000 bytes/iter** (measured 247385.5, pinned
-  2026-10-31 over three runs). The margin is under a quarter of the last real step, CM-06's;
-* the dormant arm allocates no more than an **absolute ceiling** (6144 bytes/iter today, against a
-  measured 6000.0 that repeats to the tenth of a byte because the walk is deterministic under the
-  mock). The ceiling exists because the relation alone cannot go red the way it matters: an
-  allocation added to the cooldown path itself lifts **both** arms and `off <= on + 1` still holds.
-  Raise it only with a recorded reason — a rise **is** the finding;
+* a recompute pass allocates no more than its **kit profile's ceiling**: **147300 bytes/iter** on
+  `retail` (measured 144525.1) and **299100** on `forever` (measured 293500.9), both re-pinned
+  2026-12-08 over three runs per profile (ConsumableMaster#50). The margin is the file's 1.9% rule,
+  under half of the last real step (POISON-01's sixteenth category, 5602 bytes) on Retail. Before
+  that the one ceiling was Retail's 252000, and the Forever run had never been under it;
+* the dormant arm allocates no more than an **absolute ceiling** (128 bytes/iter, two empty
+  tables, against a measured 0.0 on both profiles that repeats to the tenth of a byte because the
+  walk is deterministic under the mock). The ceiling exists because the relation alone cannot go red
+  the way it matters: an allocation added to the cooldown path itself lifts **both** arms and
+  `off <= on + 1` still holds. Raise it only with a recorded reason — a rise **is** the finding;
 * the dormant arm allocates no more than the armed one, which is the zero-overhead property itself;
 * an armed capture records exactly **two** bucket notes over the two bracketed paths. Without this
   the two arms above could both be measuring a build where `core/PerfSetup.lua` returned early —
@@ -157,7 +160,20 @@ as absolute numbers to compare across machines.
 ### Byte figures read with the collector stopped
 
 `measure` stops the collector across the loop, so a byte column is what the loop allocated. A
-`recompute` pass allocates **247385.5 bytes** under the mock, identical to the tenth from run to run.
+`recompute` pass allocates **144525.1 bytes** under the mock on the `retail` profile (293500.9 on
+`forever`), identical to the tenth from run to run.
+
+**ConsumableMaster#50 (2026-12-08): most of the old figures was the mock.** The frame stub in
+`tests/wow_mock.lua` built a fresh closure on every method lookup, and a vararg one, so each call
+also built 5.1's compat `arg` table. That was the whole dormant figure (6400.0: sixteen slots, three
+lookups each, 400 bytes a slot; never a duration object) and about 74 KB of `recompute`. On top of
+it, `Ranker.SortCandidates` built one `{ id, score, base, spell }` row per candidate (about 57 KB
+per pass, 16.5 KB of it from #48's two extra fields). The stub now hands back one callable per
+method, and the sort works over reused scratch arrays, so Retail went 275885.1 -> 144525.1 and
+dormant 6400.0 -> 0.0. The bisect is in the issue: the 2026-10-31 pin read 247385.5, pre-batch drift
+added about 6.3 KB, #48's rows 16.5 KB and POISON-01's sixteenth slot 5.6 KB / 400 bytes. The
+re-pin is from before the v1.129.0 re-vendor; that re-vendor re-measures it, since it replaces
+`tests/_kit/`.
 
 Before 2026-10-31 the collector ran through the loop, and the 200-iteration `recompute` loop provoked
 many cycles. The column then read the garbage not yet reclaimed when the loop ended, which followed
