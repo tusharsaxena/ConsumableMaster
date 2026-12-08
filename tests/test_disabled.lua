@@ -159,7 +159,7 @@ test("Disabled 1: enabled, the addon registers a non-empty set", function(t)
     -- pair added there is checked here unasked. The count is pinned too, so a
     -- list that quietly shrinks is a failure here rather than a smaller set
     -- silently passing step 3.
-    t.eq(#KCM.EVENTS, 16, "KCM.EVENTS declares the sixteen client events")
+    t.eq(#KCM.EVENTS, 15, "KCM.EVENTS declares the fifteen client events")
     for _, pair in ipairs(KCM.ClientEvents()) do
         local e = "event:" .. pair[1]
         t.truthy(names[e], e .. " is registered while enabled")
@@ -193,6 +193,33 @@ test("Disabled 3: the registration set is EMPTY, by count and by name", function
     t.eq(count(R_off), 0,
         "nothing the addon registered is still registered (was " .. count(R_on)
         .. ", left " .. table.concat(R_off, ", ") .. ")")
+end)
+
+-- Review F-001: a Retail rogue's UNIT_AURA rides a private unit-filter frame, not the AceEvent
+-- object, so UnregisterAllEvents alone would leave it registered. The kit's CreateFrame is used for
+-- OnEnable so the frame's RegisterUnitEvent is in the registration set at all.
+-- red under: drop `KCM.AuraFilterDown()` from standDown in core/LifecycleSetup.lua.
+test("Disabled 3c: a Retail rogue's UNIT_AURA unit filter leaves the set, and comes back", function(t)
+    h.loader.withClient("retail", function()
+        local KCM = loader.loadFullAddon()
+        local H = KCM.Settings.Helpers
+        h.loader.mock.setPlayerClass("ROGUE")
+        local realCreate = _G.CreateFrame
+        _G.CreateFrame = mock.base.CreateFrame
+        KCM:OnEnable()
+        _G.CreateFrame = realCreate
+        local function hasAura()
+            for _, r in ipairs(registrations()) do
+                if r == "unit:UNIT_AURA@player" then return true end
+            end
+            return false
+        end
+        t.truthy(hasAura(), "the unit filter is registered while enabled")
+        H.SetAndRefresh("enabled", false)
+        t.eq(count(registrations()), 0, "the stand-down took it down with everything else")
+        H.SetAndRefresh("enabled", true)
+        t.truthy(hasAura(), "and the stand-up raised it again")
+    end)
 end)
 
 test("Disabled 3b: /cm disable takes the same route as the checkbox", function(t)

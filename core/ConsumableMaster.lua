@@ -935,15 +935,52 @@ function KCM:OnLearnedSpell()
     requestRecompute("learned_spell")
 end
 
--- The player's own auras moved (Retail only, KCM.EVENTS): the poison macro is
--- rebuilt when its next cast changed. UNIT_AURA fires for every unit in the
--- group, so the unit test comes first; the aura reads behind AuraChanged are
--- out of combat only and cost no pass when nothing moved.
+-- The player's own auras moved (a Retail rogue only): the poison macro is
+-- rebuilt when its next cast changed. The aura reads behind AuraChanged are out
+-- of combat only and cost no pass when nothing moved. The unit test stays as a
+-- guard; the registration below already filters to the player.
 function KCM:OnUnitAura(event, unit)
     if unit ~= "player" then return end
     if KCM.Poison and KCM.Poison.AuraChanged and KCM.Poison.AuraChanged() then
         requestRecompute("unit_aura")
     end
+end
+
+-- UNIT_AURA ON A PRIVATE UNIT-FILTER FRAME, not in KCM.EVENTS (review F-001).
+-- Through AceEvent it had no unit filter, so every aura change on every unit in
+-- the group entered Lua, for every class. events-frames-taint-§1's unit-filter
+-- carve-out is the sanctioned shape: one plain frame, RegisterUnitEvent for
+-- "player" only, and only where the poison macro reads auras at all, a Retail
+-- rogue (WoW Forever's body does not depend on what is applied). KCM:OnEnable
+-- raises it, standDown lowers it with UnregisterAllEvents, and `/cm dump events`
+-- shows it.
+local auraFrame, auraLive
+
+function KCM.AuraFilterWanted()
+    local admit = KCM.Compat and KCM.Compat.ForClient
+    if not (admit and admit({ "retail" })) then return false end
+    local _, classFile = UnitClass("player")
+    return classFile == "ROGUE"
+end
+
+function KCM.AuraFilterUp()
+    if not KCM.AuraFilterWanted() then return false end
+    if not auraFrame then
+        auraFrame = CreateFrame("Frame")
+        auraFrame:SetScript("OnEvent", function(_, event, unit) KCM:OnUnitAura(event, unit) end)
+    end
+    auraLive = pcall(auraFrame.RegisterUnitEvent, auraFrame, "UNIT_AURA", "player")
+    return auraLive
+end
+
+function KCM.AuraFilterDown()
+    if auraFrame then auraFrame:UnregisterAllEvents() end
+    auraLive = false
+end
+
+--- Whether the filter frame holds its registration now (`/cm dump events`).
+function KCM.AuraFilterLive()
+    return auraLive == true
 end
 
 -- A talent loadout was saved (Retail only): Dragon-Tempered Blades and the
@@ -987,10 +1024,10 @@ KCM.EVENTS = {
     { "MERCHANT_CLOSED",               "OnProbeEvent" },
     { "AUCTION_HOUSE_SHOW",            "OnProbeEvent" },
     { "AUCTION_HOUSE_CLOSED",          "OnProbeEvent" },
-    -- Retail's poison macro (issue #47, modules/Poison.lua): the buffs it
-    -- keeps up, and the talents that decide which it may cast. WoW Forever's
-    -- poison macro does not depend on what is applied, so it registers neither.
-    { "UNIT_AURA",                     "OnUnitAura",       { "retail" } },
+    -- Retail's poison macro (issue #47, modules/Poison.lua): the talents that
+    -- decide which it may cast. The buffs it keeps up arrive on the unit-filter
+    -- frame above (UNIT_AURA, player only, rogues only), never through this list.
+    -- WoW Forever's poison macro does not depend on either, so it registers neither.
     { "TRAIT_CONFIG_UPDATED",          "OnTalentsChanged", { "retail" } },
 }
 
@@ -1028,4 +1065,5 @@ function KCM:OnEnable()
     for _, e in ipairs(KCM.ClientEvents()) do
         KCM.SafeRegisterEvent(self, e[1], e[2], KCM.RejectedEvents)
     end
+    KCM.AuraFilterUp()
 end

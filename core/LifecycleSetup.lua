@@ -110,6 +110,10 @@ local function standDown()
     -- a copy of OnEnable's list read backwards: a tenth event added there cannot
     -- be forgotten here.
     if KCM.UnregisterAllEvents then KCM:UnregisterAllEvents() end
+    -- And the one event that is not on the AceEvent object: a Retail rogue's
+    -- UNIT_AURA unit-filter frame (core/ConsumableMaster.lua). OnEnable, which
+    -- standUp calls, raises it again.
+    if KCM.AuraFilterDown then KCM.AuraFilterDown() end
     -- The seed probe stops whatever it had in flight; its window flags went with
     -- the events above (core/SeedProbe.lua).
     if KCM.SeedProbe and KCM.SeedProbe.StandDown then KCM.SeedProbe.StandDown() end

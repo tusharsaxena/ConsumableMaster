@@ -105,9 +105,9 @@ end
 
 test("a retired event name leaves the other thirteen bound", function(t)
     local KCM, mock, ok, err = enableWithRetired(false)
-    t.eq(#(KCM.EVENTS or {}), 16, "KCM.EVENTS holds the sixteen pairs")
-    t.eq(#KCM.ClientEvents(), KCM.SEED_CLIENT == "retail" and 16 or 14,
-        "Retail registers all sixteen; WoW Forever leaves out the two Retail-only poison events")
+    t.eq(#(KCM.EVENTS or {}), 15, "KCM.EVENTS holds the fifteen pairs")
+    t.eq(#KCM.ClientEvents(), KCM.SEED_CLIENT == "retail" and 15 or 14,
+        "Retail registers all fifteen; WoW Forever leaves out the Retail-only talent event")
     assertOthersBound(t, KCM, mock, ok, err, "IsEventValid present")
     t.falsy(registeredOn(mock, KCM)[RETIRED], "the retired name is not registered")
 end)

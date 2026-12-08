@@ -313,11 +313,42 @@ test("Poison: the aura and talent events are Retail's alone", function(t)
             local names = {}
             for _, pair in ipairs(KCM.ClientEvents()) do names[pair[1]] = true end
             local want = client == "retail"
-            t.eq(names.UNIT_AURA == true, want, client .. ": UNIT_AURA")
+            t.falsy(names.UNIT_AURA, client .. ": UNIT_AURA is not in the AceEvent list on any client")
             t.eq(names.TRAIT_CONFIG_UPDATED == true, want, client .. ": TRAIT_CONFIG_UPDATED")
             t.falsy(KCM.Poison.AuraChanged() and client == "forever", client .. ": Forever never asks")
         end)
     end
+end)
+
+-- Review F-001: UNIT_AURA rode AceEvent with no unit filter, for every class, so every unit's aura
+-- change entered Lua. It now rides a private unit-filter frame, player only, Retail rogues only.
+-- The kit's CreateFrame is used for OnEnable so its RegisterUnitEvent is recorded with its units.
+-- red under: UNIT_AURA back in KCM.EVENTS (an `event:UNIT_AURA` row, for every class).
+local function auraRegistrations(client, classFile)
+    local rows = {}
+    h.loader.withClient(client, function()
+        local KCM = h.loader.loadPure()
+        local mock = h.loader.mock
+        mock.setPlayerClass(classFile)
+        local realCreate = _G.CreateFrame
+        _G.CreateFrame = mock.base.CreateFrame
+        KCM:OnEnable()
+        _G.CreateFrame = realCreate
+        for _, r in ipairs(mock.base.__registrations()) do
+            if r.event == "UNIT_AURA" then rows[#rows + 1] = r.kind .. "@" .. tostring(r.unit) end
+        end
+    end)
+    return rows
+end
+
+test("Poison: a Retail rogue watches UNIT_AURA for the player alone, on a unit filter", function(t)
+    t.eqList(auraRegistrations("retail", "ROGUE"), { "unit@player" },
+        "one unit-filtered registration, for the player, and no unfiltered event")
+end)
+
+test("Poison: no other class, and no WoW Forever rogue, watches UNIT_AURA at all", function(t)
+    t.eqList(auraRegistrations("retail", "SHAMAN"), {}, "a Retail shaman registers nothing for it")
+    t.eqList(auraRegistrations("forever", "ROGUE"), {}, "a WoW Forever rogue registers nothing for it")
 end)
 
 -- ---------------------------------------------------------------------------

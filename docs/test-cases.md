@@ -298,10 +298,11 @@ Total.
 - Defaults: every seeded secondary list is ordered, valid, and duplicate-free
 - Defaults: a seeded spec resolves through SpecHelper without falling back
 
-### test_disabled.lua (24)
+### test_disabled.lua (25)
 
 - Disabled 1: enabled, the addon registers a non-empty set
 - Disabled 3: the registration set is EMPTY, by count and by name
+- Disabled 3c: a Retail rogue's UNIT_AURA unit filter leaves the set, and comes back
 - Disabled 3b: /cm disable takes the same route as the checkbox
 - Disabled 4: no OnUpdate and no state driver is left armed
 - Disabled 4b: no one-shot timer is left armed, whatever its body checks
@@ -399,7 +400,7 @@ Total.
 - Retail: a WPN_ENCH score and its explanation are unchanged without the Forever value
 - Forever: a Retail profile's Vantus data loads, is not read, and survives a return to Retail
 
-### test_poison.lua (27)
+### test_poison.lua (29)
 
 - Poison: the category exists on both clients, with its own model on each
 - Forever: every seeded rank has a family the dropdowns offer
@@ -420,6 +421,8 @@ Total.
 - Retail: a secret or raising aura read leaves the macro as it is
 - Retail: the player's aura event rebuilds the macro only when its next cast moved
 - Poison: the aura and talent events are Retail's alone
+- Poison: a Retail rogue watches UNIT_AURA for the player alone, on a unit filter
+- Poison: no other class, and no WoW Forever rogue, watches UNIT_AURA at all
 - Poison: each client registers its own model's rows and none of the other's
 - Forever: a hand's family is written through its row, and an unknown one is refused
 - Retail: a lethal order is normalized to its members
@@ -1936,11 +1939,11 @@ Total.
 | test_debugcoverage.lua | 19 |
 | test_docmap.lua | 1 |
 | test_defaults.lua | 28 |
-| test_disabled.lua | 24 |
+| test_disabled.lua | 25 |
 | test_diagnostics.lua | 16 |
 | test_envsetup.lua | 6 |
 | test_forever.lua | 43 |
-| test_poison.lua | 27 |
+| test_poison.lua | 29 |
 | test_itemsetup.lua | 11 |
 | test_events.lua | 30 |
 | test_harness.lua | 11 |
@@ -2013,4 +2016,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1635** |
+| **Total** | **1638** |

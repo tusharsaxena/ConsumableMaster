@@ -97,7 +97,8 @@ row: it is never registered and then hidden.
 | FOOD, DRINK, HP_POT, MP_POT, HS, FLASK, CMBT_POT, STAT_FOOD, WPN_ENCH, POISON, HP_AIO, MP_AIO | both | — (no declaration) |
 | POISON's model: items per weapon hand (Forever), spells by missing buff (Retail) | per client | `defaults/Defaults_Poison.lua` (`KCM.POISON_MODEL`, a per-client table picked by `KCM.PerClient`) |
 | POISON's schema rows: `mainHand` / `offHand` (Forever), `lethal` / `nonLethal` / `enabled` (Retail) | per client | `settings/CategoryPoison.lua` (declared for the running model only) |
-| `UNIT_AURA`, `TRAIT_CONFIG_UPDATED` (the poison macro's rebuilds) | Retail | `core/ConsumableMaster.lua` (`KCM.EVENTS`' `clients` field, gated by `KCM.ClientEvents`) |
+| `TRAIT_CONFIG_UPDATED` (the poison macro's talent rebuild) | Retail | `core/ConsumableMaster.lua` (`KCM.EVENTS`' `clients` field, gated by `KCM.ClientEvents`) |
+| `UNIT_AURA` for the player (the poison macro's aura rebuild) | Retail, rogues only | `core/ConsumableMaster.lua` (`KCM.AuraFilterUp`: a private unit-filter frame, `RegisterUnitEvent("UNIT_AURA", "player")`, raised by `OnEnable` and lowered by `standDown`; events-frames-taint-§1's unit-filter carve-out) |
 | VANTUS, AUG_RUNE, BLOODLUST, BATTLE_REZ (and BATTLE_REZ's `mouseover` row) | Retail | `defaults/Categories.lua` (`clients = { "retail" }`) |
 | ELIXIR, SCROLL, BANDAGE, PROT_POT | WoW Forever | `defaults/Categories.lua` (`clients = { "forever" }`) |
 | The Macros strip's tab order | per client | `settings/Panel.lua` (`KCM.Settings.macroOrder`, filtered by `BY_KEY`) |
@@ -266,7 +267,7 @@ Every client event this addon listens to is declared in one place — the `KCM.E
 | `BAG_UPDATE_COOLDOWN` | `OnCooldownUpdate` | The same repaint, from the item-cooldown side |
 | `MERCHANT_SHOW` / `MERCHANT_CLOSED` | `OnProbeEvent` | The seed probe's merchant-open flag (`core/SeedProbe.lua`), which `/cm probe seed vendor` checks. One assignment per event; nothing else runs |
 | `AUCTION_HOUSE_SHOW` / `AUCTION_HOUSE_CLOSED` | `OnProbeEvent` | The seed probe's auction-house-open flag. `AUCTION_HOUSE_SHOW` also starts an armed `/cm probe seed auction` scan, and `AUCTION_HOUSE_CLOSED` ends one in flight |
-| `UNIT_AURA` (Retail only) | `OnUnitAura` | The player's own auras moved: rebuild Retail's poison macro when its next cast changed (`KCM.Poison.AuraChanged`, out of combat only); another unit returns at once |
+| `UNIT_AURA` (Retail rogues only, on a player-only unit-filter frame, not `KCM.EVENTS`) | `OnUnitAura` | The player's own auras moved: rebuild Retail's poison macro when its next cast changed (`KCM.Poison.AuraChanged`, out of combat only). Through AceEvent it had no unit filter, so every unit's aura change entered Lua for every class (review F-001); the filter frame stops that in the client |
 | `TRAIT_CONFIG_UPDATED` (Retail only) | `OnTalentsChanged` | A talent loadout was saved: recompute, since Dragon-Tempered Blades and the talented poisons change what the poison macro may cast |
 | `ADDON_RESTRICTION_STATE_CHANGED` | `OnRestrictionChanged` | A non-combat addon restriction lifted (an encounter, a key or a match ended; type `0`, combat, is left to `PLAYER_REGEN_ENABLED`): `MacroManager.MarkAllStale` owes every macro one write, then a coalesced recompute writes them, identical bodies included. The write is what makes the client re-resolve a `#showtooltip` icon, which a `/reload` or relog mid-key left blank on the action bar until the next `/reload` |
 

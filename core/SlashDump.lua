@@ -431,6 +431,12 @@ local function eventStates()
         local state = rejected[pair[1]] and "rejected" or (down and "off (addon disabled)" or "registered")
         rows[#rows + 1] = { event = pair[1], state = state, handler = pair[2] }
     end
+    -- A Retail rogue's UNIT_AURA rides its own unit-filter frame, not KCM.EVENTS.
+    if KCM.AuraFilterWanted and KCM.AuraFilterWanted() then
+        local live = KCM.AuraFilterLive and KCM.AuraFilterLive()
+        local state = down and "off (addon disabled)" or (live and "registered" or "not registered")
+        rows[#rows + 1] = { event = "UNIT_AURA@player", state = state, handler = "OnUnitAura (unit filter)" }
+    end
     return rows, #(KCM.RejectedEvents or {})
 end
 
