@@ -298,7 +298,7 @@ Total.
 - Defaults: every seeded secondary list is ordered, valid, and duplicate-free
 - Defaults: a seeded spec resolves through SpecHelper without falling back
 
-### test_disabled.lua (27)
+### test_disabled.lua (28)
 
 - Disabled 1: enabled, the addon registers a non-empty set
 - Disabled 1b: enabled, the armed-timer set T_on and the shown-frame set F_on
@@ -314,6 +314,7 @@ Total.
 - Disabled 7b: the bare /cm opens the settings panel
 - Disabled 7c: a feature verb refuses on exactly one line, and reaches no seam
 - Disabled 7g: every NS.COMMANDS row answers or refuses as its class says
+- Disabled 7h: with the perf hold alone, a feature verb answers the capture line and acts not
 - Disabled 7e: both forms of the diagnostics report still write one while disabled
 - Disabled 7d: the refusal line is the collection's shape, not a re-spelling
 - Disabled 7f: /cm profile answers while disabled, and a switch to an enabled profile stands it up
@@ -1941,7 +1942,7 @@ Total.
 | test_debugcoverage.lua | 19 |
 | test_docmap.lua | 1 |
 | test_defaults.lua | 28 |
-| test_disabled.lua | 27 |
+| test_disabled.lua | 28 |
 | test_diagnostics.lua | 16 |
 | test_envsetup.lua | 6 |
 | test_forever.lua | 43 |
@@ -2018,4 +2019,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1640** |
+| **Total** | **1641** |

@@ -662,6 +662,49 @@ test("Disabled 7g: every NS.COMMANDS row answers or refuses as its class says", 
     t.truthy(refused >= 1, "and at least one was a feature verb")
 end)
 
+-- WHICH REFUSAL, BY HOLD (slash-commands-§7 step 7). The perf hold stands the addon down as
+-- surely as the disabled one, but the player switched nothing off: a feature verb during a
+-- capture's suspended arm answers the perf line, never the disabled line, and does not act.
+-- The suite pins the string, since no library constant carries it.
+--
+-- red under: drop the perf branch from settings/Slash.lua's holdRefusal (the verb acts
+-- under the capture), or route it to the library's DisabledLine (the wrong refusal).
+test("Disabled 7h: with the perf hold alone, a feature verb answers the capture line and acts not", function(t)
+    local KCM, H = build()
+    local refusal = KCM.SlashCommands.instance:DisabledLine()
+    H.SetAndRefresh("enabled", false)
+    H.SetAndRefresh("enabled", true)
+    KCM.Lifecycle:Hold(PERF)
+    t.falsy(KCM.Lifecycle:IsHeld(DISABLED), "the perf hold is the only one taken")
+
+    local before = storedState(KCM)
+    local out = dispatch(KCM, "bar off")
+    t.truthy(out:find("Not available during a performance capture.", 1, true) ~= nil,
+        "it is the capture line: " .. out)
+    t.eq(select(2, out:gsub("\n", "")), 0, "exactly one line")
+    t.falsy(out:find(refusal, 1, true), "and not the disabled line")
+    t.eq(storedState(KCM), before, "and no write seam was reached")
+
+    -- Every feature verb takes the same line, and every live one still answers as it does.
+    for _, row in ipairs(KCM.COMMANDS) do
+        local verb = row[1]
+        if not LIVE[verb] then
+            local line = dispatch(KCM, verb)
+            t.eq(select(2, line:gsub("Not available during a performance capture%.", "")), 1,
+                "'" .. verb .. "' answered the capture line once: " .. line)
+            t.eq(select(2, line:gsub("\n", "")), 0, "'" .. verb .. "' on one line")
+        end
+    end
+    t.eq(storedState(KCM), before, "no feature verb wrote while the capture held the addon")
+    local version = dispatch(KCM, "version")
+    t.falsy(version:find("performance capture", 1, true), "a live verb is not refused: " .. version)
+
+    KCM.Lifecycle:Release(PERF)
+    local after = dispatch(KCM, "bar off")
+    t.falsy(after:find("performance capture", 1, true), "released, the verb acts again: " .. after)
+    t.eq(H.Get("macroBar.enabled"), false, "and it did")
+end)
+
 test("Disabled 7e: both forms of the diagnostics report still write one while disabled", function(t)
     local KCM, H = build()
     local D = KCM.DebugLog.instance
