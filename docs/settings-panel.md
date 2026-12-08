@@ -155,10 +155,21 @@ own UI and last in every Ka0s addon that ships one.
 | Page | Strip | Covers |
 |---|---|---|
 | **General** | 3 tabs, drawn by `RenderTabbedSchema` | **Master controls** (the canonical set, `options-ui-§15`; the page's one schema group), **Maintenance** (Force resync, Force rewrite macros, Reset all priorities…; a host tab with no rows) and **Skin** (the library's tab over the seven `skin.*` rows, last; [below](#the-general-pages-skin-tab)). Maintenance was a subsection under the canonical block until 2026-09-09; it is its own tab now, which `options-ui-§15` permits because it forbids splitting only the *canonical set* and these three were never in it. Master controls stays first, which `options-ui-§15` does require. |
-| **Macros** | 16 tabs | One tab per macro category — the per-category priority list, add-by-ID, and the discovered/added/blocked/pinned sets. The whole subject of the addon |
+| **Macros** | 16 tabs + band | One tab per macro category — the per-category priority list, add-by-ID, and the discovered/added/blocked/pinned sets. The whole subject of the addon. Above the strip, the page band holds the one setting every tab shares, *Empty macro icon* ([below](#the-macros-strip-in-tab-order)) |
 | **Stat Priority** | 1 tab + banner | Per-spec stat ordering: the spec picker in the page banner, then the primary stat and the draggable secondary list (Retail), or one draggable list over every Forever stat (WoW Forever) |
-| **Macro Bar** | 7 tabs, host-built ([#41](https://github.com/tusharsaxena/ConsumableMaster/issues/41)) | The optional on-screen macro bar — 75 of the addon's 101 schema rows (99 on WoW Forever) live here |
+| **Macro Bar** | 7 tabs, host-built ([#41](https://github.com/tusharsaxena/ConsumableMaster/issues/41)) | The optional on-screen macro bar — 75 of the addon's 102 schema rows (100 on WoW Forever) live here |
 | **Profiles** | none (`options-ui-§13` exemption) | AceDBOptions' create / switch / copy / reset / delete and the scope choices, drawn by AceConfigDialog. No schema rows and no Defaults button. Every setting on the four pages above is in the profile, so a switch moves all of it ([profiles.md](./profiles.md)) |
+
+**Every Defaults button says what it resets** (`options-ui-§13`; the settings rework of 2026-12-09,
+D-2). `Helpers.CreatePanel` forwards each page's `defaultsTooltip` to the library, which draws it as
+the button's tooltip body:
+
+| Page | The Defaults button resets |
+|---|---|
+| General | every Master controls row except *Minimap button* (`neverReset`, `launcher-§3`), and the Skin tab. Macro lists, stat priorities and the Macro Bar page are not changed. No key-binding tail: the addon ships no bindings |
+| Macros | every tab, behind a confirmation popup (below) |
+| Stat Priority | the stat priority of the spec in the banner, back to the shipped ranking. Other specs are not changed |
+| Macro Bar | every tab, and the bar back to its default position. *Lock frame* and the other Master controls are not changed |
 
 ### The General page's Master controls tab
 
@@ -357,6 +368,28 @@ button still raises `KCM_CONFIRM_RESET` and the popup still runs `KCM.ResetAllTo
 
 ### The Macros strip, in tab order
 
+**Above the strip, the page band** (`options-ui-§14`) holds one row: **Empty macro icon**
+(IC-CM, LibKa0s v1.124.0), `LibKa0s-Options-1.0`'s `O.IconChooser` with `fileIdOnly`, so the preview,
+**Choose icon...** (the library's icon browser with no Markers or Glyphs tab, leased on the first
+click) and **Reset icon**, and no color swatch. It is one profile-wide setting, the `emptyMacroIcon`
+row, shared by every macro on every tab, and its tooltip says so. It chooses only the icon an
+empty-state macro stores; a macro with a pick keeps `134400` so `#showtooltip` draws the pick
+([schema.md](./schema.md)). The band is drawn through `O.PageHeader` (the band, not the banner: there
+is no picker), before the strip, and the chooser goes into one AceGUI `SimpleGroup` the page parents
+to the band's frame and releases at the start of the next render. It sat inside every tab's
+*Macro* section until the settings rework of 2026-12-09 (D-4), where a setting shared by every macro
+read as per-category. A library copy without `O.IconChooser` or `O.PageHeader` draws no band, and
+`/cm set emptyMacroIcon <fileID>` still writes it.
+
+**The page's Defaults resets every tab**, behind a confirmation popup that names the scope
+(`KCM_RESET_MACROS_PAGE`): every row the page declares (`panel == "macros"`: *Empty macro icon*,
+*Cast on mouseover*, both composites' flags and section orders, the Poison rows) as one batch, then
+every category's added, blocked and pinned items for every spec (`Selector.ResetAllBuckets`).
+Discovered items and stat priorities are kept, and the accept is refused in combat. The button's
+tooltip says all of that. Each tab's **Reset category…** is the per-tab reset. Until the settings
+rework of 2026-12-09 (D-1) the header button reset only the tab on screen, the same act as that tab's
+*Reset category…*, which `options-ui-§13` forbids.
+
 `KCM.Settings.macroOrder`. The basic consumables first, because they are what a player opens the page
 for; the two AIO composites next, after the categories they aggregate; then the spec-aware set plus
 Augment Rune; then the three that are set once per tier and left.
@@ -403,14 +436,6 @@ legend), then **In combat** / **Out of combat**, each of which is its **own** dr
 "Add-by-ID and the priority list for the %s macro." on a single tab, "Which categories the %s macro
 uses, in and out of combat, and their order." on a composite (item 020).
 
-**Every tab's Macro section draws the Empty macro icon row** (IC-CM, LibKa0s v1.124.0), right under the
-drag icon: `LibKa0s-Options-1.0`'s `O.IconChooser` with `fileIdOnly`, so the preview, **Choose icon...**
-(the library's icon browser with no Markers or Glyphs tab, leased on the first click) and **Reset icon**,
-and no color swatch. It is one profile-wide setting, the `emptyMacroIcon` row, so every tab draws the
-same row and a pick on one tab shows on all of them. It chooses only the icon an empty-state macro
-stores; a macro with a pick keeps `134400` so `#showtooltip` draws the pick ([schema.md](./schema.md)).
-A library copy without `O.IconChooser` draws no row, and `/cm set emptyMacroIcon <fileID>` still writes it.
-
 **The legend is on every tab, in the flavor that tab can draw.** A single-category tab keys three
 glyphs — *in bags*, *not in bags*, *picked in macro* (and the per-hand tabs a fourth line naming the
 MH/OH affinity). A composite tab keys **two**: its rows pass `isPick = false`, because every row on
@@ -428,15 +453,15 @@ constant where they copied its 8.
 `KCM.Settings.MACROBAR_TABS`, and each tab's name is the `group` its rows declare. Every
 schema-drawn tab covers more than one subject and therefore carries **subsection headings**
 (`options-ui-§7`), listed here as *italics*. General's first line is the one unheaded lead switch
-the rule allows.
+the rule allows, alone on its line.
 
 | # | Tab | Rows | Subsections |
 |---|---|---|---|
-| 1 | **General** | 6 | `[Enable macro bar] [Show tooltips]` unheaded · *Visibility*: `[Combat visibility] [Fade unless hovered]` / `[Bar opacity] [Faded opacity]` |
+| 1 | **General** | 6 | `[Enable macro bar]` unheaded · *Visibility*: `[Combat visibility] [Fade unless hovered]` / `[Bar opacity] [Faded opacity]` / `[Show tooltips]` |
 | 2 | **Layout** | 8 | *Arrangement*: `[Orientation] [Buttons per row]` / `[Horizontal growth] [Vertical growth]` · *Size and spacing*: `[Button size (px)] [Button spacing (px)]` / `[Bar padding (px)] [Bar scale]` |
 | 3 | **Bar appearance** | 11 | *Background* (Show background + swatch + companion, then *Use the skin's color*) · *Border* (the composed four, led by its Show border toggle, then *Use the skin's border* and *Use the skin's color*) |
 | 4 | **Button appearance** | 15 | *Background* (Show background + swatch + companion, then *Use the skin's color*) · *Border* (the Show border toggle, the composed four, *Use the skin's border*, border offset, and *Use the skin's color*) · *Icon* (zoom, stack count, GCD swipe) |
-| 5 | **Labels** | 15 | *Text* (show, label text) · *Position* (anchor, placement, Label X offset (px), Label Y offset (px)) · *Font* (the composed six, then *Use the skin's font*, *Use the skin's color* and *Use the skin's shadow*) |
+| 5 | **Text** | 15 | *Content* (show, label text) · *Position* (anchor, placement, Label X offset (px), Label Y offset (px)) · *Font* (the composed six, then *Use the skin's font*, *Use the skin's color* and *Use the skin's shadow*) |
 | 6 | **Flyout** | 18 | *Behavior*: `[Enable flyout] [Auto-close after (seconds)]` / `[Maximum flyout entries] [Reverse flyout order]` · *Placement*: `[Flyout side] [Gap from button (px)]` / `[Flyout button size (% of button)] [Flyout spacing (px)]` / `[Flyout padding (px)]` · *Background* (Show background + swatch + companion, then *Use the skin's color*) · *Indicator* (band, arrow, shade swatch + companion, then *Use the skin's color*) |
 | 7 | **Buttons** | 2 | `macroBar.order` and `macroBar.shown`, drawn as one draggable list (below), a length no schema knows, with **Reset slot order** under it |
 
@@ -451,6 +476,20 @@ resets. Layout and Flyout gained headings and re-paired their rows; *Labels > La
 `ONLY_IN_COMBAT`) and their declared order did not move, because `/cm set`'s refusal prints them in
 that order. Every stored path, default and range is pinned by `tests/test_schema.lua`'s layout-pass
 guard.
+
+**The settings rework of 2026-12-09 moved rows and words, never storage**
+([settings-rework/2026-12-09/](./settings-rework/2026-12-09/)). *Show tooltips* left the master
+switch's line for the last line of *Visibility*, because `options-ui-§7` (U-05b) lets only the master
+switch lead a tab unheaded (D-3). *Labels* became **Text** and its first heading *Text* became
+*Content*, because a tab styling a surface's text is named *Text* (`options-ui-§16`, U-10d) and a
+heading must not restate its tab (D-8). The rows that also reach the flyout say so: the bar's Border
+block (*the bar's and the flyout panel's edge*), *Show tooltips* (*a bar button or a flyout entry*)
+and *Show stack count* (*each button and flyout entry*) (D-5). Every host row that does nothing while
+its switch is off ends with the `options-ui-§21` tail: *Needs Enable flyout.* on the Flyout tab's host
+rows, *Needs Show button labels.* under *Content* and *Position*, and *Needs Fade unless hovered.* on
+*Faded opacity* (D-6). Location strings read '<Page> > <Tab>' (D-7). The three background swatches
+read **Background color** under their own *Background* heading (`options-ui-§16`, U-10b). The page's
+Defaults tooltip says what it resets: every tab, and the bar's position.
 
 `Lock position` and `Reset position` are **not** on this page any more — they moved to Master controls
 and were deleted here. Two controls over one setting is exactly what `options-ui-§15` removes.
@@ -472,7 +511,8 @@ combat, like the bar's own swap, and a refused act writes and repaints nothing. 
 onto another on the bar itself still swaps the two. The rows are pooled raw frames, released with
 the controller at the top of every render (`options-ui-§18`).
 
-Two tabs were renamed in the earlier redesign. *Bar* became **General**: on a page called Macro Bar
+Three tabs have been renamed. *Labels* became **Text** in the settings rework of 2026-12-09 (above).
+Two were renamed in the earlier redesign. *Bar* became **General**: on a page called Macro Bar
 the word carried nothing, and it collided with *Bar appearance* two tabs along. *Macros on the bar*
 became **Contents**, for the same reason — every tab on the page is about the bar — and **Contents**
 is now **Buttons**, which names the things on screen rather than the abstraction and is the word the
@@ -659,14 +699,16 @@ Two different paths, and the difference is what a row shape can express.
 `settings/Panel.lua` and appended to by the page files. One row is simultaneously three things: the
 widget on its page, the `/cm list|get|set|reset <path>` CLI entry (`settings/Slash.lua` hands the
 whole array to LibKa0s-Slash-1.0 as `allRows`), and the validator applied on write by the
-`SetAndRefresh` → LibKa0s-Schema-1.0 seam (`Helpers.schema`). There are **101** on Retail (**99** on WoW Forever): 75 `macroBar.*` rows on the Macro Bar page, 15 on the
-General page (7 in its Master controls block and the 8 `skin.*` rows), 10 on the Macros page on Retail
-(8 on Forever: no `categories.BATTLE_REZ.mouseover`, and the Poison tab's 2 rows from
-`settings/CategoryPoison.lua` instead of 3) and 1 on the Stat Priority page. The eight `skin.*` rows are `skipRender`: the library's Skin tab draws seven
-of them and nothing draws `skin.pickerSeen`. Ten more
+`SetAndRefresh` → LibKa0s-Schema-1.0 seam (`Helpers.schema`). There are **102** on Retail (**100** on WoW Forever): 75 `macroBar.*` rows on the Macro Bar page, 15 on the
+General page (7 in its Master controls block and the 8 `skin.*` rows), 11 on the Macros page on Retail
+(9 on Forever: no `categories.BATTLE_REZ.mouseover`, and the Poison tab's 2 rows from
+`settings/CategoryPoison.lua` instead of 3; both counts include `emptyMacroIcon`, which earlier
+counts here missed) and 1 on the Stat Priority page. The eight `skin.*` rows are `skipRender`: the library's Skin tab draws seven
+of them and nothing draws `skin.pickerSeen`. Eleven more
 are drawn by bespoke controls rather than by the row engine: the whole-value `order` and
 `map` rows (the bar's slot order and visibility, stat priority, each composite's flags and section
-orders) and the Battle Rez mouseover bool. They are still rows, so those controls write through the
+orders), the Battle Rez mouseover bool, and `emptyMacroIcon`, which the Macros band's icon chooser
+draws. They are still rows, so those controls write through the
 helper and `/cm get|list|reset` reach them. That count is no longer greppable — a composed block declares
 its rows from one call — so read it off `#KCM.Settings.Schema`, which is what the suite does. Adding a
 row gains all three surfaces at once — never write a parallel mutator for a path that already has one.

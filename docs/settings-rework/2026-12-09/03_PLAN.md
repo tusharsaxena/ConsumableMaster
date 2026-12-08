@@ -55,7 +55,7 @@ value or schema version moves, so nothing migrates.
   *Its border is Macro Bar > Bar appearance > Border.* survives without a composed-tooltip rewrite.
 - **The proposal's `:532` rewrite is moot.** The Font flags tooltip is now the composer's own
   (*… on this addon's Skin tab …*), which does not misdescribe the wiring.
-- **The two *Use the skin's color* tooltips that quoted a relabelled swatch** now quote the label
+- **The two *Use the skin's color* tooltips that quoted a relabeled swatch** now quote the label
   on screen: *Background color* (three rows) and *Font color* (the label block read *Label color*,
   a label that never existed).
 - **A-3, the band.** `O.IconChooser` takes any AceGUI container as its parent, and `O.PageHeader`
@@ -86,11 +86,11 @@ S-1, S-2 and S-3 were ruled into the rework by A-1, A-4 and A-5.
 
 | # | Step | Status | Commit |
 |---|---|---|---|
-| 1 | Plan (this file) | done | (rework commit) |
-| 2 | Rows: `group`, `subgroup`, declaration order (Show tooltips, Text / Content) | done | (rework commit) |
-| 3 | Hooks: none moved; the Macros band is new chrome, not a hook | done | (rework commit) |
-| 4 | Duplicates: the sixteen per-tab Empty macro icon rows become the one band row | done | (rework commit) |
-| 5 | Words: Defaults tooltips (four pages), location strings, dependent tails, flyout reach, *Background color*, A-1, A-5; the old-layout code comments (A-6) | done | (rework commit) |
-| 6 | Tests: layout pins updated; A-2 red-under case; band and strip-order pins; Defaults tooltips; inventory and badge regenerated | done | (rework commit) |
-| 7 | Docs: settings-panel (A-4 counts), schema, smoke rows, module map, macro-bar, skins, README, ARCHITECTURE | pending | |
-| 8 | Gate: luacheck 0/0, both client runs green, line cap, pytest seeds | done per commit | |
+| 1 | Plan (this file) | done | `5214987` |
+| 2 | Rows: `group`, `subgroup`, declaration order (Show tooltips, Text / Content) | done | `5214987` |
+| 3 | Hooks: none moved; the Macros band is new chrome, not a hook | done | `5214987` |
+| 4 | Duplicates: the sixteen per-tab Empty macro icon rows become the one band row | done | `5214987` |
+| 5 | Words: Defaults tooltips (four pages), location strings, dependent tails, flyout reach, *Background color*, A-1, A-5; the old-layout code comments (A-6) | done | `5214987` |
+| 6 | Tests: layout pins updated; A-2 red-under case; band and strip-order pins; Defaults tooltips; inventory and badge regenerated | done | `5214987` |
+| 7 | Docs: settings-panel (A-4 counts), schema, smoke rows, module map, macro-bar, skins, README, ARCHITECTURE, debug | done | the `SR: … docs` commit after `5214987` |
+| 8 | Gate: luacheck 0/0, both client runs green (1676 passed, 1 skipped), line cap, pytest seeds | done before each commit | |

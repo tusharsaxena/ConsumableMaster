@@ -78,7 +78,7 @@ HUD size, the reserved `/cm skin` verb, the v5 step and the faces below.
   follows the skin; the Texture override has nothing here to change, because the bar draws no bar
   texture. *Ignore fonts* wins over both, the library's way (Skin minor 8, LibKa0s v1.81.0): while
   it is on, `Resolve` answers the stored value for `hud.font` and `hud.outline`, so the label draws
-  the player's stored *Labels font* (a stored `FROM_SKIN` answers nil, the shipped face), and
+  the player's stored Font (Macro Bar > Text > Font; a stored `FROM_SKIN` answers nil, the shipped face), and
   `Token("hud.font")` answers nil. The count has no setting of its own and its `SetFont` is not a
   recorded paint the library could give back, so `BB.ApplyCountFont` reads that nil as "no face"
   and puts a count the skin's face reached back on the face its font object gave it

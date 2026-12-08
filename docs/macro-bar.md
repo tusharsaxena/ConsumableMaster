@@ -115,7 +115,7 @@ have the whole screen to overflow into.
 (`icon.borderStyle`, `icon.borderSize`) and the label face from `hud.font`; `None` draws no edge
 and `Solid` a flat one. The bar family governs the bar's thickness the same way. The stack count takes `hud.font` and `hud.outline` at its font object's
 size. With the Skin tab's *Ignore fonts* ticked, the count goes back to the game's number font and
-the label to the player's own *Labels font*, live. Each swatch and the label shadow has its own *Use
+the label to the player's own Font (Macro Bar > Text > Font), live. Each swatch and the label shadow has its own *Use
 the skin's …* companion too, and a class color comes first; the stack count takes `hud.text`. Sizes
 and the offset stay the player's ([skins.md](./skins.md)).
 

@@ -436,8 +436,8 @@ down, and it is what an audit reads before re-filing `layout-§1` against anythi
 
 **The 1000–1500 band is on notice, not in breach** (measured 2026-12-02):
 `tests/test_macrobar_chrome.lua` (1147, crossed 1000 with the v1.124.0 DragHandle place-spec
-adoption, PS-CM), `settings/Category.lua` (1131, grown by the Empty macro icon row, IC-CM),
-`tests/test_settingsui.lua` (1114), `tests/wow_mock.lua` (1012,
+adoption, PS-CM), `settings/Category.lua` (1265, grown by the Empty macro icon row, IC-CM, then by the Macros band
+and the page-wide Defaults of the 2026-12-09 settings rework), `tests/test_settingsui.lua` (1130), `tests/wow_mock.lua` (1012,
 crossed 1000 with the `/cm profile` fakes), and three that crossed 1000 in the #40/#46/#47/#48 batch:
 `core/SlashCommands.lua` (1056), `core/ConsumableMaster.lua` (1029) and `tests/test_slash.lua`
 (1002). The three test suites that
