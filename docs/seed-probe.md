@@ -133,7 +133,7 @@ is registered only while a scan waits for its list, and dropped as soon as the l
 
 **Time-sliced.** The probe has no OnUpdate. Captures go through one queue that fills 25 records per
 frame (`FILL_BATCH`), and the auction-house walk reads 500 listings per frame (`WALK_BATCH`), each step
-scheduled with `C_Timer.After(0, ...)`. A vendor's whole list therefore takes a frame or a few, and a
+scheduled with `KCM.After(0, ...)` (a cancelable `C_Timer.NewTimer`, so a stand-down cancels the next step outright). A vendor's whole list therefore takes a frame or a few, and a
 full auction house of tens of thousands of listings spreads over a hundred frames or so instead of
 one.
 

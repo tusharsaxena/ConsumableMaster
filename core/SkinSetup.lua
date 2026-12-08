@@ -639,12 +639,15 @@ function KCM.MaybeShowSkinNotice()
     end
     local spec = KCM.SkinPickerSpec()
     local frame, why = H.SkinNotice(spec, noticeStore)
-    if why == "combat" and not noticeWaiting and type(_G.C_Timer) == "table" and _G.C_Timer.After then
+    -- KCM.After, so a stand-down cancels the retry rather than letting it fire into the stood-down
+    -- branch above and write db.global.skinNotice (core/Namespace.lua); the cancel clears the flag.
+    if why == "combat" and not noticeWaiting then
         noticeWaiting = true
-        _G.C_Timer.After(NOTICE_RETRY, function()
+        local armed = KCM.After(NOTICE_RETRY, function()
             noticeWaiting = false
             KCM.MaybeShowSkinNotice()
-        end)
+        end, function() noticeWaiting = false end)
+        if not armed then noticeWaiting = false end
     end
     return frame, why
 end

@@ -360,7 +360,9 @@ function P.RequestRecompute(reason)
     -- C_Timer.After(0, ...) defers to the end of the current frame, which
     -- collapses a flurry of events (e.g. multiple BAG_UPDATE_DELAYED during
     -- loot) into a single pipeline run.
-    C_Timer.After(0, function()
+    -- KCM.After rather than a bare C_Timer.After, so a stand-down cancels it (core/Namespace.lua);
+    -- the cancel clears the scheduled flag, or the first request after the stand-up would never arm.
+    KCM.After(0, function()
         KCM._recomputeScheduled = false
         if KCM._recomputePending then
             local r = KCM._recomputeReason
@@ -368,7 +370,7 @@ function P.RequestRecompute(reason)
             KCM._recomputeReason  = nil
             P.Recompute(r)
         end
-    end)
+    end, function() KCM._recomputeScheduled = false end)
 end
 
 -- ---------------------------------------------------------------------------
@@ -786,11 +788,11 @@ function KCM:OnPlayerEnteringWorld(event, isLogin, isReload)
     end
     -- The first-run skin picker (core/SkinSetup.lua), once per session, on a profile that has not
     -- closed it: two seconds in, off the login spike. The stored skin was applied in
-    -- OnInitialize; a stand-down inside the two seconds finds the addon down and shows nothing,
-    -- and in combat it holds for PLAYER_REGEN_ENABLED.
+    -- OnInitialize; a stand-down inside the two seconds cancels the timer (KCM.After), and in
+    -- combat it holds for PLAYER_REGEN_ENABLED.
     if not skinPickerOffered then
         skinPickerOffered = true
-        C_Timer.After(2, function()
+        KCM.After(2, function()
             if KCM.MaybeShowSkinPicker then KCM.MaybeShowSkinPicker() end
         end)
     end

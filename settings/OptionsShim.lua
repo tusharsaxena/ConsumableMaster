@@ -168,7 +168,9 @@ armRefresh = function(now, want)
     local room = REFRESH_MAX_WAIT_SEC - (now - (O._refreshFirstAt or now))
     if want > room then want = math.max(0.05, room) end
     O._refreshArmed, O._refreshArmedAt, O._refreshArmedFor = true, now, want
-    C_Timer.After(want, onRefreshDue)
+    -- KCM.After, so a stand-down cancels it (core/Namespace.lua). The cancel disarms, so a panel
+    -- opened while disabled arms a fresh debounce of its own.
+    KCM.After(want, onRefreshDue, function() O._refreshArmed = false end)
 end
 
 function O.RequestRefresh()

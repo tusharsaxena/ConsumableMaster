@@ -248,6 +248,70 @@ test("Disabled 4: no OnUpdate and no state driver is left armed", function(t)
     t.eq(n_off, 0, "no flyout attribute driver is left registered (was " .. n_on .. ")")
 end)
 
+--- Live one-shot timers: the kit's own survey over its RECORDING C_Timer queue (armed, not
+--- canceled, not yet fired), which also counts an AceTimer handle or a kit frame's OnUpdate.
+local function liveTimers()
+    return #mock.base.__timers()
+end
+
+-- The timer census (audit CM-102.1). This repo's own C_Timer runs every callback inline, so no arm
+-- was ever queued for step 4 to count; the kit's recording C_Timer is swapped in for this case.
+-- Each one-shot site is armed while enabled and counted, then the stand-down must leave none live.
+--
+-- red under: the bare `_G.C_Timer.After(NOTICE_RETRY, ...)` retry in core/SkinSetup.lua (it fired
+-- into the stood-down branch and wrote db.global.skinNotice), or any site back on C_Timer.After,
+-- or the `KCM.CancelTimers()` call dropped from standDown in core/LifecycleSetup.lua.
+test("Disabled 4b: no one-shot timer is left armed, whatever its body checks", function(t)
+    local KCM, H = build()
+    _G.C_Timer = mock.base.C_Timer
+    mock.base.__fireTimers()                                  -- start from an empty queue
+    t.eq(liveTimers(), 0, "nothing is queued before the census arms its sites")
+
+    local armed = {}
+    local function arm(site, fn)
+        local before = liveTimers()
+        fn()
+        armed[site] = liveTimers() - before
+        t.truthy(armed[site] >= 1, site .. " armed a timer while enabled")
+    end
+
+    arm("the recompute coalescer", function() KCM.Pipeline.RequestRecompute("census") end)
+    arm("the first-run skin picker", function()
+        KCM._recomputeScheduled = true                       -- keep PEW's recompute out of this count
+        KCM:OnPlayerEnteringWorld("PLAYER_ENTERING_WORLD", true, false)
+    end)
+    arm("the skin notice's combat retry", function()
+        KCM.db.global.skinNotice = nil
+        local Options = LibStub("LibKa0s-Options-1.0", true)
+        if Options then Options.__noticeClaimed = nil end
+        mock.setCombat(true)
+        local _, why = KCM.MaybeShowSkinNotice()
+        mock.setCombat(false)
+        t.eq(why, "combat", "the notice met combat, so it armed its retry")
+    end)
+    arm("the settings panel's refresh debounce", function()
+        KCM.Options._refreshArmed = nil
+        KCM.Options.RequestRefresh()
+    end)
+    arm("the seed probe's re-read sweep", function()
+        _G.GameTooltip.GetItem = function() return "Cold Census Item", "item:171099", 171099 end
+        KCM:OnSlashCommand("probe seed mouseover")
+    end)
+
+    local n_on = liveTimers()
+    H.SetAndRefresh("enabled", false)
+
+    t.eq(liveTimers(), 0, "every armed one-shot was canceled by the stand-down (was " .. n_on .. ")")
+    local notice = KCM.db.global.skinNotice
+    t.eq(mock.base.__fireTimers(), 0, "and draining the queue runs nothing")
+    t.eq(KCM.db.global.skinNotice, notice, "the notice retry wrote nothing while stood down")
+    -- Each site's cancel hook cleared its own "armed" flag, or it could never arm again.
+    t.falsy(KCM._recomputeScheduled, "the recompute coalescer is disarmed")
+    t.falsy(KCM.Options._refreshArmed, "and so is the panel debounce")
+    KCM.Options.RequestRefresh()
+    t.eq(liveTimers(), 1, "so a panel opened while disabled arms a fresh debounce of its own")
+end)
+
 -- ---------------------------------------------------------------------------
 -- 5. Every frame is hidden, AT THE SOURCE
 -- ---------------------------------------------------------------------------

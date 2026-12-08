@@ -917,7 +917,20 @@ function M.install(NS)
     end
 
     -- Namespaced client tables
-    _G.C_Timer = { After = function(_, fn) if fn then fn() end end }
+    -- Inline: the callback runs before the call returns. NewTimer (what KCM.After arms through,
+    -- core/Namespace.lua) goes THROUGH C_Timer.After, looked up at call time, and hands back a
+    -- cancelable handle as the client's does, so a case that swaps in its own After to queue or
+    -- clock callbacks queues NewTimer's too. tests/test_disabled.lua swaps in the kit's RECORDING
+    -- C_Timer instead, for its timer census.
+    local timerApi = {}
+    timerApi.After = function(_, fn) if fn then fn() end end
+    timerApi.NewTimer = function(delay, fn)
+        local handle = {}
+        handle.Cancel = function() handle.canceled = true end
+        timerApi.After(delay, function() if not handle.canceled and fn then fn() end end)
+        return handle
+    end
+    _G.C_Timer = timerApi
     -- Answers "" for a field the fixture does not carry, exactly as the client
     -- does for a TOC key that is not there -- and for an addon name that is not
     -- this one, which is what a hardcoded folder-name literal would ask for.

@@ -298,12 +298,13 @@ Total.
 - Defaults: every seeded secondary list is ordered, valid, and duplicate-free
 - Defaults: a seeded spec resolves through SpecHelper without falling back
 
-### test_disabled.lua (23)
+### test_disabled.lua (24)
 
 - Disabled 1: enabled, the addon registers a non-empty set
 - Disabled 3: the registration set is EMPTY, by count and by name
 - Disabled 3b: /cm disable takes the same route as the checkbox
 - Disabled 4: no OnUpdate and no state driver is left armed
+- Disabled 4b: no one-shot timer is left armed, whatever its body checks
 - Disabled 5: the bar is hidden, and its show ladder answers no
 - Disabled 6: firing every event it used to watch reaches nothing
 - Disabled 6b: the harness WOULD have caught a survivor
@@ -1935,7 +1936,7 @@ Total.
 | test_debugcoverage.lua | 19 |
 | test_docmap.lua | 1 |
 | test_defaults.lua | 28 |
-| test_disabled.lua | 23 |
+| test_disabled.lua | 24 |
 | test_diagnostics.lua | 16 |
 | test_envsetup.lua | 6 |
 | test_forever.lua | 43 |
@@ -2012,4 +2013,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1634** |
+| **Total** | **1635** |

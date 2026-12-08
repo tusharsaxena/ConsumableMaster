@@ -9,7 +9,7 @@ event ──▶ bus:SendMessage(KCM.MSG.RECOMPUTE, reason)
             │  the pipeline owns the only subscriber; it forwards to ↓
             ▼
           RequestRecompute(reason)
-            │  sets _recomputePending, schedules C_Timer.After(0, ...)
+            │  sets _recomputePending, schedules KCM.After(0, ...)
             │  multiple events in the same frame collapse to one run
             ▼
           Recompute(reason)
@@ -70,7 +70,7 @@ function P.RequestRecompute(reason)
     KCM._recomputeReason  = reason or KCM._recomputeReason or "unknown"
     if KCM._recomputeScheduled then return end
     KCM._recomputeScheduled = true
-    C_Timer.After(0, function()
+    KCM.After(0, function()
         KCM._recomputeScheduled = false
         if KCM._recomputePending then
             local r = KCM._recomputeReason
@@ -78,11 +78,11 @@ function P.RequestRecompute(reason)
             KCM._recomputeReason  = nil
             P.Recompute(r)
         end
-    end)
+    end, function() KCM._recomputeScheduled = false end)
 end
 ```
 
-`C_Timer.After(0, ...)` defers to end-of-frame, which collapses a flurry of events (e.g. multiple `BAG_UPDATE_DELAYED` during loot) into a single pipeline run. Event handlers publish `KCM.MSG.RECOMPUTE` (which lands in `RequestRecompute`), never `Recompute` directly — except the rare direct paths (the profile-callback resync that follows a switch, copy or reset, `/cm resync`, `/cm rewritemacros`) where the write should land this tick.
+`KCM.After(0, ...)` (`core/Namespace.lua`, a `C_Timer.NewTimer` whose handle a stand-down cancels; the third argument clears the scheduled flag when it does) defers to end-of-frame, which collapses a flurry of events (e.g. multiple `BAG_UPDATE_DELAYED` during loot) into a single pipeline run. Event handlers publish `KCM.MSG.RECOMPUTE` (which lands in `RequestRecompute`), never `Recompute` directly — except the rare direct paths (the profile-callback resync that follows a switch, copy or reset, `/cm resync`, `/cm rewritemacros`) where the write should land this tick.
 
 ## Per-category isolation — `pcall`
 

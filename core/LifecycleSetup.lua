@@ -89,11 +89,14 @@ local function standDown()
     -- Every message registration this addon owns, actually unregistered.
     if KCM.Bus and KCM.Bus.StandDown then KCM.Bus.StandDown() end
 
-    -- The frame-coalescing recompute is disarmed by clearing what its body
-    -- reads. C_Timer.After hands back no handle to cancel -- it is a one-shot
-    -- that fires at the end of THIS frame and then is gone, not a ticker that
-    -- re-arms -- so the flag is the only lever the API leaves, and an at-most-
-    -- one-frame-old closure that finds nothing pending is not a survivor.
+    -- Every one-shot timer this addon armed is CANCELED, not left to find the
+    -- addon down: the recompute coalescer, the first-run skin picker, the skin
+    -- notice's combat retry, the seed probe's next step and the settings panel's
+    -- refresh debounce all arm through KCM.After (core/Namespace.lua), which
+    -- keeps their handles. A closure that would check a flag and do nothing is
+    -- still a survivor (slash-commands-§7, "whatever its body checks"). Each
+    -- site's own cancel hook clears its "armed" flag, so it arms afresh later.
+    if KCM.CancelTimers then KCM.CancelTimers() end
     KCM._recomputePending = false
     KCM._recomputeReason  = nil
 

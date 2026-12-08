@@ -25,6 +25,13 @@ local TOUCHED = {
 local function newTimers()
     local T = { q = {} }
     _G.C_Timer = { After = function(delay, fn) T.q[#T.q + 1] = { d = delay, fn = fn } end }
+    -- KCM.After arms through NewTimer (core/Namespace.lua): the same queue, behind a cancelable handle.
+    _G.C_Timer.NewTimer = function(delay, fn)
+        local handle = {}
+        handle.Cancel = function() handle.canceled = true end
+        _G.C_Timer.After(delay, function() if not handle.canceled then fn() end end)
+        return handle
+    end
     -- One frame: run the zero-delay callbacks queued before it. Answers how many ran.
     function T.frame()
         local due, keep = {}, {}

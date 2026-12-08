@@ -62,9 +62,10 @@ local st = {
     jobs = 0,
 }
 
+-- KCM.After, so a stand-down cancels the walk's next step outright (core/Namespace.lua); the
+-- generation guard stays for SeedProbe.StandDown's own cancel, which only bumps `st.gen`.
 local function after(delay, gen, fn)
-    if not (C_Timer and C_Timer.After) then return end
-    C_Timer.After(delay, function()
+    KCM.After(delay, function()
         if gen == st.gen then fn() end
     end)
 end
