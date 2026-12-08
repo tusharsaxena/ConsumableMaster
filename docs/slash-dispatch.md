@@ -2,10 +2,10 @@
 
 `/cm` and `/consumablemaster` reach one dispatcher: the **LibKa0s-Slash-1.0** instance built in
 `settings/Slash.lua`. The library owns the parse, the help renderer, the row and value formatters and
-the schema CLI. This addon owns twenty-five verbs, six sub-command tables with three different handler
+the schema CLI. This addon owns twenty-six verbs, six sub-command tables with three different handler
 arities, the dump targets and the codecs that keep a `/cm set` round-trip in this addon's own shape.
 
-Both halves of `documentation-§3`'s trigger fire here — twenty-five verbs is over eight, and six verbs
+Both halves of `documentation-§3`'s trigger fire here — twenty-six verbs is over eight, and six verbs
 carry a subcommand tree — which is why this page exists rather than a table in `ARCHITECTURE.md`.
 
 ## Where the pieces live
@@ -33,7 +33,7 @@ asks `KCM.SlashCommands.GetLandingRows()`, which delegates to the library instan
 same table — so `KCM.COMMANDS` is the identity handle the suite asserts against rather than a second
 renderer's input.
 
-The twenty-five verbs, in declaration order, which is also the order `/cm help` and the About page
+The twenty-six verbs, in declaration order, which is also the order `/cm help` and the About page
 print them:
 
 | Verb | Backed by | Behavior |
@@ -48,6 +48,7 @@ print them:
 | `debug` | host | Bare toggles the console window; `on`/`off` set logging through `DebugLog.SetEnabled`; `diagnostics`, tested first in any case, writes the diagnostics report. Any other word, `diag` included, toggles the window. |
 | `diagnostics` | LibKa0s-DebugLog | Writes the diagnostics report (`debug-logging-§14`) into the debug console through `DebugLog.RunDiagnostics`, after whatever trace is there, turning logging on for the session first when it is off. The sections are `core/Diagnostics.lua`'s. On the live set, so it answers while the addon is disabled. With the library absent the stub prints the one library-absent line. |
 | `resync` | host | Invalidate the tooltip cache and the item rows' crafting-quality memo, run auto-discovery, recompute every category. |
+| `gc` (alias `sweep`) | host | The login sweep of the discovered set, on demand (issue #15): `Pipeline.SweepNow` runs auto-discovery, `Selector.SweepStaleDiscovered` (the 30-day rule, this client's categories only), then a recompute, and prints one `swept N stale discovered item(s) across M categories.` line. Destructive, so a verb of its own rather than a change to `resync`. Refuses while disabled. |
 | `rewritemacros` (alias `rewrite`) | host | Invalidate macro state and rewrite every body and icon. |
 | `reset <path>` | library | Reset **one** schema row to its default. |
 | `resetall` | host | The confirm-gated whole-profile reset, via `StaticPopup_Show("KCM_CONFIRM_RESET")` — the same popup the General page's *Reset all settings* raises. |
@@ -63,8 +64,8 @@ print them:
 | `dump` | host | The dump targets. |
 | `probe` | host | The seed probe: `/cm probe seed mouseover`, `vendor`, `auction`, `status` and `purge` ([seed-probe.md](./seed-probe.md)). `status` is a report; the rest acknowledge or refuse in chat. |
 
-`config`, `resync` and `rewritemacros` all say something when they cannot do the thing: `resync` and
-`rewritemacros` announce that picks are computed now and macro writes land when combat ends, rather
+`config`, `resync`, `gc` and `rewritemacros` all say something when they cannot do the thing: `resync`,
+`gc` and `rewritemacros` announce that picks are computed now and macro writes land when combat ends, rather
 than appearing to have worked.
 
 ## `reset` takes a path; `resetall` is the wipe
@@ -257,7 +258,7 @@ one-way:
 
 | Live while disabled | Refuses while disabled |
 |---|---|
-| `help`, `config`, `version`, `enable`, `disable`, `debug`, `perf`, `diagnostics`, `get`, `set`, `list`, `reset`, `resetall`, **`dump`**, **`profile`** | `skin`, `resync`, `rewritemacros`, `bar`, `lock`, `unlock`, `priority`, `stat`, `aio`, `probe` |
+| `help`, `config`, `version`, `enable`, `disable`, `debug`, `perf`, `diagnostics`, `get`, `set`, `list`, `reset`, `resetall`, **`dump`**, **`profile`** | `skin`, `resync`, `gc`, `rewritemacros`, `bar`, `lock`, `unlock`, `priority`, `stat`, `aio`, `probe` |
 
 `diagnostics` joined the reserved set with `LibKa0s-Slash-1.0` minor 16 (LibKa0s v1.60.0,
 `debug-logging-§14`). A literal `liveVerbs` array does not inherit the library's default, so the

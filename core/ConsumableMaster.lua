@@ -501,6 +501,22 @@ end
 
 KCM.Pipeline.DiscoverAndSweep = discoverAndSweep
 
+-- `/cm gc` (issue #15): the same sweep on demand, then the recompute the login
+-- and stand-up callers run themselves, so a pick that pointed at a swept entry
+-- is re-picked and an open Macros tab repaints. Answers totalSwept, touchedCats.
+-- Kept apart from discoverAndSweep so neither caller of that one recomputes twice.
+local function sweepNow(reason)
+    KCM.Pipeline.RunAutoDiscovery(reason)
+    local swept, cats = 0, 0
+    if KCM.Selector and KCM.Selector.SweepStaleDiscovered then
+        swept, cats = KCM.Selector.SweepStaleDiscovered(time())
+    end
+    KCM.Pipeline.Recompute(reason)
+    return swept, cats
+end
+
+KCM.Pipeline.SweepNow = sweepNow
+
 -- Pure recompute-summary formatter (debug-logging-§8/debug-logging-§9, unit-tested).
 -- `held`, the writes the pass queued for combat's end, and `failed`, the writes
 -- the client refused, are each named only when there are any, so an ordinary

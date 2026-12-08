@@ -359,7 +359,7 @@ Total.
 - EnvSetup: Meta never reads the bare GetAddOnMetadata global
 - EnvSetup: Notes comes through the seam, not a hardcoded folder name
 
-### test_forever.lua (43)
+### test_forever.lua (44)
 
 - Forever: the category list is exactly its sixteen keys
 - Forever: an empty macro's icon is the note Forever ships, never Retail's cooking pot
@@ -404,6 +404,7 @@ Total.
 - Forever: stones and weightstones rank by their 'by N', oils by their 'up to N'
 - Retail: a WPN_ENCH score and its explanation are unchanged without the Forever value
 - Forever: a Retail profile's Vantus data loads, is not read, and survives a return to Retail
+- Forever: /cm gc leaves a Retail-only category's bucket untouched
 
 ### test_poison.lua (29)
 
@@ -1490,7 +1491,7 @@ Total.
 - Layout: a composite tab reads Macro, In combat, Out of combat, with In macro ticks
 - Layout: the Stat Priority banner lists the spec-aware tabs in strip order
 
-### test_slash.lua (90)
+### test_slash.lua (95)
 
 - /cm set toggles a bool setting through the schema
 - /cm disable prints exactly one line, the enabled echo
@@ -1571,6 +1572,11 @@ Total.
 - /cm resync rediscovers, recomputes, and reports the count
 - /cm resync warns that macro writes are deferred while in combat
 - /cm resync drops cached tooltip parses first
+- /cm gc sweeps an entry past the TTL and reports the count
+- /cm gc keeps an item that is in the bags and bumps it
+- /cm gc runs discovery before the sweep and recomputes after
+- /cm gc warns that macro writes are deferred while in combat
+- /cm sweep is gc by another name
 - /cm rewritemacros clears the fingerprint cache before recomputing
 - /cm debug on and off drive the logging flag through the DebugLog seam
 - /cm debug with no argument toggles the window and leaves the flag alone
@@ -1628,7 +1634,7 @@ Total.
 - Report: SlashDump.Serialize renders through the library's D:Serialize
 - Report: without the library the serializer answers one line, as the library's stub does
 
-### test_slash_store.lua (25)
+### test_slash_store.lua (26)
 
 - /cm stat primary, secondary and reset leave exactly the stored map they always did
 - /cm aio toggle, down and reset leave exactly the stored sections they always did
@@ -1652,6 +1658,7 @@ Total.
 - Slash: a disabled addon refuses a feature verb and does not act on it
 - Slash: a disabled addon refuses the macro-bar verb without touching the bar
 - Slash: a disabled addon refuses resync rather than reporting a pass that wrote nothing
+- Slash: a disabled addon refuses gc and leaves the discovered set alone
 - Slash: every verb outside the live set refuses while disabled, and every live one answers
 - Slash: enable itself still works while disabled, or the pair is one-way
 - Slash: with LibKa0s absent there is no refusal to print, and the verb acts
@@ -1966,7 +1973,7 @@ Total.
 | test_disabled.lua | 28 |
 | test_diagnostics.lua | 16 |
 | test_envsetup.lua | 6 |
-| test_forever.lua | 43 |
+| test_forever.lua | 44 |
 | test_poison.lua | 29 |
 | test_itemsetup.lua | 11 |
 | test_itemrow_quality.lua | 8 |
@@ -2018,11 +2025,11 @@ Total.
 | test_settingsui_category.lua | 14 |
 | test_settingsui_optionsui.lua | 22 |
 | test_settings_layout.lua | 7 |
-| test_slash.lua | 90 |
+| test_slash.lua | 95 |
 | test_slash_degraded.lua | 15 |
 | test_slash_profile.lua | 9 |
 | test_slash_report.lua | 12 |
-| test_slash_store.lua | 25 |
+| test_slash_store.lua | 26 |
 | test_slashsetup.lua | 26 |
 | test_statpriority.lua | 37 |
 | test_spechelper.lua | 16 |
@@ -2041,4 +2048,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1659** |
+| **Total** | **1666** |

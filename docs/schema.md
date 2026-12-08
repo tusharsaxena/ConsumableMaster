@@ -362,7 +362,7 @@ TTL is the only gate. A classifier re-check on stale entries was considered and 
 
 ### Manual trigger
 
-There isn't one. `/cm resync` does a full rescan but **does not** include a GC sweep — the sweep runs only at login (`PLAYER_ENTERING_WORLD`) and on the stand-up after a re-enable, both through `Pipeline.DiscoverAndSweep`. If demand emerges, a `/cm gc` variant is trivial to add.
+`/cm gc` (alias `/cm sweep`, issue #15). It runs `Pipeline.SweepNow`: auto-discovery first, so an item in the bags has its timestamp bumped, then `Selector.SweepStaleDiscovered`, then a recompute, so a pick that pointed at a swept entry is re-picked; it prints one `swept N stale discovered item(s) across M categories.` line, and the debug-gated `[GC]` line still logs when something was swept. It refuses while the addon is disabled. `/cm resync` does a full rescan but **does not** include the sweep. Otherwise the sweep runs at login (`PLAYER_ENTERING_WORLD`) and on the stand-up after a re-enable, both through `Pipeline.DiscoverAndSweep`.
 
 ## The write seam
 

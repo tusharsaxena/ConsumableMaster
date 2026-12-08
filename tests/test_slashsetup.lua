@@ -294,7 +294,7 @@ end
 -- The verbs slash-commands-§1 calls host-owned: they are implemented in this
 -- addon and reach nothing in LibKa0s, so a degraded install must keep them.
 local HOST_VERBS = {
-    "config", "version", "debug", "resync", "rewritemacros", "resetall",
+    "config", "version", "debug", "resync", "gc", "rewritemacros", "resetall",
     "bar", "priority", "stat", "aio", "dump",
 }
 
@@ -303,10 +303,10 @@ test("Slash: with the library absent every host-owned verb still dispatches", fu
     t.falsy(LibStub("LibKa0s-Slash-1.0", true), "the major really is absent")
 
     -- Dispatch is proved by the verb BODY running, not by what it prints: two
-    -- of these eleven print nothing on a fresh profile, and asserting on chat
+    -- of these twelve print nothing on a fresh profile, and asserting on chat
     -- would let "it printed the unavailable line instead" hide behind that.
     --
-    -- red under: restoring `if not Sl then return printHelp() end` — all eleven
+    -- red under: restoring `if not Sl then return printHelp() end` — all twelve
     -- report fired = 0.
     for _, verb in ipairs(HOST_VERBS) do
         local entry

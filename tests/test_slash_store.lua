@@ -467,6 +467,22 @@ test("Slash: a disabled addon refuses resync rather than reporting a pass that w
         t.eq(line:find("recomputed", 1, true), nil, "nothing claims a recompute happened")
     end)
 
+-- red under: gc on LIVE_VERBS, or a gc that sweeps before the gate answers.
+test("Slash: a disabled addon refuses gc and leaves the discovered set alone", function(t)
+    local KCM, mock = load()
+    KCM.Selector.MarkDiscovered("FOOD", 931104, nil, time() - 31 * 86400)
+    local swept = 0
+    local realSweep = KCM.Selector.SweepStaleDiscovered
+    KCM.Selector.SweepStaleDiscovered = function(...) swept = swept + 1; return realSweep(...) end
+    KCM.Settings.Helpers.SetAndRefresh("enabled", false)
+
+    local line = say(KCM, mock, "gc")
+    KCM.Selector.SweepStaleDiscovered = realSweep
+    t.truthy(line:find(refusalLine(KCM), 1, true) ~= nil, "it refuses: " .. line)
+    t.eq(swept, 0, "the sweep never ran")
+    t.truthy(KCM.Selector.GetBucket("FOOD").discovered[931104], "and the stale entry is still stored")
+end)
+
 -- red under: a guard pasted into some verb bodies and not others, which is what
 -- the table-level wrap exists to make impossible. The list is DERIVED from
 -- KCM.COMMANDS rather than typed, so a verb added tomorrow is covered by this

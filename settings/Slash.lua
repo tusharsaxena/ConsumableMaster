@@ -142,7 +142,7 @@ V.SetEnabled = setEnabled
 -- as a file local rather than inline in the library descriptor because the
 -- degraded dispatcher at the foot of this file applies the same map, and two
 -- alias tables for one addon is exactly the drift LIBKA0S-13 collapsed.
-local ALIASES = { rewrite = "rewritemacros" }
+local ALIASES = { rewrite = "rewritemacros", sweep = "gc" }
 
 -- The verbs that actually ROUTE THROUGH LibKa0s, and therefore stop answering
 -- when it is absent (slash-commands-§1). `help` and the four schema CLI verbs
@@ -247,6 +247,18 @@ local COMMANDS = {
                 KCM.Pipeline.Recompute("manual_resync")
                 say("recomputed all categories.")
             end
+        end},
+    -- The login sweep of the discovered set, on demand (issue #15). Destructive, so a
+    -- verb of its own rather than a change to resync. Off LIVE_VERBS: it writes the
+    -- profile and recomputes, so the library gate refuses it while disabled.
+    {"gc",            "Sweep stale discovered items now (30-day rule) — the login sweep, on demand",
+        function()
+            if InCombatLockdown and InCombatLockdown() then
+                say("in combat — picks computed now; macro writes will apply when combat ends.")
+            end
+            local swept, cats = KCM.Pipeline.SweepNow("manual_gc")
+            say(("swept %d stale discovered item(s) across %d %s."):format(
+                swept, cats, cats == 1 and "category" or "categories"))
         end},
     {"rewritemacros", "Force a full rewrite of every KCM macro (icon + body)",
         function()
