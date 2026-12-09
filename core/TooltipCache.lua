@@ -717,9 +717,17 @@ end
 -- ---------------------------------------------------------------------------
 
 -- A pending stub, cached under itemID and answered. `unsupported` marks a client
--- without C_TooltipInfo.GetItemByID.
+-- without C_TooltipInfo.GetItemByID. Two literal constructors, never one with an
+-- `unsupported = unsupported` field: a constructor presizes its hash part by the
+-- fields it names, nil or not, and this stub is built on the recompute's hot path
+-- (the 147300-byte retail ceiling in tests/perf.lua caught the larger shape).
 local function pendingStub(itemID, unsupported)
-    local stub = { pending = true, unsupported = unsupported, statBuffs = {} }
+    local stub
+    if unsupported then
+        stub = { pending = true, unsupported = true, statBuffs = {} }
+    else
+        stub = { pending = true, statBuffs = {} }
+    end
     cache[itemID] = stub
     return stub
 end
