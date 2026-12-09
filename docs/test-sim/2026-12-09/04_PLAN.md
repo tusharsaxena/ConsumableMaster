@@ -27,6 +27,8 @@ this approval.
   toggle itself (mouse, wash, strip) still applies at once, as before.
 - **TS-1's `/cm unlock` line** stays as it is, now true.
 - **TS-3** goes in `tests/test_macrobar_display.lua` beside the two restricted-cooldown cases.
+- **TS-4** goes in `tests/test_macrobar_chrome.lua`, not `tests/test_macrobar.lua` as 03 named: the
+  recording button fixture (`styleButton`) and the other label cases live there, and a copy would drift.
 
 ## Rows left for later
 
@@ -39,8 +41,8 @@ this approval.
 | ID | Status | Commit |
 |---|---|---|
 | TS-1 | done | 4747f24 |
-| TS-3 | done | (this commit) |
-| TS-4 | pending | |
+| TS-3 | done | fa9f70b |
+| TS-4 | done | (this commit) |
 | TS-5 | pending | |
 | TS-6 | pending | |
 | TS-7 | pending | |

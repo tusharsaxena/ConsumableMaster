@@ -647,7 +647,7 @@ Total.
 - macrobar: dragging one slot onto another stores the swapped order
 - Named state: modules/MacroBar.lua is the only runtime writer of the bar's geometry
 
-### test_macrobar_chrome.lua (42)
+### test_macrobar_chrome.lua (43)
 
 - macrobar button: ApplyStyle sizes the slot and paints the border child
 - macrobar button: ApplyStyle hides the border child when the border is off
@@ -660,6 +660,7 @@ Total.
 - macrobar flyout: Apply hides everything when nothing is available
 - macrobar flyout: Apply declines in combat
 - macrobar label: the font FACE, FLAGS and SHADOW reach the FontString
+- macrobar label: Auto falls back to the short name only when the full one does not fit inside
 - macrobar label: the class-color companion repaints the label, alpha and all
 - macrobar button: an unresolvable class falls through to the stored swatch
 - macrobar handle: the strip's tooltip is the addon's, attached above the strip
@@ -2006,7 +2007,7 @@ Total.
 | test_load.lua | 1 |
 | test_locale.lua | 11 |
 | test_macrobar.lua | 38 |
-| test_macrobar_chrome.lua | 42 |
+| test_macrobar_chrome.lua | 43 |
 | test_macrobar_buttons.lua | 14 |
 | test_macrobar_layout.lua | 39 |
 | test_macrobar_display.lua | 33 |
@@ -2067,4 +2068,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1681** |
+| **Total** | **1682** |
