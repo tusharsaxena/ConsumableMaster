@@ -1103,8 +1103,10 @@ end
 -- O.PageHeader (the band, not the banner: there is no picker here). It was drawn inside every tab's
 -- Macro section until the settings rework of 2026-12-09 (D-4), where it read as per-category.
 --
--- The header hands over a plain frame and the host owns what goes in it, so the chooser is drawn
--- into one AceGUI SimpleGroup parented to that frame, released at the start of the next render.
+-- The band's AceGUI container is the library's (O.PageHeader{ layout = "Flow" }, OptionsHeader
+-- minor 2, LibKa0s v1.130.0, G-36): parented to the band frame, shown, sized, re-flowed on resize
+-- and released one render late, so the chooser is drawn straight into the group the builder is
+-- handed. Until that re-vendor this file hand-built the SimpleGroup, its resize hook and its release.
 -- Feature-detected: a library copy without IconChooser or PageHeader draws no row, and
 -- `/cm set emptyMacroIcon` still writes it.
 --
@@ -1126,42 +1128,8 @@ local function emptyIconSpec()
     }
 end
 
-local function releaseEmptyIconBand(ctx)
-    local group = ctx.__emptyIconGroup
-    ctx.__emptyIconGroup, ctx.__emptyIconChooser = nil, nil
-    if not group then return end
-    -- The relayout hook below is ours, and AceGUI pools the frame: it goes before the widget does.
-    if group.frame and group.frame.SetScript then group.frame:SetScript("OnSizeChanged", nil) end
-    if AceGUI and AceGUI.Release then AceGUI:Release(group) end
-end
-
-local function buildEmptyIconBand(ctx, frame)
-    local UI = H.instance
-    local group = KCM.SkinAcquire(AceGUI, "SimpleGroup")
-    group:SetLayout("Flow")
-    local f = group.frame
-    f:SetParent(frame)
-    f:ClearAllPoints()
-    f:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
-    f:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, 0)
-    local w = frame.GetWidth and frame:GetWidth()
-    if type(w) == "number" and w > 0 then group:SetWidth(w) end
-    group:SetHeight(EMPTY_ICON_BAND_H)
-    -- The group is no AceGUI container's child, so nothing lays it out when the window is resized
-    -- or when the band's width resolves after this build: the Flow row is redone on its own resize.
-    f:SetScript("OnSizeChanged", function(_, width)
-        if ctx.__emptyIconGroup ~= group or type(width) ~= "number" or width <= 0 then return end
-        if group.content then group.content.width = width end
-        if group.DoLayout then group:DoLayout() end
-    end)
-    f:Show()
-    ctx.__emptyIconGroup = group
-    ctx.__emptyIconChooser = UI.IconChooser(ctx, emptyIconSpec(), group)
-    if group.DoLayout then group:DoLayout() end
-end
-
 local function renderEmptyIconBand(ctx)
-    releaseEmptyIconBand(ctx)
+    ctx.__emptyIconChooser = nil
     local UI = H.instance
     if not (AceGUI and UI and type(UI.IconChooser) == "function"
             and type(UI.PageHeader) == "function") then
@@ -1169,7 +1137,11 @@ local function renderEmptyIconBand(ctx)
     end
     UI.PageHeader(ctx, {
         height = EMPTY_ICON_BAND_H,
-        build  = function(_, frame) buildEmptyIconBand(ctx, frame) end,
+        layout = "Flow",
+        -- No group (no AceGUI behind the library) draws no row.
+        build  = function(_, _, group)
+            if group then ctx.__emptyIconChooser = UI.IconChooser(ctx, emptyIconSpec(), group) end
+        end,
     })
 end
 

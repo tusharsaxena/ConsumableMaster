@@ -167,14 +167,20 @@ local function renderChooser(KCM, catKey)
     KCM.Options.SetMacroTab(catKey)
     ctx.panel.IsShown = function() return true end
     local from, bands, header = #made, 0, UI.PageHeader
-    UI.PageHeader = function(c, spec) bands = bands + 1; return header(c, spec) end
+    local band = {}
+    UI.PageHeader = function(c, spec)
+        bands = bands + 1
+        local frame, group = header(c, spec)
+        band.spec, band.group = spec, group
+        return frame, group
+    end
     KCM.Settings.Helpers.RefreshAllPanels()
     UI.PageHeader = header
     local handles = {}
     for i = from + 1, #made do
         if made[i].__iconChooser then handles[#handles + 1] = made[i].__iconChooser end
     end
-    return handles[#handles], handles, ctx, bands
+    return handles[#handles], handles, ctx, bands, band
 end
 
 -- Settings rework 2026-12-09, D-4: one setting for every macro, drawn once in the page band
@@ -184,15 +190,29 @@ end
 test("empty macro icon: the chooser is drawn once, in the page band, whichever tab is open", function(t)
     for _, key in ipairs({ "FOOD", "HP_AIO", "POISON" }) do
         -- A fresh load per tab: building the page twice registers two panels, and both render.
-        local chooser, all, ctx, bands = renderChooser(h.loader.loadFullAddon(), key)
+        local chooser, all, _, bands, band = renderChooser(h.loader.loadFullAddon(), key)
         t.truthy(bands > 0, key .. ": the page draws its band")
         t.eq(#all, bands, key .. ": one chooser per band drawn, and none inside the tab")
-        t.truthy(chooser and ctx.__emptyIconGroup, key .. ": the band holds it")
-        t.truthy(chooser and chooser.row._parent == ctx.__emptyIconGroup,
+        t.truthy(chooser and band.group, key .. ": the band holds it")
+        t.truthy(chooser and chooser.row._parent == band.group,
             key .. ": drawn into the band's group, not the tab's scroll")
         t.truthy(chooser.spec.tooltip:find("Shared by every macro on every tab.", 1, true),
             "and its tooltip says it is shared")
     end
+end)
+
+-- OptionsHeader minor 2 (LibKa0s v1.130.0, G-36): the band's AceGUI container is the library's,
+-- parented, shown, sized, re-flowed and released by O.PageHeader{ layout }, so the host builds none.
+-- red under: the host's own SimpleGroup bridge coming back (a group of its own on the ctx, or a
+-- PageHeader call with no layout, whose builder would get no group to draw into).
+test("empty macro icon: the band's group is O.PageHeader's own Flow group", function(t)
+    local KCM = h.loader.loadFullAddon()
+    local chooser, _, ctx, _, band = renderChooser(KCM, "FOOD")
+    t.eq(band.spec and band.spec.layout, "Flow", "the band asks the library for a Flow group")
+    t.eq(band.group and band.group._kind, "SimpleGroup", "and is handed one")
+    t.truthy(chooser and chooser.row._parent == band.group, "the chooser draws into it")
+    t.eq(rawget(ctx, "__emptyIconGroup"), nil, "the host holds no group of its own")
+    t.eq(ctx.__emptyIconChooser, chooser, "and the page repaints the chooser this render drew")
 end)
 
 -- red under: the band drawn after the strip (the strip's reservation would not know its height),

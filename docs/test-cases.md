@@ -912,7 +912,7 @@ Total.
 - MacroManager.WriteTracking reports oversized categories and given-up macros
 - MacroManager: a landed write leaves one [Macro] line naming what it wrote; an unchanged pass none
 
-### test_empty_macro_icon.lua (14)
+### test_empty_macro_icon.lua (15)
 
 - empty macro icon: an empty single macro stores the client's empty icon
 - empty macro icon: an active single macro stores the #showtooltip sentinel
@@ -925,6 +925,7 @@ Total.
 - empty macro icon: /cm set takes a FileDataID and refuses anything else
 - empty macro icon: a chosen icon is the bar's fallback for an unwritten macro
 - empty macro icon: the chooser is drawn once, in the page band, whichever tab is open
+- empty macro icon: the band's group is O.PageHeader's own Flow group
 - empty macro icon: the Macros page draws the band, then the strip in macroOrder
 - empty macro icon: the band's chooser is FileDataID only, on the default
 - empty macro icon: the browser's pick is written through the schema and Reset puts the default back
@@ -2025,7 +2026,7 @@ Total.
 | test_macrobar_layers.lua | 9 |
 | test_macrobar_tooltips.lua | 22 |
 | test_macromanager.lua | 60 |
-| test_empty_macro_icon.lua | 14 |
+| test_empty_macro_icon.lua | 15 |
 | test_mediasetup.lua | 13 |
 | test_perfsetup.lua | 11 |
 | test_pipeline.lua | 32 |
@@ -2079,4 +2080,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1689** |
+| **Total** | **1690** |

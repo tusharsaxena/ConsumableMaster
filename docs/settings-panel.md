@@ -376,8 +376,10 @@ click) and **Reset icon**, and no color swatch. It is one profile-wide setting, 
 row, shared by every macro on every tab, and its tooltip says so. It chooses only the icon an
 empty-state macro stores; a macro with a pick keeps `134400` so `#showtooltip` draws the pick
 ([schema.md](./schema.md)). The band is drawn through `O.PageHeader` (the band, not the banner: there
-is no picker), before the strip, and the chooser goes into one AceGUI `SimpleGroup` the page parents
-to the band's frame and releases at the start of the next render. It sat inside every tab's
+is no picker), before the strip, with `layout = "Flow"`: the library hands the builder its own AceGUI
+`SimpleGroup`, parented to the band's frame, shown, sized, re-flowed on resize and released one render
+late (OptionsHeader minor 2, since the LibKa0s v1.130.0 re-vendor), and the chooser is drawn into it.
+Until that re-vendor the page built and released that group itself. It sat inside every tab's
 *Macro* section until the settings rework of 2026-12-09 (D-4), where a setting shared by every macro
 read as per-category. A library copy without `O.IconChooser` or `O.PageHeader` draws no band, and
 `/cm set emptyMacroIcon <fileID>` still writes it.

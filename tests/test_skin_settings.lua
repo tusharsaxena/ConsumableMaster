@@ -127,8 +127,10 @@ test("Skin settings: every AceGUI widget a settings file acquires goes through K
         end
     end
     t.eq(table.concat(raw, ", "), "", "no raw AceGUI:Create in settings/")
-    -- Twenty since the settings rework of 2026-12-09: the Macros page band's group (Category.lua).
-    t.eq(routed, 20, "the twenty acquisitions are routed")
+    -- Nineteen since the LibKa0s v1.130.0 re-vendor: the Macros page band's group, the twentieth from
+    -- the settings rework of 2026-12-09, is O.PageHeader{ layout }'s own (OptionsHeader minor 2), and a
+    -- SimpleGroup has no painter to route through.
+    t.eq(routed, 19, "the nineteen acquisitions are routed")
 end)
 
 -- red under: KCM.SkinAcquire losing its KCM.SkinPaintAce (the raw handle paints nothing itself).
