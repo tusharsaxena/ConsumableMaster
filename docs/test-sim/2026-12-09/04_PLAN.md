@@ -42,8 +42,8 @@ this approval.
 |---|---|---|
 | TS-1 | done | 4747f24 |
 | TS-3 | done | fa9f70b |
-| TS-4 | done | (this commit) |
-| TS-5 | pending | |
-| TS-6 | pending | |
-| TS-7 | pending | |
+| TS-4 | done | 3ef0173 |
+| TS-5 | done | (this commit) |
+| TS-6 | done | (this commit) |
+| TS-7 | done | (this commit) |
 | TS-8 | pending | |
