@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261209-221220`](20261209-221220/) | `6adf98b` | clean | 1.8.0 | 0/0 | 171 | 1693/1/1694 | fail | 39323 | 4693 | 7.7 | 2.5 | 15 | 0 | **amber** |
 | [`20261209-184911`](20261209-184911/) | `e8f0003` | clean | 1.8.0 | 0/0 | 171 | 1691/1/1692 | pass | 39245 | 4677 | 7.7 | 2.5 | 23 | 5 | **green** |
 | [`20261104-042111`](20261104-042111/) | `4c3280a` | clean | 1.8.0 | 0/0 | 151 | 1403/1/1404 | pass | 31776 | 3784 | 7.8 | 2.5 | 15 | 0 | **green** |
 | [`20261102-004443`](20261102-004443/) | `911e438` | clean | 1.8.0 | 0/0 | 149 | 1387/1/1388 | pass | 31338 | 3716 | 7.8 | 2.5 | 15 | 0 | **green** |
@@ -62,11 +63,11 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**1692 cases** — 1691 passed, 0 failed, 1 skipped. The generated inventory
-[`20261209-184911/test-cases.md`](20261209-184911/test-cases.md) is the authority on which cases existed at this run;
+**1694 cases** — 1693 passed, 0 failed, 1 skipped. The generated inventory
+[`20261209-221220/test-cases.md`](20261209-221220/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **1404 → 1692** since the previous run.
+Moved **1692 → 1694** since the previous run.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
@@ -83,23 +84,23 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **5 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261209-184911/perf.json`](20261209-184911/perf.json).
+[`20261209-221220/perf.json`](20261209-221220/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `total` | `ms` |
 |---|---|---|---|---|
-| `recompute` | 200 | 1.94508 | 389.017 | 145050.5 |
-| `cooldownRefresh` | 200 | 0.03065 | 6.130 | 0.0 |
-| `probeOverheadOff` | 200 | 0.03119 | 6.239 | 0.0 |
-| `probeOverheadOn` | 200 | 0.02671 | 5.343 | 1.3 |
-| `refreshBurst` | 200 | 0.02375 | 4.749 | 528.2 |
+| `recompute` | 200 | 1.39656 | 279.312 | 158170.5 |
+| `cooldownRefresh` | 200 | 0.01654 | 3.307 | 0.0 |
+| `probeOverheadOff` | 200 | 0.01821 | 3.642 | 0.0 |
+| `probeOverheadOn` | 200 | 0.01674 | 3.349 | 1.3 |
+| `refreshBurst` | 200 | 0.02120 | 4.240 | 528.2 |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261209-184911`](20261209-184911/) — **this run's measurement, not its diff.** Max CCN **23** across 4677
-functions, **5** of them warned on; 8 file(s) in the 1000–1500 band and 0 over the 1500 cap
+Current as of [`20261209-221220`](20261209-221220/) — **this run's measurement, not its diff.** Max CCN **15** across 4693
+functions, **0** of them warned on; 8 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
 Every row below is generated from this run's own `lizard` output. **The `Disposition` column is
@@ -111,11 +112,8 @@ cell is this file saying something crossed and nobody has ruled on it yet.
 
 | Function | CCN | Location | Disposition |
 |---|---|---|---|
-| `eventStates` | 20 | `core/SlashDump.lua` | **Newly crossed at [`20261209-184911`](20261209-184911/): peel next.** Dense guarding, not tangle: 16 NLOC where most of the 20 come from `KCM.X and KCM.X()` existence guards and `a and b or c` state picks. Fix: resolve the optional hooks once into locals, or move the aura-filter row into its own helper. Must be zero above CCN 15 before the next tag (`automated-tests-§3`, the release gate). |
-| `SP.MigrateLegacy` | 23 | `core/SeedProbeStore.lua` | **Newly crossed at [`20261209-184911`](20261209-184911/) (the file is new since the previous run): peel next.** Real branching: a one-shot migration that either adopts the legacy table whole or merges it item by item, with a `lastAuctionScan` keep-the-newer rule in each branch. Fix: split the adopt path and the merge path into two locals, and pull the stamp rule into one helper both call. Must be zero above CCN 15 before the next tag (`automated-tests-§3`, the release gate). |
-| `captureParse` | 17 | `core/SeedProbeStore.lua` | **Newly crossed at [`20261209-184911`](20261209-184911/) (the file is new since the previous run): peel next.** Mostly guarding: `TC and TC.Get and TC.Get(id)` and `KCM.Classifier and ... or {}` chains plus a three-way parsed / no-effect / untouched branch. Fix: move the classifier copy into its own helper. Must be zero above CCN 15 before the next tag (`automated-tests-§3`, the release gate). |
-| `BM.ResolveVisibility` | 17 | `core/MacroBarModel.lua` | **Newly crossed at [`20261209-184911`](20261209-184911/): peel next.** Defaulting, not tangle: 13 NLOC of `or false` / `and not` boolean algebra over a master mode, a bar mode and the unlock flag, ending in a four-way return. Fix: a lookup on the two booleans in place of the trailing `if` ladder, or drop the `or false` / `and true or false` coercions. Must be zero above CCN 15 before the next tag (`automated-tests-§3`, the release gate). |
-| `TC.Get` | 21 | `core/TooltipCache.lua` | **Newly crossed at [`20261209-184911`](20261209-184911/): peel next.** Long guard chain: five early returns for the pending and unsupported states, then the bounded body-tries hold (review F-002). Each branch is simple and the whole is sequential. Fix: put the repeated `{ pending = true, statBuffs = {} }` stub-and-cache into one `pendingStub` helper and move the body-tries hold into its own function. Must be zero above CCN 15 before the next tag (`automated-tests-§3`, the release gate). |
+
+None.
 
 ### Files by `layout-§1` band
 
