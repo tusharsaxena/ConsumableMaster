@@ -71,7 +71,9 @@ end
 -- `unlocked` (the bar's `locked` flag, negated): the unlocked bar is this
 -- addon's test mode (options-ui-§15's lockIsPreview exception), so it shows OUT
 -- of combat whatever either setting says, to be seen and placed. The in-combat
--- half stays the player's. Omitted or false is the locked bar.
+-- half stays the player's. Omitted or false is the locked bar. This is the rule
+-- preview-mode states from standard v2.129.0 (*Placement outranks a visibility
+-- rule out of combat*; anti-pattern #80 for a view a visibility rule hides).
 --
 -- Pure, and here rather than in modules/MacroBar.lua, because the intersection
 -- is a truth table and a truth table is exactly what a headless suite can pin.

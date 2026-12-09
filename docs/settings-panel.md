@@ -327,7 +327,9 @@ having no line of its own to add. The hints are the library's, the same on every
 govern the whole addon; the bar keeps its own `Bar scale`, `Bar opacity` and `Combat visibility`, and
 the two **compose** — the scales and the opacities multiply, and the two visibilities are
 **intersected** by `MacroBarModel.ResolveVisibility` so the bar shows only where both say show. An
-unlocked bar is the test mode (`Lock frame`'s tooltip) and shows out of combat whatever either says.
+unlocked bar is the test mode (`Lock frame`'s tooltip) and shows out of combat whatever either says
+(preview-mode, *Placement outranks a visibility rule out of combat*, standard v2.129.0); in combat
+the stored visibility governs again.
 Conflating them would make one of the two sliders do nothing at one end of the other's range.
 
 **The two resets are different acts.** *Reset all settings* is the profile reset — the same act
@@ -389,7 +391,9 @@ read as per-category. A library copy without `O.IconChooser` or `O.PageHeader` d
 *Cast on mouseover*, both composites' flags and section orders, the Poison rows) as one batch, then
 every category's added, blocked and pinned items for every spec (`Selector.ResetAllBuckets`).
 Discovered items and stat priorities are kept, and the accept is refused in combat. The button's
-tooltip says all of that. Each tab's **Reset category…** is the per-tab reset. Until the settings
+tooltip says all of that, the curated lists first. Each tab's **Reset category…** is the per-tab
+reset, confirmed the same way. That is the shape `options-ui-§13` requires from standard v2.129.0 (*A
+page Defaults that reaches player-curated data confirms first*). Until the settings
 rework of 2026-12-09 (D-1) the header button reset only the tab on screen, the same act as that tab's
 *Reset category…*, which `options-ui-§13` forbids.
 

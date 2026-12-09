@@ -411,7 +411,9 @@ end
 -- blocked and pinned items, every spec's bucket included (Selector.ResetAllBuckets, which keeps
 -- what the bags discovered). Stat priorities are a different page's and are not touched.
 --
--- Confirmed first, because the lists are the player's curation and sixteen tabs of it go at once.
+-- Confirmed first, because the lists are the player's curation and sixteen tabs of it go at once
+-- (options-ui-§13, *A page Defaults that reaches player-curated data confirms first*, standard
+-- v2.129.0; the per-tab Reset category… is the separate per-instance act that bullet names).
 -- The press is refused in combat by the library at the Defaults control before the popup opens;
 -- the ACCEPT is refused here as well, because a popup can sit open into a pull. Both are the
 -- library's refusal (O.RefuseInCombat, Options minor 41): one gray notice a combat, one Cfg line,

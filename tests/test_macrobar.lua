@@ -508,7 +508,8 @@ test("macrobar master: General visibility is INTERSECTED with the bar's combat m
 end)
 
 -- The unlocked bar is this addon's test mode (options-ui-§15's lockIsPreview
--- exception; docs/test-sim/2026-12-09 TS-1), so unlocking puts it on screen out
+-- exception; docs/test-sim/2026-12-09 TS-1; preview-mode, *Placement outranks a
+-- visibility rule out of combat*, v2.129.0), so unlocking puts it on screen out
 -- of combat whatever the two visibility settings say. The in-combat half stays the
 -- player's: a fight is when the stored visibility is meant to bite, and a bar
 -- cannot be dragged then anyway.
