@@ -331,7 +331,7 @@ Things that are true today, understood, and not bugs. Each is either a ratified 
 ## Documentation map
 
 Every `.md` under `docs/` appears in exactly one table below (`documentation-§3`). Frozen and
-generated directories are named once each and never enumerated per run: `docs/audits/`, `docs/reviews/`, `docs/automated-tests/`, `docs/superpowers/`, `docs/perf-analysis/`, `docs/revendor/`, `docs/seed-research/`, `docs/test-sim/` (the frozen test and sim mode re-looks of `/dev-copilot:wow-test-sim-mode-data`, one `<date>/` per run).
+generated directories are named once each and never enumerated per run: `docs/audits/`, `docs/reviews/`, `docs/automated-tests/`, `docs/superpowers/`, `docs/perf-analysis/`, `docs/revendor/`, `docs/seed-research/`, `docs/test-sim/` (the frozen test and sim mode re-looks of `/dev-copilot:wow-test-sim-mode-data`, one `<date>/` per run), `docs/settings-rework/` (the frozen settings reorganizations of `/dev-copilot:wow-settings-rework`, one `<date>/` per run). Both are frozen once their run completes (`documentation-§3`, standard v2.129.0), and the kit's prose gate skips them from revision 73 (LibKa0s v1.130.0).
 
 ### Required (documentation-§3, Tier 1)
 
