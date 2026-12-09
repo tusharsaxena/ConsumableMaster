@@ -38,8 +38,8 @@ this approval.
 
 | ID | Status | Commit |
 |---|---|---|
-| TS-1 | done | (this commit) |
-| TS-3 | pending | |
+| TS-1 | done | 4747f24 |
+| TS-3 | done | (this commit) |
 | TS-4 | pending | |
 | TS-5 | pending | |
 | TS-6 | pending | |
