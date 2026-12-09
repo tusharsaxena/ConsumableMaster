@@ -496,15 +496,19 @@ block(H.FontGroup{
     fromSkin = true,
     flagsFromSkin = true,
     classColor = { source = "player" },
+    -- options-ui-§21's dependent tail on every row the block emits (OptionsCompose minor 22,
+    -- LibKa0s v1.130.0, G-29), after the fontSize override below; the two companions in `extra`
+    -- take none from the composer, so theirs is in their own words.
+    needs = L["Show button labels"],
     tooltips = {
         -- Misdescribes the wiring: the canonical words say points, and this size is a percentage of the button.
         fontSize = L["Label font size, as a percentage of the button's size (%), so labels stay proportional when you resize the bar. Clamped to a legible 6-24pt."],
     },
     extra = {
         skinRow("labelColorFromSkin", L["Use the skin's color"],
-            L["Draw the button labels in the skin's color. Font color is not read while this is on."]),
+            L["Draw the button labels in the skin's color. Font color is not read while this is on. Needs Show button labels."]),
         skinRow("labelShadowFromSkin", L["Use the skin's shadow"],
-            L["Draw the skin's shadow behind the labels. Font shadow is not read while this is on."]),
+            L["Draw the skin's shadow behind the labels. Font shadow is not read while this is on. Needs Show button labels."]),
     },
 }, {
     -- The composer's spec carries no range field, and its 6-32 default would
@@ -590,8 +594,11 @@ block(H.ColorPair{
         useClassColorFlyoutBackdrop = BAR_DEFAULTS.useClassColorFlyoutBackdrop,
     },
     classColor = { source = "player" },
+    -- The panel is drawn only while Show background is on, which itself needs Enable flyout
+    -- (OptionsCompose minor 22's `needs`, G-29).
+    needs = L["Show background"],
     extra = { skinRow("flyoutBackdropColorFromSkin", L["Use the skin's color"],
-        L["Fill the flyout's panel with the skin's color. Background color is not read while this is on."]) },
+        L["Fill the flyout's panel with the skin's color. Background color is not read while this is on. Needs Show background."]) },
 })
 row{
     path = "macroBar.flyoutIndicatorScale", type = "number", min = 5, max = 50, step = 1,
@@ -615,8 +622,11 @@ block(H.ColorPair{
         useClassColorFlyoutShade = BAR_DEFAULTS.useClassColorFlyoutShade,
     },
     classColor = { source = "player" },
+    -- Every Indicator row beside it ends "Needs Enable flyout."; the composed pair says it through
+    -- the composer (OptionsCompose minor 22, G-29), never through `tooltips`.
+    needs = L["Enable flyout"],
     extra = { skinRow("flyoutShadeColorFromSkin", L["Use the skin's color"],
-        L["Draw the shaded band in the skin's color. Shaded band color is not read while this is on."]) },
+        L["Draw the shaded band in the skin's color. Shaded band color is not read while this is on. Needs Enable flyout."]) },
 })
 
 -- ── Buttons ────────────────────────────────────────────────────────────────

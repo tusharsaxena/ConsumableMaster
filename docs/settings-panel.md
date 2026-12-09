@@ -497,7 +497,12 @@ block (*the bar's and the flyout panel's edge*), *Show tooltips* (*a bar button 
 and *Show stack count* (*each button and flyout entry*) (D-5). Every host row that does nothing while
 its switch is off ends with the `options-ui-§21` tail: *Needs Enable flyout.* on the Flyout tab's host
 rows, *Needs Show button labels.* under *Content* and *Position*, and *Needs Fade unless hovered.* on
-*Faded opacity* (D-6). Location strings read '<Page> > <Tab>' (D-7). The three background swatches
+*Faded opacity* (D-6). Since the LibKa0s v1.130.0 re-vendor the composed blocks say it too, through
+the composer's `needs` (OptionsCompose minor 22, never `tooltips`): every row of the *Shaded band color*
+pair ends *Needs Enable flyout.*, every row of the flyout's *Background color* pair *Needs Show
+background.*, and every row of the *Font* block under Text *Needs Show button labels.*; the
+host-written *Use the skin's color* / *Use the skin's shadow* companions passed as those blocks'
+`extra` carry the same tail in their own words, since the composer gives `extra` rows none. Location strings read '<Page> > <Tab>' (D-7). The three background swatches
 read **Background color** under their own *Background* heading (`options-ui-§16`, U-10b). The page's
 Defaults tooltip says what it resets: every tab, and the bar's position.
 

@@ -164,3 +164,49 @@ test("Layout: the Stat Priority banner lists the spec-aware tabs in strip order"
     t.truthy(buttonNamed(got, "Reset this spec's stat priority"), "the reset says its scope, with no ellipsis")
     t.eq(KCM.Options.FormatSpec(nil), "(no spec)", "the picker's empty placeholder")
 end)
+
+-- ── Macro Bar page: the dependent tail on composed rows (G-29, OptionsCompose minor 22) ──────
+
+-- Every row a composed block emits under a host switch ends with options-ui-§21's tail, through
+-- the composer's `needs` (never `tooltips`), and the host-written skin companions passed as its
+-- `extra` say the same in their own words. red under: dropping `needs` from a block, or a tail
+-- written twice (`needs` plus a hand-typed copy).
+local DEPENDENT_TAILS = {
+    [" Needs Enable flyout."] = {
+        "macroBar.flyoutShadeColor", "macroBar.useClassColorFlyoutShade", "macroBar.flyoutShadeColorFromSkin",
+    },
+    [" Needs Show background."] = {
+        "macroBar.flyoutBackdropColor", "macroBar.useClassColorFlyoutBackdrop",
+        "macroBar.flyoutBackdropColorFromSkin",
+    },
+    [" Needs Show button labels."] = {
+        "macroBar.labelFont", "macroBar.labelFontFromSkin", "macroBar.labelScale", "macroBar.labelColor",
+        "macroBar.useClassColorLabel", "macroBar.labelFlags", "macroBar.labelShadow",
+        "macroBar.labelColorFromSkin", "macroBar.labelShadowFromSkin",
+    },
+}
+
+test("Layout: the composed Flyout and Text rows end with their Needs tail, once", function(t)
+    local KCM = loader.loadFullAddon()
+    local F = KCM.Settings.Helpers.FindSchema
+    for tail, paths in pairs(DEPENDENT_TAILS) do
+        for _, path in ipairs(paths) do
+            local row = F(path)
+            local tip = row and row.tooltip or ""
+            t.eq(tip:sub(-#tail), tail, path .. " ends with" .. tail)
+            local _, n = tip:gsub(tail:gsub("%p", "%%%0"), "")
+            t.eq(n, 1, path .. " carries the tail once")
+        end
+    end
+end)
+
+-- The tail is wording only (options-ui-§21): no composed row gains a disabledIf from it.
+test("Layout: the Needs tail adds no disabledIf to a composed swatch", function(t)
+    local KCM = loader.loadFullAddon()
+    local F = KCM.Settings.Helpers.FindSchema
+    for _, path in ipairs({ "macroBar.flyoutShadeColor", "macroBar.flyoutBackdropColor", "macroBar.labelColor" }) do
+        local row = F(path)
+        t.truthy(row, path .. " is declared")
+        t.eq(row and row.disabledIf, nil, path .. " stays live: the tail grays nothing")
+    end
+end)

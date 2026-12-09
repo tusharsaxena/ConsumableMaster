@@ -1507,7 +1507,7 @@ Total.
 - Settings gaps: the Buttons tab's note and the stat lists' notes sit one row gap above their lists
 - Settings gaps: each Macros tab's glyph key sits one row gap above the list it keys
 
-### test_settings_layout.lua (7)
+### test_settings_layout.lua (9)
 
 - Layout: Master controls takes the preview Lock frame tooltip and the two Macro Bar notes
 - Layout: Reset all priorities… ends in an ellipsis because it raises a popup
@@ -1516,6 +1516,8 @@ Total.
 - Layout: the Macros empty states say where to fix them
 - Layout: a composite tab reads Macro, In combat, Out of combat, with In macro ticks
 - Layout: the Stat Priority banner lists the spec-aware tabs in strip order
+- Layout: the composed Flyout and Text rows end with their Needs tail, once
+- Layout: the Needs tail adds no disabledIf to a composed swatch
 
 ### test_slash.lua (95)
 
@@ -2053,7 +2055,7 @@ Total.
 | test_settingsui_category.lua | 17 |
 | test_settingsui_optionsui.lua | 22 |
 | test_settings_gaps.lua | 2 |
-| test_settings_layout.lua | 7 |
+| test_settings_layout.lua | 9 |
 | test_slash.lua | 95 |
 | test_slash_degraded.lua | 15 |
 | test_slash_profile.lua | 9 |
@@ -2077,4 +2079,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1687** |
+| **Total** | **1689** |
