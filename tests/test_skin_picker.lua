@@ -395,6 +395,32 @@ test("Skin picker preview: an unlocked bar is left alone, and the eye's lock is 
     end)
 end)
 
+-- The eye lit over nothing (docs/test-sim/2026-12-09 TS-1): a locked bar under General visibility
+-- Never, and the picker's unlock is what has to put it on screen.
+-- red under: MB.ApplyLock not re-running applyVisibility, or the resolver ignoring the lock.
+test("Skin picker preview: over a bar visibility hides, the unlock puts the bar on screen", function(t)
+    local KCM = load()
+    local support = dofile((_G.KCM_TEST_ROOT or ".") .. "/tests/macrobar_support.lua")
+    local seen, bar = support.buildBar(KCM)
+    local function shown()
+        local drivers = h.mock.stateDrivers[bar]
+        local d = drivers and drivers.visibility
+        if d then return d:match("; show$") ~= nil end
+        return seen.barVisible == true
+    end
+    KCM.db.profile.visibility = "never"
+    KCM.MacroBar.SetLocked(true)
+    KCM.MacroBar.Update()
+    t.eq(shown(), false, "locked under 'never': off screen")
+    withPicker(KCM, true, function(f)
+        t.truthy(f.preview.lit, "the eye is lit")
+        t.eq(shown(), true, "and the bar it lights is on screen")
+        click(f.close)
+        t.eq(shown(), false, "the close's restore takes it off again")
+    end)
+    KCM.db.profile.visibility = "always"
+end)
+
 -- red under: a restore that writes the opening profile's lock into the profile switched to.
 test("Skin picker preview: a profile switch while the picker is up leaves the new profile's lock alone", function(t)
     local KCM = load()

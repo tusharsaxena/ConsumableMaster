@@ -5,6 +5,12 @@
 -- until the strip replaced them; the bodies below are unchanged, and the render
 -- function still dispatches to the single or composite layout on cat.composite.
 --
+-- Above the strip, in the page band (options-ui-§14): the Empty macro icon row,
+-- drawn ONCE, because it is one setting shared by every macro on every tab
+-- (settings rework 2026-12-09, D-4). The header Defaults resets the WHOLE page
+-- behind a confirmation popup; Reset category… on each tab is the per-tab reset
+-- (options-ui-§13; same rework, D-1).
+--
 -- Single category layout:
 --   1. Section "Macro" — KCMMacroDragIcon row, then the spec-aware line (FLASK /
 --      CMBT_POT / STAT_FOOD / WPN_ENCH: "Spec-aware. Showing the list for <spec>.
@@ -257,11 +263,12 @@ end
 -- EditMacro store a fileID, and an active macro keeps 134400 for #showtooltip whatever this
 -- says. A row, so `/cm get|set emptyMacroIcon` and the global reset reach it; its apply is
 -- the recompute that rewrites the empties (an icon-only change is a rewrite, MacroManager's
--- alreadyApplied compares the icon). Drawn by renderEmptyIcon below on every tab.
+-- alreadyApplied compares the icon). Drawn ONCE, by renderEmptyIconBand below, in the
+-- page band above the strip (options-ui-§14), never inside a tab.
 local PROFILE_DEFAULTS   = (KCM.dbDefaults and KCM.dbDefaults.profile) or {}
 local EMPTY_ICON_PATH    = "emptyMacroIcon"
 local EMPTY_ICON_LABEL   = L["Empty macro icon"]
-local EMPTY_ICON_TOOLTIP = L["The icon every macro shows while it has nothing to use. A macro with a pick always shows that pick's own icon."]
+local EMPTY_ICON_TOOLTIP = L["The icon every macro shows while it has nothing to use. A macro with a pick always shows that pick's own icon. Shared by every macro on every tab."]
 
 H.AddRow({
     path = EMPTY_ICON_PATH, type = "number",
@@ -351,6 +358,8 @@ StaticPopupDialogs["KCM_RESET_CATEGORY"] = {
     hideOnEscape = true,
     OnAccept = function(self, data)
         if not data then return end
+        -- The popup can sit open into a pull, so the accept refuses as the press did (options-ui-§2).
+        if H.RefuseInCombat("reset", data.catKey) then return end
         if data.composite then
             resetCompositeCategory(data.catKey)
         elseif data.poison and KCM.Settings.CategoryPoison then
@@ -368,6 +377,8 @@ StaticPopupDialogs["KCM_RESET_CATEGORY"] = {
 -- single categories the viewed spec is resolved at call time, matching the
 -- panel the user is looking at.
 local function promptResetCategory(cat)
+    -- A host button, so the refusal is ours to ask before the popup opens (options-ui-§2).
+    if H.RefuseInCombat("reset", cat.key) then return end
     if cat.composite then
         local prompt = (L["Reset %s to defaults?"]):format(cat.displayName)
         StaticPopup_Show("KCM_RESET_CATEGORY", prompt, nil, {
@@ -387,6 +398,61 @@ local function promptResetCategory(cat)
         })
     end
 end
+
+-- ---------------------------------------------------------------------
+-- The page's Defaults: every tab, behind a confirmation (options-ui-§13)
+-- ---------------------------------------------------------------------
+--
+-- PAGE-WIDE, NOT THE TAB ON SCREEN. options-ui-§13: the page's Defaults "MUST NOT narrow to the
+-- visible tab". It did until the settings rework of 2026-12-09 (D-1), and then it was the same act
+-- as the tab's own Reset category…, so no button reset the page. Now it resets every row this page
+-- declares (`panel == "macros"`: Empty macro icon, Cast on mouseover, both composites' choices and
+-- order, the Poison rows) as ONE batch through the schema helper, and then every category's added,
+-- blocked and pinned items, every spec's bucket included (Selector.ResetAllBuckets, which keeps
+-- what the bags discovered). Stat priorities are a different page's and are not touched.
+--
+-- Confirmed first, because the lists are the player's curation and sixteen tabs of it go at once
+-- (options-ui-§13, *A page Defaults that reaches player-curated data confirms first*, standard
+-- v2.129.0; the per-tab Reset category… is the separate per-instance act that bullet names).
+-- The press is refused in combat by the library at the Defaults control before the popup opens;
+-- the ACCEPT is refused here as well, because a popup can sit open into a pull. Both are the
+-- library's refusal (O.RefuseInCombat, Options minor 41): one gray notice a combat, one Cfg line,
+-- and no sentence of this addon's own beside it (options-ui-§2, anti-pattern #132).
+local function resetMacrosPage()
+    if H.RefuseInCombat("defaults", "macros") then return end
+    local entries = {}
+    for _, def in ipairs(KCM.Settings.Schema) do
+        if def.panel == "macros" and def.default ~= nil then
+            local v = def.default
+            entries[#entries + 1] = { path = def.path, value = type(v) == "table" and CopyTable(v) or v }
+        end
+    end
+    -- The batch is all or nothing and runs FIRST: a refused batch leaves the lists alone too.
+    -- One recompute for the batch, instead of each row's own.
+    if not H.SetManyAndRefresh(entries, {
+        onChange   = function()
+            if KCM.Pipeline and KCM.Pipeline.RequestRecompute then
+                KCM.Pipeline.RequestRecompute("options_reset_macros_page")
+            end
+        end,
+        structural = true,
+        bulk       = { act = "reset", scope = "Macros page" },
+    }) then return end
+    if KCM.Selector and KCM.Selector.ResetAllBuckets then KCM.Selector.ResetAllBuckets() end
+    afterMutation("options_reset_macros_page")
+end
+
+-- The popup names the scope in its own text, so the confirmation says what the button's tooltip
+-- said (A-2 of the 2026-12-09 rework).
+StaticPopupDialogs["KCM_RESET_MACROS_PAGE"] = {
+    text         = L["Reset every tab on the Macros page? Every category's added, blocked and pinned items (all specs) and every choice on its tabs go back to their defaults. Discovered items and stat priorities are kept."],
+    button1      = L["Yes"],
+    button2      = L["No"],
+    timeout      = 0,
+    whileDead    = true,
+    hideOnEscape = true,
+    OnAccept     = function() resetMacrosPage() end,
+}
 
 -- ---------------------------------------------------------------------
 -- Small AceGUI builders shared by single + composite renderers
@@ -486,33 +552,10 @@ KCM.Settings.MacrosPage.AfterMutation = afterMutation
 -- spell / Priority list, and the one schema-backed setting on a single tab (Cast on
 -- mouseover) sits under a heading that says it is this macro's behavior rather than
 -- floating above the Add block.
--- The Empty macro icon row, under every tab's drag icon: LibKa0s-Options-1.0's icon chooser
--- (OptionsIconChooser 1), FileDataID only, on the instance's own IconBrowser lease, built on
--- the first click and closed by a profile change through `db`. One setting for every macro,
--- so every tab draws the same row. Feature-detected: a library copy older than v1.123.0 draws
--- no row, and `/cm set emptyMacroIcon` still writes it.
-local function renderEmptyIcon(ctx)
-    local UI = H.instance
-    if not (UI and type(UI.IconChooser) == "function") then return end
-    UI.IconChooser(ctx, {
-        label      = EMPTY_ICON_LABEL,
-        tooltip    = EMPTY_ICON_TOOLTIP,
-        get        = function() return KCM.db and KCM.db.profile and KCM.db.profile.emptyMacroIcon end,
-        -- The clear hands nil: back to the shipped icon, through the same seam.
-        choose     = function(icon)
-            if KCM.Schema then KCM.Schema:Set(EMPTY_ICON_PATH, icon or PROFILE_DEFAULTS.emptyMacroIcon) end
-        end,
-        default    = PROFILE_DEFAULTS.emptyMacroIcon,
-        fileIdOnly = true,
-        db         = KCM.db,
-    })
-end
-
 local function renderCategoryHeader(ctx, scroll, cat, specKey)
     H.Section(ctx, L["Macro"])
     makeMacroDragIcon(scroll, cat.macroName)
     H.AddSpacer(scroll, 6)
-    renderEmptyIcon(ctx)
 
     if cat.specAware then
         H.Label(ctx,
@@ -974,7 +1017,6 @@ Page.ScoreTooltipDesc = formatScoreTooltipDesc
 Page.MakeItemRow      = makeItemRow
 Page.MakeCheckbox     = makeCheckbox
 Page.MakeMacroDragIcon = makeMacroDragIcon
-Page.RenderEmptyIcon  = renderEmptyIcon
 Page.ReorderWidgets   = reorderWidgets
 Page.CancelReorder    = cancelReorder
 Page.TrackReorder     = trackReorder
@@ -1052,8 +1094,80 @@ local function renderNoCategories(ctx)
         .. L["— nothing to configure. This is a broken install; /reload, and reinstall the addon if it persists."], "medium")
 end
 
+-- ---------------------------------------------------------------------
+-- The page band: the Empty macro icon row, once (options-ui-§14)
+-- ---------------------------------------------------------------------
+--
+-- LibKa0s-Options-1.0's icon chooser (OptionsIconChooser 1), FileDataID only, on the instance's own
+-- IconBrowser lease, built on the first click and closed by a profile change through `db`. It sets
+-- ONE value for every macro on every tab and the bar's unwritten-slot fallback, so it is drawn in
+-- the band above the strip, where options-ui-§14 puts a control that applies to every tab, through
+-- O.PageHeader (the band, not the banner: there is no picker here). It was drawn inside every tab's
+-- Macro section until the settings rework of 2026-12-09 (D-4), where it read as per-category.
+--
+-- The band's AceGUI container is the library's (O.PageHeader{ layout = "Flow" }, OptionsHeader
+-- minor 2, LibKa0s v1.130.0, G-36): parented to the band frame, shown, sized, re-flowed on resize
+-- and released one render late, so the chooser is drawn straight into the group the builder is
+-- handed. Until that re-vendor this file hand-built the SimpleGroup, its resize hook and its release.
+-- Feature-detected: a library copy without IconChooser or PageHeader draws no row, and
+-- `/cm set emptyMacroIcon` still writes it.
+--
+-- The chooser's label line over its 44px preview row, plus air under it.
+local EMPTY_ICON_BAND_H = 64
+
+local function emptyIconSpec()
+    return {
+        label      = EMPTY_ICON_LABEL,
+        tooltip    = EMPTY_ICON_TOOLTIP,
+        get        = function() return KCM.db and KCM.db.profile and KCM.db.profile.emptyMacroIcon end,
+        -- The clear hands nil: back to the shipped icon, through the same seam.
+        choose     = function(icon)
+            if KCM.Schema then KCM.Schema:Set(EMPTY_ICON_PATH, icon or PROFILE_DEFAULTS.emptyMacroIcon) end
+        end,
+        default    = PROFILE_DEFAULTS.emptyMacroIcon,
+        fileIdOnly = true,
+        db         = KCM.db,
+    }
+end
+
+local function renderEmptyIconBand(ctx)
+    ctx.__emptyIconChooser = nil
+    local UI = H.instance
+    if not (AceGUI and UI and type(UI.IconChooser) == "function"
+            and type(UI.PageHeader) == "function") then
+        return
+    end
+    UI.PageHeader(ctx, {
+        height = EMPTY_ICON_BAND_H,
+        layout = "Flow",
+        -- No group (no AceGUI behind the library) draws no row.
+        build  = function(_, _, group)
+            if group then ctx.__emptyIconChooser = UI.IconChooser(ctx, emptyIconSpec(), group) end
+        end,
+    })
+end
+
+-- The active tab's body. Each body clears the scroll, which reassigns ctx.refreshers, so the band's
+-- repaint is put back on the list after it: a profile change or `/cm set emptyMacroIcon` repaints
+-- the band's preview through RefreshAllPanels like any row.
+local function renderMacrosBody(ctx, cat)
+    if not cat then return renderNoCategories(ctx) end
+    -- Retail's poison tab is settings/CategoryPoison.lua's whole (its two spell lists).
+    local poisonTab = cat.poison and KCM.Settings.CategoryPoison
+    if poisonTab and poisonTab.OwnsTab() then return poisonTab.Render(ctx, cat) end
+    if not cat.composite then return renderSingle(ctx, cat) end
+    -- settings/CategoryComposite.lua's, reached at RENDER time and guarded for
+    -- the reason renderSingle gives for the Add-by-ID line.
+    local composite = KCM.Settings.CategoryComposite
+    if composite and composite.Render then composite.Render(ctx, cat) end
+end
+
 local function renderMacros(ctx)
     local cat, tabs = activeCategory(ctx)
+
+    -- The band FIRST, then the strip: the strip's reservation reads the band's height
+    -- (O.PageHeader's own instruction).
+    renderEmptyIconBand(ctx)
 
     -- THE STRIP IS DRAWN FIRST AND UNCONDITIONALLY. It is chrome, not data: a page
     -- that skips it for some state teaches the player that the strip is optional,
@@ -1078,15 +1192,11 @@ local function renderMacros(ctx)
         end,
     })
 
-    if not cat then return renderNoCategories(ctx) end
-    -- Retail's poison tab is settings/CategoryPoison.lua's whole (its two spell lists).
-    local poisonTab = cat.poison and KCM.Settings.CategoryPoison
-    if poisonTab and poisonTab.OwnsTab() then return poisonTab.Render(ctx, cat) end
-    if not cat.composite then return renderSingle(ctx, cat) end
-    -- settings/CategoryComposite.lua's, reached at RENDER time and guarded for
-    -- the reason renderSingle gives for the Add-by-ID line.
-    local composite = KCM.Settings.CategoryComposite
-    if composite and composite.Render then composite.Render(ctx, cat) end
+    renderMacrosBody(ctx, cat)
+    local chooser = ctx.__emptyIconChooser
+    if chooser and chooser.Paint and type(ctx.refreshers) == "table" then
+        ctx.refreshers[#ctx.refreshers + 1] = chooser.Paint
+    end
 end
 
 -- Select a tab from outside the strip. Answers false for an unknown category
@@ -1112,14 +1222,14 @@ local function Build(mainCategory)
     local ctx
     ctx = H.CreatePanel("KCMMacrosPanel", L["Macros"], {
         panelKey = "macros",
-        -- Top-right Defaults button (options-ui-§5) → the same per-category
-        -- reset the inline button runs, scoped to the tab on screen. It was
-        -- per-PAGE before the collapse and it is still per-category: the tab
-        -- strip is what says which one, so the button's scope did not widen.
+        -- Top-right Defaults button (options-ui-§5) → EVERY tab of this page, behind
+        -- the confirmation popup that names the scope (resetMacrosPage above). It was
+        -- scoped to the tab on screen until the settings rework of 2026-12-09, which
+        -- options-ui-§13 forbids; the per-tab reset is each tab's Reset category….
         defaultsAction = function()
-            local cat = activeCategory(ctx)
-            if cat then promptResetCategory(cat) end
+            StaticPopup_Show("KCM_RESET_MACROS_PAGE")
         end,
+        defaultsTooltip = L["Restore every tab on this page to its defaults: every category's added, blocked and pinned items (all specs), and every choice its tabs offer (the AIO macros' choices and order, the Poison choices, Cast on mouseover where a tab has it, and Empty macro icon). Discovered items and stat priorities are kept. To reset one category, use Reset category… on its tab."],
     })
     O._macrosCtx = ctx
     H.SetRenderer(ctx, renderMacros)

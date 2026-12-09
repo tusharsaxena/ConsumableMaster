@@ -325,6 +325,39 @@ test("macrobar label: the font FACE, FLAGS and SHADOW reach the FontString", fun
         "an absent flags string keeps the shipped outline")
 end)
 
+-- Label text Auto (applyLabelText): the full name, measured on the real FontString
+-- against the button's width, and the short form only when an INSIDE label does not
+-- fit (docs/test-sim/2026-12-09 TS-4). A label whose width tracks its text, at seven
+-- pixels a character, stands in for the client's measurement.
+--
+-- red under: the fallback removed (Auto always full), applied to outside labels
+-- too, or applied without measuring (Auto always short).
+test("macrobar label: Auto falls back to the short name only when the full one does not fit inside", function(t)
+    local KCM = h.loader.loadFullAddon()
+    local full, short = KCM.MacroBarModel.Labels("HP_POT")
+    t.ne(full, short, "a category whose two forms differ")
+
+    local function labelAfter(cfg)
+        local btn = styleButton()
+        btn.catKey = "HP_POT"
+        btn.label.SetText = function(self, s) self._text = s end
+        btn.label.GetStringWidth = function(self) return 7 * #(self._text or "") end
+        cfg.buttonLabel, cfg.labelScale = true, cfg.labelScale or 25
+        KCM.MacroBarButton.ApplyStyle(btn, cfg)
+        return btn.label._text
+    end
+
+    t.eq(labelAfter({ buttonSize = 36, labelText = "AUTO" }), short,
+        "inside a 36 px button the full name does not fit: the short form")
+    t.eq(labelAfter({ buttonSize = 120, labelText = "AUTO" }), full,
+        "inside a button wide enough for it: the full name")
+    t.eq(labelAfter({ buttonSize = 36, labelText = "AUTO", labelPlacement = "OUTSIDE" }), full,
+        "an outside label may overflow: the full name")
+    t.eq(labelAfter({ buttonSize = 36 }), short, "an unset mode is Auto")
+    t.eq(labelAfter({ buttonSize = 36, labelText = "FULL" }), full, "Full never falls back")
+    t.eq(labelAfter({ buttonSize = 120, labelText = "SHORT" }), short, "Short is short whatever fits")
+end)
+
 test("macrobar label: the class-color companion repaints the label, alpha and all", function(t)
     -- options-ui-§17: the stored ALPHA survives the mode, because no class-color
     -- source carries one — which is also why the swatch is never disabled.

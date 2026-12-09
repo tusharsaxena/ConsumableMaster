@@ -134,7 +134,8 @@ python3 -m pytest -q tools/seeds        # or: python3 -m unittest discover -s to
 It needs no network: each case builds a few CSV rows and a small seed file in a temp dir. Two repo
 cases read the real `defaults/` and fail while the newest bundle under `docs/seed-research/` of
 either flavor has a candidate or flag nobody ruled. The suite is part of the validation contract's
-`## Gate`, run with the three commands above whenever a seed run lands; it does not count toward the
+`## Gate`, run with the three commands above whenever a seed run lands, and since SF-GATE-01 the
+`CLAUDE.md` commit gate runs it before every commit too; it does not count toward the
 `[Tests]` badge, which is the headless Lua suite's.
 
 ## Test-case inventory & badge
@@ -161,7 +162,7 @@ a declared skip is in neither figure (`testing-§5`). A **declared skip** is a c
 registered with a third argument giving its reason, which the runner never executes,
 never folds into the pass count, and never lets change the exit code. The inventory
 discloses each one inline as `(skipped: <reason>)` and counts it on its own `| Skipped |`
-row just above Total (this repo holds kit revision 72; the row arrived at revision 38, LibKa0s v1.71.0, and revision 37 folded skips into
+row just above Total (this repo holds kit revision 73; the row arrived at revision 38, LibKa0s v1.71.0, and revision 37 folded skips into
 Total, which left the badge's total one above what runs), so the difference stays visible
 without being counted as a pass.
 A skip is for a case that has been written and watched failing against a defect the fix
@@ -277,6 +278,14 @@ object, recording what it was configured with so a test can assert the right spa
 arrived without exposing a comparison surface the addon isn't allowed to use. That
 combination is what keeps the in-combat cooldown regression
 ([midnight-quirks.md](./midnight-quirks.md#secret-values)) headlessly testable.
+
+The stand-in traps comparison and arithmetic only. The shared kit's simulator,
+`tests/_kit/secrets.lua` (`Kit.secret`, `Kit.installSecretValue`), also traps `..`,
+indexing, field assignment and calls; `Kit.expose` publishes it on the test global from kit
+revision 73, and `tests/test_macrobar_display.lua` reads it there for the two cases that drive the
+combat cooldown paths with it (the GCD-suppress curve's output and a restricted spell's start and
+duration; test-sim 2026-12-09, TS-3). Until the LibKa0s v1.130.0 re-vendor that file loaded
+`secrets.lua` a second time onto a local table.
 
 Everything else about a frame is still a permissive stub, so the harness cannot see
 client-only behavior: taint, secure-snippet execution, whether a template

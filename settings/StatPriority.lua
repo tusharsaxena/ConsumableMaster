@@ -787,6 +787,20 @@ local function renderPriority(ctx, scroll, specKey)
     })
 end
 
+--- The Macros tabs this page's spec governs, in strip order, as one phrase ("Flask, Combat Potion,
+--- Stat Food and Weapon Enchant" on Retail). READ OFF THE CATEGORIES, not written out: WoW Forever
+--- adds Elixir and Scroll, and a hand-written list named Retail's four on both clients (settings
+--- rework 2026-12-09, A-5). KCM.Settings.macroOrder is already gated to this client.
+local function specAwareTabNames()
+    local names = {}
+    for _, key in ipairs((KCM.Settings and KCM.Settings.macroOrder) or {}) do
+        local cat = KCM.Categories and KCM.Categories.Get and KCM.Categories.Get(key:upper())
+        if cat and cat.specAware then names[#names + 1] = cat.displayName end
+    end
+    if #names < 2 then return names[1] or "" end
+    return table.concat(names, ", ", 1, #names - 1) .. L[" and "] .. names[#names]
+end
+
 local function render(ctx)
     -- BEFORE ResetScroll and before the first widget is created -- see cancelReorder.
     cancelReorder(ctx)
@@ -802,7 +816,8 @@ local function render(ctx)
     local values, sorting = specSelectorValues()
     H.PageBanner(ctx, {
         label   = L["Viewing spec"],
-        tooltip = L["Select which spec's stat priority you want to edit. This also determines which spec's priority list is shown on the Macros page's Flask, Combat Potion, Stat Food and Weapon Enchant tabs."],
+        tooltip = (L["Select which spec's stat priority you want to edit. This also determines which spec's priority list is shown on the spec-aware Macros tabs: %s."])
+            :format(specAwareTabNames()),
         list    = values,
         order   = sorting,
         value   = O._viewedSpec,
@@ -869,7 +884,9 @@ local function Build(mainCategory)
         panelKey = "statpriority",
         -- Top-right Defaults button (options-ui-§5) → drops the viewed spec's
         -- override, same as this page's inline reset.
-        defaultsAction = doResetStatPriority,
+        defaultsAction  = doResetStatPriority,
+        -- What it resets, on the button (options-ui-§13).
+        defaultsTooltip = L["Restore the stat priority of the spec in the banner to the shipped ranking. Other specs are not changed."],
     })
     H.SetRenderer(ctx, render)
     return Settings.RegisterCanvasLayoutSubcategory(mainCategory, ctx.panel, L["Stat Priority"])

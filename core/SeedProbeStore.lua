@@ -85,6 +85,39 @@ end
 --- not hold, and the later auction-scan stamp is kept, since Blizzard's throttle
 --- does not care which table remembered it. Answers the number of items moved,
 --- or nil when there was nothing to move.
+-- The keep-the-newer rule both migration paths share: `dst` takes `stamp` only when
+-- it is later than the stamp `dst` already holds.
+local function keepNewerScan(dst, stamp)
+    if stamp and (tonumber(dst.lastAuctionScan) or 0) < stamp then dst.lastAuctionScan = stamp end
+end
+
+-- No store under db.global.probe yet, or an empty one: the old store is adopted
+-- whole, keeping db.global.probe's own scan stamp when that one is the later.
+local function adoptLegacy(g, legacy, items)
+    local cur = g.probe
+    legacy.items = items
+    if type(cur) == "table" and type(cur.lastAuctionScan) == "number" then
+        keepNewerScan(legacy, cur.lastAuctionScan)
+    end
+    g.probe = legacy
+    local moved = 0
+    for _ in pairs(items) do moved = moved + 1 end
+    return moved
+end
+
+-- Both stores hold items: the old one fills only the ids db.global.probe lacks.
+local function mergeLegacy(cur, legacy, items)
+    local moved = 0
+    for id, rec in pairs(items) do
+        if cur.items[id] == nil then
+            cur.items[id] = rec
+            moved = moved + 1
+        end
+    end
+    keepNewerScan(cur, tonumber(legacy.lastAuctionScan))
+    return moved
+end
+
 function SP.MigrateLegacy()
     local legacy = _G[SP.LEGACY_GLOBAL]
     if legacy == nil then return nil end
@@ -94,24 +127,11 @@ function SP.MigrateLegacy()
     if type(legacy) ~= "table" then return nil end
     local items = type(legacy.items) == "table" and legacy.items or {}
     local cur = g.probe
-    local moved = 0
+    local moved
     if type(cur) ~= "table" or type(cur.items) ~= "table" or next(cur.items) == nil then
-        legacy.items = items
-        if type(cur) == "table" and type(cur.lastAuctionScan) == "number"
-            and (tonumber(legacy.lastAuctionScan) or 0) < cur.lastAuctionScan then
-            legacy.lastAuctionScan = cur.lastAuctionScan
-        end
-        g.probe = legacy
-        for _ in pairs(items) do moved = moved + 1 end
+        moved = adoptLegacy(g, legacy, items)
     else
-        for id, rec in pairs(items) do
-            if cur.items[id] == nil then
-                cur.items[id] = rec
-                moved = moved + 1
-            end
-        end
-        local stamp = tonumber(legacy.lastAuctionScan)
-        if stamp and (tonumber(cur.lastAuctionScan) or 0) < stamp then cur.lastAuctionScan = stamp end
+        moved = mergeLegacy(cur, legacy, items)
     end
     if KCM.State and KCM.State.debug and KCM.Debug then
         KCM.Debug("DB", "migrated seed probe store %s -> db.global.probe: %s items",
@@ -242,24 +262,35 @@ end
 -- loading one: the record keeps `parsed = nil` and `noEffect = true`, and is
 -- complete. A read that has not loaded leaves an earlier parse alone. Once the cache's
 -- bounded hold finalizes such an item (`effectless`, review F-002) the record reads the same.
+-- The categories the Classifier claims item `id` for, as a plain copy.
+local function captureClassified(rec, id)
+    local C = KCM.Classifier
+    local hits = C and C.MatchAny and C.MatchAny(id) or {}
+    local classified = {}
+    for i, key in ipairs(hits) do classified[i] = key end
+    rec.classified = classified
+end
+
+-- A finished parse: the entry copied, and the usability verdict `/cm dump item` prints.
+local function captureParsedEntry(rec, TC, id, entry)
+    rec.parsed = SP.CopyPlain(entry)
+    rec.noEffect = nil
+    local ok, reason = TC.IsUsableByPlayer(id)
+    rec.usable = ok and true or false
+    rec.unusableReason = (not ok) and clean(reason) or nil
+end
+
 local function captureParse(rec, id, loaded)
     local TC = KCM.TooltipCache
     local entry = TC and TC.Get and TC.Get(id)
     local effectless = entry and entry.effectless
     if entry and not entry.pending and not effectless then
-        rec.parsed = SP.CopyPlain(entry)
-        rec.noEffect = nil
-        local ok, reason = TC.IsUsableByPlayer(id)
-        rec.usable = ok and true or false
-        rec.unusableReason = (not ok) and clean(reason) or nil
+        captureParsedEntry(rec, TC, id, entry)
     elseif loaded or effectless then
         rec.parsed, rec.usable, rec.unusableReason = nil, nil, nil
         rec.noEffect = true
     end
-    local hits = KCM.Classifier and KCM.Classifier.MatchAny and KCM.Classifier.MatchAny(id) or {}
-    local classified = {}
-    for i, key in ipairs(hits) do classified[i] = key end
-    rec.classified = classified
+    captureClassified(rec, id)
 end
 
 local function captureSeenBy(rec)

@@ -1,9 +1,9 @@
 -- settings/MacroBar.lua — Macro Bar page.
 --
 -- Seven TABS on a pinned strip (options-ui-§13), not seven scrolling sections:
--- General (enable, tooltips, and the Visibility block: combat driver, hover fade
--- and both opacities), Layout (arrangement, then size and spacing), Bar appearance
--- and Button appearance (chrome + colors), Labels, Flyout, and Buttons (which
+-- General (enable, then the Visibility block: combat driver, hover fade, both
+-- opacities and Show tooltips), Layout (arrangement, then size and spacing), Bar
+-- appearance and Button appearance (chrome + colors), Text, Flyout, and Buttons (which
 -- macros occupy a slot, and the slot-order reset). A tab IS a schema row `group`,
 -- so the strip cannot drift from the rows it partitions.
 --
@@ -12,8 +12,8 @@
 -- a border block and an icon block is three subjects under one label, and a player
 -- scanning it has no way to tell where one ends. The heading is declared by the
 -- row exactly as the tab is, so nothing here draws one. General's first line is
--- the one unheaded lead the rule allows (U-05b): the bar's own on/off switch, with
--- Show tooltips beside it.
+-- the one unheaded lead the rule allows (U-05b): the bar's own on/off switch,
+-- alone on its line (settings rework 2026-12-09, D-3).
 --
 -- THE BORDER, BACKGROUND AND FONT BLOCKS ARE COMPOSED (options-ui-§16), not
 -- typed out: H.BorderGroup, H.ColorPair and H.FontGroup emit the mandated rows in
@@ -49,16 +49,6 @@ local BAR_DEFAULTS = KCM.dbDefaults and KCM.dbDefaults.profile
 -- idempotent and self-defers in combat, so every row can share one apply.
 local function applyBar()
     if KCM.MacroBar and KCM.MacroBar.Update then KCM.MacroBar.Update() end
-end
-
--- The sentence a color swatch's tooltip has to end with, appended rather than
--- replaced (options-ui-§17): the swatch is NEVER disabled while its companion is
--- on, because its ALPHA is still read, so the honest thing is to say so in words.
--- `H.CLASS_COLOR_NOTE` is the library's one wording; nil on a degraded load,
--- where the composed rows do not exist to carry a tooltip anyway.
-local function swatchTip(text)
-    local note = H.CLASS_COLOR_NOTE
-    return note and (text .. " " .. note) or text
 end
 
 -- A "Use the skin's ..." companion (FS-CM-FLIP; LibKa0s Options doc, Moving to this version): a
@@ -107,7 +97,10 @@ end
 -- A COMPOSED block: registered through the shared splice (which stamps `panel`,
 -- `section` and this addon's per-row extras) and then collected in the same
 -- order, so a composed block and a hand-written row are indistinguishable to the
--- renderer below.
+-- renderer below. `decorate` carries RANGES only. A composed row's words are the
+-- composer's; where the canonical tooltip misdescribes this addon's wiring the
+-- block passes the composer's own `tooltips` field and says why beside it, and no
+-- label is replaced (options-ui-§16, anti-pattern #106; settings rework 2026-12-09, A-1).
 local function block(rows, decorate)
     H.RegisterRows(rows, "macrobar", "macrobar", decorate)
     for _, r in ipairs(rows) do
@@ -127,13 +120,15 @@ end
 
 -- ── General ────────────────────────────────────────────────────────────────
 --
--- The bar's on/off switch and Show tooltips lead the tab unheaded (options-ui-§7,
--- U-05b), then the Visibility block: WHEN the bar shows (Combat visibility) and
--- how opaque it is at each end of the hover fade. Bar opacity and Faded opacity
--- sit side by side because they are the two ends of one fade (item 020, CON-L06);
--- Show tooltips sits here because it is a bar-wide hover behavior that also gates
--- the flyout entries' tooltips, not a property of the icon (CON-L04). All three
--- moves are declaration edits: no path, default or range moved.
+-- The bar's on/off switch leads the tab unheaded and alone (options-ui-§7, U-05b),
+-- then the Visibility block: WHEN the bar shows (Combat visibility), how opaque it
+-- is at each end of the hover fade, and whether hovering shows a tooltip. Bar
+-- opacity and Faded opacity sit side by side because they are the two ends of one
+-- fade (item 020, CON-L06). Show tooltips is the block's last line: it is a
+-- bar-wide hover behavior that also gates the flyout entries' tooltips, not a
+-- property of the icon (CON-L04), and a second unheaded setting row beside the
+-- master switch is what U-05b forbids (settings rework 2026-12-09, D-3). Every
+-- move is a declaration edit: no path, default or range moved.
 
 row{
     path = "macroBar.enabled", type = "bool", group = "General",
@@ -149,11 +144,6 @@ row{
             KCM.MacroBar.ApplyEnabled()
         end
     end,
-}
-row{
-    path = "macroBar.tooltips", type = "bool", group = "General",
-    label = L["Show tooltips"],
-    tooltip = L["Show the picked item's or spell's tooltip when you hover a button."],
 }
 -- The value TEXTS match General visibility's words (options-ui-§21, CON-L14); the
 -- declared ORDER and the stored values do not move, because SlashParse's
@@ -186,7 +176,13 @@ row{
     path = "macroBar.fadeAlpha", type = "number", min = 0.0, max = 1.0, step = 0.05,
     group = "General", subgroup = L["Visibility"],
     label = L["Faded opacity"],
-    tooltip = L["Opacity of the bar while faded out. 0 makes it invisible until hovered. Multiplied by Master opacity on the General page > Master controls."],
+    tooltip = L["Opacity of the bar while faded out. 0 makes it invisible until hovered. Multiplied by Master opacity on the General page > Master controls. Needs Fade unless hovered."],
+}
+row{
+    path = "macroBar.tooltips", type = "bool",
+    group = "General", subgroup = L["Visibility"], startsLine = true,
+    label = L["Show tooltips"],
+    tooltip = L["Show the picked item's or spell's tooltip when you hover a bar button or a flyout entry."],
 }
 
 -- ── Layout ─────────────────────────────────────────────────────────────────
@@ -274,7 +270,7 @@ block(H.ColorPair{
     page = "macrobar", group = "Bar appearance", subgroup = L["Background"],
     prefix = "macroBar.",
     key = "barBackdropColor", companionKey = "useClassColorBarBackdrop",
-    label = L["Bar background color"],
+    label = L["Background color"],
     defaults = {
         barBackdropColor         = BAR_DEFAULTS.barBackdropColor,
         useClassColorBarBackdrop = BAR_DEFAULTS.useClassColorBarBackdrop,
@@ -284,11 +280,7 @@ block(H.ColorPair{
     -- through KCM.SwatchColor.
     classColor = { source = "player" },
     extra = { skinRow("barBackdropColorFromSkin", L["Use the skin's color"],
-        L["Fill the bar's backdrop with the skin's color. Bar background color is not read while this is on."]) },
-}, {
-    ["macroBar.barBackdropColor"] = {
-        tooltip = swatchTip(L["Color and opacity of the bar's backdrop."]),
-    },
+        L["Fill the bar's backdrop with the skin's color. Background color is not read while this is on."]) },
 })
 block(H.BorderGroup{
     page = "macrobar", group = "Bar appearance", subgroup = L["Border"],
@@ -313,19 +305,23 @@ block(H.BorderGroup{
     -- composer grays the rows. A skin's None defers, so they stay live and drawn.
     fromSkin = "bar",
     classColor = { source = "player" },
+    -- Keyed by the composer's LEAF. The canonical words describe one element's border; this
+    -- block also draws the flyout panel's edge (modules/MacroBarFlyout.lua's BB.BarEdge), so each
+    -- canonical tooltip misdescribes the wiring (options-ui-§16; settings rework 2026-12-09, D-5).
+    tooltips = {
+        -- Misdescribes the wiring: the toggle shows or hides the flyout panel's border too.
+        borderShow  = L["Draw a border around the bar and around the flyout panel."],
+        -- Misdescribes the wiring: the texture is drawn on the flyout panel's edge too.
+        borderStyle = L["LibSharedMedia border texture for the bar's and the flyout panel's edge. Any border another addon registers shows up here too."],
+        -- Misdescribes the wiring: the thickness is the flyout panel's border's too.
+        borderSize  = L["Thickness of the bar's and the flyout panel's border, in pixels."],
+        -- Misdescribes the wiring: the color tints the flyout panel's border too.
+        borderColor = L["Color and opacity of the bar's and the flyout panel's border."],
+    },
     extra = { skinRow("barBorderColorFromSkin", L["Use the skin's color"],
         L["Draw the bar's and the flyout's border in the skin's color. Border color is not read while this is on."]) },
 }, {
-    ["macroBar.barBorderStyle"] = {
-        tooltip = L["LibSharedMedia border texture used for the bar's edge. Any border another addon registers shows up here too."],
-    },
-    ["macroBar.barBorderSize"] = {
-        min = 1, max = 16, step = 1,
-        tooltip = L["Thickness of the bar border's edge slices, in pixels."],
-    },
-    ["macroBar.barBorderColor"] = {
-        tooltip = swatchTip(L["Color and opacity of the bar's border."]),
-    },
+    ["macroBar.barBorderSize"] = { min = 1, max = 16, step = 1 },
 })
 
 -- ── Button appearance ──────────────────────────────────────────────────────
@@ -340,18 +336,14 @@ block(H.ColorPair{
     page = "macrobar", group = "Button appearance", subgroup = L["Background"],
     prefix = "macroBar.",
     key = "buttonBackdropColor", companionKey = "useClassColorButtonBackdrop",
-    label = L["Button background color"],
+    label = L["Background color"],
     defaults = {
         buttonBackdropColor         = BAR_DEFAULTS.buttonBackdropColor,
         useClassColorButtonBackdrop = BAR_DEFAULTS.useClassColorButtonBackdrop,
     },
     classColor = { source = "player" },
     extra = { skinRow("buttonBackdropColorFromSkin", L["Use the skin's color"],
-        L["Fill each button with the skin's color. Button background color is not read while this is on."]) },
-}, {
-    ["macroBar.buttonBackdropColor"] = {
-        tooltip = swatchTip(L["Color and opacity of each button's fill."]),
-    },
+        L["Fill each button with the skin's color. Background color is not read while this is on."]) },
 })
 -- `buttonBorderOffset` is a legitimate extra of the same kind, so it goes in
 -- `extra` and is appended AFTER the mandated four — never interleaved with them
@@ -391,16 +383,7 @@ block(H.BorderGroup{
             L["Draw each button's border in the skin's color. Border color is not read while this is on."]),
     },
 }, {
-    ["macroBar.buttonBorderStyle"] = {
-        tooltip = L["LibSharedMedia border texture used for each button's edge. Any border another addon registers shows up here too."],
-    },
-    ["macroBar.buttonBorderSize"] = {
-        min = 1, max = 16, step = 1,
-        tooltip = L["Thickness of the button border's edge slices, in pixels."],
-    },
-    ["macroBar.buttonBorderColor"] = {
-        tooltip = swatchTip(L["Tints the button border texture."]),
-    },
+    ["macroBar.buttonBorderSize"] = { min = 1, max = 16, step = 1 },
 })
 row{
     path = "macroBar.iconZoom", type = "number", min = 0, max = 40, step = 1,
@@ -412,7 +395,7 @@ row{
     path = "macroBar.showCount", type = "bool",
     group = "Button appearance", subgroup = L["Icon"],
     label = L["Show stack count"],
-    tooltip = L["Show how many of the picked item you're carrying in the bottom-right corner of each button."],
+    tooltip = L["Show how many of the picked item you're carrying in the bottom-right corner of each button and flyout entry."],
 }
 row{
     path = "macroBar.showGCD", type = "bool",
@@ -421,29 +404,34 @@ row{
     tooltip = L["Off hides the global-cooldown swipe that flashes over every button whenever you cast. A real cooldown still shows, but its last second or so is hidden too."],
 }
 
--- ── Labels ─────────────────────────────────────────────────────────────────
+-- ── Text ───────────────────────────────────────────────────────────────────
 --
--- Three blocks, three headings: what the label SAYS, where it SITS (Position,
--- not Layout, which is a tab on this page: CON-L10), and how it is DRAWN. The last of those is the canonical font group (options-ui-§16), composed.
+-- The tab styling the buttons' text is named Text (options-ui-§16, U-10d; it read
+-- Labels until the settings rework of 2026-12-09, D-8). Three blocks, three
+-- headings: what the label SAYS (Content, which no longer restates the tab's
+-- name), where it SITS (Position, not Layout, which is a tab on this page:
+-- CON-L10), and how it is DRAWN. The last of those is the canonical font group
+-- (options-ui-§16), composed. The host rows under Content and Position do nothing
+-- while Show button labels is off, and their tooltips say so (options-ui-§21).
 
 row{
     path = "macroBar.buttonLabel", type = "bool",
-    group = "Labels", subgroup = L["Text"], startsLine = true,
+    group = "Text", subgroup = L["Content"], startsLine = true,
     label = L["Show button labels"],
     tooltip = L["Label each button with its category name. The text scales with the button size."],
 }
 row{
-    path = "macroBar.labelText", type = "string", group = "Labels", subgroup = L["Text"],
+    path = "macroBar.labelText", type = "string", group = "Text", subgroup = L["Content"],
     values = enum(
         "AUTO",  L["Auto (shorten to fit)"],
         "FULL",  L["Always full name"],
         "SHORT", L["Always short name"]),
     label = L["Label text"],
-    tooltip = L["Auto uses the full category name and falls back to a short form only when the full one won't fit inside the button."],
+    tooltip = L["Auto uses the full category name and falls back to a short form only when the full one won't fit inside the button. Needs Show button labels."],
 }
 row{
     path = "macroBar.labelPoint", type = "string",
-    group = "Labels", subgroup = L["Position"], startsLine = true,
+    group = "Text", subgroup = L["Position"], startsLine = true,
     values = enum(
         "TOP_LEFT",      L["Top left"],
         "TOP_CENTER",    L["Top center"],
@@ -455,34 +443,35 @@ row{
         "BOTTOM_CENTER", L["Bottom center"],
         "BOTTOM_RIGHT",  L["Bottom right"]),
     label = L["Label position"],
-    tooltip = L["Which part of the button the label anchors to."],
+    tooltip = L["Which part of the button the label anchors to. Needs Show button labels."],
 }
 row{
-    path = "macroBar.labelPlacement", type = "string", group = "Labels", subgroup = L["Position"],
+    path = "macroBar.labelPlacement", type = "string", group = "Text", subgroup = L["Position"],
     values = enum("INSIDE", L["Inside the button"], "OUTSIDE", L["Outside the button"]),
     label = L["Label placement"],
-    tooltip = L["Inside draws the label over the icon; Outside pushes it just beyond that edge of the button. Outside labels can overlap a neighboring button when spacing is tight."],
+    tooltip = L["Inside draws the label over the icon; Outside pushes it just beyond that edge of the button. Outside labels can overlap a neighboring button when spacing is tight. Needs Show button labels."],
 }
 row{
     path = "macroBar.labelOffsetX", type = "number", min = -20, max = 20, step = 1,
-    group = "Labels", subgroup = L["Position"],
+    group = "Text", subgroup = L["Position"],
     label = L["Label X offset (px)"],
-    tooltip = L["Nudge the label horizontally from its anchor."],
+    tooltip = L["Nudge the label horizontally from its anchor. Needs Show button labels."],
 }
 row{
     path = "macroBar.labelOffsetY", type = "number", min = -20, max = 20, step = 1,
-    group = "Labels", subgroup = L["Position"],
+    group = "Text", subgroup = L["Position"],
     label = L["Label Y offset (px)"],
-    tooltip = L["Nudge the label vertically from its anchor. Negative moves it down."],
+    tooltip = L["Nudge the label vertically from its anchor. Negative moves it down. Needs Show button labels."],
 }
 block(H.FontGroup{
-    page = "macrobar", group = "Labels", subgroup = L["Font"], prefix = "macroBar.",
+    page = "macrobar", group = "Text", subgroup = L["Font"], prefix = "macroBar.",
     keys = {
         font              = "labelFont",
         -- The canonical `Font size` row, stored as this addon's `labelScale`. The
         -- size is a PERCENTAGE of the button rather than a point height, so the
-        -- labels keep their proportions when the bar is resized — which is why the
-        -- label is overridden below and the range restored to the shipped 10-50.
+        -- labels keep their proportions when the bar is resized — which is why its
+        -- tooltip is the host's (below) and the range is restored to the shipped
+        -- 10-50. The label stays canonical (options-ui-§16); the unit is in the tooltip.
         fontSize          = "labelScale",
         fontColor         = "labelColor",
         useClassColorFont = "useClassColorLabel",
@@ -507,33 +496,25 @@ block(H.FontGroup{
     fromSkin = true,
     flagsFromSkin = true,
     classColor = { source = "player" },
+    -- options-ui-§21's dependent tail on every row the block emits (OptionsCompose minor 22,
+    -- LibKa0s v1.130.0, G-29), after the fontSize override below; the two companions in `extra`
+    -- take none from the composer, so theirs is in their own words.
+    needs = L["Show button labels"],
+    tooltips = {
+        -- Misdescribes the wiring: the canonical words say points, and this size is a percentage of the button.
+        fontSize = L["Label font size, as a percentage of the button's size (%), so labels stay proportional when you resize the bar. Clamped to a legible 6-24pt."],
+    },
     extra = {
         skinRow("labelColorFromSkin", L["Use the skin's color"],
-            L["Draw the button labels in the skin's color. Label color is not read while this is on."]),
+            L["Draw the button labels in the skin's color. Font color is not read while this is on. Needs Show button labels."]),
         skinRow("labelShadowFromSkin", L["Use the skin's shadow"],
-            L["Draw the skin's shadow behind the labels. Font shadow is not read while this is on."]),
+            L["Draw the skin's shadow behind the labels. Font shadow is not read while this is on. Needs Show button labels."]),
     },
 }, {
-    ["macroBar.labelFont"] = {
-        tooltip = L["LibSharedMedia font face the button labels are drawn in. Any face another addon registers shows up here too."],
-    },
     -- The composer's spec carries no range field, and its 6-32 default would
     -- silently CLAMP a profile that had already stored 40%. So the shipped range
-    -- is restored here, with the label saying what the number means.
-    ["macroBar.labelScale"] = {
-        label   = L["Font size (% of button)"],
-        min = 10, max = 50, step = 1,
-        tooltip = L["Label font size as a percentage of the button's size, so labels stay proportional when you resize the bar. Clamped to a legible 6-24pt."],
-    },
-    ["macroBar.labelColor"] = {
-        tooltip = swatchTip(L["Color and opacity of the button labels."]),
-    },
-    ["macroBar.labelFlags"] = {
-        tooltip = L["Outline and monochrome rendering. From skin follows the Font outline setting on the Skin tab; any other choice is drawn as picked. An outline keeps the label readable over a bright icon."],
-    },
-    ["macroBar.labelShadow"] = {
-        tooltip = L["Draw a soft shadow behind the label, for legibility over busy artwork."],
-    },
+    -- is restored here; the tooltip above says what the number means.
+    ["macroBar.labelScale"] = { min = 10, max = 50, step = 1 },
 })
 
 -- ── Flyout ─────────────────────────────────────────────────────────────────
@@ -547,90 +528,89 @@ row{
     path = "macroBar.flyout", type = "bool",
     group = "Flyout", subgroup = L["Behavior"], startsLine = true,
     label = L["Enable flyout"],
-    tooltip = L["Put a small arrow on each button; hovering it opens a strip holding every item or spell in that category you can actually use right now. Only the macro bar has flyouts — a KCM macro dragged onto a Blizzard action bar stays an ordinary macro. Flyout entries look like the bar's buttons: everything on the Button appearance tab applies to them. The flyout panel's border is the Bar appearance tab's border."],
+    tooltip = L["Put a small arrow on each button; hovering it opens a strip holding every item or spell in that category you can actually use right now. Only the macro bar has flyouts — a KCM macro dragged onto a Blizzard action bar stays an ordinary macro. Flyout entries look like the bar's buttons: everything on Macro Bar > Button appearance applies to them. The flyout panel's border is Macro Bar > Bar appearance > Border."],
 }
 row{
     path = "macroBar.flyoutAutoClose", type = "number", min = 0, max = 30, step = 0.5,
     group = "Flyout", subgroup = L["Behavior"],
     label = L["Auto-close after (seconds)"],
-    tooltip = L["Close an open flyout after this many seconds without interaction. 0 keeps it open until you move the mouse away or click something. Moving the mouse off it, and clicking either the macro or a flyout entry, always close it immediately."],
+    tooltip = L["Close an open flyout after this many seconds without interaction. 0 keeps it open until you move the mouse away or click something. Moving the mouse off it, and clicking either the macro or a flyout entry, always close it immediately. Needs Enable flyout."],
 }
 row{
     path = "macroBar.flyoutMax", type = "number", min = 1, max = 16, step = 1,
     group = "Flyout", subgroup = L["Behavior"], startsLine = true,
     label = L["Maximum flyout entries"],
-    tooltip = L["Longest flyout to build. Categories with more available items than this show the top-ranked ones. The cap exists because flyout buttons can only be created out of combat."],
+    tooltip = L["Longest flyout to build. Categories with more available items than this show the top-ranked ones. The cap exists because flyout buttons can only be created out of combat. Needs Enable flyout."],
 }
 row{
     path = "macroBar.flyoutInvert", type = "bool", group = "Flyout", subgroup = L["Behavior"],
     label = L["Reverse flyout order"],
-    tooltip = L["By default the highest-ranked item sits closest to the button. Turn this on to put it furthest away."],
+    tooltip = L["By default the highest-ranked item sits closest to the button. Turn this on to put it furthest away. Needs Enable flyout."],
 }
 row{
     path = "macroBar.flyoutPoint", type = "string",
     group = "Flyout", subgroup = L["Placement"], startsLine = true,
     values = enum("TOP", L["Top"], "BOTTOM", L["Bottom"], "LEFT", L["Left"], "RIGHT", L["Right"]),
     label = L["Flyout side"],
-    tooltip = L["Which edge the arrow sits on, and the direction the flyout grows from there."],
+    tooltip = L["Which edge the arrow sits on, and the direction the flyout grows from there. Needs Enable flyout."],
 }
 row{
     path = "macroBar.flyoutGap", type = "number", min = 0, max = 20, step = 1,
     group = "Flyout", subgroup = L["Placement"],
     label = L["Gap from button (px)"],
-    tooltip = L["Gap between the macro button and the first flyout entry. Raise it if a thick or offset button border overlaps the flyout. Hovering still works across the gap."],
+    tooltip = L["Gap between the macro button and the first flyout entry. Raise it if a thick or offset button border overlaps the flyout. Hovering still works across the gap. Needs Enable flyout."],
 }
 row{
     path = "macroBar.flyoutScale", type = "number", min = 40, max = 150, step = 5,
     group = "Flyout", subgroup = L["Placement"], startsLine = true,
     label = L["Flyout button size (% of button)"],
-    tooltip = L["Flyout entry size as a percentage of the main button size."],
+    tooltip = L["Flyout entry size as a percentage of the main button size. Needs Enable flyout."],
 }
 row{
     path = "macroBar.flyoutSpacing", type = "number", min = 0, max = 16, step = 1,
     group = "Flyout", subgroup = L["Placement"],
     label = L["Flyout spacing (px)"],
-    tooltip = L["Gap between flyout entries, in pixels."],
+    tooltip = L["Gap between flyout entries, in pixels. Needs Enable flyout."],
 }
 row{
     path = "macroBar.flyoutPadding", type = "number", min = 0, max = 16, step = 1,
     group = "Flyout", subgroup = L["Placement"], startsLine = true,
     label = L["Flyout padding (px)"],
-    tooltip = L["Inset between the flyout's entries and the edge of its panel, in pixels."],
+    tooltip = L["Inset between the flyout's entries and the edge of its panel, in pixels. Needs Enable flyout."],
 }
 row{
     path = "macroBar.flyoutBackdrop", type = "bool",
     group = "Flyout", subgroup = L["Background"], startsLine = true,
     label = L["Show background"],
-    tooltip = L["Draw a panel behind the flyout. Worth keeping on: without it, a flyout opening over a second row of bar buttons looks just like more bar."],
+    tooltip = L["Draw a panel behind the flyout. Worth keeping on: without it, a flyout opening over a second row of bar buttons looks just like more bar. Its border is Macro Bar > Bar appearance > Border. Needs Enable flyout."],
 }
 block(H.ColorPair{
     page = "macrobar", group = "Flyout", subgroup = L["Background"],
     prefix = "macroBar.",
     key = "flyoutBackdropColor", companionKey = "useClassColorFlyoutBackdrop",
-    label = L["Flyout background color"],
+    label = L["Background color"],
     defaults = {
         flyoutBackdropColor         = BAR_DEFAULTS.flyoutBackdropColor,
         useClassColorFlyoutBackdrop = BAR_DEFAULTS.useClassColorFlyoutBackdrop,
     },
     classColor = { source = "player" },
+    -- The panel is drawn only while Show background is on, which itself needs Enable flyout
+    -- (OptionsCompose minor 22's `needs`, G-29).
+    needs = L["Show background"],
     extra = { skinRow("flyoutBackdropColorFromSkin", L["Use the skin's color"],
-        L["Fill the flyout's panel with the skin's color. Flyout background color is not read while this is on."]) },
-}, {
-    ["macroBar.flyoutBackdropColor"] = {
-        tooltip = swatchTip(L["Color and opacity of the flyout's panel. Its border is the Bar appearance tab's border."]),
-    },
+        L["Fill the flyout's panel with the skin's color. Background color is not read while this is on. Needs Show background."]) },
 })
 row{
     path = "macroBar.flyoutIndicatorScale", type = "number", min = 5, max = 50, step = 1,
     group = "Flyout", subgroup = L["Indicator"], startsLine = true,
     label = L["Shaded band thickness (% of icon)"],
-    tooltip = L["How deep the shaded strip across the icon is, as a percentage of the button — so it keeps its proportions when you resize the bar. Raise it for an easier hover target; it is capped at half the button, and the button label automatically moves clear when the two share an edge."],
+    tooltip = L["How deep the shaded strip across the icon is, as a percentage of the button — so it keeps its proportions when you resize the bar. Raise it for an easier hover target; it is capped at half the button, and the button label automatically moves clear when the two share an edge. Needs Enable flyout."],
 }
 row{
     path = "macroBar.flyoutArrowScale", type = "number", min = 25, max = 250, step = 5,
     group = "Flyout", subgroup = L["Indicator"],
     label = L["Arrow size (% of band)"],
-    tooltip = L["Arrow size as a percentage of the shaded band's thickness. Over 100% the arrow deliberately overflows the band onto the icon, which keeps it readable on small buttons."],
+    tooltip = L["Arrow size as a percentage of the shaded band's thickness. Over 100% the arrow deliberately overflows the band onto the icon, which keeps it readable on small buttons. Needs Enable flyout."],
 }
 block(H.ColorPair{
     page = "macrobar", group = "Flyout", subgroup = L["Indicator"],
@@ -642,12 +622,11 @@ block(H.ColorPair{
         useClassColorFlyoutShade = BAR_DEFAULTS.useClassColorFlyoutShade,
     },
     classColor = { source = "player" },
+    -- Every Indicator row beside it ends "Needs Enable flyout."; the composed pair says it through
+    -- the composer (OptionsCompose minor 22, G-29), never through `tooltips`.
+    needs = L["Enable flyout"],
     extra = { skinRow("flyoutShadeColorFromSkin", L["Use the skin's color"],
-        L["Draw the shaded band in the skin's color. Shaded band color is not read while this is on."]) },
-}, {
-    ["macroBar.flyoutShadeColor"] = {
-        tooltip = swatchTip(L["Color and opacity of the strip drawn across the icon. Lower the opacity to let more of the artwork through."]),
-    },
+        L["Draw the shaded band in the skin's color. Shaded band color is not read while this is on. Needs Enable flyout."]) },
 })
 
 -- ── Buttons ────────────────────────────────────────────────────────────────
@@ -666,7 +645,7 @@ end
 row{
     path = "macroBar.order", type = "order", group = "Buttons", members = slotKeys,
     label = L["Slot order"],
-    tooltip = L["The order the macros sit in on the bar. Drag a button by its handle on the Buttons tab, or drop one button onto another on the bar itself to swap the two; Reset slot order puts the shipped order back."],
+    tooltip = L["The order the macros sit in on the bar. Drag a button by its handle (Macro Bar > Buttons), or drop one button onto another on the bar itself to swap the two; Reset slot order puts the shipped order back."],
 }
 row{
     path = "macroBar.shown", type = "map", group = "Buttons", members = slotKeys, valueType = "bool",
@@ -746,15 +725,16 @@ end
 -- a section is renamed and nothing says so. tests/test_schema_tabs.lua pins the two
 -- against each other.
 --
--- Order: General first (the master toggle for this bar, Show tooltips, and the
--- Visibility block that used to be a tab of its own: item 020, CON-L05), then the
--- three geometry-and-paint tabs in the order a bar is built (Layout, Bar
--- appearance, Button appearance), then Labels (which is about the buttons, so it
--- sits with them), Flyout (its own surface), and Buttons last: what is ON the bar
+-- Order: General first (the master toggle for this bar, then the Visibility block
+-- that used to be a tab of its own, item 020, CON-L05, and since 2026-12-09 ends
+-- with Show tooltips), then the three geometry-and-paint tabs in the order a bar is
+-- built (Layout, Bar appearance, Button appearance), then Text (the buttons' labels,
+-- so it sits with them), Flyout (its own surface), and Buttons last: what is ON the bar
 -- is set once and left. Its Reset slot order sits under the list it resets
 -- (CON-L07).
 --
--- Two renames. "Bar" became "General" because on a page called Macro Bar the
+-- Three renames. "Labels" became "Text" in the settings rework of 2026-12-09
+-- (options-ui-§16, U-10d: a tab styling a surface's text is named Text). "Bar" became "General" because on a page called Macro Bar the
 -- word carried nothing and it collided with "Bar appearance" two tabs along.
 -- "Macros on the bar" became "Buttons" for the same reason — every tab here is
 -- about the bar, and what the tab actually lists is one entry per BUTTON the bar
@@ -810,7 +790,7 @@ local TABS = {
     { group = "Layout",            label = L["Layout"],            draw = drawGroup("Layout") },
     { group = "Bar appearance",    label = L["Bar appearance"],    draw = drawGroup("Bar appearance") },
     { group = "Button appearance", label = L["Button appearance"], draw = drawGroup("Button appearance") },
-    { group = "Labels",            label = L["Labels"],            draw = drawGroup("Labels") },
+    { group = "Text",              label = L["Text"],              draw = drawGroup("Text") },
     { group = "Flyout",            label = L["Flyout"],            draw = drawGroup("Flyout") },
     { group = "Buttons",           label = L["Buttons"],           draw = drawButtons },
 }
@@ -862,8 +842,10 @@ local function Build(mainCategory)
     end
 
     local ctx = H.CreatePanel("KCMMacroBarPanel", L["Macro Bar"], {
-        panelKey       = "macrobar",
-        defaultsAction = doResetPage,
+        panelKey        = "macrobar",
+        defaultsAction  = doResetPage,
+        -- What the button resets, said on the button (options-ui-§13).
+        defaultsTooltip = L["Restore every tab on this page to its defaults and move the bar back to its default position. Lock frame and the other Master controls (General page) are not changed."],
     })
     H.SetRenderer(ctx, render)
     return Settings.RegisterCanvasLayoutSubcategory(mainCategory, ctx.panel, L["Macro Bar"])

@@ -68,9 +68,10 @@ test("Layout: Master controls takes the preview Lock frame tooltip and the two M
     local lock = F("macroBar.locked").tooltip
     t.truthy(lock:find("this is the addon's test mode", 1, true), "Lock frame says unlocking is the preview")
     t.falsy(lock:find("combat", 1, true), "and adds no combat clause: the lock is honored in combat")
-    t.truthy(F("scale").tooltip:find(" Multiplies the Macro Bar page's Bar scale.", 1, true),
+    -- In '<Page> > <Tab>' form since the settings rework of 2026-12-09 (D-7, options-ui-§21).
+    t.truthy(F("scale").tooltip:find(" Multiplies Bar scale (Macro Bar > Layout).", 1, true),
         "Master scale names the row it multiplies")
-    t.truthy(F("alpha").tooltip:find(" Multiplies the Macro Bar page's Bar opacity and Faded opacity.", 1, true),
+    t.truthy(F("alpha").tooltip:find(" Multiplies Bar opacity and Faded opacity (Macro Bar > General).", 1, true),
         "Master opacity names both rows it multiplies")
     t.eq(F("alpha").label, "Master opacity", "the composer's label, untouched")
 end)
@@ -154,8 +155,58 @@ test("Layout: the Stat Priority banner lists the spec-aware tabs in strip order"
     KCM.Options._viewedSpec, KCM.Options._viewedSpecAuto = "8_262", false
     local got = renderPage(KCM, "statpriority")
     local tip = got.banners[1] and got.banners[1].tooltip or ""
-    t.truthy(tip:find("the Macros page's Flask, Combat Potion, Stat Food and Weapon Enchant tabs.", 1, true),
-        "Flask, Combat Potion, Stat Food, Weapon Enchant: " .. tip)
+    -- Each client's own spec-aware tabs: WoW Forever adds Elixir and Scroll (settings rework
+    -- 2026-12-09, A-5). Red under the Retail list written out on both clients.
+    local want = KCM.Categories.BY_KEY.ELIXIR
+        and "the spec-aware Macros tabs: Flask, Elixir, Combat Potion, Stat Food, Scroll and Weapon Enchant."
+        or "the spec-aware Macros tabs: Flask, Combat Potion, Stat Food and Weapon Enchant."
+    t.truthy(tip:find(want, 1, true), want .. " in: " .. tip)
     t.truthy(buttonNamed(got, "Reset this spec's stat priority"), "the reset says its scope, with no ellipsis")
     t.eq(KCM.Options.FormatSpec(nil), "(no spec)", "the picker's empty placeholder")
+end)
+
+-- ── Macro Bar page: the dependent tail on composed rows (G-29, OptionsCompose minor 22) ──────
+
+-- Every row a composed block emits under a host switch ends with options-ui-§21's tail, through
+-- the composer's `needs` (never `tooltips`), and the host-written skin companions passed as its
+-- `extra` say the same in their own words. red under: dropping `needs` from a block, or a tail
+-- written twice (`needs` plus a hand-typed copy).
+local DEPENDENT_TAILS = {
+    [" Needs Enable flyout."] = {
+        "macroBar.flyoutShadeColor", "macroBar.useClassColorFlyoutShade", "macroBar.flyoutShadeColorFromSkin",
+    },
+    [" Needs Show background."] = {
+        "macroBar.flyoutBackdropColor", "macroBar.useClassColorFlyoutBackdrop",
+        "macroBar.flyoutBackdropColorFromSkin",
+    },
+    [" Needs Show button labels."] = {
+        "macroBar.labelFont", "macroBar.labelFontFromSkin", "macroBar.labelScale", "macroBar.labelColor",
+        "macroBar.useClassColorLabel", "macroBar.labelFlags", "macroBar.labelShadow",
+        "macroBar.labelColorFromSkin", "macroBar.labelShadowFromSkin",
+    },
+}
+
+test("Layout: the composed Flyout and Text rows end with their Needs tail, once", function(t)
+    local KCM = loader.loadFullAddon()
+    local F = KCM.Settings.Helpers.FindSchema
+    for tail, paths in pairs(DEPENDENT_TAILS) do
+        for _, path in ipairs(paths) do
+            local row = F(path)
+            local tip = row and row.tooltip or ""
+            t.eq(tip:sub(-#tail), tail, path .. " ends with" .. tail)
+            local _, n = tip:gsub(tail:gsub("%p", "%%%0"), "")
+            t.eq(n, 1, path .. " carries the tail once")
+        end
+    end
+end)
+
+-- The tail is wording only (options-ui-§21): no composed row gains a disabledIf from it.
+test("Layout: the Needs tail adds no disabledIf to a composed swatch", function(t)
+    local KCM = loader.loadFullAddon()
+    local F = KCM.Settings.Helpers.FindSchema
+    for _, path in ipairs({ "macroBar.flyoutShadeColor", "macroBar.flyoutBackdropColor", "macroBar.labelColor" }) do
+        local row = F(path)
+        t.truthy(row, path .. " is declared")
+        t.eq(row and row.disabledIf, nil, path .. " stays live: the tail grays nothing")
+    end
 end)

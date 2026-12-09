@@ -482,9 +482,10 @@ local function applyVisibility()
     end
     -- The addon-wide General visibility and this bar's own Combat visibility are
     -- INTERSECTED, in one pure function, rather than one of them being applied and
-    -- the other quietly ignored -- see MacroBarModel.ResolveVisibility.
+    -- the other quietly ignored -- see MacroBarModel.ResolveVisibility. The lock
+    -- goes in too: the unlocked bar is the test mode and shows out of combat.
     local p = master() or {}
-    local driver = KCM.MacroBarModel.ResolveVisibility(p.visibility, c.combatMode)
+    local driver = KCM.MacroBarModel.ResolveVisibility(p.visibility, c.combatMode, not c.locked)
     if driver == "hide" then
         bar:Hide()
     elseif driver == "show" then
@@ -678,9 +679,17 @@ end
 
 -- Apply-only. EnableMouse and a texture toggle on the (unprotected) container
 -- are safe mid-combat; only anchoring and visibility have to wait for regen.
+-- Visibility re-runs because the lock is one of its inputs (the unlocked bar is
+-- the test mode, MacroBarModel.ResolveVisibility); in combat the state-driver
+-- change is protected, so it is parked for regen like any other update.
 function MB.ApplyLock()
     if not bar then return true end
     applyLock()
+    if inCombat() then
+        holdUpdate("lock visibility")
+    else
+        applyVisibility()
+    end
     return true
 end
 

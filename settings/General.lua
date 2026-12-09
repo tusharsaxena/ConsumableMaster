@@ -151,7 +151,12 @@ StaticPopupDialogs["KCM_RESET_PRIORITIES"] = {
     timeout      = 0,
     whileDead    = true,
     hideOnEscape = true,
-    OnAccept     = function() doResetAllPriorities() end,
+    -- The popup can sit open into a pull: the accept refuses as the press did (options-ui-§2).
+    -- KCM.ResetAllPriorities keeps its own combat rule for any other caller.
+    OnAccept     = function()
+        if H.RefuseInCombat("reset", "priorities") then return end
+        doResetAllPriorities()
+    end,
 }
 
 -- ---------------------------------------------------------------------
@@ -208,10 +213,11 @@ local masterRows, masterTail = H.MasterControls{
     -- The only way a host extends the composed words (options-ui-§15): one
     -- sentence after the canonical tooltip, naming the Macro Bar rows these
     -- multiply. Those rows say the reverse ("Multiplied by Master ... on the
-    -- General page > Master controls.").
+    -- General page > Master controls."), and these name them in the same
+    -- '<Page> > <Tab>' form (options-ui-§21; settings rework 2026-12-09, D-7).
     notes     = {
-        scale = L["Multiplies the Macro Bar page's Bar scale."],
-        alpha = L["Multiplies the Macro Bar page's Bar opacity and Faded opacity."],
+        scale = L["Multiplies Bar scale (Macro Bar > Layout)."],
+        alpha = L["Multiplies Bar opacity and Faded opacity (Macro Bar > General)."],
     },
     keys      = { locked = "macroBar.locked" },
     defaults  = {
@@ -429,7 +435,11 @@ local function drawMaintenance(ctx)
     H.Button(ctx, {
         text    = L["Reset all priorities…"],
         tooltip = L["Wipe every category's added, blocked and pinned items and every spec's stat-priority override. Discovered items and every other setting are kept — for the whole-profile reset, use Reset all settings on the General page > Master controls."],
-        onClick = function() StaticPopup_Show("KCM_RESET_PRIORITIES") end,
+        -- A host button: the library's refusal is asked here, before the popup opens (options-ui-§2).
+        onClick = function()
+            if H.RefuseInCombat("reset", "priorities") then return end
+            StaticPopup_Show("KCM_RESET_PRIORITIES")
+        end,
     })
 end
 
@@ -557,7 +567,10 @@ local function Build(mainCategory)
         panelKey = "general",
         -- Top-right Defaults button (options-ui-§5) → resets this page only,
         -- every tab of it, NOT the whole DB.
-        defaultsAction = doResetGeneralPage,
+        defaultsAction  = doResetGeneralPage,
+        -- What it resets, on the button (options-ui-§13). No O.KEYBINDS_UNCHANGED
+        -- tail: this addon ships no key bindings (options-ui-§20).
+        defaultsTooltip = L["Restore this page's settings to their defaults: every Master controls row except Minimap button, and the Skin tab. Your macros' lists, stat priorities and the Macro Bar page are not changed."],
     })
     H.SetRenderer(ctx, render)
     return Settings.RegisterCanvasLayoutSubcategory(mainCategory, ctx.panel, L["General"])

@@ -464,7 +464,7 @@ Total.
 - Quality glyph: the Force resync button drops the memo
 - Quality glyph on Forever: no getters, no glyph, one lookup per item
 
-### test_events.lua (30)
+### test_events.lua (31)
 
 - OnEnable registers every client event the addon reacts to
 - OnEnable registers no event without a matching handler method
@@ -474,6 +474,7 @@ Total.
 - a stand-down and stand-up does not record a rejected name twice
 - the degraded Core stub's SafeRegisterEvent records a raising name
 - /cm dump events lists every event and names the rejected one
+- /cm dump events adds the UNIT_AURA@player row only when wanted, with its own state
 - PLAYER_ENTERING_WORLD discovers, sweeps, then recomputes in that order
 - PLAYER_ENTERING_WORLD picks up a bag item that no seed ships
 - BAG_UPDATE_DELAYED rediscovers and recomputes with the bag reason
@@ -606,7 +607,7 @@ Total.
 - Locale: the color escapes on the drag-icon labels stay outside the key
 - display strings use only characters every shipped skin face draws
 
-### test_macrobar.lua (36)
+### test_macrobar.lua (38)
 
 - macrobar model: AllKeys covers every managed category
 - macrobar model: NormalizeOrder leaves a complete order untouched
@@ -638,6 +639,8 @@ Total.
 - macrobar schema: the bar publishes its own bus message
 - macrobar master: Master scale and Master alpha MULTIPLY the bar's own
 - macrobar master: General visibility is INTERSECTED with the bar's combat mode
+- macrobar master: an unlocked bar shows out of combat whatever visibility says
+- macrobar master: unlocking a bar visibility hides puts it on screen, and locking hides it again
 - macrobar master: General visibility = never takes the bar off screen
 - macrobar Defaults: every page setting back to its shipped value, the lock kept, one apply pass
 - macrobar Defaults: the page reset is one [Set] line, written into the same table
@@ -645,7 +648,7 @@ Total.
 - macrobar: dragging one slot onto another stores the swapped order
 - Named state: modules/MacroBar.lua is the only runtime writer of the bar's geometry
 
-### test_macrobar_chrome.lua (42)
+### test_macrobar_chrome.lua (43)
 
 - macrobar button: ApplyStyle sizes the slot and paints the border child
 - macrobar button: ApplyStyle hides the border child when the border is off
@@ -658,6 +661,7 @@ Total.
 - macrobar flyout: Apply hides everything when nothing is available
 - macrobar flyout: Apply declines in combat
 - macrobar label: the font FACE, FLAGS and SHADOW reach the FontString
+- macrobar label: Auto falls back to the short name only when the full one does not fit inside
 - macrobar label: the class-color companion repaints the label, alpha and all
 - macrobar button: an unresolvable class falls through to the stored swatch
 - macrobar handle: the strip's tooltip is the addon's, attached above the strip
@@ -749,7 +753,7 @@ Total.
 - macrobar flyout: no clearance when the flyout is off or the label is outside
 - macrobar flyout: clearance scales with the band thickness
 
-### test_macrobar_display.lua (31)
+### test_macrobar_display.lua (34)
 
 - macrodisplay: an unwritten macro falls back to the cooking-pot icon
 - macrodisplay: an item pick resolves to the item's icon and count
@@ -773,6 +777,9 @@ Total.
 - macrobar cooldowns: a client without duration objects falls back to numbers
 - macrobar cooldowns: restricted cooldowns are never compared or set as numbers
 - macrobar cooldowns: a restricted spell still reports whether it is running
+- macrobar cooldowns: the test global carries the kit's own secret simulator
+- macrobar cooldowns: a secret curve output reaches SetAlphaFromBoolean untouched
+- macrobar cooldowns: a kit-secret start and duration never reach SetCooldown
 - macrobar cooldowns: showGCD false hides the swipe via the curve-evaluated duration
 - macrobar cooldowns: showGCD true never suppresses and always shows the swipe
 - macrobar cooldowns: no duration object skips suppression without erroring
@@ -907,7 +914,7 @@ Total.
 - MacroManager.WriteTracking reports oversized categories and given-up macros
 - MacroManager: a landed write leaves one [Macro] line naming what it wrote; an unchanged pass none
 
-### test_empty_macro_icon.lua (12)
+### test_empty_macro_icon.lua (15)
 
 - empty macro icon: an empty single macro stores the client's empty icon
 - empty macro icon: an active single macro stores the #showtooltip sentinel
@@ -919,7 +926,10 @@ Total.
 - empty macro icon: a stored value that is not a FileDataID reads as the default
 - empty macro icon: /cm set takes a FileDataID and refuses anything else
 - empty macro icon: a chosen icon is the bar's fallback for an unwritten macro
-- empty macro icon: every Macros tab draws the chooser, FileDataID only, on the default
+- empty macro icon: the chooser is drawn once, in the page band, whichever tab is open
+- empty macro icon: the band's group is O.PageHeader's own Flow group
+- empty macro icon: the Macros page draws the band, then the strip in macroOrder
+- empty macro icon: the band's chooser is FileDataID only, on the default
 - empty macro icon: the browser's pick is written through the schema and Reset puts the default back
 
 ### test_mediasetup.lua (13)
@@ -1048,6 +1058,13 @@ Total.
 ### test_register.lua (1)
 
 - every deviation id the register cites is assigned by a bundle in docs/audits/
+
+### test_refuse_in_combat.lua (4)
+
+- Combat refusal: the Macros page reset's accept is the library's refusal, and writes nothing
+- Combat refusal: Reset category… is refused on the press and on the accept
+- Combat refusal: Reset all priorities… is refused on the press and on the accept
+- Combat refusal: a build without LibKa0s answers RefuseInCombat false
 
 ### test_runner_list.lua (4)
 
@@ -1214,11 +1231,12 @@ Total.
 - Selector: two pins on the same position keep both items in the list
 - Selector.GetEffectivePriority returns an empty list for an unknown category
 
-### test_seedprobe.lua (29)
+### test_seedprobe.lua (30)
 
 - Probe store: db.global.probe, built at initialize with schema 1, never a profile or a global
 - Probe store: an old ConsumableMasterProbeDB is moved under db.global.probe once, then cleared
 - Probe store: with both stores, the old one fills only the ids db.global.probe lacks
+- Probe store: adopting the old store over an empty db.global.probe keeps the later scan stamp
 - Probe store: the TOC still declares ConsumableMasterProbeDB third, for the migration
 - Probe store: a broken store is rebuilt, not raised on
 - Probe mouseover: records every field the item dump shows, and acks in chat
@@ -1360,7 +1378,7 @@ Total.
 - Skin outline: a profile switch applies the incoming profile's mode, and back
 - Skin outline: without the skin engine the apply is a quiet no-op
 
-### test_skin_picker.lua (19)
+### test_skin_picker.lua (20)
 
 - Skin picker: skin.pickerSeen defaults to false, a skip-render row no page reset reaches
 - Skin picker: the spec names this owner, its seams, the General page's Skin tab and the unlock eye
@@ -1378,6 +1396,7 @@ Total.
 - Skin picker preview: the eye toggles the lock and the close control puts it back
 - Skin picker preview: Apply, Escape, the gear and the take-down each restore the lock
 - Skin picker preview: an unlocked bar is left alone, and the eye's lock is undone on close
+- Skin picker preview: over a bar visibility hides, the unlock puts the bar on screen
 - Skin picker preview: a profile switch while the picker is up leaves the new profile's lock alone
 - Skin picker preview: a profile switch in combat stays refused when combat ends
 - Skin picker: degraded, every member answers and nothing shows
@@ -1442,7 +1461,7 @@ Total.
 - Settings UI: a storm that never goes quiet still rebuilds at the max wait
 - Settings UI: a timer that fires early rebuilds instead of re-arming forever
 
-### test_settingsui_category.lua (14)
+### test_settingsui_category.lua (17)
 
 - Settings: the category reset popup restores a composite's AIO fields from defaults
 - Settings: the category reset popup clears added/blocked/pins but keeps discovered
@@ -1458,6 +1477,9 @@ Total.
 - Settings: the Stat Priority Defaults button drops only the viewed spec's override
 - Settings: a composite's Enabled checkbox stores a real boolean for its sub-category
 - Settings: every Stat Priority, composite and mouseover control writes through the schema helper
+- Settings: the Macros page's Defaults resets every tab, not the one on screen
+- Settings: the Macros page reset is refused in combat
+- Settings: every page's Defaults button says what it resets
 
 ### test_settingsui_optionsui.lua (22)
 
@@ -1489,7 +1511,7 @@ Total.
 - Settings gaps: the Buttons tab's note and the stat lists' notes sit one row gap above their lists
 - Settings gaps: each Macros tab's glyph key sits one row gap above the list it keys
 
-### test_settings_layout.lua (7)
+### test_settings_layout.lua (9)
 
 - Layout: Master controls takes the preview Lock frame tooltip and the two Macro Bar notes
 - Layout: Reset all priorities… ends in an ellipsis because it raises a popup
@@ -1498,6 +1520,8 @@ Total.
 - Layout: the Macros empty states say where to fix them
 - Layout: a composite tab reads Macro, In combat, Out of combat, with In macro ticks
 - Layout: the Stat Priority banner lists the spec-aware tabs in strip order
+- Layout: the composed Flyout and Text rows end with their Needs tail, once
+- Layout: the Needs tail adds no disabledIf to a composed swatch
 
 ### test_slash.lua (95)
 
@@ -1833,7 +1857,7 @@ Total.
 - eol: every tracked file carries the terminator .gitattributes declares for it
 - eol: .gitattributes is line-endings-§5's canonical body for this repo kind
 
-### test_prose.lua (15)
+### test_prose.lua (16)
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
@@ -1849,6 +1873,7 @@ Total.
 - prose self-test: the scan and the refusals read the added exclusions through one reader
 - prose self-test: a narrowing is refused by what it suppresses, not by how it is written
 - prose self-test: the disclosure names what each entry suppressed, and says when it is bounded
+- prose self-test: the seed-research, test-sim and settings-rework bundles are skipped, docs/testing.md is not
 - prose self-test: a malformed waived is a failure, not a silence
 
 ### test_layout_cap.lua (13)
@@ -1985,7 +2010,7 @@ Total.
 | test_poison.lua | 29 |
 | test_itemsetup.lua | 11 |
 | test_itemrow_quality.lua | 8 |
-| test_events.lua | 30 |
+| test_events.lua | 31 |
 | test_harness.lua | 11 |
 | test_id.lua | 8 |
 | test_libka0s.lua | 8 |
@@ -1995,22 +2020,23 @@ Total.
 | test_lintconfig.lua | 4 |
 | test_load.lua | 1 |
 | test_locale.lua | 11 |
-| test_macrobar.lua | 36 |
-| test_macrobar_chrome.lua | 42 |
+| test_macrobar.lua | 38 |
+| test_macrobar_chrome.lua | 43 |
 | test_macrobar_buttons.lua | 14 |
 | test_macrobar_layout.lua | 39 |
-| test_macrobar_display.lua | 31 |
+| test_macrobar_display.lua | 34 |
 | test_macrobar_flyout.lua | 21 |
 | test_macrobar_layers.lua | 9 |
 | test_macrobar_tooltips.lua | 22 |
 | test_macromanager.lua | 60 |
-| test_empty_macro_icon.lua | 12 |
+| test_empty_macro_icon.lua | 15 |
 | test_mediasetup.lua | 13 |
 | test_perfsetup.lua | 11 |
 | test_pipeline.lua | 32 |
 | test_profiles.lua | 22 |
 | test_ranker.lua | 30 |
 | test_register.lua | 1 |
+| test_refuse_in_combat.lua | 4 |
 | test_runner_list.lua | 4 |
 | test_sample_names.lua | 2 |
 | test_schema.lua | 42 |
@@ -2019,21 +2045,21 @@ Total.
 | test_selector.lua | 39 |
 | test_selector_discovery.lua | 14 |
 | test_selector_pins.lua | 14 |
-| test_seedprobe.lua | 29 |
+| test_seedprobe.lua | 30 |
 | test_skin.lua | 10 |
 | test_skin_surfaces.lua | 23 |
 | test_icon_rule.lua | 5 |
 | test_skin_hud.lua | 20 |
 | test_skin_flip.lua | 28 |
 | test_skin_outline.lua | 10 |
-| test_skin_picker.lua | 19 |
+| test_skin_picker.lua | 20 |
 | test_skin_verb.lua | 6 |
 | test_skin_settings.lua | 11 |
 | test_settingsui.lua | 34 |
-| test_settingsui_category.lua | 14 |
+| test_settingsui_category.lua | 17 |
 | test_settingsui_optionsui.lua | 22 |
 | test_settings_gaps.lua | 2 |
-| test_settings_layout.lua | 7 |
+| test_settings_layout.lua | 9 |
 | test_slash.lua | 95 |
 | test_slash_degraded.lua | 15 |
 | test_slash_profile.lua | 9 |
@@ -2048,7 +2074,7 @@ Total.
 | test_weaponslots.lua | 9 |
 | test_widgets.lua | 8 |
 | test_eol.lua | 2 |
-| test_prose.lua | 15 |
+| test_prose.lua | 16 |
 | test_layout_cap.lua | 13 |
 | test_diagnostics_contract.lua | 8 |
 | test_lizard_sighted.lua | 8 |
@@ -2057,4 +2083,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1671** |
+| **Total** | **1693** |

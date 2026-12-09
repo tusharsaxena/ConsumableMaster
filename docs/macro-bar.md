@@ -115,7 +115,7 @@ have the whole screen to overflow into.
 (`icon.borderStyle`, `icon.borderSize`) and the label face from `hud.font`; `None` draws no edge
 and `Solid` a flat one. The bar family governs the bar's thickness the same way. The stack count takes `hud.font` and `hud.outline` at its font object's
 size. With the Skin tab's *Ignore fonts* ticked, the count goes back to the game's number font and
-the label to the player's own *Labels font*, live. Each swatch and the label shadow has its own *Use
+the label to the player's own Font (Macro Bar > Text > Font), live. Each swatch and the label shadow has its own *Use
 the skin's …* companion too, and a class color comes first; the stack count takes `hud.text`. Sizes
 and the offset stay the player's ([skins.md](./skins.md)).
 
@@ -376,6 +376,21 @@ shows a labeled strip beside it (`KCMMacroBarHandle`, a child of the container)
 whose drag scripts call `StartMoving` on the bar. It's sized to the wider of its
 own contents and the bar, and hidden again on lock.
 
+**The unlocked bar is this addon's test mode.** Consumable Master has no `/cm test`
+and no simulator: options-ui-§15's exception for a display whose unlocked view is
+its preview (the *Lock frame* row's `lockIsPreview` tooltip) names this bar. What
+it draws is the live bar, sixteen real secure slots with whatever the bags give
+them, plus the gold wash and this strip; no placeholder icons, because a secure
+button's macro is fixed at creation and a mock slot would show one thing and use
+another (see *Why the bar is CM-only*). Unlocking shows the bar **out of combat
+whatever General visibility and Combat visibility say**: `ResolveVisibility`
+takes the lock as its third argument, *Never*, either *Only in combat* and the
+opposed pairs all show out of combat while unlocked, and the in-combat half stays
+the player's. Locking hands the screen back to the stored visibility. A bar
+switched off (`macroBar.enabled`) or an addon stood down still draws nothing.
+The skin picker's eye is the same unlock (`core/SkinSetup.lua`'s `PREVIEW`,
+mode `unlock`). Re-looked in `docs/test-sim/2026-12-09/` (TS-1, TS-8).
+
 **Where the strip sits is the library's** (the place spec, WidgetsDragHandle
 minor 18 and WidgetsDragPlace minor 1, LibKa0s#120, adopted by PS-CM at the
 v1.124.0 re-vendor). `buildBar` hands the widget `place = { extent = bar, grow =
@@ -581,7 +596,7 @@ Everything here follows from one rule: **buttons are protected frames.**
 | Operation | How it's handled |
 |-----------|------------------|
 | create slots, anchor them, `Show`/`Hide` them, `SetSize`/`SetPoint` the bar | `MacroBar.Update()` early-outs when `InCombatLockdown()`, sets `pendingUpdate`, and `KCM:OnRegenEnabled` calls `MacroBar.FlushPending()` |
-| combat-conditional visibility | `RegisterStateDriver(bar, "visibility", <driver>)` — Blizzard's secure environment performs the toggle, so it works mid-fight, taint-free. The driver string comes from `MacroBarModel.ResolveVisibility(db.profile.visibility, macroBar.combatMode)`, which INTERSECTS the addon-wide General visibility with this bar's own Combat visibility: the bar shows only where both say show, and a pair that can never agree answers `"hide"` outright rather than registering a driver that flickers |
+| combat-conditional visibility | `RegisterStateDriver(bar, "visibility", <driver>)` — Blizzard's secure environment performs the toggle, so it works mid-fight, taint-free. The driver string comes from `MacroBarModel.ResolveVisibility(db.profile.visibility, macroBar.combatMode, not macroBar.locked)`, which INTERSECTS the addon-wide General visibility with this bar's own Combat visibility: the bar shows only where both say show, and a pair that can never agree answers `"hide"` outright rather than registering a driver that flickers. An **unlocked** bar is the test mode and shows out of combat whatever the two say (see *The drag handle*); `MB.ApplyLock` re-runs this applier, parked for regen in combat |
 | hover fade | `SetAlpha`, unprotected and safe in combat. Faded buttons stay clickable by design. Both the hovered and the faded value are multiplied by the addon-wide `db.profile.alpha`, exactly as `SetScale` is multiplied by `db.profile.scale` (`options-ui-§15`) |
 | lock / unlock | `EnableMouse` + a texture toggle on the unprotected container — safe in combat |
 | drag out to a Blizzard bar | `MacroDisplay.Pickup`, shared with the settings-panel drag icon. `PickupMacro` is **protected**, so it is blocked in combat with a chat notice rather than an `ADDON_ACTION_BLOCKED` error; the drop itself is Blizzard's own taint-free `PlaceAction` flow |

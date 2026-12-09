@@ -1,0 +1,14 @@
+Ka0s Consumable Master — offline perf  (v1.8.0, label 'release-gate')
+
+scenario                  iters      ms/iter     total ms   bytes/iter
+recompute                   200      1.39656      279.312     158170.5
+cooldownRefresh             200      0.01654        3.307          0.0
+probeOverheadOff            200      0.01821        3.642          0.0
+probeOverheadOn             200      0.01674        3.349          1.3
+refreshBurst                200      0.02120        4.240        528.2
+
+timings are for orientation only — compare scenarios within a run, never across machines
+
+1 assertion FAILED:
+  - a recompute pass allocated 158170.5 bytes/iter, over the 147300-byte retail ceiling
+wrote docs/automated-tests/20261209-221220/perf.json

@@ -716,6 +716,51 @@ end
 -- Public Get(itemID)
 -- ---------------------------------------------------------------------------
 
+-- A pending stub, cached under itemID and answered. `unsupported` marks a client
+-- without C_TooltipInfo.GetItemByID. Two literal constructors, never one with an
+-- `unsupported = unsupported` field: a constructor presizes its hash part by the
+-- fields it names, nil or not, and this stub is built on the recompute's hot path
+-- (the 147300-byte retail ceiling in tests/perf.lua caught the larger shape).
+local function pendingStub(itemID, unsupported)
+    local stub
+    if unsupported then
+        stub = { pending = true, unsupported = true, statBuffs = {} }
+    else
+        stub = { pending = true, statBuffs = {} }
+    end
+    cache[itemID] = stub
+    return stub
+end
+
+-- The item's tooltip lines, or nil and the pending stub to answer when the client
+-- cannot read tooltips or has delivered none yet.
+local function fetchLines(itemID)
+    if not C_TooltipInfo or not C_TooltipInfo.GetItemByID then
+        return nil, pendingStub(itemID, true)
+    end
+    local data = C_TooltipInfo.GetItemByID(itemID)
+    if not data or not data.lines or #data.lines == 0 then
+        return nil, pendingStub(itemID)
+    end
+    return data
+end
+
+-- The bounded hold on an effectless consumable parse (review F-002; the reasoning
+-- is at its call in TC.Get). Answers the pending stub to return while the hold
+-- lasts, or nil once BODY_TRIES distinct moments have delivered the same body.
+local function holdEffectless(itemID, hit, nLines)
+    local stub = { pending = true, statBuffs = {} }
+    if nLines > 1 then
+        stub.bodyTries = ((hit and hit.bodyTries) or 0) + 1
+        stub.triedAt = GetTime()
+    end
+    if (stub.bodyTries or 0) < BODY_TRIES then
+        cache[itemID] = stub
+        return stub
+    end
+    return nil
+end
+
 function TC.Get(itemID)
     if not itemID then return nil end
     local hit = cache[itemID]
@@ -723,18 +768,8 @@ function TC.Get(itemID)
     -- A delivered-but-effectless body was already fetched this moment: no new fetch, no new try.
     if hit and hit.bodyTries and hit.triedAt == GetTime() then return hit end
 
-    if not C_TooltipInfo or not C_TooltipInfo.GetItemByID then
-        local stub = { pending = true, unsupported = true, statBuffs = {} }
-        cache[itemID] = stub
-        return stub
-    end
-
-    local data = C_TooltipInfo.GetItemByID(itemID)
-    if not data or not data.lines or #data.lines == 0 then
-        local stub = { pending = true, statBuffs = {} }
-        cache[itemID] = stub
-        return stub
-    end
+    local data, noLines = fetchLines(itemID)
+    if not data then return noLines end
 
     -- Static item-info fields. We use name + minLevel. If GetItemInfo
     -- returns nil, the item's basic data hasn't loaded yet — and in
@@ -744,11 +779,7 @@ function TC.Get(itemID)
     -- the full text. Otherwise the Ranker scores the item as if it had
     -- no stat buff / heal value / duration.
     local name, _, _, _, minLevel = KCM.Compat.GetItemInfo(itemID)
-    if not name then
-        local stub = { pending = true, statBuffs = {} }
-        cache[itemID] = stub
-        return stub
-    end
+    if not name then return pendingStub(itemID) end
 
     local parsed = parseLines(data.lines)
 
@@ -769,15 +800,8 @@ function TC.Get(itemID)
     -- parse after BODY_TRIES distinct moments. A name-only tooltip stays pending, unbounded, as
     -- above. GET_ITEM_INFO_RECEIVED's Invalidate starts the count again.
     if not hasParsedEffect(parsed) and isConsumableItem(itemID) then
-        local stub = { pending = true, statBuffs = {} }
-        if #data.lines > 1 then
-            stub.bodyTries = ((hit and hit.bodyTries) or 0) + 1
-            stub.triedAt = GetTime()
-        end
-        if (stub.bodyTries or 0) < BODY_TRIES then
-            cache[itemID] = stub
-            return stub
-        end
+        local held = holdEffectless(itemID, hit, #data.lines)
+        if held then return held end
         parsed.effectless = true
     end
 

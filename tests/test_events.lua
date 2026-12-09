@@ -177,6 +177,38 @@ test("/cm dump events lists every event and names the rejected one", function(t)
     t.truthy(text:find("BAG_UPDATE_COOLDOWN  registered", 1, true), "a live one reads registered")
 end)
 
+-- The rogue's UNIT_AURA unit-filter row: absent when not wanted, else registered / not
+-- registered by whether the filter frame is live, and off while the addon stands down.
+-- red under: the aura row dropped, or its state read without the stand-down or the live check.
+test("/cm dump events adds the UNIT_AURA@player row only when wanted, with its own state", function(t)
+    local KCM = h.loader.loadFullAddon()
+    pcall(KCM.OnEnable, KCM)
+    local D = KCM.DebugLog.instance
+    local function dump()
+        local from = #D.buffer
+        KCM:OnSlashCommand("dump events")
+        local lines = {}
+        for i = from + 1, #D.buffer do lines[#lines + 1] = D.buffer[i] end
+        return table.concat(lines, "\n")
+    end
+    local wanted, live, down = false, false, false
+    KCM.AuraFilterWanted = function() return wanted end
+    KCM.AuraFilterLive = function() return live end
+    KCM.IsStoodDown = function() return down end
+    t.falsy(dump():find("UNIT_AURA@player", 1, true), "not wanted: no aura row")
+    wanted = true
+    t.truthy(dump():find("UNIT_AURA@player  not registered  -> OnUnitAura (unit filter)", 1, true),
+        "wanted but not live: not registered")
+    live = true
+    t.truthy(dump():find("UNIT_AURA@player  registered  -> OnUnitAura (unit filter)", 1, true),
+        "wanted and live: registered")
+    down = true
+    local text = dump()
+    t.truthy(text:find("UNIT_AURA@player  off (addon disabled)", 1, true), "stood down: off")
+    t.truthy(text:find("BAG_UPDATE_COOLDOWN  off (addon disabled)", 1, true),
+        "and the client events read off with it")
+end)
+
 -- ---------------------------------------------------------------------------
 -- Login / bag / spec
 -- ---------------------------------------------------------------------------

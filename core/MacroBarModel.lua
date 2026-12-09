@@ -68,27 +68,34 @@ end
 -- string rather than a Show()/Hide() decision wherever combat is involved,
 -- because only the secure manager can flip it mid-fight.
 --
+-- `unlocked` (the bar's `locked` flag, negated): the unlocked bar is this
+-- addon's test mode (options-ui-§15's lockIsPreview exception), so it shows OUT
+-- of combat whatever either setting says, to be seen and placed. The in-combat
+-- half stays the player's. Omitted or false is the locked bar. This is the rule
+-- preview-mode states from standard v2.129.0 (*Placement outranks a visibility
+-- rule out of combat*; anti-pattern #80 for a view a visibility rule hides).
+--
 -- Pure, and here rather than in modules/MacroBar.lua, because the intersection
 -- is a truth table and a truth table is exactly what a headless suite can pin.
 local MASTER_IN_COMBAT  = { inCombat = true }
 local MASTER_OUT_COMBAT = { outOfCombat = true }
 
-function BM.ResolveVisibility(master, combatMode)
-    if master == "never" then return "hide" end
+-- The driver for each (shows in combat, shows out of combat) pair.
+local DRIVER = {
+    [true]  = { [true] = "show",                [false] = "[combat] show; hide" },
+    [false] = { [true] = "[combat] hide; show", [false] = "hide" },
+}
 
-    local masterIn  = MASTER_IN_COMBAT[master or "always"] or false
-    local masterOut = MASTER_OUT_COMBAT[master or "always"] or false
-    -- What the bar's own mode says about each half of the fight.
-    local barIn  = combatMode ~= "HIDE_IN_COMBAT"
-    local barOut = combatMode ~= "ONLY_IN_COMBAT"
+function BM.ResolveVisibility(master, combatMode, unlocked)
+    if master == "never" then return unlocked and "[combat] hide; show" or "hide" end
 
-    local showIn  = barIn  and not masterOut
-    local showOut = barOut and not masterIn
+    master = master or "always"
+    -- What the bar's own mode says about each half of the fight. Every term is a
+    -- strict boolean, so the pair indexes DRIVER directly.
+    local showIn  = combatMode ~= "HIDE_IN_COMBAT" and not MASTER_OUT_COMBAT[master]
+    local showOut = (combatMode ~= "ONLY_IN_COMBAT" and not MASTER_IN_COMBAT[master]) or not not unlocked
 
-    if showIn and showOut then return "show" end
-    if showIn then return "[combat] show; hide" end
-    if showOut then return "[combat] hide; show" end
-    return "hide"
+    return DRIVER[showIn][showOut]
 end
 
 -- Index of `key` in `order`, or nil.

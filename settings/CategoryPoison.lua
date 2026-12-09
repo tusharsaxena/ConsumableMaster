@@ -38,7 +38,6 @@ local isOwned             = Page.IsOwned
 local makeItemRow         = Page.MakeItemRow
 local makeCheckbox        = Page.MakeCheckbox
 local makeMacroDragIcon   = Page.MakeMacroDragIcon
-local renderEmptyIcon     = Page.RenderEmptyIcon
 local reorderWidgets      = Page.ReorderWidgets
 local cancelReorder       = Page.CancelReorder
 local trackReorder        = Page.TrackReorder
@@ -240,7 +239,6 @@ local function renderSpells(ctx, cat)
     H.Section(ctx, L["Macro"])
     makeMacroDragIcon(scroll, cat.macroName)
     H.AddSpacer(scroll, 6)
-    renderEmptyIcon(ctx)
     H.Label(ctx, L["Out of combat, the macro casts the first poison below that you know and that is not on your weapons: lethal first, then non-lethal. One of each is kept up, two with Dragon-Tempered Blades. With all of them up it does nothing."], "medium")
     H.AddSpacer(scroll, 6)
     H.Label(ctx, (L["%s known    %s not known"]):format(OWNED_ICON, NOT_OWNED_ICON), "medium")

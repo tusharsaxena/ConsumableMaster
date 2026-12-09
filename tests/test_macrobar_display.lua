@@ -315,6 +315,67 @@ test("macrobar cooldowns: a restricted spell still reports whether it is running
     t.falsy(duration, "and so is the secret duration")
 end)
 
+-- The kit's secret simulator (tests/_kit/secrets.lua) beside this file's own
+-- stand-in, which traps comparison and arithmetic only: the kit's also traps
+-- `..`, indexing, field assignment and calls (docs/test-sim/2026-12-09 TS-3).
+-- Kit.expose publishes it on the test global from kit revision 73 (LibKa0s
+-- v1.130.0, G-22), so this file no longer loads secrets.lua a second time.
+local Secrets = h
+
+-- red under: a runner whose Kit.expose predates revision 73, or one that threads
+-- a secret member of its own over the kit's.
+test("macrobar cooldowns: the test global carries the kit's own secret simulator", function(t)
+    t.truthy(h.KIT_VERSION >= 73, "kit revision 73 or later")
+    for _, k in ipairs({ "secret", "isSecret", "reveal", "installSecretValue" }) do
+        t.eq(type(Secrets[k]), "function", k .. " is published on the test global")
+    end
+    t.truthy(Secrets.isSecret(Secrets.secret(1)), "and its wrapper is a secret to its own predicate")
+end)
+
+-- Characterizes a correct path, so it passes today. red under: any Lua touch of
+-- the curve's output before it reaches the frame (a debug line concatenating it,
+-- a comparison, tonumber, indexing it).
+test("macrobar cooldowns: a secret curve output reaches SetAlphaFromBoolean untouched", function(t)
+    local KCM = h.loader.loadFullAddon()
+    KCM.db.profile.macroBar.showGCD = false
+    local restore = Secrets.installSecretValue()
+    local remaining = Secrets.secret(0.5)
+    local obj = { EvaluateRemainingDuration = function() return remaining end }
+    local cd = fakeCooldownFrame()
+    local ok, err = pcall(KCM.MacroBarButton.ApplyCooldown, cd, true, obj, nil, nil)
+    restore()
+    t.truthy(ok, "no trap on the secret: " .. tostring(err))
+    t.eq(cd.durationObject, obj, "the duration object drives the swipe")
+    t.truthy(cd.alphaFromBoolean and rawequal(cd.alphaFromBoolean[2], remaining),
+        "the frame received the very wrapper the curve answered")
+    t.truthy(Secrets.isSecret(cd.alphaFromBoolean and cd.alphaFromBoolean[2]), "still a secret")
+end)
+
+-- The restricted case above, restated with the kit's secrets. Passes today.
+-- red under: `..` or indexing on the secret start or duration (a debug line, a
+-- format), which the stand-in lets through, or handing either to SetCooldown.
+test("macrobar cooldowns: a kit-secret start and duration never reach SetCooldown", function(t)
+    local KCM  = h.loader.loadFullAddon()
+    local mock = h.loader.mock
+    mock.setSpell(999, { name = "Recuperate", known = true })
+    mock.setCooldown(KCM.ID.AsSpell(999), 50, 120)
+    KCM.db.profile.macroState["KCM_HS"] = { lastItemID = KCM.ID.AsSpell(999) }
+    local realGet = _G.C_Spell.GetSpellCooldown
+    _G.C_Spell.GetSpellCooldown = function()
+        return { startTime = Secrets.secret(50), duration = Secrets.secret(120),
+                 isEnabled = true, isActive = true }
+    end
+    local restore = Secrets.installSecretValue()
+    local btn = { catKey = "HS", cooldown = fakeCooldownFrame() }
+    local ok, err = pcall(KCM.MacroBarButton.RefreshCooldown, btn)
+    restore()
+    _G.C_Spell.GetSpellCooldown = realGet
+    t.truthy(ok, "the in-combat refresh tick does not trap: " .. tostring(err))
+    t.truthy(btn.cooldown.durationObject, "the swipe runs from the duration object")
+    t.eq(btn.cooldown.start, nil, "no secret start reaches SetCooldown")
+    t.eq(btn.cooldown.duration, nil, "nor a secret duration")
+end)
+
 -- ---------------------------------------------------------------------------
 -- GCD-swipe suppression (modules/MacroBarButton.lua — copied from KickCD)
 -- ---------------------------------------------------------------------------

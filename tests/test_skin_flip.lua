@@ -124,8 +124,8 @@ local COLOR_COMPANIONS = {
     { "barBorderColorFromSkin", "barBorderColor", "Bar appearance", "Border" },
     { "buttonBackdropColorFromSkin", "buttonBackdropColor", "Button appearance", "Background" },
     { "buttonBorderColorFromSkin", "buttonBorderColor", "Button appearance", "Border" },
-    { "labelColorFromSkin", "labelColor", "Labels", "Font" },
-    { "labelShadowFromSkin", "labelShadow", "Labels", "Font" },
+    { "labelColorFromSkin", "labelColor", "Text", "Font" },
+    { "labelShadowFromSkin", "labelShadow", "Text", "Font" },
     { "flyoutBackdropColorFromSkin", "flyoutBackdropColor", "Flyout", "Background" },
     { "flyoutShadeColorFromSkin", "flyoutShadeColor", "Flyout", "Indicator" },
 }
