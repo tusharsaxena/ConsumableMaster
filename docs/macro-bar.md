@@ -376,6 +376,21 @@ shows a labeled strip beside it (`KCMMacroBarHandle`, a child of the container)
 whose drag scripts call `StartMoving` on the bar. It's sized to the wider of its
 own contents and the bar, and hidden again on lock.
 
+**The unlocked bar is this addon's test mode.** Consumable Master has no `/cm test`
+and no simulator: options-ui-§15's exception for a display whose unlocked view is
+its preview (the *Lock frame* row's `lockIsPreview` tooltip) names this bar. What
+it draws is the live bar, sixteen real secure slots with whatever the bags give
+them, plus the gold wash and this strip; no placeholder icons, because a secure
+button's macro is fixed at creation and a mock slot would show one thing and use
+another (see *Why the bar is CM-only*). Unlocking shows the bar **out of combat
+whatever General visibility and Combat visibility say**: `ResolveVisibility`
+takes the lock as its third argument, *Never*, either *Only in combat* and the
+opposed pairs all show out of combat while unlocked, and the in-combat half stays
+the player's. Locking hands the screen back to the stored visibility. A bar
+switched off (`macroBar.enabled`) or an addon stood down still draws nothing.
+The skin picker's eye is the same unlock (`core/SkinSetup.lua`'s `PREVIEW`,
+mode `unlock`). Re-looked in `docs/test-sim/2026-12-09/` (TS-1, TS-8).
+
 **Where the strip sits is the library's** (the place spec, WidgetsDragHandle
 minor 18 and WidgetsDragPlace minor 1, LibKa0s#120, adopted by PS-CM at the
 v1.124.0 re-vendor). `buildBar` hands the widget `place = { extent = bar, grow =

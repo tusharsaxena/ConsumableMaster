@@ -62,7 +62,7 @@ On **WoW Forever** the set is a little different, because vanilla Azeroth has no
 
 ## Usage
 
-Log in after installing and the macros are already there. Consumable Master reads your bags, scores what it finds and writes all sixteen. It also puts a bar of its own on screen that holds those macros and nothing else. The bar starts unlocked so you can drag it where you want it, and `/cm lock` pins it in place.
+Log in after installing and the macros are already there. Consumable Master reads your bags, scores what it finds and writes all sixteen. It also puts a bar of its own on screen that holds those macros and nothing else. The bar starts unlocked so you can drag it where you want it, and `/cm lock` pins it in place. While it's unlocked it stays on screen out of combat even if a visibility setting would hide it, so you can always find it to move it.
 
 Getting the picks right for your character takes four steps, in this order.
 

@@ -331,7 +331,7 @@ Things that are true today, understood, and not bugs. Each is either a ratified 
 ## Documentation map
 
 Every `.md` under `docs/` appears in exactly one table below (`documentation-§3`). Frozen and
-generated directories are named once each and never enumerated per run: `docs/audits/`, `docs/reviews/`, `docs/automated-tests/`, `docs/superpowers/`, `docs/perf-analysis/`, `docs/revendor/`, `docs/seed-research/`.
+generated directories are named once each and never enumerated per run: `docs/audits/`, `docs/reviews/`, `docs/automated-tests/`, `docs/superpowers/`, `docs/perf-analysis/`, `docs/revendor/`, `docs/seed-research/`, `docs/test-sim/` (the frozen test and sim mode re-looks of `/dev-copilot:wow-test-sim-mode-data`, one `<date>/` per run).
 
 ### Required (documentation-§3, Tier 1)
 

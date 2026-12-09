@@ -43,7 +43,41 @@ this approval.
 | TS-1 | done | 4747f24 |
 | TS-3 | done | fa9f70b |
 | TS-4 | done | 3ef0173 |
-| TS-5 | done | (this commit) |
-| TS-6 | done | (this commit) |
-| TS-7 | done | (this commit) |
-| TS-8 | pending | |
+| TS-5 | done | 6de314e |
+| TS-6 | done | 6de314e |
+| TS-7 | done | 6de314e |
+| TS-8 | done | (this commit) |
+
+## Result
+
+Gate after the last fix, both client profiles: `luacheck .` 0 warnings / 0 errors in 170 files;
+`lua tests/run.lua` 1682 passed, 0 failed, 1 skipped (1683 total), the same under
+`KA0S_KIT_CLIENT=forever`. Baseline before Phase 2b: 1676 passed, 1 skipped (1677 total) on both.
+Six cases added (TS-1 three, TS-3 two, TS-4 one); `docs/test-cases.md` and the `[Tests]` badge read
+1682/1682.
+
+Matrix totals (02's classes, 55 rows, Retail and Forever alike):
+
+| Class | Before | After | Moved |
+|---|---|---|---|
+| **V** visible on demand | 25 | 29 | rows 40, 41, 42, 45: the unlock preview draws them (TS-1), K and M:BAR-51 |
+| **L** visible only from live data | 13 | 14 | row 25: M:BAR-53 (TS-7) |
+| **K** headless only | 2 | 2 | |
+| **C** combat-only | 7 | 8 | row 48: a case with the kit's secrets (TS-3) |
+| **G** gap | 6 | 0 | |
+| **NA** | 2 | 2 | |
+
+Also: row 14 gains K (TS-4), row 27 gains M:BAR-52 (TS-5), row 55 gains M:FOREVER-27 (TS-6).
+
+**Smoke rows owed** (Results blank): BAR-51, BAR-52, BAR-53, FOREVER-27. PANEL-8 and COMBAT-12 keep
+their sign-off with an amendment note (their hiding expectations now hold on a locked bar).
+
+**Side findings left alone:** none from the fix list. Noticed in passing: `docs/settings-rework/` is
+not named in `docs/ARCHITECTURE.md`'s Documentation map, filed as a side-finding row in
+`Ka0sAddonsCommonTasks/docs/2026-12-09-ADDON_POLISH/plan-data/side-findings/ConsumableMaster.md`.
+
+**Upstream items:** none. **Standard gap:** the visibility-against-unlock question, already filed in
+`Ka0sAddonsCommonTasks/docs/2026-12-09-ADDON_POLISH/plan-data/gaps/ConsumableMaster.md`.
+
+The next `/dev-copilot:bump-version` asks Step 1b's preview and simulation question; this bundle and
+its TS commits are the evidence for a *Refreshed* answer.
