@@ -422,22 +422,36 @@ DUMP_TARGETS.pick = {
 -- The rows are built once, here, and printed by two readers: this dump target
 -- and the diagnostics report's events section (core/Diagnostics.lua), so the
 -- two cannot disagree about what a state is called. A read: it writes nothing.
+local STATE_OFF = "off (addon disabled)"
+
+-- Calls KCM[name]() when the addon defines it; nil otherwise.
+local function callOptional(name)
+    local fn = KCM[name]
+    return fn and fn()
+end
+
+-- A Retail rogue's UNIT_AURA rides its own unit-filter frame, not KCM.EVENTS:
+-- its row, appended to `rows` only while the filter is wanted.
+local function addAuraFilterRow(rows, down)
+    if not callOptional("AuraFilterWanted") then return end
+    local live = callOptional("AuraFilterLive")
+    local state = down and STATE_OFF or (live and "registered" or "not registered")
+    rows[#rows + 1] = { event = "UNIT_AURA@player", state = state, handler = "OnUnitAura (unit filter)" }
+end
+
 local function eventStates()
+    local rejectedList = KCM.RejectedEvents or {}
     local rejected = {}
-    for _, name in ipairs(KCM.RejectedEvents or {}) do rejected[name] = true end
-    local down = KCM.IsStoodDown and KCM.IsStoodDown()
+    for _, name in ipairs(rejectedList) do rejected[name] = true end
+    local down = callOptional("IsStoodDown")
+    local live = down and STATE_OFF or "registered"
     local rows = {}
-    for _, pair in ipairs(KCM.ClientEvents and KCM.ClientEvents() or KCM.EVENTS or {}) do
-        local state = rejected[pair[1]] and "rejected" or (down and "off (addon disabled)" or "registered")
+    for _, pair in ipairs(callOptional("ClientEvents") or KCM.EVENTS or {}) do
+        local state = rejected[pair[1]] and "rejected" or live
         rows[#rows + 1] = { event = pair[1], state = state, handler = pair[2] }
     end
-    -- A Retail rogue's UNIT_AURA rides its own unit-filter frame, not KCM.EVENTS.
-    if KCM.AuraFilterWanted and KCM.AuraFilterWanted() then
-        local live = KCM.AuraFilterLive and KCM.AuraFilterLive()
-        local state = down and "off (addon disabled)" or (live and "registered" or "not registered")
-        rows[#rows + 1] = { event = "UNIT_AURA@player", state = state, handler = "OnUnitAura (unit filter)" }
-    end
-    return rows, #(KCM.RejectedEvents or {})
+    addAuraFilterRow(rows, down)
+    return rows, #rejectedList
 end
 
 DUMP_TARGETS.events = {

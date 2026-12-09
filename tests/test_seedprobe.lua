@@ -270,6 +270,27 @@ case("Probe store: with both stores, the old one fills only the ids db.global.pr
     t.eq(_G.ConsumableMasterProbeDB, nil, "and is cleared all the same")
 end)
 
+-- An empty db.global.probe is adopted over whole, but its own later scan stamp survives the
+-- adoption; an older one does not.
+-- red under: the adopt path dropping db.global.probe's lastAuctionScan, or keeping the older one.
+case("Probe store: adopting the old store over an empty db.global.probe keeps the later scan stamp",
+    function(t, KCM)
+        local g = KCM.db.global
+        g.probe = { schemaVersion = 1, lastAuctionScan = 2000, items = {} }
+        _G.ConsumableMasterProbeDB = { schemaVersion = 1, lastAuctionScan = 900, items = {
+            [171013] = { id = 171013, name = "Adopted" },
+            [171014] = { id = 171014, name = "Adopted too" },
+        } }
+        t.eq(KCM.SeedProbe.MigrateLegacy(), 2, "both items moved")
+        t.eq(g.probe.items[171013].name, "Adopted", "the old store is adopted whole")
+        t.eq(g.probe.lastAuctionScan, 2000, "db.global.probe's later stamp survives")
+        g.probe = { schemaVersion = 1, lastAuctionScan = 100, items = {} }
+        _G.ConsumableMasterProbeDB = { schemaVersion = 1, lastAuctionScan = 900 }
+        t.eq(KCM.SeedProbe.MigrateLegacy(), 0, "an old store with no items moves nothing")
+        t.eq(g.probe.lastAuctionScan, 900, "and the older stamp yields to the old store's")
+        t.eq(type(g.probe.items), "table", "with an items table all the same")
+    end)
+
 -- The old global stays declared for ONE release after CM-8, so the migration above can read an
 -- upgrading client's file. The release after drops it, and this case with it.
 test("Probe store: the TOC still declares ConsumableMasterProbeDB third, for the migration", function(t)

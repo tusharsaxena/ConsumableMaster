@@ -80,22 +80,22 @@ end
 local MASTER_IN_COMBAT  = { inCombat = true }
 local MASTER_OUT_COMBAT = { outOfCombat = true }
 
+-- The driver for each (shows in combat, shows out of combat) pair.
+local DRIVER = {
+    [true]  = { [true] = "show",                [false] = "[combat] show; hide" },
+    [false] = { [true] = "[combat] hide; show", [false] = "hide" },
+}
+
 function BM.ResolveVisibility(master, combatMode, unlocked)
     if master == "never" then return unlocked and "[combat] hide; show" or "hide" end
 
-    local masterIn  = MASTER_IN_COMBAT[master or "always"] or false
-    local masterOut = MASTER_OUT_COMBAT[master or "always"] or false
-    -- What the bar's own mode says about each half of the fight.
-    local barIn  = combatMode ~= "HIDE_IN_COMBAT"
-    local barOut = combatMode ~= "ONLY_IN_COMBAT"
+    master = master or "always"
+    -- What the bar's own mode says about each half of the fight. Every term is a
+    -- strict boolean, so the pair indexes DRIVER directly.
+    local showIn  = combatMode ~= "HIDE_IN_COMBAT" and not MASTER_OUT_COMBAT[master]
+    local showOut = (combatMode ~= "ONLY_IN_COMBAT" and not MASTER_IN_COMBAT[master]) or not not unlocked
 
-    local showIn  = barIn  and not masterOut
-    local showOut = (barOut and not masterIn) or (unlocked and true or false)
-
-    if showIn and showOut then return "show" end
-    if showIn then return "[combat] show; hide" end
-    if showOut then return "[combat] hide; show" end
-    return "hide"
+    return DRIVER[showIn][showOut]
 end
 
 -- Index of `key` in `order`, or nil.
