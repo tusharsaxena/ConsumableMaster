@@ -280,9 +280,11 @@ combination is what keeps the in-combat cooldown regression
 
 The stand-in traps comparison and arithmetic only. The shared kit's simulator,
 `tests/_kit/secrets.lua` (`Kit.secret`, `Kit.installSecretValue`), also traps `..`,
-indexing, field assignment and calls; `tests/test_macrobar_display.lua` installs it onto a
-local table for the two cases that drive the combat cooldown paths with it (the GCD-suppress
-curve's output and a restricted spell's start and duration; test-sim 2026-12-09, TS-3).
+indexing, field assignment and calls; `Kit.expose` publishes it on the test global from kit
+revision 73, and `tests/test_macrobar_display.lua` reads it there for the two cases that drive the
+combat cooldown paths with it (the GCD-suppress curve's output and a restricted spell's start and
+duration; test-sim 2026-12-09, TS-3). Until the LibKa0s v1.130.0 re-vendor that file loaded
+`secrets.lua` a second time onto a local table.
 
 Everything else about a frame is still a permissive stub, so the harness cannot see
 client-only behavior: taint, secure-snippet execution, whether a template

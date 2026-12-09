@@ -752,7 +752,7 @@ Total.
 - macrobar flyout: no clearance when the flyout is off or the label is outside
 - macrobar flyout: clearance scales with the band thickness
 
-### test_macrobar_display.lua (33)
+### test_macrobar_display.lua (34)
 
 - macrodisplay: an unwritten macro falls back to the cooking-pot icon
 - macrodisplay: an item pick resolves to the item's icon and count
@@ -776,6 +776,7 @@ Total.
 - macrobar cooldowns: a client without duration objects falls back to numbers
 - macrobar cooldowns: restricted cooldowns are never compared or set as numbers
 - macrobar cooldowns: a restricted spell still reports whether it is running
+- macrobar cooldowns: the test global carries the kit's own secret simulator
 - macrobar cooldowns: a secret curve output reaches SetAlphaFromBoolean untouched
 - macrobar cooldowns: a kit-secret start and duration never reach SetCooldown
 - macrobar cooldowns: showGCD false hides the swipe via the curve-evaluated duration
@@ -2021,7 +2022,7 @@ Total.
 | test_macrobar_chrome.lua | 43 |
 | test_macrobar_buttons.lua | 14 |
 | test_macrobar_layout.lua | 39 |
-| test_macrobar_display.lua | 33 |
+| test_macrobar_display.lua | 34 |
 | test_macrobar_flyout.lua | 21 |
 | test_macrobar_layers.lua | 9 |
 | test_macrobar_tooltips.lua | 22 |
@@ -2080,4 +2081,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1690** |
+| **Total** | **1691** |

@@ -318,9 +318,19 @@ end)
 -- The kit's secret simulator (tests/_kit/secrets.lua) beside this file's own
 -- stand-in, which traps comparison and arithmetic only: the kit's also traps
 -- `..`, indexing, field assignment and calls (docs/test-sim/2026-12-09 TS-3).
--- Installed onto a local table, which shares the kit's process-wide registry.
-local Secrets = {}
-dofile((_G.KCM_TEST_ROOT or ".") .. "/tests/_kit/secrets.lua")(Secrets)
+-- Kit.expose publishes it on the test global from kit revision 73 (LibKa0s
+-- v1.130.0, G-22), so this file no longer loads secrets.lua a second time.
+local Secrets = h
+
+-- red under: a runner whose Kit.expose predates revision 73, or one that threads
+-- a secret member of its own over the kit's.
+test("macrobar cooldowns: the test global carries the kit's own secret simulator", function(t)
+    t.truthy(h.KIT_VERSION >= 73, "kit revision 73 or later")
+    for _, k in ipairs({ "secret", "isSecret", "reveal", "installSecretValue" }) do
+        t.eq(type(Secrets[k]), "function", k .. " is published on the test global")
+    end
+    t.truthy(Secrets.isSecret(Secrets.secret(1)), "and its wrapper is a secret to its own predicate")
+end)
 
 -- Characterizes a correct path, so it passes today. red under: any Lua touch of
 -- the curve's output before it reaches the frame (a debug line concatenating it,
