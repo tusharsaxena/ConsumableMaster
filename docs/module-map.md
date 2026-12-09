@@ -122,7 +122,8 @@ core/MacroBarModel.lua  Pure slot bookkeeping for the macro bar. AllKeys /
                    VisibleKeys, plus the db-backed Config / IsEnabled / Order /
                    Visible / MacroName / KeyForMacroName wrappers.
                    ResolveVisibility intersects the addon-wide General
-                   visibility with the bar's own Combat visibility.
+                   visibility with the bar's own Combat visibility, and
+                   shows an unlocked bar (the test mode) out of combat.
 
 core/MacroBarLayout.lua  Pure geometry. Grid(count, cfg) -> positions +
                    width/height/cols/rows; Dimensions(count, cfg);

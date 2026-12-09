@@ -326,7 +326,8 @@ having no line of its own to add. The hints are the library's, the same on every
 **The master rows are not the macro bar's.** `Master scale` / `Master opacity` / `General visibility`
 govern the whole addon; the bar keeps its own `Bar scale`, `Bar opacity` and `Combat visibility`, and
 the two **compose** — the scales and the opacities multiply, and the two visibilities are
-**intersected** by `MacroBarModel.ResolveVisibility` so the bar shows only where both say show.
+**intersected** by `MacroBarModel.ResolveVisibility` so the bar shows only where both say show. An
+unlocked bar is the test mode (`Lock frame`'s tooltip) and shows out of combat whatever either says.
 Conflating them would make one of the two sliders do nothing at one end of the other's range.
 
 **The two resets are different acts.** *Reset all settings* is the profile reset — the same act

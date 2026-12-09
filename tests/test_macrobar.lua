@@ -507,14 +507,90 @@ test("macrobar master: General visibility is INTERSECTED with the bar's combat m
     t.eq(R("outOfCombat", "ONLY_IN_COMBAT"), "hide", "…the other way round as well")
 end)
 
+-- The unlocked bar is this addon's test mode (options-ui-§15's lockIsPreview
+-- exception; docs/test-sim/2026-12-09 TS-1), so unlocking puts it on screen out
+-- of combat whatever the two visibility settings say. The in-combat half stays the
+-- player's: a fight is when the stored visibility is meant to bite, and a bar
+-- cannot be dragged then anyway.
+--
+-- red under: ResolveVisibility ignoring its `unlocked` argument (every hiding pair
+-- answers "hide" or a driver whose out-of-combat half hides).
+test("macrobar master: an unlocked bar shows out of combat whatever visibility says", function(t)
+    local KCM = h.loader.loadFullAddon()
+    local R = KCM.MacroBarModel.ResolveVisibility
+    local OUT = "[combat] hide; show"
+
+    t.eq(R(nil, nil, true), "show", "the shipped pair, unlocked: on screen")
+    t.eq(R("always", "ALWAYS", true), "show", "always / always")
+    t.eq(R("always", "ONLY_IN_COMBAT", true), "show", "the bar's own 'only in combat' shows unlocked")
+    t.eq(R("always", "HIDE_IN_COMBAT", true), OUT, "'hide in combat' keeps its in-combat half")
+
+    t.eq(R("never", "ALWAYS", true), OUT, "'never' shows out of combat while unlocked")
+    t.eq(R("never", "ONLY_IN_COMBAT", true), OUT, "…over the bar's own mode too")
+    t.eq(R("never", "HIDE_IN_COMBAT", true), OUT, "…and over 'hide in combat'")
+
+    t.eq(R("inCombat", "ALWAYS", true), "show", "the master's 'only in combat' shows unlocked")
+    t.eq(R("inCombat", "ONLY_IN_COMBAT", true), "show", "…agreeing with the bar's")
+    t.eq(R("inCombat", "HIDE_IN_COMBAT", true), OUT, "an opposed pair shows out of combat")
+
+    t.eq(R("outOfCombat", "ALWAYS", true), OUT, "'out of combat' already shows out of combat")
+    t.eq(R("outOfCombat", "ONLY_IN_COMBAT", true), OUT, "the other opposed pair shows out of combat")
+    t.eq(R("outOfCombat", "HIDE_IN_COMBAT", true), OUT, "agreeing halves, unchanged")
+
+    -- Locked, or the argument omitted, is the two-argument table above.
+    t.eq(R("never", "ALWAYS", false), "hide", "locked: 'never' still wins")
+    t.eq(R("inCombat", "HIDE_IN_COMBAT", false), "hide", "locked: an opposed pair still hides")
+end)
+
+-- Whether the bar is on screen out of combat: a registered driver's out-of-combat
+-- half, or else the last plain Show()/Hide() the frame took.
+local function shownOutOfCombat(bar, seen)
+    local drivers = h.mock.stateDrivers[bar]
+    local d = drivers and drivers.visibility
+    if d then return d:match("; show$") ~= nil end
+    return seen.barVisible == true
+end
+
+-- red under: MB.ApplyLock not re-running applyVisibility (the lock moves and the
+-- bar stays hidden), or applyVisibility not passing the lock to the resolver.
+test("macrobar master: unlocking a bar visibility hides puts it on screen, and locking hides it again",
+    function(t)
+        local KCM = h.loader.loadFullAddon()
+        local seen, bar = buildMacroBar(KCM)
+
+        KCM.MacroBar.SetLocked(true)
+        KCM.db.profile.visibility = "never"
+        KCM.MacroBar.Update()
+        t.eq(shownOutOfCombat(bar, seen), false, "locked under 'never': off screen")
+
+        KCM.MacroBar.SetLocked(false)
+        t.eq(shownOutOfCombat(bar, seen), true, "unlocking puts it on screen to be placed")
+        KCM.MacroBar.SetLocked(true)
+        t.eq(shownOutOfCombat(bar, seen), false, "locking hands the screen back to 'never'")
+
+        KCM.db.profile.visibility = "always"
+        KCM.db.profile.macroBar.combatMode = "ONLY_IN_COMBAT"
+        KCM.MacroBar.Update()
+        t.eq(shownOutOfCombat(bar, seen), false, "locked, 'only in combat': off screen out of combat")
+        KCM.MacroBar.SetLocked(false)
+        t.eq(shownOutOfCombat(bar, seen), true, "unlocked: on screen out of combat")
+
+        KCM.db.profile.macroBar.combatMode = "ALWAYS"
+        KCM.MacroBar.SetEnabled(false)
+        t.eq(shownOutOfCombat(bar, seen), false, "a switched-off bar stays off, unlocked or not")
+        KCM.MacroBar.SetEnabled(true)
+    end)
+
 test("macrobar master: General visibility = never takes the bar off screen", function(t)
     -- The resolver's answer reaching the FRAME, which is the half the truth table
-    -- above cannot see.
+    -- above cannot see. On a LOCKED bar: an unlocked one is the test mode and
+    -- shows out of combat whatever visibility says (TS-1, the case above).
     --
     -- red under: applyVisibility ignoring db.profile.visibility, or handing "hide"
     -- to RegisterStateDriver as if it were a driver string.
     local KCM = h.loader.loadFullAddon()
     local seen = buildMacroBar(KCM)
+    KCM.db.profile.macroBar.locked = true
 
     KCM.db.profile.visibility = "never"
     KCM.MacroBar.Update()

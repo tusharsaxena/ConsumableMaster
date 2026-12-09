@@ -68,13 +68,18 @@ end
 -- string rather than a Show()/Hide() decision wherever combat is involved,
 -- because only the secure manager can flip it mid-fight.
 --
+-- `unlocked` (the bar's `locked` flag, negated): the unlocked bar is this
+-- addon's test mode (options-ui-§15's lockIsPreview exception), so it shows OUT
+-- of combat whatever either setting says, to be seen and placed. The in-combat
+-- half stays the player's. Omitted or false is the locked bar.
+--
 -- Pure, and here rather than in modules/MacroBar.lua, because the intersection
 -- is a truth table and a truth table is exactly what a headless suite can pin.
 local MASTER_IN_COMBAT  = { inCombat = true }
 local MASTER_OUT_COMBAT = { outOfCombat = true }
 
-function BM.ResolveVisibility(master, combatMode)
-    if master == "never" then return "hide" end
+function BM.ResolveVisibility(master, combatMode, unlocked)
+    if master == "never" then return unlocked and "[combat] hide; show" or "hide" end
 
     local masterIn  = MASTER_IN_COMBAT[master or "always"] or false
     local masterOut = MASTER_OUT_COMBAT[master or "always"] or false
@@ -83,7 +88,7 @@ function BM.ResolveVisibility(master, combatMode)
     local barOut = combatMode ~= "ONLY_IN_COMBAT"
 
     local showIn  = barIn  and not masterOut
-    local showOut = barOut and not masterIn
+    local showOut = (barOut and not masterIn) or (unlocked and true or false)
 
     if showIn and showOut then return "show" end
     if showIn then return "[combat] show; hide" end

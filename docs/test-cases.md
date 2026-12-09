@@ -606,7 +606,7 @@ Total.
 - Locale: the color escapes on the drag-icon labels stay outside the key
 - display strings use only characters every shipped skin face draws
 
-### test_macrobar.lua (36)
+### test_macrobar.lua (38)
 
 - macrobar model: AllKeys covers every managed category
 - macrobar model: NormalizeOrder leaves a complete order untouched
@@ -638,6 +638,8 @@ Total.
 - macrobar schema: the bar publishes its own bus message
 - macrobar master: Master scale and Master alpha MULTIPLY the bar's own
 - macrobar master: General visibility is INTERSECTED with the bar's combat mode
+- macrobar master: an unlocked bar shows out of combat whatever visibility says
+- macrobar master: unlocking a bar visibility hides puts it on screen, and locking hides it again
 - macrobar master: General visibility = never takes the bar off screen
 - macrobar Defaults: every page setting back to its shipped value, the lock kept, one apply pass
 - macrobar Defaults: the page reset is one [Set] line, written into the same table
@@ -1362,7 +1364,7 @@ Total.
 - Skin outline: a profile switch applies the incoming profile's mode, and back
 - Skin outline: without the skin engine the apply is a quiet no-op
 
-### test_skin_picker.lua (19)
+### test_skin_picker.lua (20)
 
 - Skin picker: skin.pickerSeen defaults to false, a skip-render row no page reset reaches
 - Skin picker: the spec names this owner, its seams, the General page's Skin tab and the unlock eye
@@ -1380,6 +1382,7 @@ Total.
 - Skin picker preview: the eye toggles the lock and the close control puts it back
 - Skin picker preview: Apply, Escape, the gear and the take-down each restore the lock
 - Skin picker preview: an unlocked bar is left alone, and the eye's lock is undone on close
+- Skin picker preview: over a bar visibility hides, the unlock puts the bar on screen
 - Skin picker preview: a profile switch while the picker is up leaves the new profile's lock alone
 - Skin picker preview: a profile switch in combat stays refused when combat ends
 - Skin picker: degraded, every member answers and nothing shows
@@ -2000,7 +2003,7 @@ Total.
 | test_lintconfig.lua | 4 |
 | test_load.lua | 1 |
 | test_locale.lua | 11 |
-| test_macrobar.lua | 36 |
+| test_macrobar.lua | 38 |
 | test_macrobar_chrome.lua | 42 |
 | test_macrobar_buttons.lua | 14 |
 | test_macrobar_layout.lua | 39 |
@@ -2031,7 +2034,7 @@ Total.
 | test_skin_hud.lua | 20 |
 | test_skin_flip.lua | 28 |
 | test_skin_outline.lua | 10 |
-| test_skin_picker.lua | 19 |
+| test_skin_picker.lua | 20 |
 | test_skin_verb.lua | 6 |
 | test_skin_settings.lua | 11 |
 | test_settingsui.lua | 34 |
@@ -2062,4 +2065,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1676** |
+| **Total** | **1679** |
