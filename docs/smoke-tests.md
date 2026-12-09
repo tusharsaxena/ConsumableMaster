@@ -885,7 +885,7 @@ Forever's SavedVariables are `_forever_/WTF/Account/<ACCOUNT>/SavedVariables/Con
 
 **Code:** `core/SeedProbe.lua`, `core/SeedProbeStore.lua`, the `probe` row in `settings/Slash.lua`, the four `OnProbeEvent` rows of `KCM.EVENTS` and the `GET_ITEM_INFO_RECEIVED` hook in `core/ConsumableMaster.lua`, the stand-down hook in `core/LifecycleSetup.lua`, and the TOC's `## SavedVariables` line.
 
-**Setup.** Make a macro `/cm probe seed mouseover` and bind it to a key: typing the command in chat moves the mouse off the item. Keep error display on. Back up the SavedVariables file first (Before you start): these checks write `ConsumableMasterProbeDB`.
+**Setup.** Make a macro `/cm probe seed mouseover` and bind it to a key: typing the command in chat moves the mouse off the item. Keep error display on. Back up the SavedVariables file first (Before you start): these checks write `ConsumableMasterDB.global.probe` (`ConsumableMasterProbeDB` before CM-8, PROBE-11).
 
 **PROBE-1. Mouseover in the bags.** Hover a consumable in your bags and press the key → one chat line, `probed <name> (<id>): <categories>`, naming the categories the macro list puts it in (or `(none)`). Hover a piece of armor and press it → it is recorded too. Hover nothing (or the empty world) and press it → one line, `no item under the mouse: ...`, and nothing is recorded. Do the first press once in combat on a dummy → it works the same, with no Lua error. Result: passed on Retail and Forever (owner, 2026-11-08)
 
