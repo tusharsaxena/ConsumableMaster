@@ -1056,6 +1056,13 @@ Total.
 
 - every deviation id the register cites is assigned by a bundle in docs/audits/
 
+### test_refuse_in_combat.lua (4)
+
+- Combat refusal: the Macros page reset's accept is the library's refusal, and writes nothing
+- Combat refusal: Reset category… is refused on the press and on the accept
+- Combat refusal: Reset all priorities… is refused on the press and on the accept
+- Combat refusal: a build without LibKa0s answers RefuseInCombat false
+
 ### test_runner_list.lua (4)
 
 - --list groups cases by suite file with counts
@@ -1844,7 +1851,7 @@ Total.
 - eol: every tracked file carries the terminator .gitattributes declares for it
 - eol: .gitattributes is line-endings-§5's canonical body for this repo kind
 
-### test_prose.lua (15)
+### test_prose.lua (16)
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
@@ -1860,6 +1867,7 @@ Total.
 - prose self-test: the scan and the refusals read the added exclusions through one reader
 - prose self-test: a narrowing is refused by what it suppresses, not by how it is written
 - prose self-test: the disclosure names what each entry suppressed, and says when it is bounded
+- prose self-test: the seed-research, test-sim and settings-rework bundles are skipped, docs/testing.md is not
 - prose self-test: a malformed waived is a failure, not a silence
 
 ### test_layout_cap.lua (13)
@@ -2022,6 +2030,7 @@ Total.
 | test_profiles.lua | 22 |
 | test_ranker.lua | 30 |
 | test_register.lua | 1 |
+| test_refuse_in_combat.lua | 4 |
 | test_runner_list.lua | 4 |
 | test_sample_names.lua | 2 |
 | test_schema.lua | 42 |
@@ -2059,7 +2068,7 @@ Total.
 | test_weaponslots.lua | 9 |
 | test_widgets.lua | 8 |
 | test_eol.lua | 2 |
-| test_prose.lua | 15 |
+| test_prose.lua | 16 |
 | test_layout_cap.lua | 13 |
 | test_diagnostics_contract.lua | 8 |
 | test_lizard_sighted.lua | 8 |
@@ -2068,4 +2077,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1682** |
+| **Total** | **1687** |

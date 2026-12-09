@@ -311,6 +311,10 @@ else
     -- screen there is nothing to refresh, so doing nothing is the correct body.
     Helpers.RefreshAllPanels = function() end
     Helpers.RefreshScalars   = function() end
+    -- The combat refusal the settings-page confirmations ask (Options minor 41, options-ui-§2). Their
+    -- StaticPopupDialogs entries are defined at file load on both arms, so the member is owed; with
+    -- no library there is no page, no cover and no lock, so it refuses nothing.
+    Helpers.RefuseInCombat   = function() return false end
 
     -- THE LOAD-COMPLETING HALF (options-ui-§1). settings/General.lua and
     -- settings/MacroBar.lua call the OptionsCompose composers inside schema-row

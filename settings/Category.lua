@@ -358,6 +358,8 @@ StaticPopupDialogs["KCM_RESET_CATEGORY"] = {
     hideOnEscape = true,
     OnAccept = function(self, data)
         if not data then return end
+        -- The popup can sit open into a pull, so the accept refuses as the press did (options-ui-§2).
+        if H.RefuseInCombat("reset", data.catKey) then return end
         if data.composite then
             resetCompositeCategory(data.catKey)
         elseif data.poison and KCM.Settings.CategoryPoison then
@@ -375,6 +377,8 @@ StaticPopupDialogs["KCM_RESET_CATEGORY"] = {
 -- single categories the viewed spec is resolved at call time, matching the
 -- panel the user is looking at.
 local function promptResetCategory(cat)
+    -- A host button, so the refusal is ours to ask before the popup opens (options-ui-§2).
+    if H.RefuseInCombat("reset", cat.key) then return end
     if cat.composite then
         local prompt = (L["Reset %s to defaults?"]):format(cat.displayName)
         StaticPopup_Show("KCM_RESET_CATEGORY", prompt, nil, {
@@ -408,14 +412,12 @@ end
 -- what the bags discovered). Stat priorities are a different page's and are not touched.
 --
 -- Confirmed first, because the lists are the player's curation and sixteen tabs of it go at once.
--- The press is refused in combat by the library before the popup opens; the ACCEPT is refused here
--- as well, because a popup can sit open into a pull.
+-- The press is refused in combat by the library at the Defaults control before the popup opens;
+-- the ACCEPT is refused here as well, because a popup can sit open into a pull. Both are the
+-- library's refusal (O.RefuseInCombat, Options minor 41): one gray notice a combat, one Cfg line,
+-- and no sentence of this addon's own beside it (options-ui-§2, anti-pattern #132).
 local function resetMacrosPage()
-    if InCombatLockdown and InCombatLockdown() then
-        H.TraceCombatRefused("macrosPage.reset")
-        KCM.Say(L["in combat — the Macros page was not reset. Press Defaults again after combat."])
-        return
-    end
+    if H.RefuseInCombat("defaults", "macros") then return end
     local entries = {}
     for _, def in ipairs(KCM.Settings.Schema) do
         if def.panel == "macros" and def.default ~= nil then

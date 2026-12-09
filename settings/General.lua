@@ -151,7 +151,12 @@ StaticPopupDialogs["KCM_RESET_PRIORITIES"] = {
     timeout      = 0,
     whileDead    = true,
     hideOnEscape = true,
-    OnAccept     = function() doResetAllPriorities() end,
+    -- The popup can sit open into a pull: the accept refuses as the press did (options-ui-§2).
+    -- KCM.ResetAllPriorities keeps its own combat rule for any other caller.
+    OnAccept     = function()
+        if H.RefuseInCombat("reset", "priorities") then return end
+        doResetAllPriorities()
+    end,
 }
 
 -- ---------------------------------------------------------------------
@@ -430,7 +435,11 @@ local function drawMaintenance(ctx)
     H.Button(ctx, {
         text    = L["Reset all priorities…"],
         tooltip = L["Wipe every category's added, blocked and pinned items and every spec's stat-priority override. Discovered items and every other setting are kept — for the whole-profile reset, use Reset all settings on the General page > Master controls."],
-        onClick = function() StaticPopup_Show("KCM_RESET_PRIORITIES") end,
+        -- A host button: the library's refusal is asked here, before the popup opens (options-ui-§2).
+        onClick = function()
+            if H.RefuseInCombat("reset", "priorities") then return end
+            StaticPopup_Show("KCM_RESET_PRIORITIES")
+        end,
     })
 end
 

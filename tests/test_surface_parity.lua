@@ -276,6 +276,8 @@ end)
 -- the Skin tab is evaluated at file load (settings/General.lua), so the degraded arm answers all four.
 -- SkinVerb joined at the LibKa0s v1.82.0 re-vendor (O.SkinVerb, the act behind `/cm skin`).
 -- PositionBlock joined at the LibKa0s v1.84.0 re-vendor (O.PositionBlock, a schema composer).
+-- RefuseInCombat joined at the LibKa0s v1.130.0 re-vendor (Options minor 41, options-ui-§2): the
+-- settings-page confirmations ask it, and their popups are defined on both arms.
 local OPTIONS_SEAM = {
     "AddRow", "AddRows", "AddSpacer", "AppearanceRows", "AppearanceTab", "AttachTooltip",
     "BUTTON_PAIR_REL", "BorderGroup",
@@ -283,7 +285,7 @@ local OPTIONS_SEAM = {
     "ColorDecode", "ColorPair",
     "CreatePanel", "CustomCheckbox", "EnsureScroll", "EnumValues", "FindSchema",
     "FontGroup", "Get", "Grid", "HideSkinPicker", "Label", "MasterControls", "MuteSetLog",
-    "PageBanner", "PositionBlock", "RefreshAllPanels", "RefreshScalars", "RegisterRows",
+    "PageBanner", "PositionBlock", "RefreshAllPanels", "RefreshScalars", "RefuseInCombat", "RegisterRows",
     "RenderField", "RenderRows", "ResetScroll", "SECTION_HEADING_H",
     "Section", "Set", "SetAndRefresh", "SetManyAndRefresh", "SetRenderer", "SkinPicker", "SkinVerb", "TabStrip",
     "ValidateSchema", "ValidateSchemaValue", "instance", "schema",

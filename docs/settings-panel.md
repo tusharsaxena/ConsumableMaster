@@ -391,6 +391,15 @@ tooltip says all of that. Each tab's **Reset category…** is the per-tab reset.
 rework of 2026-12-09 (D-1) the header button reset only the tab on screen, the same act as that tab's
 *Reset category…*, which `options-ui-§13` forbids.
 
+**The three confirmations refuse in combat through the library** (`options-ui-§2`, since the LibKa0s
+v1.130.0 re-vendor): the Macros page's `KCM_RESET_MACROS_PAGE`, each tab's `KCM_RESET_CATEGORY` and
+Maintenance's `KCM_RESET_PRIORITIES` each ask `O.RefuseInCombat` at the top of `OnAccept`, and the
+*Reset category…* and *Reset all priorities…* buttons ask it again before `StaticPopup_Show` (the
+page's Defaults press is refused by the library at the control). A refused act writes nothing; the
+player reads the library's gray notice once a combat and the log gets one `[Cfg] … refused (in
+combat)` line, with no sentence of this addon's own. `KCM_CONFIRM_RESET` is not one of them: it is
+also the popup `/cm resetall` raises, and `KCM.ResetAllToDefaults` keeps the slash verb's own rule.
+
 `KCM.Settings.macroOrder`. The basic consumables first, because they are what a player opens the page
 for; the two AIO composites next, after the categories they aggregate; then the spec-aware set plus
 Augment Rune; then the three that are set once per tier and left.
