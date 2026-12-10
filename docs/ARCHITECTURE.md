@@ -80,7 +80,7 @@ WoW events ─▶ KCM.bus (RECOMPUTE) ─▶ Core.Pipeline ─▶ Selector ─�
 
 ### Per-client features
 
-Retail and WoW Forever run from one codebase (Interface 120105, 16001). The client is asked in one
+Retail and WoW Forever run from one codebase (Interface 120107, 16001). The client is asked in one
 place, `core/Compat.lua` (`ClientKey`, `ForClient`); the categories are the per-client features,
 filtered once at load from `defaults/Categories.lua`'s `clients`, and the stat priority, the POISON
 model, the seed lists and the Classifier's subclass tables are per-client tables picked once by
@@ -273,7 +273,7 @@ publishes the addon's flat, dot-callable names as forwarders onto it, and carrie
 for a missing library. The per-major table (host half, what the addon keeps), the three load-bearing
 rules and the declined surfaces are [module-map.md → LibKa0s adoption](./module-map.md#libka0s-adoption).
 
-The libraries are listed directly in `ConsumableMaster.toc` under `# Libraries` (LibStub first, then CallbackHandler, LibSharedMedia, the Ace3 sub-libraries in dependency order, the two broker libraries, and LibKa0s last) — no `embeds.xml` wrapper (per the standard, toc-file-§4). The TOC's `## Interface:` line is `120105, 16001` (Retail, then WoW Forever).
+The libraries are listed directly in `ConsumableMaster.toc` under `# Libraries` (LibStub first, then CallbackHandler, LibSharedMedia, the Ace3 sub-libraries in dependency order, the two broker libraries, and LibKa0s last) — no `embeds.xml` wrapper (per the standard, toc-file-§4). The TOC's `## Interface:` line is `120107, 16001` (Retail, then WoW Forever).
 
 ## Load order
 
@@ -301,7 +301,7 @@ settings-surface helpers, the HUD, the picker, the migrations and the tests that
 
 Things that are true today, understood, and not bugs. Each is either a ratified deviation with its own register row below, or a consequence of a client rule this addon cannot argue with.
 
-- **Retail and WoW Forever** (Interface 120105, 16001), one codebase. The categories differ per client ([Per-client features](./module-map.md#per-client-features)); no Classic flavor. Forever's item seed lists hold the top tier per ~10-level band (issue #46), the bag scan finding every other tier; its stat priority is one ranked list per class over Forever's own stats (issue #48).
+- **Retail and WoW Forever** (Interface 120107, 16001), one codebase. The categories differ per client ([Per-client features](./module-map.md#per-client-features)); no Classic flavor. Forever's item seed lists hold the top tier per ~10-level band (issue #46), the bag scan finding every other tier; its stat priority is one ranked list per class over Forever's own stats (issue #48).
 - **A slot order saved on one client loses the other client's categories when it is next written.** `macroBar.order` is normalized on write (`core/MacroBarModel.lua`), so a profile carried from Retail to WoW Forever and reordered there drops VANTUS and the other Retail-only slots; back on Retail they are appended at the end. The buckets themselves are untouched. Saved variables live per client folder, so this needs a hand-copied profile.
 - **English clients only, for tooltip magnitudes.** Category and weapon-affinity detection are locale-independent (numeric `classID` / `subClassID`), but `core/TooltipCache.lua` reads heal / mana / stat magnitudes, the `Augment Rune` marker and the weapon-application effect out of English tooltip text. On WoW Forever, POISON detection itself is English: the poison wording in the tooltip, and an unseeded rank's family from its item name (issue #47). Ratified below against `localization-§4`; reasoning in [scope.md](./scope.md).
 - **A flyout cannot auto-close mid-combat.** The idle auto-close is a `C_Timer`, and there is no timer inside the secure environment, so a flyout opened as combat starts stays open until the hover state changes or combat ends. It deliberately stands down rather than attempting a hide the client would refuse ([macro-bar.md](./macro-bar.md#closing)).

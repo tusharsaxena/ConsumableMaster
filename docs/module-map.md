@@ -363,7 +363,7 @@ per-client feature table, spilled with the rest of
 [ARCHITECTURE.md → Module Map](./ARCHITECTURE.md#module-map) (`documentation-§3`'s ~60-line spill
 rule); the hub keeps a summary and a link here.
 
-The addon serves Retail and WoW Forever from one codebase (Interface 120105, 16001; clients-§1, the
+The addon serves Retail and WoW Forever from one codebase (Interface 120107, 16001; clients-§1, the
 roster's Clients value flips to `Retail · Forever` with this port). The client is asked in one place,
 `core/Compat.lua`, through `LibKa0s-Compat-1.0`'s `ClientKey` and `ForClient` (clients-§3); without
 the library both answer as Retail, the build a degraded install was already running.
@@ -1068,7 +1068,7 @@ Each PAGE module registers a builder via `KCM.Settings.RegisterTab(key, builder)
 ### Shared infrastructure
 
 - `libs/` — vendored Ace3 (including AceConfig-3.0 and AceDBOptions-3.0, for the Profiles page alone) + LibStub + CallbackHandler-1.0 + LibSharedMedia + LibKa0s, tracked in git (standard WoW addon practice). Loaded before any addon source by the `# Libraries` block of `ConsumableMaster.toc`, which lists each library file directly (no `embeds.xml` wrapper — toc-file-§4).
-- `ConsumableMaster.toc` — Interface line (`120105, 16001`: Retail, then WoW Forever), version, SavedVariables, file load order. Sectioned `# Libraries / Locales / Core / Defaults / Modules / Settings`; order within a section is dependency order, not alphabetical.
+- `ConsumableMaster.toc` — Interface line (`120107, 16001`: Retail, then WoW Forever), version, SavedVariables, file load order. Sectioned `# Libraries / Locales / Core / Defaults / Modules / Settings`; order within a section is dependency order, not alphabetical.
 - `tests/` — headless harness (`lua5.1 tests/run.lua`; suite inventory in [test-cases.md](./test-cases.md)) over the addon's logic layer; `wow_mock.lua` stubs the WoW API + bus; `mock_menu.lua` is LibKa0s v1.58.0's own context-menu fake (`MenuUtil`), copied for the launcher-menu cases because the kit does not ship one.
 
 ### Top-level docs
