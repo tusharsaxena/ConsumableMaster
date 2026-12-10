@@ -240,9 +240,10 @@ local function recomputeHands(cat, scoreCache)
 end
 
 local function recomputeSpells(cat)
-    -- No aura read in combat. The pass re-says the last answer instead, so a forced rewrite
-    -- (MacroManager.MarkAllStale) still queues this macro with the rest; before any answer it
-    -- leaves the macro as it is. The regen edge (P.AuraChanged) asks for the pass that catches up.
+    -- No aura read in combat. Pipeline.Recompute defers an in-combat pass to regen (PF-CM-01),
+    -- so a pass never reaches here under lockdown; the re-say of the last answer only guards a
+    -- direct in-combat call, and before any answer it leaves the macro as it is. The regen edge
+    -- (P.AuraChanged) asks for the pass that catches up.
     local pick, state = lastPick, lastKind
     if not (InCombatLockdown and InCombatLockdown()) then
         pick, state = P.NextCast()

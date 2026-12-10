@@ -294,7 +294,7 @@ local RESIDUE = {
     {"settings/Slash.lua", "Debug console unavailable.", "CLI SURFACE"},
     {"settings/Slash.lua", "Write a diagnostics report to the debug console, for a bug report", "CLI SURFACE"},
     {"settings/Slash.lua", "Force macros to resync from bags", "CLI SURFACE"},
-    {"settings/Slash.lua", "in combat — picks computed now; macro writes will apply when combat ends.", "CLI SURFACE"},
+    {"settings/Slash.lua", "in combat — picks and macro writes will run when combat ends.", "CLI SURFACE"},
     {"settings/Slash.lua", "auto-discovery found %d new item(s)", "CLI SURFACE"},
     {"settings/Slash.lua", "recomputed all categories.", "CLI SURFACE"},
     {"settings/Slash.lua", "Sweep stale discovered items now (30-day rule) — the login sweep, on demand", "CLI SURFACE"},

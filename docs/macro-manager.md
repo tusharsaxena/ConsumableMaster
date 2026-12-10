@@ -68,7 +68,7 @@ WoW Forever's **POISON** writes the same body through the same function (issue #
 
 `SetPoisonMacro(cat, pick, idle)` writes Retail's POISON macro. `pick` is the poison spell `KCM.Poison.NextCast()` chose — the first wanted poison whose buff is missing — and goes through `SetMacro`, so the body is an ordinary spell pick (`#showtooltip` + `/cast <Poison>`). With no pick, `idle = true` (every wanted poison is up) writes the category's `idleText` (`[CM] all poisons applied`), and `idle = false` (the character knows none, as any non-rogue) its `emptyText`. Both no-pick bodies are `/run` lines with the empty-state icon.
 
-In combat the poison recompute reads no aura: it re-says the last answer it built, so a forced rewrite (`MarkAllStale`) still queues this macro with the others, and before any answer it leaves the macro alone. A poison that fell off mid-fight is caught by `OnRegenEnabled`, which asks `KCM.Poison.AuraChanged()` and requests one pass when the next cast moved.
+In combat the poison recompute reads no aura. `Pipeline.Recompute` defers an in-combat pass to regen (PF-CM-01), so a forced rewrite (`MarkAllStale`) is rewritten in the regen pass with the others; the recompute's re-say of the last answer it built only guards a direct in-combat call, and before any answer it leaves the macro alone. A poison that fell off mid-fight is caught by `OnRegenEnabled`, which asks `KCM.Poison.AuraChanged()` and requests one pass when the next cast moved.
 
 ## Composite body assembly
 
