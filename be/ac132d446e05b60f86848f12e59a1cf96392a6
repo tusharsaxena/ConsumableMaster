@@ -1,0 +1,6 @@
+Independent review of feat/2026-12-10-perf-findings (PF-CM-01, PF-CM-02): Approve with minor fixes. Gate at review: 1698 passed, 0 failed, 1 skipped; luacheck 0/0.
+1. [minor] settings/Slash.lua: in-combat /cm resync and /cm rewritemacros printed the completion line after the deferral notice. FIXED in beac132: both verbs skip the completion line in combat. New test: rewritemacros in combat; the resync combat test asserts no 'recomputed' line. gc keeps its count line because the sweep runs now. The locale list is unchanged: no new string.
+2. [minor] docs/slash-dispatch.md:68 still said picks are computed now. FIXED in beac132: reworded to say they are deferred to regen.
+3. [minor] modules/Poison.lua recomputeSpells comment and docs/macro-manager.md:71 described in-combat queueing. FIXED in beac132: the in-combat pass is deferred to regen, and the re-say only guards a direct call.
+4. [minor] docs/smoke-tests.md COMBAT-1/COMBAT-4 described old behavior. FIXED in beac132: dated amendment notes point to COMBAT-18 and keep the owner results. DIAG-35 got the same note (in-combat rewritemacros no longer holds writes). PANEL-9 and COMBAT-18 now name the missing completion line.
+Gate after fixes: 1699 passed, 0 failed, 1 skipped (1700 total); luacheck 0 warnings / 0 errors in 171 files.
