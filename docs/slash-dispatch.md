@@ -65,8 +65,9 @@ print them:
 | `probe` | host | The seed probe: `/cm probe seed mouseover`, `vendor`, `auction`, `status` and `purge` ([seed-probe.md](./seed-probe.md)). `status` is a report; the rest acknowledge or refuse in chat. |
 
 `config`, `resync`, `gc` and `rewritemacros` all say something when they cannot do the thing: `resync`,
-`gc` and `rewritemacros` announce that picks are computed now and macro writes land when combat ends, rather
-than appearing to have worked.
+`gc` and `rewritemacros` announce that the picks and the macro writes will run when combat ends (PF-CM-01
+defers an in-combat recompute to regen), rather than appearing to have worked: `resync` and `rewritemacros`
+then skip their completion line, and `gc` still reports its sweep count, because the sweep itself runs now.
 
 ## `reset` takes a path; `resetall` is the wipe
 

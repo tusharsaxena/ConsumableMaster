@@ -870,6 +870,18 @@ test("/cm resync warns that macro writes are deferred while in combat", function
     mock.setCombat(true)
     local text = say(KCM, mock, "resync")
     t.truthy(text:find("in combat", 1, true), "the user is told the writes will land after combat")
+    -- red under: the completion line printed after the deferral notice (PF-CM-01 review).
+    t.falsy(text:find("recomputed all categories", 1, true),
+        "and is not then told the recompute already ran: " .. text)
+end)
+
+-- red under: rewritemacros announcing the rewrite done after saying it waits for regen.
+test("/cm rewritemacros in combat says the rewrite waits and never that it is done", function(t)
+    local KCM, mock = load()
+    mock.setCombat(true)
+    local text = say(KCM, mock, "rewritemacros")
+    t.truthy(text:find("picks and macro writes will run when combat ends", 1, true), "the deferral line: " .. text)
+    t.falsy(text:find("rewrote all macros", 1, true), "and no completion line: " .. text)
 end)
 
 test("/cm resync drops cached tooltip parses first", function(t)

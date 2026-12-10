@@ -232,7 +232,10 @@ local COMMANDS = {
         function() KCM.DebugLog.RunDiagnostics() end},
     {"resync",        "Force macros to resync from bags",
         function()
-            if InCombatLockdown and InCombatLockdown() then
+            -- In combat Pipeline.Recompute defers the walk to regen (PF-CM-01), so the
+            -- deferral line replaces the completion line rather than preceding it.
+            local inCombat = InCombatLockdown and InCombatLockdown()
+            if inCombat then
                 say("in combat — picks and macro writes will run when combat ends.")
             end
             if KCM.TooltipCache and KCM.TooltipCache.InvalidateAll then
@@ -245,7 +248,7 @@ local COMMANDS = {
             end
             if KCM.Pipeline and KCM.Pipeline.Recompute then
                 KCM.Pipeline.Recompute("manual_resync")
-                say("recomputed all categories.")
+                if not inCombat then say("recomputed all categories.") end
             end
         end},
     -- The login sweep of the discovered set, on demand (issue #15). Destructive, so a
@@ -262,7 +265,8 @@ local COMMANDS = {
         end},
     {"rewritemacros", "Force a full rewrite of every KCM macro (icon + body)",
         function()
-            if InCombatLockdown and InCombatLockdown() then
+            local inCombat = InCombatLockdown and InCombatLockdown()
+            if inCombat then
                 say("in combat — picks and macro writes will run when combat ends.")
             end
             if KCM.MacroManager and KCM.MacroManager.InvalidateState then
@@ -270,6 +274,7 @@ local COMMANDS = {
             end
             if KCM.Pipeline and KCM.Pipeline.Recompute then
                 KCM.Pipeline.Recompute("manual_rewrite")
+                if inCombat then return end
                 say("rewrote all macros (body + icon). If action bar icons still look stale, /reload to force the bars to refresh.")
             end
         end},
