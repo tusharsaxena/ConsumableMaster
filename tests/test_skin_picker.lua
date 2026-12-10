@@ -282,6 +282,29 @@ test("Skin picker: the player's close marks it seen; this addon's own take-down 
     t.eq(KCM.MaybeShowSkinPicker(), nil, "and it does not come back on this profile")
 end)
 
+-- The owner's first-run ruling of 2026-12-10 (LibKa0s v1.131.0, OptionsSkinPicker 13 and
+-- OptionsSkinPickerQueue 3, PF-LK-04): a new profile whose player only closes the picker still wears
+-- the client's default skin, WoW Forever on Forever and Ka0s Default on Retail. This addon's profile
+-- default stores KCM.DEFAULT_SKIN and its read seam answers it for an empty store, so the library's
+-- settle finds a skin and leaves it; this pins that the close lands on Skin:DefaultSkin() either way.
+-- red under: a profile default or a read seam that answers no skin, or a close that moves the skin.
+test("Skin picker: a close with no choice leaves the client's default skin, stored and applied", function(t)
+    local Skin = LibStub("LibKa0s-Skin-1.0")
+    local want = Skin:DefaultSkin()
+    for _, emptyStore in ipairs({ false, true }) do
+        local KCM = load()
+        if emptyStore then KCM.db.profile.skin.skin = nil end
+        local f = KCM.MaybeShowSkinPicker()
+        t.truthy(f and f.close, "the library's picker window, with its close control")
+        local fire = f.close.__fire or f.close._run
+        fire(f.close, "OnClick")
+        local label = emptyStore and "an emptied store: " or "a new profile: "
+        t.eq(KCM.db.profile.skin.pickerSeen, true, label .. "the close was the player's")
+        t.eq(select(2, KCM.SkinChoice()), want, label .. "the read seam answers the client's default")
+        t.eq(select(2, Skin:GetChoice(OWNER)), want, label .. "the applied skin is the client's default")
+    end
+end)
+
 -- red under: a stand-down that leaves a shown picker on screen, or one that marks it seen.
 test("Skin picker: the stand-down takes a shown picker down, unseen", function(t)
     local KCM = load()
