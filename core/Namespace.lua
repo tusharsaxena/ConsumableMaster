@@ -20,7 +20,7 @@ NS.name = addonName
 -- therefore has to be set before either of them, and the bootstrap is the only
 -- file that runs earlier. (AbsorbTracker carries `NS.version` in its own
 -- core/Namespace.lua for exactly this reason.)
-NS.VERSION = "1.8.0"
+NS.VERSION = "2.0.0"
 
 -- ---------------------------------------------------------------------------
 -- One-shot timers a stand-down can cancel (slash-commands-§7)
