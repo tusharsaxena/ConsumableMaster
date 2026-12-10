@@ -86,7 +86,10 @@ Object keys are emitted in sorted order so two records diff cleanly.
   than as zero. Below the floor, "no measurable impact" is a statement about the instrument wearing
   the clothes of a statement about the addon. The **buckets** measure this addon's own code directly
   and are the answer. A delta whose sign is backwards — the suspended arm reading *slower* — says the
-  environment moved between the arms.
+  environment moved between the arms. **Forever arms run about 30–40 s**, which is the practical
+  limit there; the ±0.3 floor was calibrated on 60–80 s arms, so on Forever captures it is wider by
+  an unmeasured amount. A delta far larger than the bucket total is **not attributable** to the
+  addon's Lua.
 - **`fps.deltaMsPerFrame`** reads `0` unless **both** arms were sampled; with one arm empty a
   subtraction would report the whole frame time as the addon's cost.
 - **`buckets[*].totalMs`** is Lua execution time only.
@@ -125,7 +128,8 @@ lifecycle lines. Both halves are required — a report without its dump is an in
 evidence, and a dump without its report is evidence nobody has read.
 
 The same record is also on disk after a `/reload`, in the `ConsumableMasterPerfDB` ring (the last 10
-runs) inside `_retail_/WTF/Account/<ACCOUNT>/SavedVariables/ConsumableMaster.lua`. WoW names that
+runs) inside `_retail_/WTF/Account/<ACCOUNT>/SavedVariables/ConsumableMaster.lua` on Retail, and under
+the WoW Forever client's own `WTF/` folder on Forever. WoW names that
 file after the **addon**, not after the globals it declares, so `ConsumableMasterDB` and
 `ConsumableMasterPerfDB` share it. The perf ring is a separate top-level global on purpose, so a
 profile copy, reset or switch never touches it.
@@ -135,13 +139,17 @@ against the repo and the TOC, stamps the bundle and writes `ANALYSIS.md`.
 
 ## Capture index
 
-Two captures committed. Newest last.
+Three captures committed. Newest last.
 
 | Stamp | Version | Label | What it measured |
 |---|---|---|---|
 | [`20260807-132029`](20260807-132029/) | 1.5.0 | `2026-08-07 13:17` | First in-game baseline — solo, Silvermoon City, two ~25 s combat arms, Destruction Warlock. `cooldown` at **1.78 ms/s** (0.027 ms/frame, 0.18% of combat wall time); `recompute` never fired. Frame-time delta **unresolved** (−0.11 ms/frame, sign inverted — the player zoned between the arms). |
 | [`20260909-015018`](20260909-015018/) | 1.5.0 | `2026-09-09 01:46` | Same bracketed path, different driver — solo, Silvermoon City, two ~56 s combat arms, Protection Paladin. `cooldown` at **2.87 ms/s** (0.041 ms/frame, 0.29% of combat wall time): +61% on the baseline because the event rate doubled (30.3 calls/s vs 14.7) while cost per pass fell 22%. `recompute` never fired again. Frame-time delta **unresolved** (+0.22 ms/frame, and both arms are shorter than the 60–80 s band the ±0.3 floor is quoted for). |
+| [`20261210-120233`](20261210-120233/) | 1.8.0 | `2026-12-10 11:59` | First capture on **WoW Forever** (interface 16001) — solo level-48 Hunter, Desolace, 31.3 s / 41.1 s combat arms. **0.84 ms/s** of accounted addon cost. **`recompute` fired for the first time** (3 passes in combat, **7.15 ms per pass, 7.90 ms worst**, longer than the 7.10 ms mean frame) and carries 81% of the cost; `cooldown` at 0.16 ms/s on 1.0 calls/s. Delta +1.65 ms/frame is about 276 times the bucket total on short, unlike arms: **not attributable** to the addon. |
 
-**Only `cooldown` has an in-game number.** The `recompute` bucket has not fired in either committed
-capture, so no doc may cite an in-game figure for it until one does
-([20260909-015018/ANALYSIS.md](20260909-015018/ANALYSIS.md), Actions).
+**Both buckets now have an in-game number.** `recompute` first fired in `20261210-120233`, on
+Forever, inside a combat-gated arm: three passes, 7.15 ms each on average. It is one capture on one
+client, and what triggered the passes is not in the record (debug logging was off), so cite it as a
+single Forever reading, not as the pass's cost in general
+([20261210-120233/ANALYSIS.md](20261210-120233/ANALYSIS.md), Actions). Retail has still never
+recorded a `recompute` figure.
