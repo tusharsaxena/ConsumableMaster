@@ -16,12 +16,12 @@ verify**. Neither repeats the other.
 ## 1. Runtime (in-game) — what a player needs
 
 **World of Warcraft, Retail or WoW Forever,** at the interface the TOC declares for that client:
-`## Interface: 120105, 16001`, Retail's number first and Forever's second (toc-file-§3). One codebase
+`## Interface: 120107, 16001`, Retail's number first and Forever's second (toc-file-§3). One codebase
 serves both clients. Nothing else.
 
 | Thing | Required? | Evidence |
 |-------|-----------|----------|
-| WoW Retail client (Interface 120105) or WoW Forever client (Interface 16001) | Yes, one of the two | `ConsumableMaster.toc`, its `## Interface: 120105, 16001` line |
+| WoW Retail client (Interface 120107) or WoW Forever client (Interface 16001) | Yes, one of the two | `ConsumableMaster.toc`, its `## Interface: 120107, 16001` line |
 | Any other addon | **No** | The TOC has **no `## Dependencies:` line at all** — there is no hard addon dependency. |
 | EllesmereUI | No — **optional** | Named last on the TOC's `## OptionalDeps` line (`ConsumableMaster.toc`) so it loads first when a player has it; it is one of the two skin sources (`core/SkinSetup.lua`, the `eui` source; [`docs/skins.md`](./docs/skins.md)). Not vendored and never required: without it the addon wears its Ka0s skin. |
 | Ace3, LibStub, CallbackHandler-1.0, LibSharedMedia-3.0, LibDataBroker-1.1, LibDBIcon-1.0 | No — **vendored** | Listed in the TOC's `## OptionalDeps` line (`ConsumableMaster.toc`) and shipped inside the package under `libs/` (`libs/AceAddon-3.0/`, `libs/AceConfig-3.0/`, `libs/AceConsole-3.0/`, `libs/AceDB-3.0/`, `libs/AceDBOptions-3.0/`, `libs/AceEvent-3.0/`, `libs/AceGUI-3.0/`, `libs/CallbackHandler-1.0/`, `libs/LibDBIcon-1.0/`, `libs/LibDataBroker-1.1/`, `libs/LibSharedMedia-3.0/`, `libs/LibStub/`). If the player also runs a standalone copy, LibStub picks the newer one. The two broker libraries are the launcher's (`launcher-§1`) and arrived with it; they are copied from the sibling BankLedger checkout, which carries both, rather than fetched. Ace3: WoWUIDev/Ace3@ac3d1225 (untagged master; LibKa0s#76). |

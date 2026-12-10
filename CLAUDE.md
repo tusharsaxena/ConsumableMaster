@@ -1,6 +1,6 @@
 # CLAUDE.md — Ka0s Consumable Master
 
-**Ka0s Consumable Master** — an auto-managed consumable-macro addon for WoW: Midnight and WoW Forever from one codebase (Interface 120105, 16001, Ace3, Lua 5.1, English only).
+**Ka0s Consumable Master** — an auto-managed consumable-macro addon for WoW: Midnight and WoW Forever from one codebase (Interface 120107, 16001, Ace3, Lua 5.1, English only).
 
 ## Standards compliance (read first)
 
