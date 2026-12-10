@@ -243,7 +243,7 @@ Total.
 - DebugLogSetup: the folder name the descriptor carries names art that exists
 - DebugLogSetup: the console's font comes out of the payload, with a real client fallback
 
-### test_debugcoverage.lua (19)
+### test_debugcoverage.lua (20)
 
 - the console's change gate counts what it held back, and the host keeps no gate of its own
 - a Clear re-arms both change gates and the count they hold
@@ -252,7 +252,7 @@ Total.
 - repeated bag-update passes that change nothing log one [Scan] and one [Calc] line
 - a pass that writes, or a pass on an edge reason, always logs its [Calc] line
 - a gated line logs again after logging is switched off and back on
-- a forced rewrite in combat is one held line, quiet on repeat, and a flush line at regen
+- writes held in combat are one held line, quiet on repeat, and a flush line at regen
 - a category whose recompute raises on every pass is one line per distinct error
 - writes refused on every pass log one failed line per macro and one [Calc] line
 - an oversized body that stays picked logs its oversize line once
@@ -264,6 +264,7 @@ Total.
 - the macro bar's combat hold is one line however often it is asked, and its flush one more
 - a flyout cap is logged once while it holds, and again when it moves
 - [Init] names a stand-down and a missing optional library, and neither when all is well
+- a recompute deferred in combat logs its reason, quiet on repeat, edges always
 
 ### test_docmap.lua (1)
 
@@ -962,7 +963,7 @@ Total.
 - Perf: every Note call site sits in a file that gates on the capture flag
 - Perf: with the library absent the feature is absent, and /cm perf says so
 
-### test_pipeline.lua (32)
+### test_pipeline.lua (36)
 
 - Pipeline.RequestRecompute coalesces a burst into a single run
 - Pipeline.RunAutoDiscovery adds a classifiable bag item to its category
@@ -996,6 +997,10 @@ Total.
 - ResetAllToDefaults leaves the category buckets structurally valid
 - ResetAllToDefaults restores the session-only rows a profile reset cannot reach
 - ResetAllToDefaults sweeps the session rows before it resets the profile
+- a recompute in combat walks no category and writes nothing, but still repaints
+- the deferred pass runs once at regen, with the fight's reasons coalesced
+- a recompute out of combat is not deferred
+- a regen while stood down drops the deferred pass
 
 ### test_profiles.lua (22)
 
@@ -2000,7 +2005,7 @@ Total.
 | test_database.lua | 29 |
 | test_debug.lua | 14 |
 | test_debuglog.lua | 22 |
-| test_debugcoverage.lua | 19 |
+| test_debugcoverage.lua | 20 |
 | test_docmap.lua | 1 |
 | test_defaults.lua | 28 |
 | test_disabled.lua | 29 |
@@ -2032,7 +2037,7 @@ Total.
 | test_empty_macro_icon.lua | 15 |
 | test_mediasetup.lua | 13 |
 | test_perfsetup.lua | 11 |
-| test_pipeline.lua | 32 |
+| test_pipeline.lua | 36 |
 | test_profiles.lua | 22 |
 | test_ranker.lua | 30 |
 | test_register.lua | 1 |
@@ -2083,4 +2088,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1693** |
+| **Total** | **1698** |

@@ -201,29 +201,34 @@ end)
 -- red under: the per-macro "deferred <macro> (combat)" line. A forced rewrite
 -- in combat marks every macro stale, and the old line fired once per macro per
 -- pass: fifteen lines at once, then fifteen more on every pass until regen.
-test("a forced rewrite in combat is one held line, quiet on repeat, and a flush line at regen", function(t)
+-- Since PF-CM-01 a pass in combat queues nothing (the walk waits for regen), so
+-- the held queue is filled the one way left: a write made under lockdown.
+test("writes held in combat are one held line, quiet on repeat, and a flush line at regen", function(t)
     local KCM, mock = h.loader.loadConsole(), h.loader.mock
     ownFood(mock, 950004)
     KCM.Pipeline.Recompute("setup")
-    local total = #KCM.Categories.LIST
     local lines = record(KCM)
 
     mock.setCombat(true)
     KCM.MacroManager.MarkAllStale()
+    KCM.MacroManager.SetMacro("KCM_FOOD", 950004, "FOOD")
+    KCM.MacroManager.TraceHeld()
+    KCM.MacroManager.SetMacro("KCM_FOOD", 950004, "FOOD")
+    KCM.MacroManager.TraceHeld()
     KCM.Pipeline.Recompute("restriction_lifted")
-    KCM.Pipeline.Recompute("bag_update_delayed")
-    KCM.Pipeline.Recompute("bag_update_delayed")
-    t.eq(count(lines, "deferred "), 0, "no per-macro deferral line")
-    t.eq(count(lines, "[Macro] held "), 1, "one held line for three passes over the same queue")
-    t.truthy(find(lines, ("[Macro] held %d write(s) for combat: "):format(total)),
-        "naming how many writes wait")
-    t.truthy(find(lines, ("[Calc] reason=restriction_lifted rewrote 0/%d (skipped 0, held %d)"):format(total, total)),
-        "the pass's own line counts them as held, not as rewritten")
+    t.eq(count(lines, "deferred KCM_"), 0, "no per-macro deferral line")
+    t.eq(count(lines, "[Macro] held "), 1, "one held line for the same queue asked twice")
+    t.truthy(find(lines, "[Macro] held 1 write(s) for combat: "), "naming how many writes wait")
+    t.truthy(find(lines, "[Calc] deferred to regen: reason=restriction_lifted"),
+        "the pass itself waits for regen and says why")
 
     mock.setCombat(false)
     KCM:OnRegenEnabled("PLAYER_REGEN_ENABLED")
-    t.truthy(find(lines, ("flushed=%d held=0"):format(total)),
+    t.truthy(find(lines, "flushed=1 held=0"),
         "regen says how many it flushed and that none are left held")
+    t.truthy(find(lines, "[Calc] reason=regen_deferred:restriction_lifted"),
+        "and the deferred pass runs, naming why: " .. tostring(find(lines, "[Calc] reason=")))
+    t.eq(#KCM.MacroManager.PendingSnapshot(), 0, "leaving nothing queued")
 end)
 
 -- ---------------------------------------------------------------------------
@@ -411,4 +416,24 @@ test("[Init] names a stand-down and a missing optional library, and neither when
     KCM.OnEnabledChanged(true)
     t.truthy(line:find("stood down (holds: disabled)", 1, true), line)
     t.truthy(line:find("missing libraries: ", 1, true) and line:find("LibDBIcon-1.0", 1, true), line)
+end)
+
+-- PF-CM-01: a recompute asked for in combat names its reason; a repeating one
+-- (every bag update in a fight) is change-gated like the [Calc] line it stands in for.
+test("a recompute deferred in combat logs its reason, quiet on repeat, edges always", function(t)
+    local KCM, mock = h.loader.loadConsole(), h.loader.mock
+    local lines = record(KCM)
+    mock.setCombat(true)
+    KCM.Pipeline.Recompute("bag_update_delayed")
+    KCM.Pipeline.Recompute("bag_update_delayed")
+    KCM.Pipeline.Recompute("bag_update_delayed")
+    KCM.Pipeline.Recompute("spec_changed")
+    mock.setCombat(false)
+    t.eq(count(lines, "[Calc] deferred to regen: reason=bag_update_delayed"), 1,
+        "three bag updates, one line")
+    t.eq(count(lines, "[Calc] deferred to regen: reason=spec_changed"), 1, "an edge reason always logs")
+    t.eq(count(lines, "[Calc] reason="), 0, "no pass ran in combat")
+    KCM:OnRegenEnabled("PLAYER_REGEN_ENABLED")
+    t.truthy(find(lines, "[Calc] reason=regen_deferred:bag_update_delayed+spec_changed"),
+        "the regen pass names what it ran for: " .. tostring(find(lines, "[Calc] reason=")))
 end)

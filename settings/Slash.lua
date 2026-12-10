@@ -233,7 +233,7 @@ local COMMANDS = {
     {"resync",        "Force macros to resync from bags",
         function()
             if InCombatLockdown and InCombatLockdown() then
-                say("in combat — picks computed now; macro writes will apply when combat ends.")
+                say("in combat — picks and macro writes will run when combat ends.")
             end
             if KCM.TooltipCache and KCM.TooltipCache.InvalidateAll then
                 KCM.TooltipCache.InvalidateAll()
@@ -254,7 +254,7 @@ local COMMANDS = {
     {"gc",            "Sweep stale discovered items now (30-day rule) — the login sweep, on demand",
         function()
             if InCombatLockdown and InCombatLockdown() then
-                say("in combat — picks computed now; macro writes will apply when combat ends.")
+                say("in combat — picks and macro writes will run when combat ends.")
             end
             local swept, cats = KCM.Pipeline.SweepNow("manual_gc")
             say(("swept %d stale discovered item(s) across %d %s."):format(
@@ -263,7 +263,7 @@ local COMMANDS = {
     {"rewritemacros", "Force a full rewrite of every KCM macro (icon + body)",
         function()
             if InCombatLockdown and InCombatLockdown() then
-                say("in combat — picks computed now; macro writes will apply when combat ends.")
+                say("in combat — picks and macro writes will run when combat ends.")
             end
             if KCM.MacroManager and KCM.MacroManager.InvalidateState then
                 KCM.MacroManager.InvalidateState()

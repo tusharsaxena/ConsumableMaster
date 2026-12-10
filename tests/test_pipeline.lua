@@ -483,3 +483,100 @@ test("ResetAllToDefaults sweeps the session rows before it resets the profile", 
     t.eqList(order, { "sweep", "resetProfile" },
         "the session rows are restored first, then the profile is wiped")
 end)
+
+-- ---------------------------------------------------------------------------
+-- PF-CM-01: in combat the scoring walk waits for regen
+-- ---------------------------------------------------------------------------
+-- The 2026-12-10 Forever capture (docs/perf-analysis/20261210-120233) caught
+-- three ~7 ms passes mid-fight whose every macro write could only be queued.
+-- What a pass feeds that is SEEN in combat stays live: the bar's icon reads the
+-- stored pick (macroState, stamped only by a write that lands, so never in
+-- combat) and its count is read live from the bags on the MACROBAR_REFRESH
+-- repaint; flyout content is frozen in combat by the bar itself. So the walk is
+-- skipped and the repaint still goes out.
+
+local function countSends(KCM)
+    local sent = {}
+    local real = KCM.bus.SendMessage
+    KCM.bus.SendMessage = function(self, msg, ...)
+        sent[msg] = (sent[msg] or 0) + 1
+        return real(self, msg, ...)
+    end
+    return sent
+end
+
+-- red under: P.Recompute walking the categories under lockdown.
+test("a recompute in combat walks no category and writes nothing, but still repaints", function(t)
+    local KCM, mock = load()
+    ownFood(mock, 900021)
+    KCM.Pipeline.RunAutoDiscovery("test")
+    local walks = 0
+    local real = KCM.Pipeline.RecomputeOne
+    KCM.Pipeline.RecomputeOne = function(...) walks = walks + 1; return real(...) end
+    local sent = countSends(KCM)
+
+    mock.setCombat(true)
+    KCM.Pipeline.Recompute("bag_update_delayed")
+    mock.setCombat(false)
+
+    t.eq(walks, 0, "no category was scored in combat")
+    t.eq(mock.macros["KCM_FOOD"], nil, "and nothing was written or queued")
+    t.eq(#KCM.MacroManager.PendingSnapshot(), 0, "the combat queue is empty")
+    t.eq(sent[KCM.MSG.MACROBAR_REFRESH], 1, "the bar still repaints its icons and counts")
+    t.eq(sent[KCM.MSG.PANEL_REFRESH], 1, "and an open panel still refreshes")
+    KCM.Pipeline.RecomputeOne = real
+end)
+
+-- red under: OnRegenEnabled not owning the deferred pass, or running one per
+-- request rather than one for the whole fight.
+test("the deferred pass runs once at regen, with the fight's reasons coalesced", function(t)
+    local KCM, mock = load()
+    ownFood(mock, 900022)
+    KCM.Pipeline.RunAutoDiscovery("test")
+    local runs, reasons = 0, {}
+    local real = KCM.Pipeline.Recompute
+    mock.setCombat(true)
+    real("bag_update_delayed")
+    real("item_info_received")
+    real("bag_update_delayed")
+    KCM.Pipeline.Recompute = function(r) runs = runs + 1; reasons[#reasons + 1] = r; return real(r) end
+    mock.setCombat(false)
+    KCM:OnRegenEnabled("PLAYER_REGEN_ENABLED")
+    KCM.Pipeline.Recompute = real
+
+    t.eq(runs, 1, "one pass for the whole fight")
+    -- The mock's poison model reads as changed on the first regen, so its own
+    -- reason may trail; the fight's reasons lead, each once, in arrival order.
+    t.truthy(tostring(reasons[1]):find("regen_deferred:bag_update_delayed+item_info_received", 1, true) == 1,
+        "naming each distinct reason once, in arrival order: " .. tostring(reasons[1]))
+    local m = mock.macros["KCM_FOOD"]
+    t.truthy(m and m.body:find("900022", 1, true), "and the pass wrote the pick")
+
+    runs = 0
+    KCM.Pipeline.Recompute = function(r) runs = runs + 1; return real(r) end
+    KCM:OnRegenEnabled("PLAYER_REGEN_ENABLED")
+    KCM.Pipeline.Recompute = real
+    t.eq(runs, 0, "a regen with nothing deferred runs no pass")
+end)
+
+test("a recompute out of combat is not deferred", function(t)
+    local KCM, mock = load()
+    ownFood(mock, 900023)
+    KCM.Pipeline.RunAutoDiscovery("test")
+    KCM.Pipeline.Recompute("bag_update_delayed")
+    t.truthy(mock.macros["KCM_FOOD"], "written at once")
+    t.eq(KCM.Pipeline.DeferredSummary(), "none", "and nothing waits for regen")
+end)
+
+-- red under: a stood-down regen leaving the deferred reasons armed, so the next
+-- fight's regen runs a pass for a request the stand-down already answered.
+test("a regen while stood down drops the deferred pass", function(t)
+    local KCM, mock = load()
+    mock.setCombat(true)
+    KCM.Pipeline.Recompute("spec_changed")
+    t.eq(KCM.Pipeline.DeferredSummary(), "spec_changed", "held for regen")
+    KCM.OnEnabledChanged(false)
+    mock.setCombat(false)
+    KCM:OnRegenEnabled("PLAYER_REGEN_ENABLED")
+    t.eq(KCM.Pipeline.DeferredSummary(), "none", "the stand-up recomputes on its own, so the hold is dropped")
+end)

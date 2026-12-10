@@ -272,11 +272,82 @@ local function publishRefresh()
     end
 end
 
+-- IN COMBAT THE SCORING WALK WAITS FOR REGEN (PF-CM-01, perf capture
+-- 20261210-120233: three ~7 ms passes mid-fight, each longer than a frame).
+-- Under lockdown every write a pass could make is only queued (MacroManager's
+-- queueForCombat), so the walk buys nothing a player can see before regen:
+-- the bar's icon reads the stored pick, which only a landed write stamps, and
+-- flyout content is frozen in combat by the bar itself. What IS seen stays
+-- live: the pass still publishes MACROBAR_REFRESH (counts read from the bags)
+-- and PANEL_REFRESH. The reasons are kept, each once, in arrival order, and
+-- KCM:OnRegenEnabled asks for one pass naming them all.
+local deferredSeen, deferredOrder = {}, {}
+
+-- A request's reason, at debug. A repeating reason (every bag update in a
+-- fight) is change-gated as the no-write [Calc] line it stands in for is.
+local function traceDeferred(reason)
+    local line = "deferred to regen: reason=" .. reason
+    if REPEATING_REASON[reason] then
+        if KCM.DebugChanged then KCM.DebugChanged("calcdefer", "Calc", "%s", line) end
+        return
+    end
+    if KCM.DebugForget then KCM.DebugForget("calcdefer") end
+    KCM.Debug("Calc", "%s", line)
+end
+
+local function deferPass(reason)
+    reason = tostring(reason)
+    if not deferredSeen[reason] then
+        deferredSeen[reason] = true
+        deferredOrder[#deferredOrder + 1] = reason
+    end
+    if isDebugOn() then traceDeferred(reason) end
+end
+
+local function dropDeferred()
+    for i = #deferredOrder, 1, -1 do
+        deferredSeen[deferredOrder[i]] = nil
+        deferredOrder[i] = nil
+    end
+end
+P.DropDeferred = dropDeferred
+
+--- The pass a fight deferred, as one reason (`regen_deferred:a+b`), clearing
+--- the hold; nil when nothing was asked for in combat.
+function P.TakeDeferred()
+    if #deferredOrder == 0 then return nil end
+    local reason = "regen_deferred:" .. table.concat(deferredOrder, "+")
+    dropDeferred()
+    if KCM.DebugForget then KCM.DebugForget("calcdefer") end
+    return reason
+end
+
+--- What waits for regen, for `/cm diagnostics`: the reasons, or "none".
+function P.DeferredSummary()
+    if #deferredOrder == 0 then return "none" end
+    return table.concat(deferredOrder, "+")
+end
+
+local function writePass(reason)
+    if InCombatLockdown and InCombatLockdown() then
+        deferPass(reason)
+        return
+    end
+    local rewrote, skipped, total, held, failed = runMacroPass(reason)
+    if isDebugOn() then
+        traceCalc(reason, rewrote, skipped, total, held, failed)
+        -- The combat queue as the pass left it, change-gated: one line when
+        -- the held set moves, never one per macro per pass.
+        if KCM.MacroManager and KCM.MacroManager.TraceHeld then KCM.MacroManager.TraceHeld() end
+    end
+end
+
 function P.Recompute(reason)
     if not KCM.Categories or not KCM.Categories.LIST then return end
     -- Perf bucket. One bracket around the whole pass — at most one call per
     -- frame, since RequestRecompute coalesces — covering the 16-category walk,
-    -- the composite re-picks and every macro write. Gated the same way the
+    -- the composite re-picks and every macro write; in combat, only the
+    -- deferral and the refresh (PF-CM-01). Gated the same way the
     -- cooldown bracket is, and for the same reason: Note() records whether or
     -- not a capture is open.
     local perfT0 = (Perf and Perf.on) and debugprofilestop() or nil
@@ -289,14 +360,10 @@ function P.Recompute(reason)
     -- LoadItem (KCM.HydrateItem, core/ItemSetup.lua, #40). Macros keep their
     -- last-written body until standUp's RequestRecompute
     -- (core/LifecycleSetup.lua) runs on the off->on transition.
+    -- In combat the write pass is deferred to regen (writePass), and the
+    -- refresh below still goes out.
     if macrosEnabled() then
-        local rewrote, skipped, total, held, failed = runMacroPass(reason)
-        if isDebugOn() then
-            traceCalc(reason, rewrote, skipped, total, held, failed)
-            -- The combat queue as the pass left it, change-gated: one line when
-            -- the held set moves, never one per macro per pass.
-            if KCM.MacroManager and KCM.MacroManager.TraceHeld then KCM.MacroManager.TraceHeld() end
-        end
+        writePass(reason)
     elseif isDebugOn() then
         KCM.Debug("Calc", "skipped writes (disabled): reason=%s", tostring(reason))
     end
@@ -819,6 +886,8 @@ function KCM:OnRegenEnabled(event)
         -- The held half of a mid-fight stand-down, finished: the deferred-work
         -- flush line for core/LifecycleSetup.lua's "bar teardown held" line.
         traceEvent(event or "PLAYER_REGEN_ENABLED", " stood down: held bar teardown finished")
+        -- A pass deferred by the fight is dropped: standUp recomputes on its own.
+        if KCM.Pipeline and KCM.Pipeline.DropDeferred then KCM.Pipeline.DropDeferred() end
         if KCM.MacroBar and KCM.MacroBar.FlushPending then KCM.MacroBar.FlushPending() end
         self:UnregisterEvent("PLAYER_REGEN_ENABLED")
         return
@@ -829,10 +898,13 @@ function KCM:OnRegenEnabled(event)
     end
     -- A poison that fell off mid-fight was never read (aura reads wait for the
     -- combat to end, modules/Poison.lua), so the Retail poison macro catches up
-    -- here -- with one pass, and only when its next cast actually moved.
+    -- here -- with one pass, and only when its next cast actually moved. The
+    -- pass a fight deferred (PF-CM-01) is the same one pass, naming both.
+    local reason = KCM.Pipeline and KCM.Pipeline.TakeDeferred and KCM.Pipeline.TakeDeferred()
     if KCM.Poison and KCM.Poison.AuraChanged and KCM.Poison.AuraChanged() then
-        requestRecompute("regen_poison")
+        reason = reason and (reason .. "+regen_poison") or "regen_poison"
     end
+    if reason then requestRecompute(reason) end
     -- `held` is what the flush could not apply (a failed write kept for retry):
     -- a hold that never empties is visible here, not only in /cm diagnostics.
     traceEvent(event or "PLAYER_REGEN_ENABLED", " flushed=%s held=%s", flushed, still or 0)

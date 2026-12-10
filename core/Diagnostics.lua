@@ -384,6 +384,8 @@ local function combatQueue(out)
     end
     out:list("Macro", "gave up:", gaveUp)
     out:add("Macro", "recompute debounce: pending=%s", yn(KCM._recomputePending))
+    -- A pass asked for in combat waits for regen (PF-CM-01).
+    out:add("Macro", "recompute deferred to regen: %s", KCM.Pipeline.DeferredSummary())
 end
 
 local function macros(out)
