@@ -1,4 +1,4 @@
-# Consumable Master
+# Consumable Master (Retail and Forever)
 
 ![WoW](https://img.shields.io/badge/WoW-Midnight_12.1.5_and_Forever_1.60.1-purple)
 ![CurseForge Version](https://img.shields.io/curseforge/v/1522944)
@@ -6,11 +6,11 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-1693%2F1693_passing-green)
 
-Supports Retail and WoW Forever. Consumable Master is an auto-managed consumable macro addon. It keeps a fixed set of account-wide macros pointed at the best consumable in your bags: fourteen categories, plus two combo macros that switch depending on whether you're fighting. You set up your food, flask and potion macros once, and you never rebuild them again.
+Consumable Master keeps a fixed set of account-wide macros pointed at the best consumable in your bags: fourteen categories, plus two combo macros that switch depending on whether you're fighting. Put your food, flask and potion macros on your bars once and you never have to rebuild them.
 
-Loot something better, change spec, reload or drop out of combat, and each macro re-points at your current best pick. Usually that's an item. Where a class ability does the job (Recuperate, for one), it's the spell. The macros are account-wide, so one set covers every character you have. The addon finds them by name rather than by slot, so you can shuffle them around your macro list and they'll keep working next to macros of your own.
+Loot something better, change spec, reload or drop out of combat, and each macro re-points at your current best pick. Usually that's an item. Where a class ability does the job (Recuperate, for one), it's the spell. One set covers every character you have. The addon finds its macros by name rather than by slot, so you can shuffle them around your macro list and they'll keep working next to macros of your own.
 
-> **English game clients only, for now.** To work out how much a consumable heals, or which stats it grants, the addon reads the item's tooltip, and it only understands English text. Other clients aren't fully supported yet, although item and weapon *type* detection already works on any client. Full localization is planned for a later release.
+> English game clients only, for now. To work out how much a consumable heals, or which stats it grants, the addon reads the item's tooltip, and it only understands English text. Other clients aren't fully supported yet, although item and weapon *type* detection already works on any client. Full localization is planned for a later release.
 
 | #  |Category                                                     |Macro         |Spec-aware? |
 | -- |------------------------------------------------------------ |------------- |----------- |
@@ -31,11 +31,9 @@ Loot something better, change spec, reload or drop out of combat, and each macro
 | 15 |All-in-one health (combat: HS → HP pot, out of combat: food) |<code>KCM_HP_AIO</code> |No          |
 | 16 |All-in-one mana (combat: MP pot, out of combat: drink)       |<code>KCM_MP_AIO</code> |No          |
 
-If a better pick turns up while you're in combat, the macro updates the moment you leave it. WoW doesn't allow macro changes mid-fight.
+On WoW Forever four of these (Vantus rune, augment rune, Bloodlust and battle resurrection) are swapped for Elixir, Scroll, Bandage and Protection potion macros. The FAQ has the details.
 
-The **Rogue poison** macro is there for every class. For anyone who isn't a rogue it just prints a `[CM] no poison available` note when clicked, the way the Healthstone macro does for anyone who isn't a warlock. On Retail, poisons are rogue spells that coat both weapons. You put your Lethal and Non-lethal poisons in order on the Poison tab, and out of combat the macro casts the first one you know that isn't on your weapons, lethal first. It keeps one of each up, or two of each if you've taken Dragon-Tempered Blades. Once they're all applied, clicking it just prints a note.
-
-On **WoW Forever** the set is a little different, because vanilla Azeroth has no Vantus runes, augment runes, Bloodlust or battle resurrection. Those four macros don't exist there. Forever gets four of its own instead: <code>KCM_ELIXIR</code> (spec-aware, by your stat priority), <code>KCM_SCROLL</code> (spec-aware, the same way), <code>KCM_BANDAGE</code> (the biggest heal) and <code>KCM_PROT_POT</code> (protection potions, the biggest absorb). With the rogue poison macro that makes fourteen categories plus the two combo macros. There, poisons are items, and you pick a family for each hand on the Poison tab (Instant in the main hand and Deadly in the off hand to start with). The macro applies the best rank of that family you carry. If you have none of it, it uses the best poison you do carry. Forever ships its own built-in item lists, the best item of each level range (per stat, for the stat-based ones), so a macro has something to show before your bags are scanned; anything else you carry is found in your bags as usual.
+Supports Retail and WoW Forever.
 
 ## Screenshots
 
@@ -73,6 +71,8 @@ Getting the picks right for your character takes four steps, in this order.
 
 After that the macros look after themselves. If a pick ever looks stale, `/cm resync` checks them all again. Something the addon found in your bags drops off its list once it's been gone from your bags for 30 days. That cleanup runs at login, and `/cm gc` runs it now. The minimap button opens the settings with a left-click. A right-click opens a menu with the Enabled and Locked switches, **Open settings** and **Open skin selector**.
 
+The Rogue poison macro is there for every class. For anyone who isn't a rogue it just prints a `[CM] no poison available` note when clicked, the way the Healthstone macro does for anyone who isn't a warlock. On Retail, poisons are rogue spells that coat both weapons. You put your Lethal and Non-lethal poisons in order on the Poison tab, and out of combat the macro casts the first one you know that isn't on your weapons, lethal first. It keeps one of each up, or two of each if you've taken Dragon-Tempered Blades. Once they're all applied, clicking it just prints a note.
+
 The first time you log in on a profile, a small window asks you to choose a skin, and `/cm skin` opens that skin picker again whenever you want it. Click a skin in the list and the macro bar and the settings panel try it on straight away. Press **Apply** to keep it, or close the window to keep the skin you had (Ka0s Default, the first time). The bar is what the skin dresses, so the picker unlocks it while it's open, and the eye button turns that unlock off and on again. Closing the picker puts the lock back the way it was. You can also change the skin on General → **Skin**. That tab sets the font outline too, and it can copy your pick to your other Ka0s addons. If you run EllesmereUI, choose it as the skin source there and the addon wears EllesmereUI's look. The macro bar's edges and label font follow the skin until you untick **Use the skin's border** or **Use the skin's font** on the Macro Bar page.
 
 Everything else is on the addon's page under Settings → AddOns, and `/cm` opens it. `/cm help` (or `/consumablemaster help`) lists every command.
@@ -81,21 +81,21 @@ Everything else is on the addon's page under Settings → AddOns, and `/cm` open
 
 The macros are ordinary WoW macros. The addon creates and edits them with the game's own macro functions, which is why any bar addon can hold them. The game locks those functions during combat, so a better pick found mid-fight waits until you leave combat.
 
-Each macro is built in four steps, in this order.
+Each macro is built like this.
 
 - Gather the candidates. That's everything in the built-in default list, anything you added by hand and anything found in your bags, minus whatever you blocked with **×**.
 - Score each candidate. Higher is better, and each category scores differently:
-    *   Food and Drink score on how much they heal or restore, with a bonus for conjured items and percentage-based ones. That's why Midnight's %-based food beats older flat food.
-    *   HP and MP potions score on how much they restore. An instant potion beats a heal-over-time one unless the heal-over-time total is more than 20% bigger. A slightly larger slow heal won't win you an emergency.
-    *   For Stat Food, Combat Potion and Flask, what counts is how well the item matches your spec's stat priority. Primary stat always beats secondary. Among secondary stats, the ones you put earlier count for more. On WoW Forever a stat one place higher in your list always wins, whatever the amounts; between two items with the same stat, the bigger amount wins, and an item whose stat you've ranked beats one whose stat you haven't, whatever its item level.
-    *   Weapon Enchant checks each equipped weapon on its own. Attack Power oils and stones score highest for Strength and Agility specs, and Spell Power ones for Intellect specs, since that's each spec's real throughput stat. Other oils rank by your stat priority. The addon also tags every enhancement from its tooltip as bladed (whetstone), blunt (weightstone) or any (oil), and only considers the ones that match that hand's weapon. Dual-wield a sword and a mace and you can end up with a whetstone on one hand and a weightstone on the other. A hand that's empty, or has nothing valid to apply, is dropped from the macro. Swap weapons and the macro follows immediately, without a reload.
-    *   Augment Rune picks the rune that grants the most primary stat. "Permanent" runes like Ethereal and Dreambound don't give a longer buff. They just aren't consumed, so they win ties and nothing else. The addon discovers new runes from their tooltip, which means a future one works without an addon update.
-    *   Healthstone has a small preference for modern auto-leveling stones over old ones. On WoW Forever there is no preference: the highest rank wins, so a Major Healthstone beats a Minor one.
-    *   Rogue poisons on WoW Forever rank by the level a rank needs, so Instant Poison II beats Instant Poison. Each hand then takes the best one of the family you chose for it. On Retail, poisons are spells, and your order on the Poison tab decides what the macro casts.
-    *   On WoW Forever, Elixir and Scroll rank by your stat priority, the same way Flask does. One whose stat your spec doesn't use still makes the list, below the ones it does, ordered by the size of its effect. Bandages rank on how much they heal, and protection potions on how much damage they absorb, whatever the school.
-    *   Spell entries are class abilities (Recuperate as a Food entry, say). They score above every item, so they sit at the top by default. Pin items above them if you prefer.
+  - Food and Drink score on how much they heal or restore, with a bonus for conjured items and percentage-based ones. That's why Midnight's %-based food beats older flat food.
+  - HP and MP potions score on how much they restore. An instant potion beats a heal-over-time one unless the heal-over-time total is more than 20% bigger. A slightly larger slow heal won't win you an emergency.
+  - For Stat Food, Combat Potion and Flask, what counts is how well the item matches your spec's stat priority. Primary stat always beats secondary. Among secondary stats, the ones you put earlier count for more. On WoW Forever a stat one place higher in your list always wins, whatever the amounts; between two items with the same stat, the bigger amount wins, and an item whose stat you've ranked beats one whose stat you haven't, whatever its item level.
+  - Weapon Enchant checks each equipped weapon on its own. Attack Power oils and stones score highest for Strength and Agility specs, and Spell Power ones for Intellect specs, since that's each spec's real throughput stat. Other oils rank by your stat priority. The addon also tags every enhancement from its tooltip as bladed (whetstone), blunt (weightstone) or any (oil), and only considers the ones that match that hand's weapon. Dual-wield a sword and a mace and you can end up with a whetstone on one hand and a weightstone on the other. A hand that's empty, or has nothing valid to apply, is dropped from the macro. Swap weapons and the macro follows immediately, without a reload.
+  - Augment Rune picks the rune that grants the most primary stat. "Permanent" runes like Ethereal and Dreambound don't give a longer buff. They just aren't consumed, so they win ties and nothing else. The addon discovers new runes from their tooltip, which means a future one works without an addon update.
+  - Healthstone has a small preference for modern auto-leveling stones over old ones. On WoW Forever there is no preference: the highest rank wins, so a Major Healthstone beats a Minor one.
+  - Rogue poisons on WoW Forever rank by the level a rank needs, so Instant Poison II beats Instant Poison. Each hand then takes the best one of the family you chose for it. On Retail, poisons are spells, and your order on the Poison tab decides what the macro casts.
+  - On WoW Forever, Elixir and Scroll rank by your stat priority, the same way Flask does. One whose stat your spec doesn't use still makes the list, below the ones it does, ordered by the size of its effect. Bandages rank on how much they heal, and protection potions on how much damage they absorb, whatever the school.
+  - Spell entries are class abilities (Recuperate as a Food entry, say). They score above every item, so they sit at the top by default. Pin items above them if you prefer.
 - Apply your pins. Any rows you dragged into place override the score.
-- Pick the first one you have, meaning the first item you own or spell you know. If you have none of them, clicking the macro prints a friendly `[CM] no category` note.
+- Pick the first one you have, meaning the first item you own or spell you know. If you have none of them, clicking the macro prints a short note instead, such as `[CM] no food in bags`.
 
 Hover the blue info button on any row to see exactly why it landed where it did.
 
@@ -103,6 +103,7 @@ Hover the blue info button on any row to see exactly why it landed where it did.
 
 | Question | Answer |
 |----------|--------|
+| Does it work on WoW Forever? | Yes, from the same download. The set is a little different there, because vanilla Azeroth has no Vantus runes, augment runes, Bloodlust or battle resurrection. Those four macros don't exist there. Forever gets four of its own instead: <code>KCM_ELIXIR</code> (spec-aware, by your stat priority), <code>KCM_SCROLL</code> (spec-aware, the same way), <code>KCM_BANDAGE</code> (the biggest heal) and <code>KCM_PROT_POT</code> (protection potions, the biggest absorb). With the rogue poison macro that makes fourteen categories plus the two combo macros. There, poisons are items, and you pick a family for each hand on the Poison tab (Instant in the main hand and Deadly in the off hand to start with). The macro applies the best rank of that family you carry. If you have none of it, it uses the best poison you do carry. Forever ships its own built-in item lists, the best item of each level range (per stat, for the stat-based ones), so a macro has something to show before your bags are scanned; anything else you carry is found in your bags as usual. |
 | Will this delete or overwrite my existing macros? | No. The addon finds its macros by name, never by slot, and it only ever touches its own. It never reads, moves or deletes yours. If you delete one of its macros by hand, it comes back on the next update. |
 | Do the macros work across all my characters? | Yes. They're account-wide, so every character shares one set, and your priority lists and stat choices are shared too. |
 | Why are some categories per-spec and others aren't? | Flask, Combat Potion, Stat Food and Weapon Enchant depend on your stat priority, which changes with your spec. Weapon Enchant also looks at your weapon types. Food, Drink, HP Potion, MP Potion, Healthstone, Augment Rune, Vantus, Bloodlust and Battle Rez rank the same for every spec, so they share one list. On WoW Forever, Elixir and Scroll are per-spec too, and Bandage and Protection Potion share one list. |
@@ -120,7 +121,7 @@ Hover the blue info button on any row to see exactly why it landed where it did.
 
 | Symptom | Fix |
 |---------|-----|
-| Action bar shows a cooking-pot icon (a note on WoW Forever) instead of the picked item's icon. | Run **Force rewrite macros** on the General page > Maintenance (or `/cm rewritemacros`), then `/reload`. Some bar addons hold the old icon until the button redraws. |
+| Action bar shows a cooking-pot icon (a note on WoW Forever) instead of the picked item's icon. | Run **Force rewrite macros** on General → Maintenance (or `/cm rewritemacros`), then `/reload`. Some bar addons hold the old icon until the button redraws. |
 | The macro shows the cooking pot (the note, on WoW Forever) but I _do_ own the item. | Run `/cm dump pick catKey` (e.g. `/cm dump pick FLASK`) to list every candidate with its score and owned status in the debug console (use **Copy** to share it). If your item isn't there, it is blocked or its tooltip hasn't loaded yet. |
 | I just looted a better food / flask but the macro didn't update. | Give it a second; bag updates are batched. If nothing changes, run `/cm resync`. If it happened in combat, the macro updates when you leave combat. |
 | My macro changed but my action bar didn't. | `/reload`. Some bar addons cache icons and don't redraw on every macro change. |
@@ -150,7 +151,7 @@ The report is added after the debug trace in the same window, so one copy carrie
 
 ## Issues and feature requests
 
-Bugs, feature requests and planned work all live on GitHub: [github.com/tusharsaxena/consumablemaster/issues](https://github.com/tusharsaxena/consumablemaster/issues). Please file them there rather than in comments. The tracker is the project's to-do list; a comment isn't.
+Bugs, feature requests and planned work all live on GitHub: [github.com/tusharsaxena/ConsumableMaster/issues](https://github.com/tusharsaxena/ConsumableMaster/issues). Please file them there rather than in comments. The tracker is the project's to-do list; a comment isn't.
 
 ## Version History
 
@@ -174,5 +175,4 @@ Bugs, feature requests and planned work all live on GitHub: [github.com/tusharsa
 
 Icons: [Open Iconic](https://github.com/iconic/open-iconic) by Waybury, MIT license, and the **?** on the macro
 bar's drag handle from [Phosphor](https://phosphoricons.com) by Phosphor Icons (MIT, the Fill weight). Only the icons
-the addon draws are shipped. The icons are bundled inside the LibKa0s payload, with their license
-text beside them.
+the addon draws are shipped, with their license text beside them.
