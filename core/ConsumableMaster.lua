@@ -874,6 +874,31 @@ function KCM:OnSpecChanged(event, unit)
     end
 end
 
+-- The held half of a mid-fight stand-down, finished (OnRegenEnabled's first branch, split out to keep
+-- the handler under CCN 15). Its comments stand where they were.
+local function finishStandDown(self, event)
+    -- The held half of a mid-fight stand-down, finished: the deferred-work
+    -- flush line for core/LifecycleSetup.lua's "bar teardown held" line.
+    traceEvent(event or "PLAYER_REGEN_ENABLED", " stood down: held bar teardown finished")
+    -- A pass deferred by the fight is dropped: standUp recomputes on its own.
+    if KCM.Pipeline and KCM.Pipeline.DropDeferred then KCM.Pipeline.DropDeferred() end
+    if KCM.MacroBar and KCM.MacroBar.FlushPending then KCM.MacroBar.FlushPending() end
+    self:UnregisterEvent("PLAYER_REGEN_ENABLED")
+end
+
+-- A poison that fell off mid-fight was never read (aura reads wait for the
+-- combat to end, modules/Poison.lua), so the Retail poison macro catches up
+-- here -- with one pass, and only when its next cast actually moved. The
+-- pass a fight deferred (PF-CM-01) is the same one pass, naming both. Answers
+-- that pass's reason, or nil when there is nothing to recompute.
+local function regenRecomputeReason()
+    local reason = KCM.Pipeline and KCM.Pipeline.TakeDeferred and KCM.Pipeline.TakeDeferred()
+    if KCM.Poison and KCM.Poison.AuraChanged and KCM.Poison.AuraChanged() then
+        reason = reason and (reason .. "+regen_poison") or "regen_poison"
+    end
+    return reason
+end
+
 function KCM:OnRegenEnabled(event)
     -- THE PENDING STAND-DOWN, FINISHED AND RELEASED (slash-commands-§7).
     -- A disable that landed mid-fight could not touch the bar's state driver or
@@ -882,28 +907,12 @@ function KCM:OnRegenEnabled(event)
     -- already answers no — and then drop the registration, which is the last one
     -- a disabled addon holds. No macro flush: a pending macro write is a feature,
     -- and the incoming body is recomputed from current state on the way back up.
-    if KCM.IsStoodDown and KCM.IsStoodDown() then
-        -- The held half of a mid-fight stand-down, finished: the deferred-work
-        -- flush line for core/LifecycleSetup.lua's "bar teardown held" line.
-        traceEvent(event or "PLAYER_REGEN_ENABLED", " stood down: held bar teardown finished")
-        -- A pass deferred by the fight is dropped: standUp recomputes on its own.
-        if KCM.Pipeline and KCM.Pipeline.DropDeferred then KCM.Pipeline.DropDeferred() end
-        if KCM.MacroBar and KCM.MacroBar.FlushPending then KCM.MacroBar.FlushPending() end
-        self:UnregisterEvent("PLAYER_REGEN_ENABLED")
-        return
-    end
+    if KCM.IsStoodDown and KCM.IsStoodDown() then return finishStandDown(self, event) end
     local flushed, still = 0, 0
     if KCM.MacroManager and KCM.MacroManager.FlushPending then
         flushed, still = KCM.MacroManager.FlushPending()
     end
-    -- A poison that fell off mid-fight was never read (aura reads wait for the
-    -- combat to end, modules/Poison.lua), so the Retail poison macro catches up
-    -- here -- with one pass, and only when its next cast actually moved. The
-    -- pass a fight deferred (PF-CM-01) is the same one pass, naming both.
-    local reason = KCM.Pipeline and KCM.Pipeline.TakeDeferred and KCM.Pipeline.TakeDeferred()
-    if KCM.Poison and KCM.Poison.AuraChanged and KCM.Poison.AuraChanged() then
-        reason = reason and (reason .. "+regen_poison") or "regen_poison"
-    end
+    local reason = regenRecomputeReason()
     if reason then requestRecompute(reason) end
     -- `held` is what the flush could not apply (a failed write kept for retry):
     -- a hold that never empties is visible here, not only in /cm diagnostics.
