@@ -279,5 +279,49 @@
   "capture": {
     "commit": "3479a06552bee5cb8b624f184f9590f4380e3720",
     "date": "2026-12-12"
+  },
+  "published": {
+    "curseforge": {
+      "projectId": 1522944,
+      "date": "2026-12-12",
+      "images": [
+        {
+          "id": 2383841,
+          "file": "showcase.gif",
+          "title": "Consumable Master: The best consumable in your bags, one macro each",
+          "url": "https://media.forgecdn.net/attachments/2383/841/consumablemaster-showcase-gif.gif"
+        },
+        {
+          "id": 2383842,
+          "file": "01-hero.jpg",
+          "title": "The right item, every time",
+          "url": "https://media.forgecdn.net/attachments/2383/842/consumablemaster-showcase-01-jpg.jpg"
+        },
+        {
+          "id": 2383843,
+          "file": "02-bar.jpg",
+          "title": "Every macro, one bar",
+          "url": "https://media.forgecdn.net/attachments/2383/843/consumablemaster-showcase-02-jpg.jpg"
+        },
+        {
+          "id": 2383844,
+          "file": "03-macros.jpg",
+          "title": "See why it picked that",
+          "url": "https://media.forgecdn.net/attachments/2383/844/consumablemaster-showcase-03-jpg.jpg"
+        },
+        {
+          "id": 2383845,
+          "file": "04-statpriority.jpg",
+          "title": "Ranked by your stats",
+          "url": "https://media.forgecdn.net/attachments/2383/845/consumablemaster-showcase-04-jpg.jpg"
+        },
+        {
+          "id": 2383846,
+          "file": "05-skins.jpg",
+          "title": "Nine skins, one click",
+          "url": "https://media.forgecdn.net/attachments/2383/846/consumablemaster-showcase-05-jpg.jpg"
+        }
+      ]
+    }
   }
 }

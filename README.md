@@ -8,6 +8,8 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-1698%2F1698_passing-green)
 
+![Consumable Master: The best consumable in your bags, one macro each](https://media.forgecdn.net/attachments/2383/841/consumablemaster-showcase-gif.gif)
+
 Consumable Master keeps a fixed set of account-wide macros pointed at the best consumable in your bags: fourteen categories, plus two combo macros that switch depending on whether you're fighting. Put your food, flask and potion macros on your bars once and you never have to rebuild them.
 
 Loot something better, change spec, reload or drop out of combat, and each macro re-points at your current best pick. Usually that's an item. Where a class ability does the job (Recuperate, for one), it's the spell. One set covers every character you have. The addon finds its macros by name rather than by slot, so you can shuffle them around your macro list and they'll keep working next to macros of your own.
@@ -39,26 +41,25 @@ Supports Retail and WoW Forever.
 
 ## Screenshots
 
-**_Stat Priority Selector (Per Spec)_**
+**_The right item, every time_**
 
-![Stat Priority Selector (Per Spec)](https://media.forgecdn.net/attachments/1936/512/kcm-02-statpriority-png.png)
+![The right item, every time](https://media.forgecdn.net/attachments/2383/842/consumablemaster-showcase-01-jpg.jpg)
 
-**_Food category macro selector_**
+**_Every macro, one bar_**
 
-![Food category macro selector](https://media.forgecdn.net/attachments/1936/513/kcm-03-food-png.png)
+![Every macro, one bar](https://media.forgecdn.net/attachments/2383/843/consumablemaster-showcase-02-jpg.jpg)
 
-**_All-in-One health category macro selector_**
+**_See why it picked that_**
 
-![All-in-One health category macro selector](https://media.forgecdn.net/attachments/1936/514/kcm-04-aio-health-png.png)
+![See why it picked that](https://media.forgecdn.net/attachments/2383/844/consumablemaster-showcase-03-jpg.jpg)
 
-**_Ranking explainer_**
+**_Ranked by your stats_**
 
-![Ranking explainer](https://media.forgecdn.net/attachments/1936/515/kcm-05-ranking-png.png)
+![Ranked by your stats](https://media.forgecdn.net/attachments/2383/845/consumablemaster-showcase-04-jpg.jpg)
 
-**_Macro bar_**
+**_Nine skins, one click_**
 
-![Macro bar](https://media.forgecdn.net/attachments/1936/516/kcm-06-macro-bar-png.png)
-
+![Nine skins, one click](https://media.forgecdn.net/attachments/2383/846/consumablemaster-showcase-05-jpg.jpg)
 
 ## Usage
 
