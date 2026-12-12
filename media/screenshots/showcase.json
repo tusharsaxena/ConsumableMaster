@@ -45,7 +45,12 @@
       "id": "01-hero",
       "layout": "title",
       "shot": "01-bar",
-      "crop": "auto",
+      "crop": [
+        2872,
+        1043,
+        568,
+        180
+      ],
       "kicker": "CONSUMABLES",
       "headline": [
         "The right item,",
@@ -57,7 +62,12 @@
       "id": "02-bar",
       "layout": "callouts",
       "shot": "01-bar",
-      "crop": "auto",
+      "crop": [
+        2872,
+        1043,
+        568,
+        180
+      ],
       "kicker": "MACRO BAR",
       "headline": [
         "Every macro,",
@@ -66,27 +76,19 @@
       "body": "The addon's own bar holds its macros and nothing else.\nEach one re-points when you loot, respec or leave combat.",
       "callouts": [
         {
-          "title": "Category buttons",
-          "text": "Food, potions, flask, weapon enchant and more",
-          "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
           "title": "Flyout",
           "text": "Everything in that category, best first",
           "target": [
-            0.5,
-            0.5
+            0.326,
+            0.333
           ]
         },
         {
-          "title": "Counts",
-          "text": "How many you have left",
+          "title": "Category buttons",
+          "text": "Food, potions, flask and more, each with its count",
           "target": [
-            0.5,
-            0.5
+            0.66,
+            0.622
           ]
         }
       ]
@@ -95,7 +97,12 @@
       "id": "03-macros",
       "layout": "callouts",
       "shot": "02-macros",
-      "crop": "auto",
+      "crop": [
+        1200,
+        125,
+        1104,
+        869
+      ],
       "kicker": "PICKS",
       "headline": [
         "See why",
@@ -107,40 +114,40 @@
           "title": "Category tabs",
           "text": "One tab for each macro",
           "target": [
-            0.5,
-            0.5
+            0.895,
+            0.365
           ]
         },
         {
           "title": "Drag to action bar",
           "text": "The macro itself, ready to place",
           "target": [
-            0.5,
-            0.5
+            0.433,
+            0.494
           ]
         },
         {
           "title": "Add an item or spell",
           "text": "By ID, name or link",
           "target": [
-            0.5,
-            0.5
+            0.917,
+            0.693
           ]
         },
         {
           "title": "Priority list",
-          "text": "Drag a row to pin it higher",
+          "text": "In bags, not in bags, and the pick",
           "target": [
-            0.5,
-            0.5
+            0.58,
+            0.784
           ]
         },
         {
           "title": "Why and block",
           "text": "The info button explains the rank; block drops it",
           "target": [
-            0.5,
-            0.5
+            0.873,
+            0.835
           ]
         }
       ]
@@ -149,7 +156,12 @@
       "id": "04-statpriority",
       "layout": "callouts",
       "shot": "03-statpriority",
-      "crop": "auto",
+      "crop": [
+        1200,
+        124,
+        1104,
+        869
+      ],
       "kicker": "STAT PRIORITY",
       "headline": [
         "Ranked by",
@@ -161,32 +173,24 @@
           "title": "Spec",
           "text": "Which spec you are editing",
           "target": [
-            0.5,
-            0.5
+            0.348,
+            0.204
           ]
         },
         {
           "title": "Follow my spec",
           "text": "Stays on the spec you play",
           "target": [
-            0.5,
-            0.5
+            0.786,
+            0.227
           ]
         },
         {
           "title": "Drag to order",
           "text": "Position 1 weighs the most",
           "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "title": "Include or exclude",
-          "text": "An unticked stat is not weighed",
-          "target": [
-            0.5,
-            0.5
+            0.388,
+            0.4
           ]
         }
       ]
@@ -199,11 +203,11 @@
         "Nine skins,",
         "one click"
       ],
-      "body": "The macro bar, its strip and the debug console follow your skin.\nPreview each one live with /cm skin before you apply it."
+      "body": "The skin picker, the macro bar, its strip and the debug console\nfollow your skin. Preview each one live with /cm skin before you apply it."
     }
   ],
   "skins": {
-    "surface": "the unlocked macro bar (/cm unlock) with its title strip; pick each skin in /cm skin, Apply, then capture full-screen",
+    "surface": "the 'Choose a skin' picker (/cm skin), with the unlocked macro bar (/cm unlock) on screen; pick each skin, Apply, then capture full-screen",
     "shots": {
       "ka0s": "WoWScrnShot_121226_133649.png",
       "obsidian": "WoWScrnShot_121226_133652.png",
@@ -214,6 +218,66 @@
       "wow": "WoWScrnShot_121226_133711.png",
       "midnight": "WoWScrnShot_121226_133714.png",
       "forever": "WoWScrnShot_121226_133718.png"
+    },
+    "crop": {
+      "ka0s": [
+        1535,
+        161,
+        370,
+        399
+      ],
+      "obsidian": [
+        1535,
+        160,
+        370,
+        399
+      ],
+      "azeroth": [
+        1535,
+        161,
+        370,
+        399
+      ],
+      "glass": [
+        1536,
+        161,
+        368,
+        398
+      ],
+      "contrast": [
+        1535,
+        161,
+        370,
+        399
+      ],
+      "ember": [
+        1535,
+        161,
+        370,
+        399
+      ],
+      "wow": [
+        1530,
+        156,
+        384,
+        408
+      ],
+      "midnight": [
+        1535,
+        161,
+        370,
+        399
+      ],
+      "forever": [
+        1535,
+        161,
+        370,
+        399
+      ]
     }
+  },
+  "capture": {
+    "commit": "3479a06552bee5cb8b624f184f9590f4380e3720",
+    "date": "2026-12-12"
   }
 }
