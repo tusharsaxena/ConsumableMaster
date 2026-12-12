@@ -8,46 +8,36 @@
   "shots": [
     {
       "id": "01-bar",
-      "file": "01-bar.png",
+      "file": "01-WoWScrnShot_121226_004224.png",
       "skin": "ka0s",
       "setup": [
         "Hide names first: /console UnitNameOwn 0, UnitNameFriendlyPlayerName 0, UnitNameEnemyPlayerName 0",
         "Hide the chat frame",
         "/cm bar on",
         "/cm lock",
-        "Hover the shaded strip on the Flask button so its flyout opens"
+        "Hover the shaded strip on a button so its flyout opens"
       ],
-      "shows": "The macro bar with its flyout open on one button, listing the items in that category best first"
+      "shows": "The macro bar with a flyout open on one button, listing the items in that category best first"
     },
     {
       "id": "02-macros",
-      "file": "02-macros.png",
+      "file": "02-WoWScrnShot_121226_004320.png",
       "skin": "ka0s",
       "setup": [
         "/cm config",
-        "Macros page, Flask tab"
+        "Macros page, Mana Potion tab"
       ],
-      "shows": "The Macros page with its category tabs, the Add an item or spell box and the priority list with checks, the yellow star and the info and block buttons"
+      "shows": "The Macros page with its category tabs, the macro to drag, the Add an item or spell box and the priority list with its info and block buttons"
     },
     {
       "id": "03-statpriority",
-      "file": "03-statpriority.png",
+      "file": "03-WoWScrnShot_121226_004618.png",
       "skin": "ka0s",
       "setup": [
         "/cm config",
-        "Stat Priority page, Follow my current spec ticked"
+        "Stat Priority page"
       ],
-      "shows": "The Stat Priority page with the spec banner and the draggable stat list"
-    },
-    {
-      "id": "04-unlocked",
-      "file": "04-unlocked.png",
-      "skin": "ka0s",
-      "setup": [
-        "Hide names first: /console UnitNameOwn 0, UnitNameFriendlyPlayerName 0, UnitNameEnemyPlayerName 0",
-        "/cm unlock"
-      ],
-      "shows": "The unlocked macro bar with its strip and the ?, gear and X marks"
+      "shows": "The Stat Priority page with the spec picker, Follow my current spec and the draggable stat list"
     }
   ],
   "slides": [
@@ -70,7 +60,7 @@
       "crop": "auto",
       "kicker": "MACRO BAR",
       "headline": [
-        "Sixteen macros,",
+        "Every macro,",
         "one bar"
       ],
       "body": "The addon's own bar holds its macros and nothing else.\nEach one re-points when you loot, respec or leave combat.",
@@ -85,7 +75,7 @@
         },
         {
           "title": "Flyout",
-          "text": "Everything in that category you can use now",
+          "text": "Everything in that category, best first",
           "target": [
             0.5,
             0.5
@@ -122,32 +112,32 @@
           ]
         },
         {
+          "title": "Drag to action bar",
+          "text": "The macro itself, ready to place",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
           "title": "Add an item or spell",
-          "text": "By ID, name or shift-click",
+          "text": "By ID, name or link",
           "target": [
             0.5,
             0.5
           ]
         },
         {
-          "title": "Owned and picked",
-          "text": "Green check, yellow star",
+          "title": "Priority list",
+          "text": "Drag a row to pin it higher",
           "target": [
             0.5,
             0.5
           ]
         },
         {
-          "title": "Why this rank",
-          "text": "The info button explains the score",
-          "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "title": "Pin or block",
-          "text": "Drag a row up, or press x to block it",
+          "title": "Why and block",
+          "text": "The info button explains the rank; block drops it",
           "target": [
             0.5,
             0.5
@@ -168,16 +158,8 @@
       "body": "Flask, combat potion, stat food and weapon enchant rank by\nthe stat order you set for each spec.",
       "callouts": [
         {
-          "title": "Spec banner",
+          "title": "Spec",
           "text": "Which spec you are editing",
-          "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "title": "Drag to order",
-          "text": "Crit, Haste, Mastery, Versatility",
           "target": [
             0.5,
             0.5
@@ -186,6 +168,22 @@
         {
           "title": "Follow my spec",
           "text": "Stays on the spec you play",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Drag to order",
+          "text": "Position 1 weighs the most",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Include or exclude",
+          "text": "An unticked stat is not weighed",
           "target": [
             0.5,
             0.5
@@ -201,40 +199,21 @@
         "Nine skins,",
         "one click"
       ],
-      "body": "The macro bar, its strip and the debug console follow your skin.\nPreview each one live with /cm skin before you apply it.",
-      "style": "grid",
-      "callouts": [
-        {
-          "title": "Borders",
-          "text": "The bar's edges take the skin's border."
-        },
-        {
-          "title": "Fonts",
-          "text": "Labels and counts use the skin's face."
-        },
-        {
-          "title": "Strip and console",
-          "text": "The drag strip and debug console too."
-        },
-        {
-          "title": "Your overrides",
-          "text": "Untick Use the skin's border or font."
-        }
-      ]
+      "body": "The macro bar, its strip and the debug console follow your skin.\nPreview each one live with /cm skin before you apply it."
     }
   ],
   "skins": {
-    "surface": "the debug console (/cm debug, cleared with its Clear button) with the unlocked macro bar (/cm unlock) placed just below it; pick each skin in /cm skin, Apply, then capture",
+    "surface": "the unlocked macro bar (/cm unlock) with its title strip; pick each skin in /cm skin, Apply, then capture full-screen",
     "shots": {
-      "ka0s": "skin-ka0s.png",
-      "obsidian": "skin-obsidian.png",
-      "azeroth": "skin-azeroth.png",
-      "glass": "skin-glass.png",
-      "contrast": "skin-contrast.png",
-      "ember": "skin-ember.png",
-      "wow": "skin-wow.png",
-      "midnight": "skin-midnight.png",
-      "forever": "skin-forever.png"
+      "ka0s": "WoWScrnShot_121226_133649.png",
+      "obsidian": "WoWScrnShot_121226_133652.png",
+      "azeroth": "WoWScrnShot_121226_133656.png",
+      "glass": "WoWScrnShot_121226_133700.png",
+      "contrast": "WoWScrnShot_121226_133703.png",
+      "ember": "WoWScrnShot_121226_133707.png",
+      "wow": "WoWScrnShot_121226_133711.png",
+      "midnight": "WoWScrnShot_121226_133714.png",
+      "forever": "WoWScrnShot_121226_133718.png"
     }
   }
 }
