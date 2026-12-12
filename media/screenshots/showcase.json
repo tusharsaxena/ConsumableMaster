@@ -8,46 +8,36 @@
   "shots": [
     {
       "id": "01-bar",
-      "file": "01-bar.png",
+      "file": "01-WoWScrnShot_121226_004224.png",
       "skin": "ka0s",
       "setup": [
         "Hide names first: /console UnitNameOwn 0, UnitNameFriendlyPlayerName 0, UnitNameEnemyPlayerName 0",
         "Hide the chat frame",
         "/cm bar on",
         "/cm lock",
-        "Hover the shaded strip on the Flask button so its flyout opens"
+        "Hover the shaded strip on a button so its flyout opens"
       ],
-      "shows": "The macro bar with its flyout open on one button, listing the items in that category best first"
+      "shows": "The macro bar with a flyout open on one button, listing the items in that category best first"
     },
     {
       "id": "02-macros",
-      "file": "02-macros.png",
+      "file": "02-WoWScrnShot_121226_004320.png",
       "skin": "ka0s",
       "setup": [
         "/cm config",
-        "Macros page, Flask tab"
+        "Macros page, Mana Potion tab"
       ],
-      "shows": "The Macros page with its category tabs, the Add an item or spell box and the priority list with checks, the yellow star and the info and block buttons"
+      "shows": "The Macros page with its category tabs, the macro to drag, the Add an item or spell box and the priority list with its info and block buttons"
     },
     {
       "id": "03-statpriority",
-      "file": "03-statpriority.png",
+      "file": "03-WoWScrnShot_121226_004618.png",
       "skin": "ka0s",
       "setup": [
         "/cm config",
-        "Stat Priority page, Follow my current spec ticked"
+        "Stat Priority page"
       ],
-      "shows": "The Stat Priority page with the spec banner and the draggable stat list"
-    },
-    {
-      "id": "04-unlocked",
-      "file": "04-unlocked.png",
-      "skin": "ka0s",
-      "setup": [
-        "Hide names first: /console UnitNameOwn 0, UnitNameFriendlyPlayerName 0, UnitNameEnemyPlayerName 0",
-        "/cm unlock"
-      ],
-      "shows": "The unlocked macro bar with its strip and the ?, gear and X marks"
+      "shows": "The Stat Priority page with the spec picker, Follow my current spec and the draggable stat list"
     }
   ],
   "slides": [
@@ -55,7 +45,12 @@
       "id": "01-hero",
       "layout": "title",
       "shot": "01-bar",
-      "crop": "auto",
+      "crop": [
+        2872,
+        1043,
+        568,
+        180
+      ],
       "kicker": "CONSUMABLES",
       "headline": [
         "The right item,",
@@ -67,36 +62,33 @@
       "id": "02-bar",
       "layout": "callouts",
       "shot": "01-bar",
-      "crop": "auto",
+      "crop": [
+        2872,
+        1043,
+        568,
+        180
+      ],
       "kicker": "MACRO BAR",
       "headline": [
-        "Sixteen macros,",
+        "Every macro,",
         "one bar"
       ],
       "body": "The addon's own bar holds its macros and nothing else.\nEach one re-points when you loot, respec or leave combat.",
       "callouts": [
         {
-          "title": "Category buttons",
-          "text": "Food, potions, flask, weapon enchant and more",
-          "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
           "title": "Flyout",
-          "text": "Everything in that category you can use now",
+          "text": "Everything in that category, best first",
           "target": [
-            0.5,
-            0.5
+            0.326,
+            0.333
           ]
         },
         {
-          "title": "Counts",
-          "text": "How many you have left",
+          "title": "Category buttons",
+          "text": "Food, potions, flask and more, each with its count",
           "target": [
-            0.5,
-            0.5
+            0.66,
+            0.622
           ]
         }
       ]
@@ -105,7 +97,12 @@
       "id": "03-macros",
       "layout": "callouts",
       "shot": "02-macros",
-      "crop": "auto",
+      "crop": [
+        1200,
+        125,
+        1104,
+        869
+      ],
       "kicker": "PICKS",
       "headline": [
         "See why",
@@ -117,40 +114,40 @@
           "title": "Category tabs",
           "text": "One tab for each macro",
           "target": [
-            0.5,
-            0.5
+            0.895,
+            0.365
+          ]
+        },
+        {
+          "title": "Drag to action bar",
+          "text": "The macro itself, ready to place",
+          "target": [
+            0.433,
+            0.494
           ]
         },
         {
           "title": "Add an item or spell",
-          "text": "By ID, name or shift-click",
+          "text": "By ID, name or link",
           "target": [
-            0.5,
-            0.5
+            0.917,
+            0.693
           ]
         },
         {
-          "title": "Owned and picked",
-          "text": "Green check, yellow star",
+          "title": "Priority list",
+          "text": "In bags, not in bags, and the pick",
           "target": [
-            0.5,
-            0.5
+            0.58,
+            0.784
           ]
         },
         {
-          "title": "Why this rank",
-          "text": "The info button explains the score",
+          "title": "Why and block",
+          "text": "The info button explains the rank; block drops it",
           "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "title": "Pin or block",
-          "text": "Drag a row up, or press x to block it",
-          "target": [
-            0.5,
-            0.5
+            0.873,
+            0.835
           ]
         }
       ]
@@ -159,7 +156,12 @@
       "id": "04-statpriority",
       "layout": "callouts",
       "shot": "03-statpriority",
-      "crop": "auto",
+      "crop": [
+        1200,
+        124,
+        1104,
+        869
+      ],
       "kicker": "STAT PRIORITY",
       "headline": [
         "Ranked by",
@@ -168,27 +170,27 @@
       "body": "Flask, combat potion, stat food and weapon enchant rank by\nthe stat order you set for each spec.",
       "callouts": [
         {
-          "title": "Spec banner",
+          "title": "Spec",
           "text": "Which spec you are editing",
           "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "title": "Drag to order",
-          "text": "Crit, Haste, Mastery, Versatility",
-          "target": [
-            0.5,
-            0.5
+            0.348,
+            0.204
           ]
         },
         {
           "title": "Follow my spec",
           "text": "Stays on the spec you play",
           "target": [
-            0.5,
-            0.5
+            0.786,
+            0.227
+          ]
+        },
+        {
+          "title": "Drag to order",
+          "text": "Position 1 weighs the most",
+          "target": [
+            0.388,
+            0.4
           ]
         }
       ]
@@ -201,40 +203,125 @@
         "Nine skins,",
         "one click"
       ],
-      "body": "The macro bar, its strip and the debug console follow your skin.\nPreview each one live with /cm skin before you apply it.",
-      "style": "grid",
-      "callouts": [
-        {
-          "title": "Borders",
-          "text": "The bar's edges take the skin's border."
-        },
-        {
-          "title": "Fonts",
-          "text": "Labels and counts use the skin's face."
-        },
-        {
-          "title": "Strip and console",
-          "text": "The drag strip and debug console too."
-        },
-        {
-          "title": "Your overrides",
-          "text": "Untick Use the skin's border or font."
-        }
-      ]
+      "body": "The skin picker, the macro bar, its strip and the debug console\nfollow your skin. Preview each one live with /cm skin before you apply it."
     }
   ],
   "skins": {
-    "surface": "the debug console (/cm debug, cleared with its Clear button) with the unlocked macro bar (/cm unlock) placed just below it; pick each skin in /cm skin, Apply, then capture",
+    "surface": "the 'Choose a skin' picker (/cm skin), with the unlocked macro bar (/cm unlock) on screen; pick each skin, Apply, then capture full-screen",
     "shots": {
-      "ka0s": "skin-ka0s.png",
-      "obsidian": "skin-obsidian.png",
-      "azeroth": "skin-azeroth.png",
-      "glass": "skin-glass.png",
-      "contrast": "skin-contrast.png",
-      "ember": "skin-ember.png",
-      "wow": "skin-wow.png",
-      "midnight": "skin-midnight.png",
-      "forever": "skin-forever.png"
+      "ka0s": "WoWScrnShot_121226_133649.png",
+      "obsidian": "WoWScrnShot_121226_133652.png",
+      "azeroth": "WoWScrnShot_121226_133656.png",
+      "glass": "WoWScrnShot_121226_133700.png",
+      "contrast": "WoWScrnShot_121226_133703.png",
+      "ember": "WoWScrnShot_121226_133707.png",
+      "wow": "WoWScrnShot_121226_133711.png",
+      "midnight": "WoWScrnShot_121226_133714.png",
+      "forever": "WoWScrnShot_121226_133718.png"
+    },
+    "crop": {
+      "ka0s": [
+        1535,
+        161,
+        370,
+        399
+      ],
+      "obsidian": [
+        1535,
+        160,
+        370,
+        399
+      ],
+      "azeroth": [
+        1535,
+        161,
+        370,
+        399
+      ],
+      "glass": [
+        1536,
+        161,
+        368,
+        398
+      ],
+      "contrast": [
+        1535,
+        161,
+        370,
+        399
+      ],
+      "ember": [
+        1535,
+        161,
+        370,
+        399
+      ],
+      "wow": [
+        1530,
+        156,
+        384,
+        408
+      ],
+      "midnight": [
+        1535,
+        161,
+        370,
+        399
+      ],
+      "forever": [
+        1535,
+        161,
+        370,
+        399
+      ]
+    }
+  },
+  "capture": {
+    "commit": "3479a06552bee5cb8b624f184f9590f4380e3720",
+    "date": "2026-12-12"
+  },
+  "published": {
+    "curseforge": {
+      "projectId": 1522944,
+      "date": "2026-12-12",
+      "images": [
+        {
+          "id": 2383841,
+          "file": "showcase.gif",
+          "title": "Consumable Master: The best consumable in your bags, one macro each",
+          "url": "https://media.forgecdn.net/attachments/2383/841/consumablemaster-showcase-gif.gif"
+        },
+        {
+          "id": 2383842,
+          "file": "01-hero.jpg",
+          "title": "The right item, every time",
+          "url": "https://media.forgecdn.net/attachments/2383/842/consumablemaster-showcase-01-jpg.jpg"
+        },
+        {
+          "id": 2383843,
+          "file": "02-bar.jpg",
+          "title": "Every macro, one bar",
+          "url": "https://media.forgecdn.net/attachments/2383/843/consumablemaster-showcase-02-jpg.jpg"
+        },
+        {
+          "id": 2383844,
+          "file": "03-macros.jpg",
+          "title": "See why it picked that",
+          "url": "https://media.forgecdn.net/attachments/2383/844/consumablemaster-showcase-03-jpg.jpg"
+        },
+        {
+          "id": 2383845,
+          "file": "04-statpriority.jpg",
+          "title": "Ranked by your stats",
+          "url": "https://media.forgecdn.net/attachments/2383/845/consumablemaster-showcase-04-jpg.jpg"
+        },
+        {
+          "id": 2383846,
+          "file": "05-skins.jpg",
+          "title": "Nine skins, one click",
+          "url": "https://media.forgecdn.net/attachments/2383/846/consumablemaster-showcase-05-jpg.jpg"
+        }
+      ]
     }
   }
 }
