@@ -381,6 +381,7 @@ generated directories are named once each and never enumerated per run: `docs/au
 | `skins.md` | How the addon wears `LibKa0s-Skin-1.0`: the owner seam and tokens, the settings-surface helpers, the HUD style, the first-run picker, the migrations and the tests |
 | `seed-probe.md` | The seed probe's commands (`/cm probe seed ...`), its store and record shape, and how a scan is paced |
 | `validate-seeds.md` | The seed-validation contract `/dev-copilot:validate-seeds` runs: `tools/seeds/seeds.py`, its flavors (`retail`, `forever`), the precedent a ruling follows, and the gate. Each run is a frozen bundle under `docs/seed-research/` |
+| `curseforge.json` | The CurseForge-only project settings (categories, flags, relations, logo hash) that `/dev-copilot:wow-update-curseforge-project` manages; absent keys are unmanaged |
 
 ## Documented deviations
 
