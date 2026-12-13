@@ -759,7 +759,7 @@ end
 --- verbs all refuse under lockdown, and a reset that half-lands mid-fight -- the
 --- profile gone, the macros still showing the old picks until regen -- is harder
 --- to read than one that did not happen. The popup's OnAccept prints the page's
---- `in combat — reset deferred until regen.` line off the 'combat' answer.
+--- `in combat — reset not run.` line off the 'combat' answer.
 ---
 --- THE SESSION SWEEP RUNS FIRST. First, not last, for the reason the library's own
 --- `O.RestoreAllDefaults` orders it that way (libs/LibKa0s/Options.lua):

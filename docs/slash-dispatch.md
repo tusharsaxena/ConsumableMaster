@@ -91,7 +91,7 @@ global-reset confirmation: `/cm resetall` and the General page's *Reset all sett
 by name. Everything a door used to add on its own is inside `KCM.ResetAllToDefaults` now — it refuses
 under `InCombatLockdown` before any write (`false, "combat"`), answers `false, "db"` before the
 database exists, and repaints every open panel on success. The popup's `OnAccept` switches on that
-second return: *Reset complete — defaults restored.*, *in combat — reset deferred until regen.* (the
+second return: *Reset complete — defaults restored.*, *in combat — reset not run.* (the
 General page's own combat wording), or *Reset failed (DB not ready).*
 
 ## The sub-command trees

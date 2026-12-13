@@ -49,7 +49,7 @@ local say = KCM.Say
 -- name through StaticPopup_Show, so which VERB raises it is the only thing
 -- that ever moved: `/cm reset` used to, `/cm resetall` does now (LIBKA0S-12, issue #27).
 local RESET_REPLY = {
-    combat = "in combat — reset deferred until regen.",
+    combat = "in combat — reset not run.",
     db     = "Reset failed (DB not ready).",
 }
 
