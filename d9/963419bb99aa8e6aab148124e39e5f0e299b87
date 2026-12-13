@@ -1,0 +1,10 @@
+CM-REV independent review of feat/2026-12-13-issue-batch (dd5afb4..d996341). Verdict: PASS after one fix.
+Findings:
+1. CONFIRMED, FIXED (d996341): KCM:OnTalentTreeChanged invalidated the kept tree and re-read Role.Groups() in combat (level-up off a kill fires CHARACTER_POINTS_CHANGED mid-fight), against CM-51's risk line (resolve out of combat only, keep the last good key during combat). Now held and replayed once from OnRegenEnabled; test + smoke CM51-7 added.
+2. CONFIRMED, FIXED (d996341): docs/smoke-tests.md index table had no CM51 range row; added.
+3. DISMISSED: payload provenance. libs/LibKa0s and tests/_kit match LibKa0s archive v1.132.0 byte-for-byte (CR-stripped) except the declared icon prune (16 icons incl. ph:question) and media/sounds/callout (no LibKa0s sounds line = none, kit rule). Provenance line reads v1.132.0.
+4. DISMISSED: event registration on Forever: KCM.SafeRegisterEvent records an unknown name instead of raising.
+5. DISMISSED: v8 migration (copy pseudo-spec keys into t0..t3, Retail no-op, keeps existing tree keys, per-profile stamp) is correct and tested.
+6. PLAUSIBLE, not fixed (owner smoke): a Groups() answer with rows but zero spent before talent currency loads at login would cache t0 until the next talent event; unmeasured, CM51-1/3 cover it in game.
+7. NOTE: tree order assumption (vanilla tab order) and the Druid runtime spec id remain owner smoke items (CM51-1).
+Gate: lua5.1 tests/run.lua 1717 passed / 0 failed / 1 skipped (1718) under retail and KA0S_KIT_CLIENT=forever; luacheck 0 warnings / 0 errors in 172 files; pytest tools/seeds 34 passed; files under the 1500-line cap.
