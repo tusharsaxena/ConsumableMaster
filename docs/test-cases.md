@@ -378,7 +378,7 @@ Total.
 - Forever: the healthstone whitelist is Forever's own, every vanilla rank
 - Forever: the healthstone ranks sort by ilvl, Major first, never by Retail's preference
 - Retail: the healthstone whitelist is Retail's own
-- Forever: an unseeded spec ranks by its class's primary stat alone
+- Forever: an unseeded spec takes its class-wide order, and a class with none its primary stat
 - Forever: elixirs, scrolls and bandages classify by their subclass
 - Forever: a draught is matched like a potion
 - Forever: a protection potion is PROT_POT and never a combat potion
@@ -1064,11 +1064,12 @@ Total.
 
 - every deviation id the register cites is assigned by a bundle in docs/audits/
 
-### test_refuse_in_combat.lua (4)
+### test_refuse_in_combat.lua (5)
 
 - Combat refusal: the Macros page reset's accept is the library's refusal, and writes nothing
 - Combat refusal: Reset category… is refused on the press and on the accept
 - Combat refusal: Reset all priorities… is refused on the press and on the accept
+- Combat refusal: Force resync and Force rewrite macros say not run, never deferred
 - Combat refusal: a build without LibKa0s answers RefuseInCombat false
 
 ### test_runner_list.lua (4)
@@ -1790,6 +1791,24 @@ Total.
 - SpecHelper.AllSpecs yields fully-formed rows keyed the same way as GetCurrent
 - SpecHelper.AllSpecs skips classes the client reports no specs for
 
+### test_spectrees.lua (15)
+
+- Trees: the tree with the most points leads; a tie and zero points answer t0
+- Trees: a Druid with most points in Feral Combat keys 11_t2 and ranks as Feral
+- Trees: the pseudo spec id is in no key, whatever the client answers
+- Trees: zero points and a tie rank by the class-wide t0 order
+- Trees: a reading is kept until a talent event, and never cached from combat
+- Trees: an empty Groups() answer (talents not in yet) is t0 and is not kept
+- Retail: GetCurrent still keys by the client's spec id
+- Trees: AllSpecs lists every Forever class's trees, the Druid included
+- Compat.ClassIDs: Forever's GetAllClassIDs, else 1..GetNumClasses
+- Trees: /cm stat takes a tree key and CLASS:TREE
+- Migration v8: a pseudo-spec override is copied into every tree of its class
+- Migration v8: Retail moves nothing
+- Migration v8: RunMigrations runs it once on a v7 profile
+- Trees: a talent event re-resolves, and only a moved tree runs the spec-change path
+- Trees: Forever registers its three talent events on the tree handler
+
 ### test_surface_parity.lua (8)
 
 - Parity: the LibKa0s-Core stub carries the whole live seam
@@ -2043,7 +2062,7 @@ Total.
 | test_profiles.lua | 22 |
 | test_ranker.lua | 30 |
 | test_register.lua | 1 |
-| test_refuse_in_combat.lua | 4 |
+| test_refuse_in_combat.lua | 5 |
 | test_runner_list.lua | 4 |
 | test_sample_names.lua | 2 |
 | test_schema.lua | 42 |
@@ -2075,6 +2094,7 @@ Total.
 | test_slashsetup.lua | 26 |
 | test_statpriority.lua | 37 |
 | test_spechelper.lua | 16 |
+| test_spectrees.lua | 15 |
 | test_surface_parity.lua | 8 |
 | test_tooltipcache.lua | 26 |
 | test_vendor_sync.lua | 3 |
@@ -2090,4 +2110,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1700** |
+| **Total** | **1716** |

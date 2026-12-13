@@ -1,8 +1,14 @@
 -- SpecHelper.lua — Spec identity + stat-priority resolution.
 --
--- Keys are "<classID>_<specID>", matching Defaults_StatPriority.lua. The
+-- Keys are "<classID>_<specID>" on Retail, matching Defaults_StatPriority.lua. The
 -- Blizzard API id for the player's class does not change, but spec id does
 -- when the player respecs; GetCurrent() is the authoritative live reading.
+--
+-- WoW Forever keys by TALENT TREE instead (issue #51, CM-51): "<classID>_t<index>",
+-- the tree with the most points spent, "<classID>_t0" when no tree leads (no points,
+-- or a tie). Forever's one pseudo spec per class says nothing about the build, so it
+-- is in no key: the stat priority, the spec-aware categories' buckets and the
+-- settings page's viewed spec all follow the tree. `/cm dump` prints the key.
 
 local _, NS = ...
 local KCM = NS
@@ -68,7 +74,10 @@ SpecHelper.STATS = KCM.PerClient({
         stats     = { "CRIT", "HASTE", "MASTERY", "VERSATILITY" },
     },
     forever = {
-        ranked = true,
+        ranked    = true,
+        -- Specs are talent trees ("<classID>_t<index>"), read through LibKa0s-Role-1.0's
+        -- Groups() (CM-51). Retail's specs are the client's spec ids.
+        treeKeyed = true,
         stats  = {
             "STR", "AGI", "INT", "STA", "SPI", "AP", "SP", "FIRE_SP", "FROST_SP", "SHADOW_SP",
             "HEAL", "HIT", "CRIT", "ARMOR", "HEALTH", "MANA", "MANA_REGEN",
@@ -118,11 +127,103 @@ function SpecHelper.MakeKey(classID, specID)
     return tostring(classID) .. "_" .. tostring(specID)
 end
 
+-- ---------------------------------------------------------------------------
+-- WoW Forever's talent-tree specs (CM-51)
+-- ---------------------------------------------------------------------------
+
+--- "<classID>_t<index>"; index 0 is the class-wide order. Nil on a missing part.
+function SpecHelper.TreeKey(classID, index)
+    if not classID or not index then return nil end
+    return tostring(classID) .. "_t" .. tostring(index)
+end
+
+--- Whether a string is a spec key THIS client stores: "<classID>_t<index>" on WoW
+--- Forever, "<classID>_<specID>" on Retail. The settings normalizer and `/cm stat` ask.
+function SpecHelper.IsSpecKey(key)
+    if type(key) ~= "string" then return false end
+    if SpecHelper.STATS.treeKeyed then return key:match("^%d+_t%d+$") ~= nil end
+    return key:match("^%d+_%d+$") ~= nil
+end
+
+--- classID, treeIndex for a tree key; nil for anything else.
+function SpecHelper.ParseTreeKey(key)
+    if type(key) ~= "string" then return nil end
+    local classID, index = key:match("^(%d+)_t(%d+)$")
+    if not classID then return nil end
+    return tonumber(classID), tonumber(index)
+end
+
+local function treeNames(classID)
+    local trees = KCM.SEED and KCM.SEED.STAT_TREES
+    return trees and trees[classID]
+end
+
+--- A tree's display name: the seeded name for 1..3, "General" for 0 (the class-wide
+--- order). Nil for a class or index the seed does not name.
+function SpecHelper.TreeName(classID, index)
+    local names = treeNames(classID)
+    if not names or not index then return nil end
+    if index == 0 then return (KCM.L and KCM.L["General"]) or "General" end
+    return names[index]
+end
+
+--- The index of the tree with the most points spent, out of LibKa0s-Role-1.0's
+--- Groups() rows ({ index, id, name, spent }). 0 when no tree leads: no rows, no
+--- points anywhere, or two trees tied for the most -- the class-wide order then.
+function SpecHelper.LeadingTree(groups)
+    local best, tied
+    for _, group in ipairs(type(groups) == "table" and groups or {}) do
+        local spent = type(group) == "table" and tonumber(group.spent) or 0
+        if spent > 0 then
+            if not best or spent > best.spent then
+                best, tied = { index = group.index, spent = spent }, false
+            elseif spent == best.spent then
+                tied = true
+            end
+        end
+    end
+    if not best or tied or type(best.index) ~= "number" then return 0 end
+    return best.index
+end
+
+-- The last good reading, { classID, index }. Kept until a talent event clears it
+-- (SpecHelper.InvalidateTree, from KCM:OnTalentTreeChanged), and read as is in
+-- combat: Forever's talent APIs are not measured for secrets there (forever-quirks),
+-- so a fight never re-reads them once a reading is kept. An empty Groups() answer --
+-- the talent data not in yet at login, or the library absent -- answers t0, and it
+-- and any reading taken in combat are NOT cached, so the next read tries again.
+local cachedTree
+
+function SpecHelper.InvalidateTree()
+    cachedTree = nil
+end
+
+local function inCombat()
+    return InCombatLockdown and InCombatLockdown() and true or false
+end
+
+local function currentTree(classID)
+    if cachedTree and cachedTree.classID == classID then return cachedTree.index end
+    local Role = LibStub and LibStub("LibKa0s-Role-1.0", true)
+    local groups = (Role and Role.Groups and Role.Groups()) or {}
+    local index = SpecHelper.LeadingTree(groups)
+    if not SpecHelper.TreeName(classID, index) then index = 0 end
+    if #groups > 0 and not inCombat() then cachedTree = { classID = classID, index = index } end
+    return index
+end
+
 -- Returns: classID, specID, specKey ("<classID>_<specID>"), specName
 -- Nil for all if the player has not chosen a spec yet (low-level characters).
+-- On WoW Forever: classID, treeIndex, "<classID>_t<treeIndex>", the tree's name;
+-- never nil past the class, since no points spent is the class-wide t0.
 function SpecHelper.GetCurrent()
     local _, _, classID = UnitClass("player")
     if not classID then return nil end
+
+    if SpecHelper.STATS.treeKeyed then
+        local index = currentTree(classID)
+        return classID, index, SpecHelper.TreeKey(classID, index), SpecHelper.TreeName(classID, index)
+    end
 
     local specIndex = KCM.Compat.GetSpecialization()
     if not specIndex then return classID, nil, nil, nil end
@@ -136,9 +237,27 @@ end
 -- Iterates every spec of every class. Yields: classID, specID, specKey, specName.
 -- Used by the settings UI to show per-spec priority editors even for classes
 -- the player has not logged into yet.
-function SpecHelper.AllSpecs()
+-- On WoW Forever every class's trees, t0 (General) first, named from the seed.
+local function allTrees()
     local results = {}
-    for classID = 1, GetNumClasses() do
+    for _, classID in ipairs(KCM.Compat.ClassIDs()) do
+        local names = treeNames(classID)
+        for index = 0, (names and #names or -1) do
+            results[#results + 1] = {
+                classID  = classID,
+                specID   = index,
+                specKey  = SpecHelper.TreeKey(classID, index),
+                specName = SpecHelper.TreeName(classID, index),
+            }
+        end
+    end
+    return results
+end
+
+function SpecHelper.AllSpecs()
+    if SpecHelper.STATS.treeKeyed then return allTrees() end
+    local results = {}
+    for _, classID in ipairs(KCM.Compat.ClassIDs()) do
         local numSpecs = KCM.Compat.GetNumSpecializationsForClassID(classID)
         for specIndex = 1, (numSpecs or 0) do
             local specID, specName = KCM.Compat.GetSpecializationInfoForClassID(classID, specIndex)
@@ -165,19 +284,26 @@ end
 -- and { ranked = { ... } } on WoW Forever (SpecHelper.STATS). Never returns nil
 -- so callers don't need to nil-check every field.
 
--- Forever's resolution: the override's list, else the seed's, else the class's
--- primary stat alone -- the same three steps, in the same order, as Retail's.
+-- Forever's resolution: the override's list, else the seed's, else the class-wide
+-- t0 seed, else the class's primary stat alone -- Retail's three steps, in the same
+-- order, with the class-wide order between the last two.
 local function getRankedPriority(specKey)
     local db = KCM.db and KCM.db.profile
     local user = db and db.statPriority and db.statPriority[specKey]
     if SpecHelper.IsOverride(user) then
         return { ranked = SpecHelper.CleanRanked(user.ranked) }
     end
-    local seed = KCM.SEED and KCM.SEED.STAT_PRIORITY and KCM.SEED.STAT_PRIORITY[specKey]
+    local seeds = KCM.SEED and KCM.SEED.STAT_PRIORITY or {}
+    local seed = seeds[specKey]
     if seed and seed.ranked then
         return { ranked = SpecHelper.CleanRanked(seed.ranked) }
     end
     local classID = type(specKey) == "string" and tonumber(specKey:match("^(%d+)_"))
+    -- A tree with no seed of its own takes its class's order (CM-51).
+    local classWide = classID and seeds[SpecHelper.TreeKey(classID, 0)]
+    if classWide and classWide.ranked then
+        return { ranked = SpecHelper.CleanRanked(classWide.ranked) }
+    end
     return { ranked = { (classID and CLASS_PRIMARY_FALLBACK[classID]) or "STR" } }
 end
 

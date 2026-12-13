@@ -612,6 +612,8 @@ local SUITES = {
     -- Issue #48: the stat priority per client -- its shape, seeds, scoring, parser, page and verbs.
     "test_statpriority",
     "test_spechelper",
+    -- WoW Forever's talent-tree specs (issue #51, CM-51).
+    "test_spectrees",
     "test_surface_parity",
     "test_tooltipcache",
     "test_vendor_sync",

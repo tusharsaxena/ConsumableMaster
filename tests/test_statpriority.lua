@@ -22,10 +22,13 @@ local FOREVER_STATS = {
     "HEAL", "HIT", "CRIT", "ARMOR", "HEALTH", "MANA", "MANA_REGEN",
 }
 
--- Forever's nine classes, one spec each (owner, 2026-11-27).
-local FOREVER_SPECS = {
-    "1_1491", "2_1486", "3_1485", "4_1488", "5_1487", "7_1489", "8_1482", "9_1490", "11_1484",
-}
+-- Forever's nine classes, each with its class-wide order (t0, #48's) and one per talent tree
+-- (issue #51, CM-51): 36 keys, "<classID>_t<index>".
+local FOREVER_CLASSES = { 1, 2, 3, 4, 5, 7, 8, 9, 11 }
+local FOREVER_SPECS = {}
+for _, classID in ipairs(FOREVER_CLASSES) do
+    for index = 0, 3 do FOREVER_SPECS[#FOREVER_SPECS + 1] = classID .. "_t" .. index end
+end
 
 local function item(mock, id, sub, tt, ilvl)
     mock.setItem(id, { classID = 0, subClassID = sub, tt = tt or {}, ilvl = ilvl })
@@ -72,7 +75,7 @@ test("Forever: every class ships a ranked order of real, distinct stats", asFore
     for _, s in ipairs(FOREVER_STATS) do valid[s] = true end
     local n = 0
     for _ in pairs(KCM.SEED.STAT_PRIORITY) do n = n + 1 end
-    t.eq(n, #FOREVER_SPECS, "one entry per Forever class, nothing else")
+    t.eq(n, #FOREVER_SPECS, "one entry per Forever class and tree, t0 included, nothing else")
     for _, key in ipairs(FOREVER_SPECS) do
         local row = KCM.SEED.STAT_PRIORITY[key]
         t.truthy(row and row.ranked, key .. " is seeded with a ranked list")
@@ -92,15 +95,21 @@ end))
 test("Forever: each class's order leads with its role's stat", asForever(function(t)
     local KCM = h.loader.loadPure()
     local lead = {
-        ["1_1491"] = "STR", ["3_1485"] = "AGI", ["4_1488"] = "AGI", ["8_1482"] = "SP", ["9_1490"] = "SP",
+        ["1_t0"] = "STR", ["3_t0"] = "AGI", ["4_t0"] = "AGI", ["8_t0"] = "SP", ["9_t0"] = "SP",
+        -- The trees a class-wide order served badly (#51): the healers, the tanks, the casters.
+        ["2_t1"] = "HEAL", ["2_t2"] = "STA", ["2_t3"] = "STR", ["1_t3"] = "STA",
+        ["5_t1"] = "HEAL", ["5_t2"] = "HEAL", ["5_t3"] = "SHADOW_SP",
+        ["7_t1"] = "SP", ["7_t2"] = "STR", ["7_t3"] = "HEAL",
+        ["11_t1"] = "SP", ["11_t2"] = "STR", ["11_t3"] = "HEAL",
+        ["8_t2"] = "SP", ["8_t3"] = "SP",
     }
     for key, stat in pairs(lead) do
         t.eq(KCM.SEED.STAT_PRIORITY[key].ranked[1], stat, key .. " leads with " .. stat)
     end
     local function has(list, s) for _, v in ipairs(list) do if v == s then return true end end return false end
-    t.falsy(has(KCM.SEED.STAT_PRIORITY["1_1491"].ranked, "INT"), "a warrior does not rank Intellect")
-    t.falsy(has(KCM.SEED.STAT_PRIORITY["3_1485"].ranked, "STR"), "a hunter does not rank Strength")
-    t.falsy(has(KCM.SEED.STAT_PRIORITY["8_1482"].ranked, "SHADOW_SP"), "a mage does not rank shadow damage")
+    t.falsy(has(KCM.SEED.STAT_PRIORITY["1_t0"].ranked, "INT"), "a warrior does not rank Intellect")
+    t.falsy(has(KCM.SEED.STAT_PRIORITY["3_t0"].ranked, "STR"), "a hunter does not rank Strength")
+    t.falsy(has(KCM.SEED.STAT_PRIORITY["8_t0"].ranked, "SHADOW_SP"), "a mage does not rank shadow damage")
 end))
 
 -- ---------------------------------------------------------------------------
@@ -109,8 +118,8 @@ end))
 
 test("Forever: a ranked override wins and is cleaned on read", asForever(function(t)
     local KCM = h.loader.loadPure()
-    KCM.db.profile.statPriority["3_1485"] = { ranked = { "AP", "MASTERY", "AGI", "AP", "BOGUS" } }
-    t.eqList(KCM.SpecHelper.GetStatPriority("3_1485").ranked, { "AP", "AGI" },
+    KCM.db.profile.statPriority["3_t0"] = { ranked = { "AP", "MASTERY", "AGI", "AP", "BOGUS" } }
+    t.eqList(KCM.SpecHelper.GetStatPriority("3_t0").ranked, { "AP", "AGI" },
         "Retail-only, unknown and repeated stats are dropped, the order kept")
 end))
 
@@ -118,11 +127,11 @@ test("Forever: a Retail-shaped override reads as none, takes the seed, and write
     asForever(function(t)
         local KCM = h.loader.loadPure()
         local legacy = { primary = "AGI", secondary = { "MASTERY", "VERSATILITY", "HASTE", "CRIT" } }
-        KCM.db.profile.statPriority["3_1485"] = legacy
-        local p = KCM.SpecHelper.GetStatPriority("3_1485")
-        t.eqList(p.ranked, KCM.SEED.STAT_PRIORITY["3_1485"].ranked, "the shipped Forever order")
+        KCM.db.profile.statPriority["3_t0"] = legacy
+        local p = KCM.SpecHelper.GetStatPriority("3_t0")
+        t.eqList(p.ranked, KCM.SEED.STAT_PRIORITY["3_t0"].ranked, "the shipped Forever order")
         t.eq(p.primary, nil, "no primary leaks through")
-        t.eq(KCM.db.profile.statPriority["3_1485"], legacy, "the stored entry is untouched on read")
+        t.eq(KCM.db.profile.statPriority["3_t0"], legacy, "the stored entry is untouched on read")
         t.falsy(KCM.SpecHelper.IsOverride(legacy), "and it is not an override on Forever")
         t.eq(KCM.SpecHelper.DescribePriority(p):sub(1, 7), "ranked=", "the one-line form names the list")
     end))
@@ -141,13 +150,13 @@ test("Forever: the statPriority row keeps ranked entries and drops the Retail sh
     asForever(function(t)
         local KCM = h.loader.loadFullAddon()
         KCM.db.profile.statPriority = {
-            ["8_1482"] = { primary = "INT", secondary = { "CRIT" } },
+            ["8_t0"] = { primary = "INT", secondary = { "CRIT" } },
         }
-        KCM.Schema:Set("statPriority", KCM.SpecHelper.WithStatPriority("3_1485",
+        KCM.Schema:Set("statPriority", KCM.SpecHelper.WithStatPriority("3_t0",
             { ranked = { "AGI", "HASTE", "AP", "AGI" } }))
         local stored = KCM.db.profile.statPriority
-        t.eqList(stored["3_1485"].ranked, { "AGI", "AP" }, "the edited spec, cleaned")
-        t.eq(stored["8_1482"], nil, "the inert Retail-shaped entry goes with the first write")
+        t.eqList(stored["3_t0"].ranked, { "AGI", "AP" }, "the edited spec, cleaned")
+        t.eq(stored["8_t0"], nil, "the inert Retail-shaped entry goes with the first write")
     end))
 
 test("Retail: the statPriority row still drops an entry with no primary", asRetail(function(t)
@@ -283,7 +292,7 @@ end))
 test("Forever: Weapon Enhancement still ranks by the stone's or oil's value", asForever(function(t)
     local KCM, mock = h.loader.loadPure(), h.loader.mock
     local R = KCM.Ranker
-    local ctx = { specPriority = KCM.SpecHelper.GetStatPriority("2_1486") }   -- Paladin ranks SP and HEAL
+    local ctx = { specPriority = KCM.SpecHelper.GetStatPriority("2_t0") }   -- Paladin ranks SP and HEAL
     local oil = stats(buff("SP", 8), buff("HEAL", 8))
     oil.weaponEnhanceValue = 8                                                -- Minor Wizard Oil
     item(mock, 9581, 8, oil, 5)
@@ -308,7 +317,7 @@ end))
 test("Forever: Stat Food ranks by the shipped order once a spec resolves", asForever(function(t)
     local KCM, mock = h.loader.loadPure(), h.loader.mock
     local R = KCM.Ranker
-    local ctx = { specPriority = KCM.SpecHelper.GetStatPriority("4_1488") }   -- Rogue: AGI, AP, ...
+    local ctx = { specPriority = KCM.SpecHelper.GetStatPriority("4_t0") }   -- Rogue: AGI, AP, ...
     item(mock, 9541, 5, stats(buff("STR", 10)), 55)
     item(mock, 9542, 5, stats(buff("AGI", 3)), 20)
     item(mock, 9543, 5, stats(buff("INT", 10)), 60)
@@ -453,10 +462,10 @@ end
 
 test("Forever: the page draws one row per Forever stat, the shipped order first", asForever(function(t)
     local KCM = h.loader.loadFullAddon()
-    local ctx = openPage(KCM, "4_1488")
+    local ctx = openPage(KCM, "4_t0")
     local rows = ctx.kcmStatRows
     t.eq(rows and #rows, #FOREVER_STATS, "every Forever stat is a row")
-    local seed = KCM.SEED.STAT_PRIORITY["4_1488"].ranked
+    local seed = KCM.SEED.STAT_PRIORITY["4_t0"].ranked
     for i, stat in ipairs(seed) do
         t.eq(rows[i].kcmStat, stat, "row " .. i .. " is the shipped order's " .. stat)
         t.truthy(rows[i].kcmIncluded, stat .. " is included")
@@ -490,7 +499,7 @@ end
 
 test("Forever: the page draws no primary-stat dropdown", asForever(function(t)
     local KCM = h.loader.loadFullAddon()
-    t.falsy(dropdownLabels(KCM, "4_1488")["Primary stat"], "no dropdown is the primary stat")
+    t.falsy(dropdownLabels(KCM, "4_t0")["Primary stat"], "no dropdown is the primary stat")
 end))
 
 test("Retail: the page still draws its primary-stat dropdown", asRetail(function(t)
@@ -500,18 +509,18 @@ end))
 
 test("Forever: unticking and re-ticking a stat writes the ranked list", asForever(function(t)
     local KCM = h.loader.loadFullAddon()
-    local ctx = openPage(KCM, "4_1488")
+    local ctx = openPage(KCM, "4_t0")
     ctx.kcmStatRows[1].kcmGlyph:_run("OnClick")   -- AGI out
-    local seed = KCM.SEED.STAT_PRIORITY["4_1488"].ranked
+    local seed = KCM.SEED.STAT_PRIORITY["4_t0"].ranked
     local want = {}
     for i = 2, #seed do want[#want + 1] = seed[i] end
-    t.eqList(KCM.db.profile.statPriority["4_1488"].ranked, want, "Agility leaves the ranking")
-    t.eq(KCM.db.profile.statPriority["4_1488"].primary, nil, "and no primary is written")
+    t.eqList(KCM.db.profile.statPriority["4_t0"].ranked, want, "Agility leaves the ranking")
+    t.eq(KCM.db.profile.statPriority["4_t0"].primary, nil, "and no primary is written")
     local agi
     for _, row in ipairs(ctx.kcmStatRows) do if row.kcmStat == "AGI" then agi = row end end
     agi.kcmGlyph:_run("OnClick")
     want[#want + 1] = "AGI"
-    t.eqList(KCM.db.profile.statPriority["4_1488"].ranked, want, "and comes back at the end")
+    t.eqList(KCM.db.profile.statPriority["4_t0"].ranked, want, "and comes back at the end")
 end))
 
 test("Forever: the split runs over Forever's stats", asForever(function(t)
@@ -530,17 +539,17 @@ end
 
 test("Forever: /cm stat order writes the ranked list; primary and secondary are absent", asForever(function(t)
     local KCM, mock = h.loader.loadFullAddon(), h.loader.mock
-    say(KCM, mock, "stat order agi,ap,hit,ap 4_1488")
-    t.eqList(KCM.db.profile.statPriority["4_1488"].ranked, { "AGI", "AP", "HIT" }, "upper-cased, deduplicated")
-    local out = say(KCM, mock, "stat order agi,mastery 4_1488")
+    say(KCM, mock, "stat order agi,ap,hit,ap 4_t0")
+    t.eqList(KCM.db.profile.statPriority["4_t0"].ranked, { "AGI", "AP", "HIT" }, "upper-cased, deduplicated")
+    local out = say(KCM, mock, "stat order agi,mastery 4_t0")
     t.truthy(out:find("MASTERY", 1, true), "a Retail-only stat is refused by name")
-    t.eqList(KCM.db.profile.statPriority["4_1488"].ranked, { "AGI", "AP", "HIT" }, "and nothing is written")
-    t.truthy(say(KCM, mock, "stat list 4_1488"):find("ranked:    AGI, AP, HIT", 1, true), "list prints the order")
+    t.eqList(KCM.db.profile.statPriority["4_t0"].ranked, { "AGI", "AP", "HIT" }, "and nothing is written")
+    t.truthy(say(KCM, mock, "stat list 4_t0"):find("ranked:    AGI, AP, HIT", 1, true), "list prints the order")
     local help = say(KCM, mock, "stat")
     t.truthy(help:find("order", 1, true), "the help names order")
     t.falsy(help:find("stat primary", 1, true), "and not primary")
     t.falsy(help:find("stat secondary", 1, true), "nor secondary")
-    t.truthy(say(KCM, mock, "stat primary AGI 4_1488"):find("unknown stat subcommand", 1, true),
+    t.truthy(say(KCM, mock, "stat primary AGI 4_t0"):find("unknown stat subcommand", 1, true),
         "primary is no verb on Forever")
 end))
 
@@ -666,7 +675,7 @@ end))
 -- red under: a client gate that leaves Forever's banner without the act.
 test("Follow checkbox: the Stat Priority banner draws the Follow act on Forever", asForever(function(t)
     local KCM = h.loader.loadFullAddon()
-    local act = followAct(bannerFor(KCM, "4_1488", "4_1488", true))
+    local act = followAct(bannerFor(KCM, "4_t0", "4_t0", true))
     t.truthy(act, "the act is drawn on Forever")
     t.truthy(act and act.get(), "ticked while following")
 end))

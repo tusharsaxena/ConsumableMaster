@@ -5,7 +5,7 @@ local test = h.test
 
 test("Database.CURRENT_SCHEMA is the version the code understands", function(t)
     local KCM = h.loader.loadPure()
-    t.eq(KCM.Database.CURRENT_SCHEMA, 7, "current schema is v7")
+    t.eq(KCM.Database.CURRENT_SCHEMA, 8, "current schema is v8")
 end)
 -- savedvariables-§1: the migration target is the namespace's SCHEMA_VERSION, and it is the
 -- highest step's target, not a number kept beside the steps (CM-11). D.CURRENT_SCHEMA stays
@@ -13,7 +13,7 @@ end)
 -- red under: a step added to D.STEPS without moving KCM.SCHEMA_VERSION, or the reverse.
 test("Database: KCM.SCHEMA_VERSION is published, and it is the highest step's target", function(t)
     local KCM = h.loader.loadPure()
-    t.eq(KCM.SCHEMA_VERSION, 7, "the namespace publishes v7")
+    t.eq(KCM.SCHEMA_VERSION, 8, "the namespace publishes v8")
     t.eq(KCM.Database.CURRENT_SCHEMA, KCM.SCHEMA_VERSION, "CURRENT_SCHEMA is its alias")
     local steps = KCM.Database.STEPS
     t.eq(type(steps), "table", "the profile steps are a table")
@@ -467,6 +467,6 @@ test("Database.RunMigrations v7 moves a stored Ka0s Friz Quadrata TT to Ka0s Ubu
     t.eq(p.macroBar.labelFont, "Ka0s Ubuntu", "the label font moves")
     t.eq(p.skin.font, "Ka0s Ubuntu", "the skin override moves")
     t.eq(p.macroBar.other, "Friz Quadrata TT", "Blizzard's own Friz stays")
-    t.eq(p.schemaVersion, 7, "the profile is stamped v7")
+    t.eq(p.schemaVersion, KCM.SCHEMA_VERSION, "the profile is stamped current")
     t.eq(KCM.Database.RetireFontsV7(p), 0, "a second pass moves nothing")
 end)

@@ -106,7 +106,8 @@ end
 -- ---------------------------------------------------------------------------
 --
 -- Accepts:
---   * "<classID>_<specID>" — canonical key matching db.profile.statPriority.
+--   * "<classID>_<specID>" — canonical key matching db.profile.statPriority;
+--                            "<classID>_t<tree>" on WoW Forever (CM-51).
 --   * "CLASS:SPEC"         — friendly form, e.g. SHAMAN:ENHANCEMENT.
 --                            Class token matches UnitClass()'s file token
 --                            (uppercase, no whitespace). Spec token matches
@@ -148,6 +149,18 @@ local function specIDFromToken(classID, specToken)
     return nil
 end
 
+-- WoW Forever: CLASS:TREE (DRUID:FERALCOMBAT, DRUID:GENERAL), CM-51. Nil on Retail.
+local function treeKeyFromToken(classID, specToken)
+    local SH = KCM.SpecHelper
+    if not (classID and specToken and SH and SH.STATS.treeKeyed) then return nil end
+    local want = normSpecToken(specToken)
+    for index = 0, 3 do
+        local name = SH.TreeName(classID, index)
+        if name and normSpecToken(name) == want then return SH.TreeKey(classID, index) end
+    end
+    return nil
+end
+
 local function resolveSpecKey(token)
     if not token or token == "" then
         if KCM.SpecHelper and KCM.SpecHelper.GetCurrent then
@@ -156,12 +169,19 @@ local function resolveSpecKey(token)
         end
         return nil
     end
-    -- canonical "<classID>_<specID>" form
-    if token:match("^%d+_%d+$") then return token end
+    -- canonical "<classID>_<specID>" form ("<classID>_t<tree>" on WoW Forever)
+    local SH = KCM.SpecHelper
+    if SH and SH.IsSpecKey then
+        if SH.IsSpecKey(token) then return token end
+    elseif token:match("^%d+_%d+$") then
+        return token
+    end
     -- friendly "CLASS:SPEC" form
     local cls, spc = token:match("^([^:]+):([^:]+)$")
     if cls and spc then
         local classID = classIDFromFile(cls)
+        local treeKey = treeKeyFromToken(classID, spc)
+        if treeKey then return treeKey end
         local specID  = specIDFromToken(classID, spc)
         if classID and specID and KCM.SpecHelper and KCM.SpecHelper.MakeKey then
             return KCM.SpecHelper.MakeKey(classID, specID)
@@ -173,6 +193,15 @@ end
 -- Pretty spec label for output: "Shaman — Enhancement (7_263)".
 local function describeSpec(specKey)
     if not specKey then return "(no spec)" end
+    local SH = KCM.SpecHelper
+    -- Two returns: an `a and f()` chain would keep only the first.
+    local treeClass, treeIndex
+    if SH and SH.ParseTreeKey then treeClass, treeIndex = SH.ParseTreeKey(specKey) end
+    local treeName = treeClass and SH.TreeName(treeClass, treeIndex)
+    if treeName then
+        local className = (GetClassInfo and GetClassInfo(treeClass)) or tostring(treeClass)
+        return ("%s — %s (%s)"):format(className, treeName, specKey)
+    end
     local classID, specID = specKey:match("^(%d+)_(%d+)$")
     classID, specID = tonumber(classID), tonumber(specID)
     local className = (classID and GetClassInfo and GetClassInfo(classID)) or tostring(classID)
@@ -679,7 +708,11 @@ end
 local function statHelp()
     say("stat subcommands")
     for _, row in ipairs(SC.CommandRows("/cm stat", STAT_COMMANDS, "  ")) do say(row) end
-    say("  specKey: <classID>_<specID> (e.g. 7_263) or CLASS:SPEC (e.g. SHAMAN:ENHANCEMENT). Defaults to current spec.")
+    if KCM.SpecHelper and KCM.SpecHelper.STATS and KCM.SpecHelper.STATS.treeKeyed then
+        say("  specKey: <classID>_t<tree> (e.g. 11_t2; t0 is the class-wide order) or CLASS:TREE (e.g. DRUID:FERALCOMBAT, DRUID:GENERAL). Defaults to your current tree.")
+    else
+        say("  specKey: <classID>_<specID> (e.g. 7_263) or CLASS:SPEC (e.g. SHAMAN:ENHANCEMENT). Defaults to current spec.")
+    end
 end
 
 local function runStat(rest)

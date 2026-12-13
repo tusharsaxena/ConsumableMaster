@@ -1049,6 +1049,21 @@ function KCM:OnTalentsChanged(event)
     requestRecompute("talents")
 end
 
+-- WoW Forever: a point spent, a respec or a talent-group swap can move the tree
+-- with the most points, and that tree IS the spec there (CM-51, core/SpecHelper.lua).
+-- The kept reading is dropped and re-read; only a tree that actually moved runs the
+-- spec-change path (discovery, one coalesced recompute, SPEC_CHANGED), so a point
+-- spent in the leading tree costs one talent read and nothing else.
+function KCM:OnTalentTreeChanged(event)
+    local SH = KCM.SpecHelper
+    if not (SH and SH.InvalidateTree) then return end
+    local _, _, before = SH.GetCurrent()
+    SH.InvalidateTree()
+    local _, _, after = SH.GetCurrent()
+    traceEvent(event or "TRAIT_CONFIG_UPDATED", " tree=%s->%s", before, after)
+    if after ~= before then self:OnSpecChanged(event) end
+end
+
 function KCM:OnEquipmentChanged(event, slotID)
     -- Only main hand (16) / off hand (17) swaps affect the per-hand weapon
     -- enchant pick; every other equipment slot is a no-op here.
@@ -1088,6 +1103,12 @@ KCM.EVENTS = {
     -- frame above (UNIT_AURA, player only, rogues only), never through this list.
     -- WoW Forever's poison macro does not depend on either, so it registers neither.
     { "TRAIT_CONFIG_UPDATED",          "OnTalentsChanged", { "retail" } },
+    -- WoW Forever's spec is the talent tree with the most points (CM-51): any of
+    -- these can move it. Which one a point fires is unmeasured (forever-quirks), so
+    -- all three are watched; KCM:OnTalentTreeChanged does nothing unless the tree moved.
+    { "TRAIT_CONFIG_UPDATED",          "OnTalentTreeChanged", { "forever" } },
+    { "PLAYER_TALENT_UPDATE",          "OnTalentTreeChanged", { "forever" } },
+    { "CHARACTER_POINTS_CHANGED",      "OnTalentTreeChanged", { "forever" } },
 }
 
 --- The pairs of KCM.EVENTS this client registers: every pair with no `clients`,

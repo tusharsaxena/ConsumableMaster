@@ -29,6 +29,9 @@
 --       ("@skin"), once (LibKa0s v1.82.0, ruling D-07, Addendum 01).
 --   6 — the macro bar's colors, shadow and flags follow the skin, once
 --       (FS-CM-FLIP, the owner's ruling of 2026-11-01).
+--   7 — the retired Ka0s Friz Quadrata TT face moves to Ka0s Ubuntu (R3-FRIZ).
+--   8 — WoW Forever: spec keys move from the pseudo spec id to the talent tree
+--       (CM-51, issue #51). Retail moves nothing.
 
 local _, NS = ...
 local KCM = NS
@@ -40,7 +43,7 @@ local D = KCM.Database
 -- of the last row of D.STEPS below, and tests/test_database.lua holds the two
 -- together, so a new step moves both in the same change. D.CURRENT_SCHEMA is its
 -- alias, kept for the readers that already name it.
-KCM.SCHEMA_VERSION = 7
+KCM.SCHEMA_VERSION = 8
 D.CURRENT_SCHEMA = KCM.SCHEMA_VERSION
 
 -- v2 — introduce the macro bar to a profile written before it existed.
@@ -234,6 +237,55 @@ function D.RetireFontsV7(t)
     return n
 end
 
+-- v8 (CM-51, issue #51) — WoW Forever keys a spec by its talent tree,
+-- "<classID>_t<index>", where it keyed Forever's one pseudo spec per class,
+-- "<classID>_<specID>" (ids 1482-1491). Two stores carry those keys: the stat
+-- priority overrides (`statPriority`) and the spec-aware categories' buckets
+-- (`categories.<KEY>.bySpec`, added / blocked / pins / discovered). Each old entry
+-- is COPIED into every tree key of its class, t0 (General) and 1..3, so whichever
+-- tree the character plays starts from the choices it already made; then the old
+-- key is removed. A tree key that already holds an entry keeps it. Retail's keys are
+-- real spec ids and move nothing, so the step is a no-op there (the stamp still moves).
+-- `trees` is { [classID] = { names } } (KCM.SEED.STAT_TREES); answers how many old
+-- keys moved.
+local function deepCopy(v)
+    if type(v) ~= "table" then return v end
+    local out = {}
+    for k, x in pairs(v) do out[k] = deepCopy(x) end
+    return out
+end
+
+local function moveToTrees(map, trees)
+    if type(map) ~= "table" then return 0 end
+    local moved = {}
+    for key in pairs(map) do
+        local classID = type(key) == "string" and tonumber(key:match("^(%d+)_%d+$"))
+        if classID and trees[classID] then moved[#moved + 1] = key end
+    end
+    table.sort(moved)
+    for _, key in ipairs(moved) do
+        local classID = tonumber(key:match("^(%d+)_"))
+        for index = 0, #trees[classID] do
+            local treeKey = classID .. "_t" .. index
+            if map[treeKey] == nil then map[treeKey] = deepCopy(map[key]) end
+        end
+        map[key] = nil
+    end
+    return #moved
+end
+
+function D.MigrateTreeKeysV8(profile, trees)
+    if type(profile) ~= "table" then return 0 end
+    trees = trees or (KCM.SpecHelper and KCM.SpecHelper.STATS.treeKeyed
+        and KCM.SEED and KCM.SEED.STAT_TREES)
+    if type(trees) ~= "table" or next(trees) == nil then return 0 end
+    local n = moveToTrees(profile.statPriority, trees)
+    for _, root in pairs(type(profile.categories) == "table" and profile.categories or {}) do
+        if type(root) == "table" then n = n + moveToTrees(root.bySpec, trees) end
+    end
+    return n
+end
+
 -- Run any pending migrations in order. Safe to call every login AND on every
 -- profile switch; each step is guarded on the stored version for the scope it
 -- writes, so it runs at most once per store.
@@ -298,6 +350,7 @@ D.STEPS = {
     { to = 5, fn = "MigrateLabelFlagsV5" },
     { to = 6, fn = "FollowSkinV6", ungated = true },
     { to = 7, fn = "RetireFontsV7" },
+    { to = 8, fn = "MigrateTreeKeysV8" },
 }
 
 local function migrateProfile(p)

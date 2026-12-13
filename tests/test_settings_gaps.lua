@@ -86,7 +86,7 @@ test("Settings gaps: the Buttons tab's note and the stat lists' notes sit one ro
     end)
     h.loader.withClient("forever", function()
         local K = h.loader.loadFullAddon()
-        t.eq(gapAfter(K, "Drag to rank. Position 1 weighs the most, and one place up", statPage("4_1488")),
+        t.eq(gapAfter(K, "Drag to rank. Position 1 weighs the most, and one place up", statPage("4_t0")),
             rowGap(K), "Forever: the ranked list's note")
     end)
 end)

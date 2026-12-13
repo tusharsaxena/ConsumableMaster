@@ -328,7 +328,7 @@ end)
 -- Stat priority seeds
 -- ---------------------------------------------------------------------------
 
-test("Defaults: every stat-priority key is a well-formed classID_specID pair", function(t)
+h.retailTest("Defaults: every stat-priority key is a well-formed classID_specID pair", function(t)
     local KCM = h.loader.loadPure()
     for key in pairs(KCM.SEED.STAT_PRIORITY) do
         local classID, specID = key:match("^(%d+)_(%d+)$")

@@ -232,7 +232,7 @@ end)
 -- ---------------------------------------------------------------
 -- Spec-aware category (FLASK): GetBucket lands in bySpec sub-table
 -- ---------------------------------------------------------------
-test("Selector: spec-aware FLASK category routes GetBucket/AddItem into the bySpec sub-table", function(t)
+h.retailTest("Selector: spec-aware FLASK category routes GetBucket/AddItem into the bySpec sub-table", function(t)
     local KCM = h.loader.loadPure()
     -- Default mock spec: classID 7, specID 263 → key "7_263".
     local specKey = KCM.SpecHelper.MakeKey(7, 263)
@@ -724,7 +724,7 @@ local function expectAfter(KCM, mutate)
     return ser(want)
 end
 
-test("Registry resets: each of the three doors leaves exactly the stored shape it always did",
+h.retailTest("Registry resets: each of the three doors leaves exactly the stored shape it always did",
     function(t)
         -- 1. `/cm priority <cat> reset`, a single category and a spec-aware one
         --    (which resets the CURRENT spec's bucket and no other).

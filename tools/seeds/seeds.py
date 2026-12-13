@@ -318,7 +318,7 @@ SEED_OPEN = re.compile(r"^KCM\.SEED\.(?P<name>[A-Z_]+)\s*=\s*KCM\.PerClient\(\{\
 BLOCK_OPEN = re.compile(r"^(?P<indent>[ \t]+)(?P<client>retail|forever)\s*=\s*\{(?P<rest>.*)$")
 RECORD = re.compile(r"^(?P<indent>[ \t]*)(?:\[\s*)?(?:KCM\.ID\.AsSpell\((?P<spell>\d+)\)|(?P<item>\d+))"
                     r"(?:\s*\]\s*=\s*\"[A-Z]+\")?\s*,\s*(?:--\s*(?P<comment>.*))?$")
-PRIORITY = re.compile(r'^[ \t]*\["(?P<key>\d+_\d+)"\]\s*=\s*\{.*\}\s*,\s*(?:--\s*(?P<comment>.*))?$')
+PRIORITY = re.compile(r'^[ \t]*\["(?P<key>\d+_t?\d+)"\]\s*=\s*\{.*\}\s*,\s*(?:--\s*(?P<comment>.*))?$')
 COMMENT_ONLY = re.compile(r"^(?P<indent>[ \t]*)--")
 CLASSIFIER_ROW = re.compile(r"^(?P<indent>[ \t]*)\[(?P<id>\d+)\]\s*=\s*true\s*,\s*(?:--\s*(?P<comment>.*))?$")
 
@@ -1037,6 +1037,8 @@ def flags_for(flavor: str, b: Build, lists: List[dict]) -> List[dict]:
     for lst in lists:
         for rec in lst["records"]:
             kinds, name = [], ""
+            if rec["kind"] == "priority" and "_t" in rec["id"]:
+                continue  # WoW Forever's talent-tree key (CM-51): names no ChrSpecialization row
             if rec["kind"] == "priority":
                 cls, spec = (int(x) for x in rec["id"].split("_"))
                 row = b.specs.get(spec)
