@@ -1383,7 +1383,7 @@ Total.
 - Skin outline: a profile switch applies the incoming profile's mode, and back
 - Skin outline: without the skin engine the apply is a quiet no-op
 
-### test_skin_picker.lua (20)
+### test_skin_picker.lua (21)
 
 - Skin picker: skin.pickerSeen defaults to false, a skip-render row no page reset reaches
 - Skin picker: the spec names this owner, its seams, the General page's Skin tab and the unlock eye
@@ -1396,6 +1396,7 @@ Total.
 - Skin picker: a stood-down addon shows nothing and drops a held start
 - Skin picker: a profile event takes it down first and shows it for a profile that has not seen it
 - Skin picker: the player's close marks it seen; this addon's own take-down does not
+- Skin picker: a close with no choice leaves the client's default skin, stored and applied
 - Skin picker: the stand-down takes a shown picker down, unseen
 - Skin picker preview: a locked bar unlocks when the picker shows, through the lock seam
 - Skin picker preview: the eye toggles the lock and the close control puts it back
@@ -1528,7 +1529,7 @@ Total.
 - Layout: the composed Flyout and Text rows end with their Needs tail, once
 - Layout: the Needs tail adds no disabledIf to a composed swatch
 
-### test_slash.lua (95)
+### test_slash.lua (96)
 
 - /cm set toggles a bool setting through the schema
 - /cm disable prints exactly one line, the enabled echo
@@ -1608,6 +1609,7 @@ Total.
 - /cm dump pick on a spec-aware category prints the spec context first
 - /cm resync rediscovers, recomputes, and reports the count
 - /cm resync warns that macro writes are deferred while in combat
+- /cm rewritemacros in combat says the rewrite waits and never that it is done
 - /cm resync drops cached tooltip parses first
 - /cm gc sweeps an entry past the TTL and reports the count
 - /cm gc keeps an item that is in the bags and bumps it
@@ -2057,7 +2059,7 @@ Total.
 | test_skin_hud.lua | 20 |
 | test_skin_flip.lua | 28 |
 | test_skin_outline.lua | 10 |
-| test_skin_picker.lua | 20 |
+| test_skin_picker.lua | 21 |
 | test_skin_verb.lua | 6 |
 | test_skin_settings.lua | 11 |
 | test_settingsui.lua | 34 |
@@ -2065,7 +2067,7 @@ Total.
 | test_settingsui_optionsui.lua | 22 |
 | test_settings_gaps.lua | 2 |
 | test_settings_layout.lua | 9 |
-| test_slash.lua | 95 |
+| test_slash.lua | 96 |
 | test_slash_degraded.lua | 15 |
 | test_slash_profile.lua | 9 |
 | test_slash_report.lua | 12 |
@@ -2088,4 +2090,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1698** |
+| **Total** | **1700** |
