@@ -245,6 +245,34 @@ test("Trees: a talent event re-resolves, and only a moved tree runs the spec-cha
         t.eq(select(3, KCM.SpecHelper.GetCurrent()), "11_t3", "the new tree is kept")
     end))
 
+test("Trees: a talent event in combat reads nothing, keeps the last tree, and replays at regen",
+    asForever(function(t)
+        local KCM, mock = h.loader.loadPure(), h.loader.mock
+        asDruid(mock)
+        local specChanges = 0
+        KCM.Pipeline.RequestRecompute = function() end
+        KCM.NewBusTarget():RegisterMessage(KCM.MSG.SPEC_CHANGED, function() specChanges = specChanges + 1 end)
+        stubGroups({ group(1, 10), group(2, 0), group(3, 0) })
+        t.eq(select(3, KCM.SpecHelper.GetCurrent()), "11_t1", "Balance before the fight")
+
+        local Role = stubGroups({ group(1, 0), group(2, 31), group(3, 0) })
+        local reads = 0
+        local groups = Role.Groups
+        Role.Groups = function() reads = reads + 1; return groups() end
+        mock.setCombat(true)
+        KCM:OnTalentTreeChanged("CHARACTER_POINTS_CHANGED")
+        t.eq(reads, 0, "no talent read in combat")
+        t.eq(select(3, KCM.SpecHelper.GetCurrent()), "11_t1", "the last good tree stands for the fight")
+        t.eq(specChanges, 0, "and nothing moves mid-fight")
+
+        mock.setCombat(false)
+        KCM:OnRegenEnabled("PLAYER_REGEN_ENABLED")
+        t.eq(select(3, KCM.SpecHelper.GetCurrent()), "11_t2", "regen replays the held event")
+        t.eq(specChanges, 1, "and runs the spec-change path once")
+        KCM:OnRegenEnabled("PLAYER_REGEN_ENABLED")
+        t.eq(specChanges, 1, "a second regen replays nothing")
+    end))
+
 test("Trees: Forever registers its three talent events on the tree handler", function(t)
     for _, client in ipairs({ "forever", "retail" }) do
         h.loader.withClient(client, function()

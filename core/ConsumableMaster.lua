@@ -899,6 +899,9 @@ local function regenRecomputeReason()
     return reason
 end
 
+-- A WoW Forever talent event that landed in combat, held for regen (KCM:OnTalentTreeChanged).
+local treeEventHeld
+
 function KCM:OnRegenEnabled(event)
     -- THE PENDING STAND-DOWN, FINISHED AND RELEASED (slash-commands-§7).
     -- A disable that landed mid-fight could not touch the bar's state driver or
@@ -912,6 +915,8 @@ function KCM:OnRegenEnabled(event)
     if KCM.MacroManager and KCM.MacroManager.FlushPending then
         flushed, still = KCM.MacroManager.FlushPending()
     end
+    -- A talent event the fight held (WoW Forever, CM-51): re-read the tree now.
+    if treeEventHeld then self:OnTalentTreeChanged(treeEventHeld) end
     local reason = regenRecomputeReason()
     if reason then requestRecompute(reason) end
     -- `held` is what the flush could not apply (a failed write kept for retry):
@@ -1054,9 +1059,19 @@ end
 -- The kept reading is dropped and re-read; only a tree that actually moved runs the
 -- spec-change path (discovery, one coalesced recompute, SPEC_CHANGED), so a point
 -- spent in the leading tree costs one talent read and nothing else.
+-- In combat nothing is read: the kept reading stands for the fight, because whether
+-- Forever's talent APIs answer secrets in combat is not measured (#51 Risks; a level-up
+-- off a kill fires CHARACTER_POINTS_CHANGED mid-fight). The event is held and
+-- OnRegenEnabled replays it once (CM-REV; `treeEventHeld` is declared above it).
 function KCM:OnTalentTreeChanged(event)
     local SH = KCM.SpecHelper
     if not (SH and SH.InvalidateTree) then return end
+    if InCombatLockdown and InCombatLockdown() then
+        treeEventHeld = event or "TRAIT_CONFIG_UPDATED"
+        traceEvent(treeEventHeld, " tree read held until regen")
+        return
+    end
+    treeEventHeld = nil
     local _, _, before = SH.GetCurrent()
     SH.InvalidateTree()
     local _, _, after = SH.GetCurrent()
