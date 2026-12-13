@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "categories": {
+    "main": "Action Bars",
+    "additional": [
+      "Buffs & Debuffs"
+    ]
+  },
+  "flags": {
+    "allowComments": true,
+    "unlisted": false,
+    "projectPages": true,
+    "thirdPartyDistribution": true,
+    "automaticPackaging": true
+  },
+  "wiki": "",
+  "donation": null,
+  "socials": [],
+  "relations": [
+    {
+      "project": "EllesmereUI",
+      "type": "Optional Dependency"
+    }
+  ],
+  "logo": {
+    "sha256": "aae890896e980c756cc11a1cd43d26fbc680492e8272719d759579ae9ea2e51e",
+    "date": "2026-12-13"
+  }
+}
