@@ -389,7 +389,12 @@ opposed pairs all show out of combat while unlocked, and the in-combat half stay
 the player's. Locking hands the screen back to the stored visibility. A bar
 switched off (`macroBar.enabled`) or an addon stood down still draws nothing.
 The skin picker's eye is the same unlock (`core/SkinSetup.lua`'s `PREVIEW`,
-mode `unlock`). Re-looked in `docs/test-sim/2026-12-09/` (TS-1, TS-8).
+mode `unlock`). On WoW Forever the unlocked bar draws the picks of the talent
+tree you play; another tree's order and ranking are previewed on the Stat
+Priority page with *Follow my current spec* unticked (its banner and the Macros
+page's Stat Food, Flask, Elixir and Scroll tabs), never on the bar, and a tree
+change in combat waits for the fight to end. Re-looked in `docs/test-sim/2026-12-09/`
+(TS-1, TS-8) and `docs/test-sim/2026-12-14/` (the talent trees).
 
 **Where the strip sits is the library's** (the place spec, WidgetsDragHandle
 minor 18 and WidgetsDragPlace minor 1, LibKa0s#120, adopted by PS-CM at the

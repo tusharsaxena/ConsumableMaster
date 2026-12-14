@@ -48,8 +48,8 @@ paths, smoke rows and docs.
 | TS-3 | P3 | Cases: Stat Food ranks by the tree; a Macros tab viewing a tree key ranks by it | Done | 952f3e9 |
 | TS-4 | P3 | Case: in combat with nothing kept, secret talent points never reach a comparison | Done | 278bcc4 |
 | TS-5 | P3 | Case: two talent events in one fight replay once at regen | Done | c7fde68 |
-| TS-6 | P3 | Smoke row CM51-9: preview another tree with Follow unticked (Forever) | Done | this commit |
-| TS-7 | P3 | Docs: macro-bar.md, scope.md, test-cases.md, README badge, testing.md | Pending | |
+| TS-6 | P3 | Smoke row CM51-9: preview another tree with Follow unticked (Forever) | Done | 7f30f6e |
+| TS-7 | P3 | Docs: macro-bar.md, scope.md, testing.md (test-cases.md and the README badge moved with each case, TS-2 to TS-5, under the repo's static-badge rule: 1717 to 1722) | Done | this commit |
 
 The Commit column names the commit that landed each row; a row's own commit cannot name its own hash,
 so it reads *this commit* there and the next row's commit fills in the hash.
