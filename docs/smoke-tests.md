@@ -26,6 +26,7 @@ These are the in-client checks the headless suite cannot make: event-driven beha
 | PROBE-1 – PROBE-11 | Seed probe | `/cm probe seed`: mouseover in the bags, at a vendor and in the auction house, the vendor read, the auction-house scan (`auction`) armed then opened, the throttle, status, purge, the disabled refusal, the store and its move under `db.global.probe`, and a no-effect item that completes instead of staying pending. Both clients. Run for `core/SeedProbe.lua` and `core/SeedProbeStore.lua`. |
 | LOC-1 | Non-English client | Classification on a localized client. |
 | RVCM-1 – RVCM-2 | LibKa0s v1.132.0 re-vendor | The combat refusal lines that no longer promise a run at regen (LibKa0s#135 RV130-1), and the re-vendored library loading clean. Run after a re-vendor of `libs/LibKa0s/`. |
+| RV133CM-1 | LibKa0s v1.133.0 re-vendor | The debug console's minimize mark (LK-139): its art draws after the prune, it folds to the title bar and expands back, nothing saved. Run after a re-vendor of `libs/LibKa0s/`. |
 | CM51-1 – CM51-7 | Stat priority by talent tree | Issue #51: WoW Forever keys the stat priority by the talent tree with the most points (General for none or a tie), the Druid's rows, the v8 migration of old overrides, `/cm stat` tree keys, the talent-event re-resolve and its combat hold, and Retail unchanged. Run for `core/SpecHelper.lua`, `core/Database.lua` v8, `defaults/Defaults_StatPriority.lua` and the tree handler in `core/ConsumableMaster.lua`. |
 
 Anything under `libs/LibKa0s/` or a seam file (`core/CoreSetup.lua`, `core/SkinSetup.lua`, `core/DebugLogSetup.lua`, `core/EnvSetup.lua`, `settings/OptionsSetup.lua`, `settings/Panel.lua`, `settings/Slash.lua`, `core/PerfSetup.lua`): run INSTALL-6, SLASH-1, SLASH-2, PANEL, PROFILE-1, PROFILE-15 – PROFILE-21, DIAG, BAR-6, BAR-12, BAR-26 – BAR-30, SKIN-1, SKIN-4 and SKIN-6. The swap is meant to be pixel-identical, so anything that looks different is the finding. A change to `.luacheckrc`, a headless-only gate or a doc needs no smoke run.
@@ -1047,6 +1048,14 @@ Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, item RV-CM. Not yet run. E
 |---|---|---|
 | RVCM-1 | **Combat refusals say "not run".** General → Maintenance, pull a dummy, then press **Force resync** → chat reads *in combat — resync not run.*; press **Force rewrite macros** → *in combat — macro writes not run.* and no *rewrote all macros* line. `/cm resetall`, press Yes in combat → *in combat — reset not run.* After combat drops, nothing runs on its own (no `[Calc] reason=options_resync` line with `/cm debug on`). *Failure:* any line saying *deferred until regen*. | |
 | RVCM-2 | **The re-vendored library loads clean.** `/reload` → no Lua error; `/cm config` opens every page, the Skin tab and the first-run picker as before; General → Master controls → hover **Lock frame** → the tooltip reads *Stop the frame being dragged. While it is unlocked the display shows placeholder content, or your own content, so it can be seen and placed; this is the addon's test mode.* (OptionsComposeMaster minor 3). `/cm perf`, step a capture through to its report → the report's context lines lead with a `client:` line naming this client (Perf minor 19). | |
+
+## LibKa0s v1.133.0 re-vendor (2026-12-14, RV133-CM)
+
+Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`, item RV133-CM. Not yet run. Each check runs on both clients.
+
+| ID | Check | Result |
+|---|---|---|
+| RV133CM-1 | **The debug console folds to its title bar (LibKa0s v1.133.0, DebugLogWindow minor 6, LK-139).** `/reload` → no Lua error. `/cm debug` → the console's title bar reads, right to left, close, the gear, a **minimize** mark (a drawn bar, not blank and not a bare `-`), then clear and copy. Hover it → *Minimize window*. Click it → the log, the scrollbar, the line counter and the size grip hide and the window shrinks to its title bar, which stays where it was; the mark turns to **expand** (drawn, not blank and not a bare `+`), tip *Expand window*. Click again → the window comes back at the height it had. Resize the console with the grip first, then fold and expand → the size you set comes back. Fold it, close it and reopen it with `/cm debug` → still folded; `/reload` and reopen → expanded at the default size. Fold it in combat → it folds (no refusal line). The macro bar, its flyouts and the copy window carry no such mark. *Failure:* a blank mark, a moved title bar, a lost size, or a Lua error. | |
 
 ## Spec-aware stat priorities on WoW Forever (2026-12-13, CM-51, issue #51)
 

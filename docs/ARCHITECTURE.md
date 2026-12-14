@@ -216,6 +216,8 @@ addon's one HUD display, and every tooltip it places goes through `LibKa0s-Toolt
 `ANCHOR_NONE`, placed after `Show`, never at the cursor. Each tooltip's placement, and the Settings
 pages the rule does not bind, are in [macro-bar.md → Tooltip placement](./macro-bar.md#tooltip-placement).
 
+standalone-windows' *The minimize mark* (v2.132.0) does not reach this addon's own surfaces: the macro bar is a HUD with no title band and its flyouts are popups, both carved out (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`, rulings D7 and D8). The library's windows follow the library: the debug console carries the mark (D9) and the copy window is carved out (D7).
+
 ## Invariants worth not breaking
 
 - **`MacroManager` is the only caller of `CreateMacro` / `EditMacro`.** Selector, Ranker, Classifier, BagScanner, TooltipCache, SpecHelper must all stay pure (no protected APIs) so the pipeline can run in combat without taint.

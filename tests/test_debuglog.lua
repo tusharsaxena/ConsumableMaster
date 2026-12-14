@@ -467,12 +467,13 @@ end)
 
 test("DebugLogSetup: the folder name the descriptor carries names art that exists", function(t)
     -- The string is only half the fact. The catalog lives in another repo, so
-    -- this asks whether the three marks the title bars draw resolve in THIS
+    -- this asks whether the five marks the title bars draw resolve in THIS
     -- build's vendored payload.
     local KCM = h.loader.loadConsole()
     local media = LibStub("LibKa0s-Media-1.0")
     t.truthy(media, "the vendored Media major registered")
-    for _, name in ipairs({ "copy", "clear", "close" }) do
+    -- minimise and expand: the minimize mark, expanded and folded (DebugLogWindow minor 6, LK-139).
+    for _, name in ipairs({ "copy", "clear", "close", "minimise", "expand" }) do
         t.eq(media.Icon("ConsumableMaster", name), KCM.Icon(name),
             "the descriptor's folder name and the media seam's disagree for " .. name)
         t.truthy(KCM.Icon(name), "the console's " .. name .. " mark does not resolve")
