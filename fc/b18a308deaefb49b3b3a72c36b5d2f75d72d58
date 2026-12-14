@@ -1,0 +1,7 @@
+TS-REV review (independent): PASS, no defects; no fix commits.
+- Scope: TS-0..TS-7 add tests/docs/smoke only; no source, libs/ or tests/_kit/ edits; the addon has no sim/data set (unlocked live bar is its test mode), so no marker/strip, builder or sample-name surface is touched.
+- Gate re-run: retail 1722 passed/0 failed/1 skipped (1723); KA0S_KIT_CLIENT=forever same; ka0s-bounded luacheck 0/0 in 173 files.
+- Red-under spot-checked by mutation in a scratch copy: shim ignoring _viewedSpecAuto turns TS-2 red; caching a combat read turns TS-4 red.
+- Every new case pins Forever via h.loader.withClient (one-client gating OK); fixture item ids 9601/9602 live in the mock only.
+- docs/test-cases.md matches --list byte-for-byte; README badge 1722/1722; smoke CM51-8/CM51-9 Results blank, index range CM51-1..CM51-9.
+- EOL: all touched files i/lf w/crlf; test_spectrees.lua 497 lines (under 1500 cap).
