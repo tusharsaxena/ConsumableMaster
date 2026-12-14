@@ -288,3 +288,38 @@ test("Trees: Forever registers its three talent events on the tree handler", fun
         end)
     end
 end)
+
+-- ---------------------------------------------------------------------------
+-- The Stat Priority banner across a tree move (docs/test-sim/2026-12-14 TS-2)
+-- ---------------------------------------------------------------------------
+--
+-- The banner is where another tree is previewed (the unlocked bar draws only the tree you
+-- play), so its retrack is the preview's behavior: settings/OptionsShim.lua's SPEC_CHANGED
+-- handler moves O._viewedSpec to GetCurrent()'s TREE key while Follow is ticked, and leaves it
+-- alone while it is not.
+
+-- red under: the shim's SPEC_CHANGED handler unregistered or reading a spec id instead of the
+-- key, OnSpecChanged not sending SPEC_CHANGED on a tree move, or (the unticked half) a handler
+-- that ignores _viewedSpecAuto.
+test("Trees: a tree move retracks a following banner to the new tree key, and an unticked banner keeps its tree",
+    asForever(function(t)
+        local KCM, mock = h.loader.loadFullAddon(), h.loader.mock
+        asDruid(mock)
+        KCM.Pipeline.RequestRecompute = function() end
+        local O = KCM.Options
+        stubGroups({ group(1, 31), group(2, 0), group(3, 0) })
+        t.eq(select(3, KCM.SpecHelper.GetCurrent()), "11_t1", "Balance first")
+        O._viewedSpec, O._viewedSpecAuto = "11_t1", true
+
+        stubGroups({ group(1, 0), group(2, 0), group(3, 31) })
+        KCM:OnTalentTreeChanged("PLAYER_TALENT_UPDATE")
+        t.eq(O._viewedSpec, "11_t3", "Follow ticked: the banner moves to Restoration's tree key")
+        t.truthy(O._viewedSpecAuto, "and keeps following")
+
+        O._viewedSpec, O._viewedSpecAuto = "11_t2", false
+        stubGroups({ group(1, 31), group(2, 0), group(3, 0) })
+        KCM:OnTalentTreeChanged("PLAYER_TALENT_UPDATE")
+        t.eq(select(3, KCM.SpecHelper.GetCurrent()), "11_t1", "the character now plays Balance")
+        t.eq(O._viewedSpec, "11_t2", "Follow unticked: the banner keeps the Feral Combat tree it shows")
+        t.falsy(O._viewedSpecAuto, "and stays unticked")
+    end))
