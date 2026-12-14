@@ -1,0 +1,7 @@
+Independent review of 51fa50e (RV133-CM): PASS, no defects, no fix commits.
+Payload: libs/LibKa0s equals git archive v1.133.0 LibKa0s byte for byte except the declared prune (208 Open Iconic, 1433 Phosphor, game-icons/, media/sounds voice); tests/_kit equals testkit with no differences. Only payload change is DebugLogWindow.lua minor 5 to 6, plus minimise.tga and expand.tga kept by the declaration.
+Icons: WidgetsHeader draws minimise/expand through Media.Icon(owner,...) (:158, :360, :489); the kit's LIBRARY_MARKS lacks both, so adding them to the LibKa0s icons line was needed; test_debuglog and test_mediasetup now check that both resolve and would fail without them.
+Rulings: CM is not an adopting surface; macro bar (HUD with no title band) and flyouts (popups, D7) carved out; console mark via the library (D9); copy window carved out (D7). No fold persistence, saved geometry, combat, taint, migration or Forever API surface in addon code.
+Nit: ARCHITECTURE.md and the bundle cite D8 for the no-title-band HUD carve-out. D8 grants the mark to HUDs that have a title band, and the carve-out for HUDs without one is in the rule text. Left as is.
+Smoke RV133CM-1 added, not run. Docs are in US English (minimis waived in 3 files for the library key). New files are CRLF and the tree is clean.
+Gate (reviewer re-run): Retail 1717 passed/0 failed/1 skipped (1718); Forever 1717/0/1 (1718); ka0s-bounded luacheck 0 warnings/0 errors in 173 files; largest Lua file is 1241 lines (under the 1500 cap).
