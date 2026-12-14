@@ -134,9 +134,10 @@ end
 -- revision 49): the settings marks, the number steppers and the sound row.
 -- `confirm`, `close` and `star` are this addon's own marks too (cause L6, core/SkinSetup.lua's
 -- KCM.SkinPanelMark, whose names this file's scan cannot read). `eye` is the skin picker's, drawn
--- since core/SkinSetup.lua passes spec.preview (R6-PV).
-local DRAWN = { "chevron-down", "chevron-up", "clear", "close", "confirm", "copy", "eye", "info",
-    "move", "ph:question", "reset", "segment", "settings", "star", "volume-high" }
+-- since core/SkinSetup.lua passes spec.preview (R6-PV). `minimise` and `expand` are the debug
+-- console's minimize mark, expanded and folded (LibKa0s v1.133.0, DebugLogWindow minor 6, LK-139).
+local DRAWN = { "chevron-down", "chevron-up", "clear", "close", "confirm", "copy", "expand", "eye",
+    "info", "minimise", "move", "ph:question", "reset", "segment", "settings", "star", "volume-high" }
 
 test("MediaSetup: every mark this addon draws is one the library ships", function(t)
     -- The names are plain strings in this addon's source and the catalog is in

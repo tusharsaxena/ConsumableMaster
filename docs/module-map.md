@@ -131,7 +131,10 @@ core/MacroBarLayout.lua  Pure geometry. Grid(count, cfg) -> positions +
                    LABEL_POINTS 9-way grid; LabelFontSize(size, scalePct).
                    No frames, no db reads.
 
-core/SpecHelper.lua  Class/spec identity. Spec keys are "<classID>_<specID>".
+core/SpecHelper.lua  Class/spec identity. Spec keys are "<classID>_<specID>" on
+                   Retail; WoW Forever keys by the talent tree with the most
+                   points, "<classID>_t<index>" (t0 = class-wide), read through
+                   LibKa0s-Role-1.0's Groups() and kept until a talent event (CM-51).
                    GetStatPriority merges user override → seed → class fallback.
                    STATS: the per-client stat model (Retail primary +
                    secondaries; Forever one ranked list), picked once.

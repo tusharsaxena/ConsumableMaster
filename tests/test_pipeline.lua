@@ -199,7 +199,7 @@ end)
 --
 -- red under: OnSpecChanged calling only requestRecompute ('expected 931701,
 -- got nil' -- the new spec's bucket stays empty until the next bag change).
-test("a spec change discovers bag items for the new spec before it recomputes", function(t)
+h.retailTest("a spec change discovers bag items for the new spec before it recomputes", function(t)
     local KCM, mock = load()
     mock.setSpec(7, 1, 263, "Enhancement")
     mock.setItem(931701, { subType = "Flasks & Phials", tt = {} })

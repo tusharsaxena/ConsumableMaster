@@ -60,6 +60,27 @@ function Compat.GetSpecializationInfoForClassID(classID, index)
     return nil
 end
 
+-- The playable class ids, in the client's order. On WoW Forever the nine ids are 1-5, 7, 8, 9 and 11
+-- and GetNumClasses answers 9, so a 1..GetNumClasses loop never reaches the Druid (CM-51, #51;
+-- docs/forever-quirks.md). C_SpecializationInfo.GetAllClassIDs, Forever's alone, lists them all.
+-- Elsewhere, and on a Forever client without that member, 1..GetNumClasses as before. A host copy
+-- of KickCD's Compat.ClassIDs (two consumers now: a LibKa0s Compat member is the follow-up). A
+-- fresh array per call; empty when neither answers.
+function Compat.ClassIDs()
+    local info = C_SpecializationInfo
+    if KCM.SEED_CLIENT == "forever" and info and info.GetAllClassIDs then
+        local ids = info.GetAllClassIDs()
+        if type(ids) == "table" then
+            local out = {}
+            for i, id in ipairs(ids) do out[i] = id end
+            return out
+        end
+    end
+    local out = {}
+    for id = 1, (GetNumClasses and GetNumClasses() or 0) do out[id] = id end
+    return out
+end
+
 -- True when the client handed us a SECRET value.
 --
 -- Midnight wraps combat-restricted data — cooldown times among them — in opaque

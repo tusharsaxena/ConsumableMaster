@@ -183,8 +183,9 @@ test("Forever: every item category seeds its own list", asForever(function(t)
     local n = 0
     for _ in pairs(KCM.SEED) do n = n + 1 end
     -- Eighteen item lists (the four Forever-only categories ship a seed file each, and POISON,
-    -- issue #47), the poison families, the stat priorities and the class gate.
-    t.eq(n, 21, "every seed table is declared, the stat priorities and class gate included")
+    -- issue #47), the poison families, the stat priorities, their talent trees (CM-51) and the
+    -- class gate.
+    t.eq(n, 22, "every seed table is declared, the stat priorities, trees and class gate included")
 end))
 
 test("Forever: a Retail-only category's list stays empty there", asForever(function(t)
@@ -237,12 +238,15 @@ test("Retail: the healthstone whitelist is Retail's own", asRetail(function(t)
     t.falsy(C.Match("HS", 9421), "vanilla's Major Healthstone is Forever's rank, not Retail's")
 end))
 
-test("Forever: an unseeded spec ranks by its class's primary stat alone", asForever(function(t)
-    local KCM = h.loader.loadPure()
-    local p = KCM.SpecHelper.GetStatPriority("4_259")   -- a Retail rogue spec id: no Forever seed
-    t.eqList(p.ranked, { "AGI" }, "a rogue's primary stat is Agility, and nothing else is ranked")
-    t.eq(p.primary, nil, "the ranked shape names no primary")
-end))
+test("Forever: an unseeded spec takes its class-wide order, and a class with none its primary stat",
+    asForever(function(t)
+        local KCM = h.loader.loadPure()
+        local p = KCM.SpecHelper.GetStatPriority("4_259")   -- a Retail rogue spec id: no Forever seed
+        t.eqList(p.ranked, KCM.SEED.STAT_PRIORITY["4_t0"].ranked, "a rogue key with no seed reads the class-wide t0 order")
+        t.eq(p.primary, nil, "the ranked shape names no primary")
+        local monk = KCM.SpecHelper.GetStatPriority("10_t1")  -- no Monk on Forever: no seed at all
+        t.eqList(monk.ranked, { "AGI" }, "a class with no seed ranks its primary stat alone")
+    end))
 
 -- ---------------------------------------------------------------------------
 -- Classification on Forever's subclasses

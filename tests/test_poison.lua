@@ -311,10 +311,11 @@ test("Poison: the aura and talent events are Retail's alone", function(t)
         h.loader.withClient(client, function()
             local KCM = h.loader.loadPure()
             local names = {}
-            for _, pair in ipairs(KCM.ClientEvents()) do names[pair[1]] = true end
+            for _, pair in ipairs(KCM.ClientEvents()) do names[pair[1]] = pair[2] end
             local want = client == "retail"
             t.falsy(names.UNIT_AURA, client .. ": UNIT_AURA is not in the AceEvent list on any client")
-            t.eq(names.TRAIT_CONFIG_UPDATED == true, want, client .. ": TRAIT_CONFIG_UPDATED")
+            -- WoW Forever watches the event too, for its talent-tree spec (CM-51), never for poisons.
+            t.eq(names.TRAIT_CONFIG_UPDATED == "OnTalentsChanged", want, client .. ": TRAIT_CONFIG_UPDATED")
             t.falsy(KCM.Poison.AuraChanged() and client == "forever", client .. ": Forever never asks")
         end)
     end

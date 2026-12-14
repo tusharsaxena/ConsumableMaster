@@ -262,7 +262,7 @@ local RESIDUE = {
     {"settings/OptionsShim.lua", "settings panel unavailable on this client; use /cm help.", "NOT YET ROUTED"},
 
     -- settings/General.lua
-    {"settings/General.lua", "in combat — %s deferred until regen.", "FRAGMENT"},
+    {"settings/General.lua", "in combat — %s not run.", "FRAGMENT"},
     {"settings/General.lua", "macro writes", "FRAGMENT"},
     {"settings/General.lua", "rewrote all macros. If action bar icons still look stale, /reload to force the bars to refresh.",
      "NOT YET ROUTED"},

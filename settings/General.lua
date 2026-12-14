@@ -71,7 +71,7 @@ local neverReset = KCM.Settings.VetoedFromEveryReset
 
 local function inCombatNotice(label)
     H.TraceCombatRefused(label)
-    KCM.Say("in combat — %s deferred until regen.", label)
+    KCM.Say("in combat — %s not run.", label)
 end
 
 -- Invalidate what is cached, re-read the bags, recompute every pick, repaint.

@@ -1,6 +1,7 @@
 -- defaults/Defaults_StatPriority.lua — Seed stat priority per class/spec.
 --
--- Keyed by "<classID>_<specID>" (see SpecHelper.MakeKey). `specID` is the
+-- Retail keys by "<classID>_<specID>" (see SpecHelper.MakeKey); WoW Forever keys
+-- by talent tree, "<classID>_t<treeIndex>" (below). `specID` is the
 -- Blizzard-global spec identifier returned by GetSpecializationInfo, NOT a
 -- 1..N index — e.g. Shaman Restoration is spec id 264, not 3. Using the
 -- global id keeps the key stable across UI reorderings and matches what
@@ -20,29 +21,44 @@
 --                (STR AGI INT STA SPI AP SP FIRE_SP FROST_SP SHADOW_SP HEAL HIT
 --                CRIT ARMOR HEALTH MANA MANA_REGEN)
 --
--- Forever has ONE spec per class (spec ids 1482-1491), so each order is the
--- class's general-purpose one, drafted from vanilla theorycraft norms for a
--- leveling and dungeon character; a player who tanks or heals drags the stats
--- their role wants to the top. Every class ranks at least eight stats, so nothing
--- starts all-excluded (the issue's original complaint). Per class:
---   Warrior  STR first (2 attack power each), then AP; AGI for crit and dodge;
---            hit before crit (the miss table); STA/ARMOR/HEALTH for tanking. No
---            caster stat: a warrior has no mana.
---   Paladin  STR and AP for Retribution-style leveling; CRIT/HIT; then INT and
---            the healing stats a Holy paladin drags up; STA/ARMOR last.
---   Hunter   AGI first (ranged AP, crit), AP, HIT, CRIT; INT and MANA_REGEN for
---            the mana bar; STA. STR is excluded: it gives a hunter no ranged AP.
---   Rogue    AGI, AP, HIT, CRIT, STR (1 AP each), STA. No caster stat.
---   Priest   Shadow-style leveling: SP, SHADOW_SP, INT, SPI (Spirit Tap and
---            regen), then HEAL and MANA_REGEN for a healer; STA last.
---   Shaman   Enhancement-style leveling: STR, AP, AGI, CRIT, HIT; then INT, SP,
---            HEAL and MANA_REGEN for the caster side; STA/ARMOR.
---   Mage     SP, then INT; FROST_SP before FIRE_SP (frost levels); HIT, CRIT;
---            SPI and MANA_REGEN for the mana bar; STA last. SHADOW_SP excluded.
---   Warlock  SP, SHADOW_SP, then STA (Life Tap and the pet's health feed off it),
---            INT, HIT, CRIT, FIRE_SP (Destruction's Immolate and Soul Fire), SPI.
---   Druid    Feral-style leveling: STR, AGI, AP, CRIT, HIT; then INT, SP, HEAL,
---            MANA_REGEN for the caster forms; STA/ARMOR (bear form).
+-- WoW Forever keys by TALENT TREE, not by spec id (issue #51, CM-51). Forever has one
+-- class-wide pseudo spec per class (ids 1482-1491, docs/forever-quirks.md), so the spec id
+-- says nothing about the build: SpecHelper.GetCurrent reads the tree with the most points
+-- spent (LibKa0s-Role-1.0's Groups(), display order) and keys "<classID>_t<treeIndex>",
+-- e.g. "11_t2" for Feral. "<classID>_t0" is the class-wide order: a character with no
+-- points spent, or two trees tied for the most, ranks by it, and so does a tree key with
+-- no seed. The pseudo spec id is in no key, so a client answering an unexpected id for
+-- a class (the Druid of #51) cannot miss a row. Tree indexes follow vanilla's tab order,
+-- the order LibKa0s-Role-1.0's TALENT_GROUP_ROLE also assumes (measured on a Hunter only).
+-- STAT_TREES names each tree, so the settings page can list every class's trees,
+-- including a class the player has never logged into.
+--
+-- Every order is drafted from vanilla theorycraft norms for a leveling and dungeon
+-- character, ranks at least eight stats so nothing starts all-excluded (#48's complaint),
+-- and is the player's to override per tree on the Stat Priority page. Per tree:
+--   t0 (class-wide): #48's leveling order per class, unchanged (its per-class rationale is
+--            in issue #48 and this file's history).
+--   Warrior  Arms/Fury STR, AP, then crit (Arms, Deep Wounds and Impale) or hit (Fury,
+--            dual-wield's miss table) first; AGI; STA last. Protection: STA, ARMOR,
+--            HEALTH for survival, then AGI (dodge), STR and HIT for threat.
+--   Paladin  Holy: HEAL, INT, mp5 and Spirit, the mana bar; CRIT (Illumination).
+--            Protection: STA, ARMOR, HEALTH, then SP (Holy Shield and Consecration
+--            threat scale with spell damage), STR, INT. Retribution: STR, AP, CRIT, HIT.
+--   Hunter   AGI, AP, HIT, CRIT for all three; Survival puts CRIT before HIT (Lightning
+--            Reflexes and Killer Instinct), Marksmanship MANA ahead of STA. STR excluded.
+--   Rogue    AGI, AP, CRIT, HIT for Assassination and Subtlety (Seal Fate, Opportunity);
+--            Combat puts HIT second (dual-wield and the miss table). STR (1 AP) after.
+--   Priest   Discipline and Holy: HEAL, INT/SPI, mp5 (Spirit Tap, Spiritual Guidance);
+--            Shadow: SHADOW_SP, SP, HIT, INT, then CRIT (shadow spells barely crit).
+--   Shaman   Elemental: SP, CRIT (Elemental Fury), HIT, INT, mp5. Enhancement: STR, AP,
+--            CRIT, HIT, AGI. Restoration: HEAL, mp5, INT, MANA.
+--   Mage     SP, then the school the tree casts (FIRE_SP for Fire, FROST_SP for Frost),
+--            HIT, CRIT, INT; Arcane takes INT and mp5 higher (Arcane Meditation).
+--   Warlock  SHADOW_SP, SP and STA (Life Tap) for Affliction and Demonology; Destruction
+--            adds FIRE_SP and CRIT (Ruin). INT, SPI, mp5 after.
+--   Druid    Balance: SP, CRIT (Vengeance), HIT, INT. Feral Combat: STR, AGI, AP,
+--            CRIT, HIT, then STA, ARMOR, HEALTH for bear form. Restoration: HEAL, mp5,
+--            SPI, INT.
 --
 -- Used by the Ranker to pick the best-fit stat food / flask / combat potion
 -- when no user override is present.
@@ -174,23 +190,96 @@ KCM.SEED.STAT_PRIORITY = KCM.PerClient({
         ["13_1468"] = { primary = "INT", secondary = { "MASTERY", "CRIT", "HASTE", "VERSATILITY" } },     -- Preservation
         ["13_1473"] = { primary = "INT", secondary = { "MASTERY", "CRIT", "HASTE", "VERSATILITY" } },     -- Augmentation
     },
-    -- One spec per class; the rationale per class is in the header above.
+    -- One order per class and talent tree; the rationale per tree is in the header above.
     forever = {
-        ["1_1491"]  = { ranked = { "STR", "AP", "AGI", "HIT", "CRIT", "STA", "ARMOR", "HEALTH" } },       -- Warrior
-        ["2_1486"]  = { ranked = { "STR", "AP", "CRIT", "HIT", "AGI", "INT", "HEAL", "SP", "MANA_REGEN",
-                                   "SPI", "MANA", "STA", "ARMOR", "HEALTH" } },                            -- Paladin
-        ["3_1485"]  = { ranked = { "AGI", "AP", "HIT", "CRIT", "INT", "MANA_REGEN", "STA", "SPI", "MANA",
-                                   "ARMOR", "HEALTH" } },                                                  -- Hunter
-        ["4_1488"]  = { ranked = { "AGI", "AP", "HIT", "CRIT", "STR", "STA", "ARMOR", "HEALTH" } },       -- Rogue
-        ["5_1487"]  = { ranked = { "SP", "SHADOW_SP", "INT", "SPI", "HEAL", "MANA_REGEN", "MANA", "HIT",
-                                   "CRIT", "STA", "HEALTH", "ARMOR" } },                                   -- Priest
-        ["7_1489"]  = { ranked = { "STR", "AP", "AGI", "CRIT", "HIT", "INT", "SP", "HEAL", "MANA_REGEN",
-                                   "SPI", "MANA", "STA", "ARMOR", "HEALTH" } },                            -- Shaman
-        ["8_1482"]  = { ranked = { "SP", "INT", "FROST_SP", "FIRE_SP", "HIT", "CRIT", "SPI", "MANA_REGEN",
-                                   "MANA", "STA", "HEALTH", "ARMOR" } },                                   -- Mage
-        ["9_1490"]  = { ranked = { "SP", "SHADOW_SP", "STA", "INT", "HIT", "CRIT", "FIRE_SP", "SPI",
-                                   "MANA_REGEN", "MANA", "HEALTH", "ARMOR" } },                            -- Warlock
-        ["11_1484"] = { ranked = { "STR", "AGI", "AP", "CRIT", "HIT", "INT", "SP", "HEAL", "MANA_REGEN",
-                                   "SPI", "MANA", "STA", "ARMOR", "HEALTH" } },                            -- Druid
+        -- Warrior: Arms, Fury, Protection
+        ["1_t0"] = { ranked = { "STR", "AP", "AGI", "HIT", "CRIT", "STA", "ARMOR", "HEALTH" } },
+        ["1_t1"] = { ranked = { "STR", "AP", "CRIT", "HIT", "AGI", "STA", "HEALTH", "ARMOR" } },
+        ["1_t2"] = { ranked = { "STR", "AP", "HIT", "CRIT", "AGI", "STA", "HEALTH", "ARMOR" } },
+        ["1_t3"] = { ranked = { "STA", "ARMOR", "HEALTH", "AGI", "STR", "HIT", "AP", "CRIT" } },
+        -- Paladin: Holy, Protection, Retribution
+        ["2_t0"] = { ranked = { "STR", "AP", "CRIT", "HIT", "AGI", "INT", "HEAL", "SP", "MANA_REGEN",
+                                "SPI", "MANA", "STA", "ARMOR", "HEALTH" } },
+        ["2_t1"] = { ranked = { "HEAL", "INT", "MANA_REGEN", "SPI", "MANA", "CRIT", "SP", "STA",
+                                "HEALTH", "ARMOR" } },
+        ["2_t2"] = { ranked = { "STA", "ARMOR", "HEALTH", "SP", "STR", "INT", "HIT", "MANA_REGEN",
+                                "MANA", "AGI", "CRIT" } },
+        ["2_t3"] = { ranked = { "STR", "AP", "CRIT", "HIT", "AGI", "INT", "SP", "MANA_REGEN", "MANA",
+                                "STA", "HEALTH", "ARMOR" } },
+        -- Hunter: Beast Mastery, Marksmanship, Survival
+        ["3_t0"] = { ranked = { "AGI", "AP", "HIT", "CRIT", "INT", "MANA_REGEN", "STA", "SPI", "MANA",
+                                "ARMOR", "HEALTH" } },
+        ["3_t1"] = { ranked = { "AGI", "AP", "HIT", "CRIT", "INT", "MANA_REGEN", "STA", "SPI", "MANA",
+                                "HEALTH", "ARMOR" } },
+        ["3_t2"] = { ranked = { "AGI", "AP", "HIT", "CRIT", "INT", "MANA_REGEN", "MANA", "STA", "SPI",
+                                "HEALTH", "ARMOR" } },
+        ["3_t3"] = { ranked = { "AGI", "AP", "CRIT", "HIT", "INT", "STA", "MANA_REGEN", "MANA", "SPI",
+                                "HEALTH", "ARMOR" } },
+        -- Rogue: Assassination, Combat, Subtlety
+        ["4_t0"] = { ranked = { "AGI", "AP", "HIT", "CRIT", "STR", "STA", "ARMOR", "HEALTH" } },
+        ["4_t1"] = { ranked = { "AGI", "AP", "CRIT", "HIT", "STR", "STA", "HEALTH", "ARMOR" } },
+        ["4_t2"] = { ranked = { "AGI", "HIT", "AP", "CRIT", "STR", "STA", "HEALTH", "ARMOR" } },
+        ["4_t3"] = { ranked = { "AGI", "AP", "CRIT", "HIT", "STR", "STA", "HEALTH", "ARMOR" } },
+        -- Priest: Discipline, Holy, Shadow
+        ["5_t0"] = { ranked = { "SP", "SHADOW_SP", "INT", "SPI", "HEAL", "MANA_REGEN", "MANA", "HIT",
+                                "CRIT", "STA", "HEALTH", "ARMOR" } },
+        ["5_t1"] = { ranked = { "HEAL", "INT", "SPI", "MANA_REGEN", "MANA", "SP", "CRIT", "STA",
+                                "HEALTH", "ARMOR" } },
+        ["5_t2"] = { ranked = { "HEAL", "SPI", "MANA_REGEN", "INT", "MANA", "CRIT", "STA", "HEALTH",
+                                "ARMOR" } },
+        ["5_t3"] = { ranked = { "SHADOW_SP", "SP", "HIT", "INT", "SPI", "MANA_REGEN", "MANA", "CRIT",
+                                "STA", "HEALTH", "ARMOR" } },
+        -- Shaman: Elemental, Enhancement, Restoration
+        ["7_t0"] = { ranked = { "STR", "AP", "AGI", "CRIT", "HIT", "INT", "SP", "HEAL", "MANA_REGEN",
+                                "SPI", "MANA", "STA", "ARMOR", "HEALTH" } },
+        ["7_t1"] = { ranked = { "SP", "CRIT", "HIT", "INT", "MANA_REGEN", "MANA", "SPI", "STA", "HEALTH",
+                                "ARMOR" } },
+        ["7_t2"] = { ranked = { "STR", "AP", "CRIT", "HIT", "AGI", "INT", "MANA_REGEN", "MANA", "STA",
+                                "HEALTH", "ARMOR" } },
+        ["7_t3"] = { ranked = { "HEAL", "MANA_REGEN", "INT", "MANA", "CRIT", "SPI", "STA", "HEALTH",
+                                "ARMOR" } },
+        -- Mage: Arcane, Fire, Frost
+        ["8_t0"] = { ranked = { "SP", "INT", "FROST_SP", "FIRE_SP", "HIT", "CRIT", "SPI", "MANA_REGEN",
+                                "MANA", "STA", "HEALTH", "ARMOR" } },
+        ["8_t1"] = { ranked = { "SP", "INT", "CRIT", "HIT", "MANA_REGEN", "SPI", "MANA", "FROST_SP",
+                                "FIRE_SP", "STA", "HEALTH", "ARMOR" } },
+        ["8_t2"] = { ranked = { "SP", "FIRE_SP", "HIT", "CRIT", "INT", "MANA_REGEN", "SPI", "MANA", "STA",
+                                "HEALTH", "ARMOR" } },
+        ["8_t3"] = { ranked = { "SP", "FROST_SP", "HIT", "CRIT", "INT", "MANA_REGEN", "SPI", "MANA",
+                                "STA", "HEALTH", "ARMOR" } },
+        -- Warlock: Affliction, Demonology, Destruction
+        ["9_t0"] = { ranked = { "SP", "SHADOW_SP", "STA", "INT", "HIT", "CRIT", "FIRE_SP", "SPI",
+                                "MANA_REGEN", "MANA", "HEALTH", "ARMOR" } },
+        ["9_t1"] = { ranked = { "SHADOW_SP", "SP", "HIT", "STA", "INT", "SPI", "CRIT", "MANA_REGEN",
+                                "MANA", "HEALTH", "ARMOR" } },
+        ["9_t2"] = { ranked = { "SHADOW_SP", "SP", "STA", "HIT", "INT", "CRIT", "SPI", "MANA_REGEN",
+                                "MANA", "HEALTH", "ARMOR" } },
+        ["9_t3"] = { ranked = { "SHADOW_SP", "SP", "FIRE_SP", "HIT", "CRIT", "INT", "STA", "SPI",
+                                "MANA_REGEN", "MANA", "HEALTH", "ARMOR" } },
+        -- Druid: Balance, Feral Combat, Restoration
+        ["11_t0"] = { ranked = { "STR", "AGI", "AP", "CRIT", "HIT", "INT", "SP", "HEAL", "MANA_REGEN",
+                                 "SPI", "MANA", "STA", "ARMOR", "HEALTH" } },
+        ["11_t1"] = { ranked = { "SP", "CRIT", "HIT", "INT", "SPI", "MANA_REGEN", "MANA", "STA",
+                                 "HEALTH", "ARMOR" } },
+        ["11_t2"] = { ranked = { "STR", "AGI", "AP", "CRIT", "HIT", "STA", "ARMOR", "HEALTH" } },
+        ["11_t3"] = { ranked = { "HEAL", "MANA_REGEN", "SPI", "INT", "MANA", "CRIT", "STA", "HEALTH",
+                                 "ARMOR" } },
     },
 })
+
+-- Forever's talent trees per class, in vanilla's tab order: index 1..3 is the "_t<index>" of
+-- the keys above. Retail keys by spec id and names its specs from the client, so it has none.
+-- Names, not a seed list: declared in one line so tools/seeds (docs/validate-seeds.md), which
+-- reads every multi-line `KCM.SEED.X = KCM.PerClient({` block as a list to validate, skips it.
+local FOREVER_TREES = {
+    [1]  = { "Arms", "Fury", "Protection" },
+    [2]  = { "Holy", "Protection", "Retribution" },
+    [3]  = { "Beast Mastery", "Marksmanship", "Survival" },
+    [4]  = { "Assassination", "Combat", "Subtlety" },
+    [5]  = { "Discipline", "Holy", "Shadow" },
+    [7]  = { "Elemental", "Enhancement", "Restoration" },
+    [8]  = { "Arcane", "Fire", "Frost" },
+    [9]  = { "Affliction", "Demonology", "Destruction" },
+    [11] = { "Balance", "Feral Combat", "Restoration" },
+}
+KCM.SEED.STAT_TREES = KCM.PerClient({ retail = {}, forever = FOREVER_TREES })

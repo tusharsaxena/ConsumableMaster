@@ -230,7 +230,7 @@ test("Disabled 1: enabled, the addon registers a non-empty set", function(t)
     -- pair added there is checked here unasked. The count is pinned too, so a
     -- list that quietly shrinks is a failure here rather than a smaller set
     -- silently passing step 3.
-    t.eq(#KCM.EVENTS, 15, "KCM.EVENTS declares the fifteen client events")
+    t.eq(#KCM.EVENTS, 18, "KCM.EVENTS declares the eighteen client event pairs")
     for _, pair in ipairs(KCM.ClientEvents()) do
         local e = "event:" .. pair[1]
         t.truthy(names[e], e .. " is registered while enabled")

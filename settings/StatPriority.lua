@@ -189,6 +189,16 @@ local function formatSpec(specKey)
     local cached = specLabelCache[specKey]
     if cached then return cached end
 
+    -- WoW Forever: a talent tree, named from the seed (CM-51). No spec icon: the
+    -- trees have no spec rows to take one from.
+    local treeClass, treeIndex = KCM.SpecHelper.ParseTreeKey(specKey)
+    local treeName = treeClass and KCM.SpecHelper.TreeName(treeClass, treeIndex)
+    if treeName then
+        local className = (GetClassInfo and GetClassInfo(treeClass)) or tostring(treeClass)
+        specLabelCache[specKey] = ("%s — %s"):format(className, treeName)
+        return specLabelCache[specKey]
+    end
+
     local classID, specID = specKey:match("^(%d+)_(%d+)$")
     classID, specID = tonumber(classID), tonumber(specID)
     if not (classID and specID) then return specKey end
@@ -340,8 +350,7 @@ local PROFILE_DEFAULTS = (KCM.dbDefaults and KCM.dbDefaults.profile) or {}
 local function normalizeRanked(value)
     local out = {}
     for specKey, entry in pairs(value) do
-        if type(specKey) == "string" and specKey:match("^%d+_%d+$")
-                and KCM.SpecHelper.IsOverride(entry) then
+        if KCM.SpecHelper.IsSpecKey(specKey) and KCM.SpecHelper.IsOverride(entry) then
             out[specKey] = { ranked = KCM.SpecHelper.CleanRanked(entry.ranked) }
         end
     end

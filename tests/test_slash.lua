@@ -324,7 +324,7 @@ test("/cm resetall confirmed in combat refuses and writes nothing", function(t)
     t.truthy(KCM.Selector.GetBucket("FOOD").added[960001], "the added item survives")
     t.eq(KCM.db.profile.enabled, false, "and so does the non-default master switch")
     local text = table.concat(mock.output, "\n")
-    t.truthy(text:find("in combat — reset deferred until regen.", 1, true),
+    t.truthy(text:find("in combat — reset not run.", 1, true),
         "the player is told why: " .. text)
     t.falsy(text:find("Reset complete", 1, true), "and is not told it happened")
     t.falsy(text:find("DB not ready", 1, true), "nor that the DB was the reason")

@@ -130,10 +130,42 @@ test("Combat refusal: Reset all priorities… is refused on the press and on the
     t.eq(KCM.db.profile.statPriority["8_262"].primary, "AGI", "and so are the stat priorities")
     t.eqList(calls, { "reset priorities", "reset priorities" }, "both halves ask O.RefuseInCombat")
     t.falsy(said(mock, from, "deferred until regen"), "the host prints no sentence of its own")
+    t.falsy(said(mock, from, "reset not run"), "not even the reworded one (RV130-1)")
     button.onClick()
     restorePopups()
     restoreSpy()
     t.eqList(shown, { "KCM_RESET_PRIORITIES" }, "out of combat the press opens the popup as before")
+end)
+
+-- LibKa0s#135 RV130-1: Force resync and Force rewrite macros refused in combat used to print
+-- "<act> deferred until regen.", but nothing is queued and nothing runs when combat ends.
+-- red under: the old "deferred until regen" wording, or a refusal that runs the act anyway.
+test("Combat refusal: Force resync and Force rewrite macros say not run, never deferred", function(t)
+    local KCM = loader.loadFullAddon()
+    local mock = loader.mock
+    -- The two are drawn as one H.ButtonPair, so buttonOn (H.Button) never sees them: record the
+    -- pair's two specs by text while the Maintenance tab renders.
+    local H = KCM.Settings.Helpers
+    local realPair, specs = H.ButtonPair, {}
+    H.ButtonPair = function(ctx, a, b, ...)
+        specs[a.text], specs[b.text] = a, b
+        return realPair(ctx, a, b, ...)
+    end
+    local ok, err = pcall(buttonOn, KCM, "general", "Maintenance", "Reset all priorities…")
+    H.ButtonPair = realPair
+    t.truthy(ok, tostring(err))
+    for _, case in ipairs({ { "Force resync", "in combat — resync not run." },
+                            { "Force rewrite macros", "in combat — macro writes not run." } }) do
+        local button = specs[KCM.L[case[1]]]
+        t.truthy(button, "Maintenance draws " .. case[1])
+        local from = #mock.output
+        mock.setCombat(true)
+        button.onClick()
+        mock.setCombat(false)
+        t.truthy(said(mock, from, case[2]), case[1] .. ": the line says the act did not run")
+        t.falsy(said(mock, from, "deferred"), case[1] .. ": and promises nothing for later")
+        t.falsy(said(mock, from, "rewrote all macros"), case[1] .. ": and reports no completion")
+    end
 end)
 
 -- The degraded arm owes the member: the popups' accepts are file-level and call it unconditionally.

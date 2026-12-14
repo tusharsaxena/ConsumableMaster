@@ -161,7 +161,7 @@ The candidate rules, one per list that has a mechanical one (`RULES` in the tool
 | `VANTUS` | consumable subclass 9, current expansion | a Vantus Rune; its notes say whether the raid it names is in `JournalInstance` |
 | `WPN_ENCH` | consumable subclass 8, the last two expansions | a temporary enchant whose description says "your ... weapon" (a fishing lure or a profession-tool stone is not one) |
 | `AUG_RUNE` | consumable subclass 8, any expansion | the "Augment Rune" marker in the description |
-| `STAT_PRIORITY` | every `ChrSpecialization` row of a player class, order 0 to 3 | a spec the table has no `<classID>_<specID>` row for |
+| `STAT_PRIORITY` | every `ChrSpecialization` row of a player class, order 0 to 3 | a spec the table has no `<classID>_<specID>` row for (Retail only: WoW Forever keys its orders by talent tree, `<classID>_t<tree>`, CM-51, which the tool reads and never flags) |
 
 The Retail AH evidence (`ah`) is a cross-check, not a rule: it notes which candidates and shipped ids
 are traded, and `DIFF.md` lists the shipped ids it never saw. A shipped id missing there is reported,

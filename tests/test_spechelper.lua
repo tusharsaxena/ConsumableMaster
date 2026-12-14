@@ -1,4 +1,7 @@
 -- test_spechelper.lua — spec identity + stat-priority resolution (KCM.SpecHelper).
+--
+-- The spec-id cases are Retail's (h.retailTest): WoW Forever keys by talent tree instead,
+-- and tests/test_spectrees.lua pins that (CM-51, issue #51).
 
 local h = _G.KCM_TEST
 local test = h.test
@@ -16,7 +19,7 @@ test("SpecHelper.MakeKey joins classID_specID, nil on missing parts", function(t
     t.eq(S.MakeKey(7, nil), nil, "nil specID -> nil")
 end)
 
-test("SpecHelper.GetCurrent reads the live spec and re-reads on respec", function(t)
+h.retailTest("SpecHelper.GetCurrent reads the live spec and re-reads on respec", function(t)
     local KCM, mock = load()
     local classID, specID, key, name = KCM.SpecHelper.GetCurrent()
     t.eq(classID, 7, "default mock class is Shaman(7)")
@@ -32,7 +35,7 @@ test("SpecHelper.GetCurrent reads the live spec and re-reads on respec", functio
     t.eq(n2, "Discipline", "respec name")
 end)
 
-test("SpecHelper.GetCurrent returns classID-only when no spec is chosen", function(t)
+h.retailTest("SpecHelper.GetCurrent returns classID-only when no spec is chosen", function(t)
     local KCM, mock = load()
     mock.setSpec(7, nil, nil, nil)   -- low-level character: no spec index yet
     local classID, specID, key, name = KCM.SpecHelper.GetCurrent()
@@ -72,7 +75,7 @@ h.retailTest("SpecHelper.GetStatPriority returns a well-formed seed default for 
     t.eq(type(p.secondary), "table", "seed secondary is a list")
 end)
 
-test("SpecHelper.AllSpecs enumerates specs including the current one", function(t)
+h.retailTest("SpecHelper.AllSpecs enumerates specs including the current one", function(t)
     local KCM = load()
     local all = KCM.SpecHelper.AllSpecs()
     t.truthy(#all >= 1, "at least one spec enumerated")
@@ -97,7 +100,7 @@ test("SpecHelper.GetCurrent returns nothing when the client has no class yet", f
     t.eq(classID, nil, "no class means no spec identity at all")
 end)
 
-test("SpecHelper.GetCurrent stops at the classID when the spec id is unresolvable", function(t)
+h.retailTest("SpecHelper.GetCurrent stops at the classID when the spec id is unresolvable", function(t)
     local KCM  = h.loader.loadPure()
     local mock = h.loader.mock
     local saved = _G.GetSpecializationInfo
@@ -145,7 +148,7 @@ h.retailTest("SpecHelper.GetStatPriority never returns nil, even for a malformed
     t.eq(nilKey.primary, "STR", "a nil key lands on the last-resort default")
 end)
 
-test("SpecHelper.AllSpecs yields fully-formed rows keyed the same way as GetCurrent", function(t)
+h.retailTest("SpecHelper.AllSpecs yields fully-formed rows keyed the same way as GetCurrent", function(t)
     local KCM = h.loader.loadPure()
     local all = KCM.SpecHelper.AllSpecs()
     t.truthy(#all >= 1, "at least one spec is enumerated")
@@ -156,7 +159,7 @@ test("SpecHelper.AllSpecs yields fully-formed rows keyed the same way as GetCurr
     end
 end)
 
-test("SpecHelper.AllSpecs skips classes the client reports no specs for", function(t)
+h.retailTest("SpecHelper.AllSpecs skips classes the client reports no specs for", function(t)
     local KCM = h.loader.loadPure()
     local saved = _G.GetNumSpecializationsForClassID
     _G.GetNumSpecializationsForClassID = function() return 0 end
