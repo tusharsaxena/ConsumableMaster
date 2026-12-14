@@ -1791,7 +1791,7 @@ Total.
 - SpecHelper.AllSpecs yields fully-formed rows keyed the same way as GetCurrent
 - SpecHelper.AllSpecs skips classes the client reports no specs for
 
-### test_spectrees.lua (17)
+### test_spectrees.lua (19)
 
 - Trees: the tree with the most points leads; a tie and zero points answer t0
 - Trees: a Druid with most points in Feral Combat keys 11_t2 and ranks as Feral
@@ -1810,6 +1810,8 @@ Total.
 - Trees: a talent event in combat reads nothing, keeps the last tree, and replays at regen
 - Trees: Forever registers its three talent events on the tree handler
 - Trees: a tree move retracks a following banner to the new tree key, and an unticked banner keeps its tree
+- Trees: Stat Food ranks by the tree, Feral Combat and Restoration order the same foods differently
+- Trees: a spec-aware Macros tab viewing a Forever tree ranks by that tree
 
 ### test_surface_parity.lua (8)
 
@@ -2096,7 +2098,7 @@ Total.
 | test_slashsetup.lua | 26 |
 | test_statpriority.lua | 37 |
 | test_spechelper.lua | 16 |
-| test_spectrees.lua | 17 |
+| test_spectrees.lua | 19 |
 | test_surface_parity.lua | 8 |
 | test_tooltipcache.lua | 26 |
 | test_vendor_sync.lua | 3 |
@@ -2112,4 +2114,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1718** |
+| **Total** | **1720** |

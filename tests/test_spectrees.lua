@@ -323,3 +323,102 @@ test("Trees: a tree move retracks a following banner to the new tree key, and an
         t.eq(O._viewedSpec, "11_t2", "Follow unticked: the banner keeps the Feral Combat tree it shows")
         t.falsy(O._viewedSpecAuto, "and stays unticked")
     end))
+
+-- ---------------------------------------------------------------------------
+-- A tree's order reaches the picks and the Macros tabs (docs/test-sim/2026-12-14 TS-3)
+-- ---------------------------------------------------------------------------
+
+-- tests/test_statpriority.lua's item fixtures: a consumable whose tooltip parse is given.
+local function item(mock, id, sub, tt, ilvl)
+    mock.setItem(id, { classID = 0, subClassID = sub, tt = tt or {}, ilvl = ilvl })
+end
+local function buff(stat, amount) return { stat = stat, amount = amount } end
+local function stats(...) return { statBuffs = { ... }, hasStatBuff = true } end
+
+-- Two Stat Foods, one for each Druid tree the case contrasts. The pure layer reads the parsed
+-- `tt` the mock holds; the full addon's real TooltipCache parses the tooltip lines, which are real
+-- Forever text (tests/test_statpriority.lua's parser fixtures).
+local STR_FOOD, HEAL_FOOD = 9601, 9602
+local FOOD_LINES = {
+    [STR_FOOD]  = "Use: Increases Strength by 4 for 1 |4hour:hrs;.",
+    [HEAL_FOOD] = "Use: Drink to increase healing done by spells and effects by up to 20. Lasts 30 min.",
+}
+local function twoFoods(mock)
+    item(mock, STR_FOOD, 5, stats(buff("STR", 4)), 45)
+    item(mock, HEAL_FOOD, 5, stats(buff("HEAL", 20)), 45)
+    _G.C_TooltipInfo.GetItemByID = function(id)
+        local line = FOOD_LINES[id]
+        return line and { lines = { { leftText = "Some Food" }, { leftText = line } } } or nil
+    end
+end
+
+-- The two fixture foods in the order `list` holds them (the seeded foods are left out).
+local function foodsIn(list)
+    local out = {}
+    for _, id in ipairs(list or {}) do
+        if id == STR_FOOD or id == HEAL_FOOD then out[#out + 1] = id end
+    end
+    return out
+end
+
+-- red under: getRankedPriority ignoring the tree key (the pseudo spec key, or the class-wide t0
+-- order for every tree: t0 puts Strength ahead of healing, so Restoration would lead with it).
+test("Trees: Stat Food ranks by the tree, Feral Combat and Restoration order the same foods differently",
+    asForever(function(t)
+        local KCM, mock = h.loader.loadPure(), h.loader.mock
+        twoFoods(mock)
+        local R, SH = KCM.Ranker, KCM.SpecHelper
+        t.eqList(R.SortCandidates("STAT_FOOD", { HEAL_FOOD, STR_FOOD },
+                { specPriority = SH.GetStatPriority("11_t2") }),
+            { STR_FOOD, HEAL_FOOD }, "Feral Combat (11_t2): the Strength food first")
+        t.eqList(R.SortCandidates("STAT_FOOD", { STR_FOOD, HEAL_FOOD },
+                { specPriority = SH.GetStatPriority("11_t3") }),
+            { HEAL_FOOD, STR_FOOD }, "Restoration (11_t3): the healing food first")
+    end))
+
+-- The Macros page on the Stat Food tab, with every ranked list the page asks the Selector for
+-- recorded as { specKey, list }.
+local function statFoodTab(KCM)
+    local seen = {}
+    local real = KCM.Selector.GetEffectivePriority
+    KCM.Selector.GetEffectivePriority = function(catKey, specKey, ...)
+        local list = real(catKey, specKey, ...)
+        if catKey == "STAT_FOOD" then seen[#seen + 1] = { specKey = specKey, list = list } end
+        return list
+    end
+    local UI = KCM.Settings.Helpers.instance
+    KCM.Settings.builders.macros({})
+    local ctx = UI.__panelFor("macros")
+    ctx.panel.IsShown = function() return true end
+    KCM.Options.SetMacroTab("STAT_FOOD")
+    KCM.Settings.Helpers.RefreshAllPanels()
+    KCM.Selector.GetEffectivePriority = real
+    return seen[#seen]
+end
+
+-- The character plays Feral Combat, so a page that ranked by GetCurrent() would lead with the
+-- Strength food whichever tree the banner shows.
+-- red under: the page reading GetCurrent() instead of the viewed tree, or IsSpecKey rejecting a
+-- tree key on the page's path (no key, so the no-active-spec state and no list).
+test("Trees: a spec-aware Macros tab viewing a Forever tree ranks by that tree", asForever(function(t)
+    local KCM, mock = h.loader.loadFullAddon(), h.loader.mock
+    asDruid(mock)
+    stubGroups({ group(1, 0), group(2, 31), group(3, 0) })
+    t.eq(select(3, KCM.SpecHelper.GetCurrent()), "11_t2", "the character plays Feral Combat")
+    twoFoods(mock)
+    for _, key in ipairs({ "11_t2", "11_t3" }) do
+        KCM.Selector.AddItem("STAT_FOOD", STR_FOOD, key)
+        KCM.Selector.AddItem("STAT_FOOD", HEAL_FOOD, key)
+    end
+    local O = KCM.Options
+
+    O._viewedSpec, O._viewedSpecAuto = "11_t3", false
+    local shown = statFoodTab(KCM)
+    t.eq(shown and shown.specKey, "11_t3", "the tab asks for the viewed tree")
+    t.eqList(foodsIn(shown and shown.list), { HEAL_FOOD, STR_FOOD }, "Restoration viewed: the healing food leads")
+
+    O._viewedSpec = "11_t2"
+    shown = statFoodTab(KCM)
+    t.eq(shown and shown.specKey, "11_t2", "and the other tree when that is viewed")
+    t.eqList(foodsIn(shown and shown.list), { STR_FOOD, HEAL_FOOD }, "Feral Combat viewed: the Strength food leads")
+end))
