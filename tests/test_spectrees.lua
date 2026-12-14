@@ -453,3 +453,45 @@ test("Trees: in combat with nothing kept, secret talent points never reach a com
         stubGroups({ group(1, 0), group(2, 31), group(3, 0) })
         t.eq(select(3, KCM.SpecHelper.GetCurrent()), "11_t2", "out of combat the real tree is read: nothing was kept")
     end))
+
+-- ---------------------------------------------------------------------------
+-- Two talent events in one fight (docs/test-sim/2026-12-14 TS-5)
+-- ---------------------------------------------------------------------------
+
+-- red under: a replay per held event (a queue: two replays, two reads), a held event cleared by
+-- the second, or a talent read in combat.
+test("Trees: two talent events in one fight replay once at regen, and the tree read is the latest",
+    asForever(function(t)
+        local KCM, mock = h.loader.loadPure(), h.loader.mock
+        asDruid(mock)
+        local specChanges = 0
+        KCM.Pipeline.RequestRecompute = function() end
+        KCM.NewBusTarget():RegisterMessage(KCM.MSG.SPEC_CHANGED, function() specChanges = specChanges + 1 end)
+        stubGroups({ group(1, 10), group(2, 0), group(3, 0) })
+        t.eq(select(3, KCM.SpecHelper.GetCurrent()), "11_t1", "Balance before the fight")
+
+        local rows = { group(1, 0), group(2, 31), group(3, 0) }
+        local Role = stubGroups(rows)
+        local reads = 0
+        Role.Groups = function() reads = reads + 1; return rows end
+        mock.setCombat(true)
+        KCM:OnTalentTreeChanged("CHARACTER_POINTS_CHANGED")
+        rows = { group(1, 0), group(2, 0), group(3, 31) }
+        KCM:OnTalentTreeChanged("PLAYER_TALENT_UPDATE")
+        t.eq(reads, 0, "two events in the fight, no talent read")
+        t.eq(specChanges, 0, "and nothing moves mid-fight")
+
+        local replayed = {}
+        local handler = KCM.OnTalentTreeChanged
+        KCM.OnTalentTreeChanged = function(self, event)
+            replayed[#replayed + 1] = event
+            return handler(self, event)
+        end
+        mock.setCombat(false)
+        KCM:OnRegenEnabled("PLAYER_REGEN_ENABLED")
+        KCM.OnTalentTreeChanged = handler
+        t.eqList(replayed, { "PLAYER_TALENT_UPDATE" }, "one replay, of the latest event")
+        t.eq(reads, 1, "one talent read at regen")
+        t.eq(specChanges, 1, "one SPEC_CHANGED")
+        t.eq(select(3, KCM.SpecHelper.GetCurrent()), "11_t3", "keyed to the latest rows: Restoration")
+    end))
