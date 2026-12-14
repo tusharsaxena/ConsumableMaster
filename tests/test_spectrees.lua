@@ -422,3 +422,34 @@ test("Trees: a spec-aware Macros tab viewing a Forever tree ranks by that tree",
     t.eq(shown and shown.specKey, "11_t2", "and the other tree when that is viewed")
     t.eqList(foodsIn(shown and shown.list), { STR_FOOD, HEAL_FOOD }, "Feral Combat viewed: the Strength food leads")
 end))
+
+-- ---------------------------------------------------------------------------
+-- The in-combat read with nothing kept, under secrets (docs/test-sim/2026-12-14 TS-4)
+-- ---------------------------------------------------------------------------
+--
+-- A login straight into a fight, or talents not in yet before it, leaves no reading kept, and
+-- currentTree (core/SpecHelper.lua) then reads Groups() in combat. Whether Forever's talent reads
+-- answer secrets there is unmeasured (forever-quirks-§3), so the case hands it the kit's secret
+-- wrappers for `spent`. What Lua 5.1 cannot model here, stated: `tonumber` on a wrapper answers
+-- nil, which the client may not; and `issecretvalue` is installed on _G only, because the addon's
+-- chunks read a per-load environment this suite cannot reach, so Kit.installSecretType has no env
+-- to take (and on _G it would answer "string" to the kit's own asserts). Side finding S-1 of the
+-- bundle keeps the code question open.
+
+-- red under: a comparison or arithmetic on group.spent before tonumber (the kit's mixed-comparison
+-- trap raises), or a reading cached in combat (the out-of-combat read would answer t0 again).
+test("Trees: in combat with nothing kept, secret talent points never reach a comparison and nothing is kept",
+    asForever(function(t)
+        local KCM, mock = h.loader.loadPure(), h.loader.mock
+        asDruid(mock)
+        local restore = h.installSecretValue()
+        stubGroups({ group(1, h.secret(0)), group(2, h.secret(31)), group(3, h.secret(5)) })
+        mock.setCombat(true)
+        local ok, key = pcall(function() return select(3, KCM.SpecHelper.GetCurrent()) end)
+        mock.setCombat(false)
+        restore()
+        t.truthy(ok, "no trap on the secret points: " .. tostring(key))
+        t.eq(key, "11_t0", "secret points rank by the class-wide order")
+        stubGroups({ group(1, 0), group(2, 31), group(3, 0) })
+        t.eq(select(3, KCM.SpecHelper.GetCurrent()), "11_t2", "out of combat the real tree is read: nothing was kept")
+    end))

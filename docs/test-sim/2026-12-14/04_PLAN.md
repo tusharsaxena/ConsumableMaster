@@ -45,8 +45,8 @@ paths, smoke rows and docs.
 |---|---|---|---|---|
 | TS-1 | P2 | Smoke row CM51-8: tree order per class (Forever) | Done | f7d788a |
 | TS-2 | P3 | Case: a tree move retracks a following banner; an unticked one keeps its tree | Done | 4f61ded |
-| TS-3 | P3 | Cases: Stat Food ranks by the tree; a Macros tab viewing a tree key ranks by it | Done | this commit |
-| TS-4 | P3 | Case: in combat with nothing kept, secret talent points never reach a comparison | Pending | |
+| TS-3 | P3 | Cases: Stat Food ranks by the tree; a Macros tab viewing a tree key ranks by it | Done | 952f3e9 |
+| TS-4 | P3 | Case: in combat with nothing kept, secret talent points never reach a comparison | Done | this commit |
 | TS-5 | P3 | Case: two talent events in one fight replay once at regen | Pending | |
 | TS-6 | P3 | Smoke row CM51-9: preview another tree with Follow unticked (Forever) | Pending | |
 | TS-7 | P3 | Docs: macro-bar.md, scope.md, test-cases.md, README badge, testing.md | Pending | |
