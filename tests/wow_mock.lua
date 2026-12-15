@@ -292,6 +292,22 @@ local TEMPLATE_METHODS = {
     SetBackdropBorderColor = "Backdrop",
 }
 
+-- VISIBILITY IS TRACKED, not chained (FF-1, the LibKa0s v1.134.0 re-vendor). The
+-- library's fader (WidgetsFade) reads `frame:IsShown() == true`, so the chaining
+-- no-op -- which answered the frame itself, truthy but not `true` -- read every
+-- routed frame as hidden: the debug console's logical IsShown went false after a
+-- show. A stub starts SHOWN, as CreateFrame hands one back in the client and as the
+-- kit's own stubFrame does (tests/_kit/mock_base.lua). Resolved through the
+-- metatable rather than set on the stub, so a suite that assigns or rawsets its own
+-- Show / Hide / IsShown on a frame still wins.
+local VISIBILITY = {
+    Show      = function(self) rawset(self, "__mockHidden", nil); return self end,
+    Hide      = function(self) rawset(self, "__mockHidden", true); return self end,
+    SetShown  = function(self, on) rawset(self, "__mockHidden", (not on) or nil); return self end,
+    IsShown   = function(self) return rawget(self, "__mockHidden") ~= true end,
+    IsVisible = function(self) return rawget(self, "__mockHidden") ~= true end,
+}
+
 local function makeStub(template, name)
     local t = {}
     local mt = {}
@@ -337,6 +353,7 @@ local function makeStub(template, name)
         local num = NUMERIC_GETTERS[key]
         if num then return NUMERIC_FNS[num] end
         if STRING_GETTERS[key] then return nameGetter end
+        if VISIBILITY[key] then return VISIBILITY[key] end
         -- A DATA field the client never set answers nil, exactly as a real frame does; only a
         -- METHOD name -- capitalized, which every Blizzard frame method is -- gets the chaining
         -- no-op. The blanket `return function() return t end` answered a callable for a plain
