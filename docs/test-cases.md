@@ -499,6 +499,18 @@ Total.
 - the state-changing events each leave one [Event] line while logging is on
 - a non-weapon equipment change and a quiet session leave no [Event] line
 
+### test_fade.lua (9)
+
+- fade: the Window tab is the library's three rows, per profile, at its defaults
+- fade: the config is registered for the addon's folder and follows the profile
+- fade: the General page's Defaults puts the Window tab back
+- fade: the macro bar fades in on show and rests at its opacity
+- fade: the bar's resting alpha is its opacity times the master opacity, hover-aware
+- fade: the bar is secure to the fader, hides at once, and a double toggle ends shown
+- fade: Fade off, or a 0 s fade-in, shows the bar at once
+- fade: the hover poll and the apply pass leave a fade-in's ramp alone
+- fade: the debug console fades by the Window tab, and its row reads the logical state
+
 ### test_harness.lua (11)
 
 - Harness: the addon object is published as _G.KCM and is the namespace
@@ -1454,7 +1466,7 @@ Total.
 - Settings UI: with the library absent a schema WRITE completes and reports success
 - Settings UI: the degraded stub completes every page-file load, composed rows aside
 - Settings UI: Helpers reads the library's members off the instance, not off a copy
-- Settings: the General page's strip is Master controls, Maintenance, then the Skin tab
+- Settings: the General page's strip is Master controls, Window, Maintenance, then the Skin tab
 - Settings: the Skin tab is the library's Appearance rows, and no schema row
 - Settings: the Master controls tab draws the page's canonical rows and their tail
 - Settings: the Maintenance tab draws its three verbs and no schema row
@@ -2043,6 +2055,7 @@ Total.
 | test_itemsetup.lua | 11 |
 | test_itemrow_quality.lua | 8 |
 | test_events.lua | 31 |
+| test_fade.lua | 9 |
 | test_harness.lua | 11 |
 | test_id.lua | 8 |
 | test_libka0s.lua | 8 |
@@ -2116,4 +2129,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1722** |
+| **Total** | **1731** |

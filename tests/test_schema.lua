@@ -163,7 +163,10 @@ test("schema: every row carries a label and a tooltip for the panel to render", 
     local KCM = h.loader.loadWithSchema()
     for _, row in ipairs(KCM.Settings.Schema) do
         t.truthy(row.label and row.label ~= "", "row '" .. row.path .. "' has a label")
-        t.truthy(row.tooltip and row.tooltip ~= "", "row '" .. row.path .. "' has a tooltip")
+        -- `tooltip`, or `desc` for a row the library composes with its own words (the Window
+        -- tab's fade rows, O.FadeRows): the library's renderer reads `row.tooltip or row.desc`.
+        local tip = row.tooltip or row.desc
+        t.truthy(tip and tip ~= "", "row '" .. row.path .. "' has a tooltip")
     end
 end)
 
@@ -544,10 +547,11 @@ h.retailTest("schema: stat priority, the composite sections, slot order and visi
             t.eq(ser(def and def.default), ser(defaultAt(KCM, want[1])),
                 want[1] .. "'s default is the shipped one")
         end
-        t.eq(#KCM.Settings.Schema, 102,
+        t.eq(#KCM.Settings.Schema, 105,
             "the 68 rows there were, plus these ten, plus the Minimap button row, plus the Skin tab's eight, "
             .. "plus the macro bar's three HUD style companions, plus its eight color and shadow ones, "
-            .. "plus Retail's three poison rows, plus the Empty macro icon (IC-CM)")
+            .. "plus Retail's three poison rows, plus the Empty macro icon (IC-CM), "
+            .. "plus the Window tab's three fade rows (FF-2)")
     end)
 
 test("schema: an order row normalizes to its member set and never stores the caller's table", function(t)
@@ -681,6 +685,11 @@ local STORED_GUARD = {
     -- The Macros page's Empty macro icon (IC-CM): a row added after the layout pass, Retail's pot.
     "emptyMacroIcon | number | 7704166 | nil | nil | nil | ",
     "enabled | bool | true | nil | nil | nil | ",
+    -- The Window tab's three fade rows (FF-2, options-ui-§24): new paths, added after the
+    -- layout pass, at the library's defaults and range.
+    "general.fade | bool | true | nil | nil | nil | ",
+    "general.fadeIn | number | 0.2 | 0 | 1 | 0.05 | ",
+    "general.fadeOut | number | 0.2 | 0 | 1 | 0.05 | ",
     "global.minimap.shown | bool | true | nil | nil | nil | ",
     "macroBar.alpha | number | 1 | 0.1 | 1 | 0.05 | ",
     "macroBar.barBackdrop | bool | true | nil | nil | nil | ",

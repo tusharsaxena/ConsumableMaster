@@ -58,7 +58,7 @@ are **frozen history** — never treat them as a live requirement, and never "re
 
 ## Vendored payload — the LibKa0s provenance line
 
-Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.133.0 (MIT).
+Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.134.0 (MIT).
 LibKa0s icons: chevron-down, chevron-up, clear, close, confirm, copy, expand, eye, info, minimise, move, ph:question, reset, search, segment, settings, star, volume-high.
 
 Those two lines are the answer to "which LibKa0s does this build carry, and which of its icons?",
@@ -79,7 +79,9 @@ harness, the minimap button and broker plugin behind `core/LauncherSetup.lua`, a
 disabled state and the perf harness's suspended arm are two named holds on, plus the spec and spell
 ladders and the secret guard behind `KCM.Compat`, the stand-down record behind the bus, the settings
 write seam every schema row is written through, and the skins every surface wears (the skin owner, the Skin tab
-and the first-run picker behind `core/SkinSetup.lua`). **Sixteen**
+and the first-run picker behind `core/SkinSetup.lua`), and the fade behind the macro bar's show and hide and the
+General page's Window tab (WidgetsFade and `O.FadeRows` since v1.134.0, FF-2: `core/ConsumableMaster.lua` registers
+the config, `modules/MacroBar.lua` routes the bar, and the library's own windows fade by it). **Sixteen**
 of its majors are consumed — `Widgets` joined them when the priority rows took the library's drag handle
 (`settings/Category.lua`, `settings/StatPriority.lua`), `Launcher` joined at v1.39.0 with the
 launcher adoption, `Lifecycle` at v1.41.0 with the stand-down

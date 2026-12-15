@@ -603,6 +603,7 @@ Everything here follows from one rule: **buttons are protected frames.**
 | create slots, anchor them, `Show`/`Hide` them, `SetSize`/`SetPoint` the bar | `MacroBar.Update()` early-outs when `InCombatLockdown()`, sets `pendingUpdate`, and `KCM:OnRegenEnabled` calls `MacroBar.FlushPending()` |
 | combat-conditional visibility | `RegisterStateDriver(bar, "visibility", <driver>)` — Blizzard's secure environment performs the toggle, so it works mid-fight, taint-free. The driver string comes from `MacroBarModel.ResolveVisibility(db.profile.visibility, macroBar.combatMode, not macroBar.locked)`, which INTERSECTS the addon-wide General visibility with this bar's own Combat visibility: the bar shows only where both say show, and a pair that can never agree answers `"hide"` outright rather than registering a driver that flickers. An **unlocked** bar is the test mode and shows out of combat whatever the two say (see *The drag handle*); `MB.ApplyLock` re-runs this applier, parked for regen in combat |
 | hover fade | `SetAlpha`, unprotected and safe in combat. Faded buttons stay clickable by design. Both the hovered and the faded value are multiplied by the addon-wide `db.profile.alpha`, exactly as `SetScale` is multiplied by `db.profile.scale` (`options-ui-§15`) |
+| show / hide fade (FF-2, LibKa0s#98) | every `Show` and `Hide` `MacroBar.Update()` makes goes through `LibKa0s-Widgets-1.0`'s fader (`showBar` / `hideBar`), owner this addon's folder, so it follows the General page's **Window** tab. The bar is stated **secure** to the fader (it parents the SecureAction slots): it fades **in** only, from 0 to its resting alpha (`targetAlpha`: Bar opacity, or Faded opacity off-hover, times Master opacity, read at every fade), and hides at once, so no fade delays a protected state change; in combat the fader refuses both calls and a fade-in under way completes when combat starts. The state driver's own toggles are the secure environment's and never fade. The bar is built hidden so the first show fades in too. The flyouts are secure popups their snippet opens and the slots are per-update frames: neither is routed |
 | lock / unlock | `EnableMouse` + a texture toggle on the unprotected container — safe in combat |
 | drag out to a Blizzard bar | `MacroDisplay.Pickup`, shared with the settings-panel drag icon. `PickupMacro` is **protected**, so it is blocked in combat with a chat notice rather than an `ADDON_ACTION_BLOCKED` error; the drop itself is Blizzard's own taint-free `PlaceAction` flow |
 | drag-to-swap | blocked in combat with a chat notice (the relayout that follows anchors protected frames) |
@@ -688,7 +689,10 @@ handle, a rule, then the hidden ones dimmed and handle-less
 The only `OnUpdate` in the feature is the hover-fade poll, registered solely
 while **Fade unless hovered** is on and throttled to 0.1s. It uses
 `IsMouseOver()` rather than an `OnEnter`/`OnLeave` pair so hovering a *slot*
-counts as hovering the bar.
+counts as hovering the bar. While the library's fader ramps the bar in after a
+show, the poll and `applyAlpha` write nothing (`fading`), and the fader ends the
+ramp at the same `targetAlpha` they would have written. The fader's own driver
+is the library's one frame, armed only while a fade runs.
 
 ## Deliberately not built
 

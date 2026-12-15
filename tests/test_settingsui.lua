@@ -686,12 +686,15 @@ local function schemaPaths(KCM, panel, group)
     return out
 end
 
--- red under: a tab added, dropped or moved ahead of Master controls, or the Skin
--- tab anywhere but last (skinning-§3: before Keybindings, or last on a page with none).
-test("Settings: the General page's strip is Master controls, Maintenance, then the Skin tab", function(t)
+-- red under: a tab added, dropped or moved ahead of Master controls, the Window tab
+-- anywhere but right after the schema-drawn Master controls (options-ui-§24's SHOULD:
+-- before the host tabs and Skin), or the Skin tab anywhere but last (skinning-§3:
+-- before Keybindings, or last on a page with none).
+test("Settings: the General page's strip is Master controls, Window, Maintenance, then the Skin tab", function(t)
     local KCM = loader.loadFullAddon()
     local keys = renderPageTab(KCM, "general", "Master controls")
-    t.eqList(keys, { "Master controls", "Maintenance", "Appearance" }, "the General page's three tabs, in order")
+    t.eqList(keys, { "Master controls", "Window", "Maintenance", "Appearance" },
+        "the General page's four tabs, in order")
 end)
 
 -- red under: the Skin tab handing its skipRender rows to the row engine, or a
@@ -705,7 +708,7 @@ test("Settings: the Skin tab is the library's Appearance rows, and no schema row
     local ok, err = pcall(function()
         local keys, rendered, ctx = renderPageTab(KCM, "general", "Appearance")
         t.eq(ctx.activeTab, "Appearance", "the selection held")
-        t.eq(#keys, 3, "under the same strip")
+        t.eq(#keys, 4, "under the same strip")
         t.eq(#rendered, 0, "no row reaches the row engine")
     end)
     UI.AppearanceRows = real
@@ -739,7 +742,7 @@ test("Settings: the Maintenance tab draws its three verbs and no schema row", fu
     local before = #AceGUI.__created
     local keys, rendered, ctx = renderPageTab(KCM, "general", "Maintenance")
     t.eq(ctx.activeTab, "Maintenance", "the selection held")
-    t.eq(#keys, 3, "under the same strip")
+    t.eq(#keys, 4, "under the same strip")
     t.eq(#rendered, 0, "no row reaches the row engine")
     local seen = {}
     for i = before + 1, #AceGUI.__created do

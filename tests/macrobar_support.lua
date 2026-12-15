@@ -67,8 +67,12 @@ function S.buildBar(KCM)
 
     local bar, handle = frames.KCMMacroBar, frames.KCMMacroBarHandle
     bar.EnableMouse = function(_, on) seen.mouseEnabled = on and true or false end
-    bar.Show        = function() seen.barVisible = true end
-    bar.Hide        = function() seen.barVisible = false end
+    -- Each recorder chains to the stub's own Show / Hide, so the frame's IsShown
+    -- follows: the bar's Show and Hide go through the library's fader (FF-2), which
+    -- reads IsShown to decide whether a show is due.
+    local barShow, barHide = bar.Show, bar.Hide
+    bar.Show        = function(self) seen.barVisible = true; return barShow(self) end
+    bar.Hide        = function(self) seen.barVisible = false; return barHide(self) end
     handle.SetShown = function(_, on) seen.handleShown = on and true or false end
     return seen, bar, handle
 end

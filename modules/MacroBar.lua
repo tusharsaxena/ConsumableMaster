@@ -18,6 +18,13 @@
 --     fight with no taint.
 --   * The hover fade uses SetAlpha, which is unprotected and safe in combat.
 --     Faded slots stay clickable; that is intentional.
+--   * Every Show and Hide of the bar goes through the library's fader
+--     (LibKa0s-Widgets-1.0 WidgetsFade; standalone-windows, *Fading in and
+--     out*), owner this addon's folder, so it fades by the General page's
+--     Window tab. The bar is SECURE to the fader (it parents SecureAction
+--     buttons): it fades IN only and hides at once, so no fade ever delays a
+--     protected state change, and the fader refuses both calls in combat. The
+--     state driver's own toggles are the secure environment's and never fade.
 --
 -- Slot -> category binding is fixed at creation, so nothing here ever writes a
 -- secure attribute after the fact. Reordering only moves anchors.
@@ -134,6 +141,39 @@ local function applyPosition()
         tonumber(c.x) or 0, tonumber(c.y) or 0)
 end
 
+-- The alpha the bar RESTS at now: its own opacity, or its faded opacity while
+-- Fade unless hovered is on and the pointer is off it, times the master
+-- opacity. One reading for three readers: the hover poll below, applyAlpha, and
+-- the library's fader, which ends every fade-in here (its `spec.alpha`, so an
+-- opacity change is never overwritten by a stale resting alpha).
+local function targetAlpha(frame)
+    local c = cfg() or {}
+    local a
+    if c.fadeUnlessHover and not (frame and frame:IsMouseOver()) then
+        a = tonumber(c.fadeAlpha) or 0.15
+    else
+        a = tonumber(c.alpha) or 1
+    end
+    return a * masterAlpha()
+end
+
+-- "in" while the fader ramps the bar up after a show, else nil. Read by the two
+-- alpha writers so neither jumps the ramp; the fader ends it at targetAlpha.
+local function fading(frame)
+    return Widgets and Widgets.FadeIsFading and Widgets.FadeIsFading(frame) or nil
+end
+
+-- Show and hide the bar through the fader (owner: this addon's folder), the
+-- plain calls on a Widgets without one. Every Show and Hide below is one of
+-- these: a bare Show during a fade the fader cannot see.
+local function showBar()
+    if Widgets and Widgets.FadeShow then Widgets.FadeShow(bar, addonName) else bar:Show() end
+end
+
+local function hideBar()
+    if Widgets and Widgets.FadeHide then Widgets.FadeHide(bar, addonName) else bar:Hide() end
+end
+
 -- Poll-based hover detection. IsMouseOver() works regardless of whether the
 -- frame itself is mouse-enabled, so it reports hover over the slots too — which
 -- an OnEnter/OnLeave pair on the container alone would not.
@@ -141,10 +181,8 @@ local function fadeTick(self, elapsed)
     self._fadeAccum = (self._fadeAccum or 0) + elapsed
     if self._fadeAccum < FADE_THROTTLE then return end
     self._fadeAccum = 0
-    local c = cfg()
-    if not c then return end
-    local target = (self:IsMouseOver() and (tonumber(c.alpha) or 1)
-        or (tonumber(c.fadeAlpha) or 0.15)) * masterAlpha()
+    if not cfg() or fading(self) then return end
+    local target = targetAlpha(self)
     if self:GetAlpha() ~= target then self:SetAlpha(target) end
 end
 
@@ -223,6 +261,15 @@ end
 
 local function buildBar()
     local frame = CreateFrame("Frame", BAR_NAME, UIParent, "BackdropTemplate")
+    -- Built HIDDEN, so the first show is the fader's and fades in like every
+    -- later one (applyVisibility shows it, or hands it to the state driver).
+    frame:Hide()
+    -- The fader (WidgetsFade minor 1): this addon's config, SECURE (fade in only,
+    -- hide at once, nothing in combat; see the combat contract at the top), and
+    -- the resting alpha read from the bar's opacity settings at every fade.
+    if Widgets and Widgets.Fader then
+        Widgets.Fader(frame, { owner = addonName, secure = true, alpha = targetAlpha })
+    end
     frame:SetFrameStrata(LAYERS.STRATA.HUD)
     frame:SetClampedToScreen(true)
     frame:SetMovable(true)
@@ -432,15 +479,9 @@ end
 local function applyAlpha()
     if not bar then return end
     local c = cfg() or {}
-    local m = masterAlpha()
-    if c.fadeUnlessHover then
-        bar:SetScript("OnUpdate", fadeTick)
-        bar:SetAlpha((bar:IsMouseOver() and (tonumber(c.alpha) or 1)
-            or (tonumber(c.fadeAlpha) or 0.15)) * m)
-    else
-        bar:SetScript("OnUpdate", nil)
-        bar:SetAlpha((tonumber(c.alpha) or 1) * m)
-    end
+    bar:SetScript("OnUpdate", c.fadeUnlessHover and fadeTick or nil)
+    -- A fade-in under way is left to the fader, which ends it at targetAlpha.
+    if not fading(bar) then bar:SetAlpha(targetAlpha(bar)) end
 end
 
 local function applyLock()
@@ -477,7 +518,7 @@ local function applyVisibility()
     -- a stood-down addon draws nothing, and a second reading of `c.enabled` here
     -- would be a rung of the ladder that had not heard about it.
     if not (KCM.MacroBarModel.IsEnabled and KCM.MacroBarModel.IsEnabled()) then
-        bar:Hide()
+        hideBar()
         return
     end
     -- The addon-wide General visibility and this bar's own Combat visibility are
@@ -487,13 +528,13 @@ local function applyVisibility()
     local p = master() or {}
     local driver = KCM.MacroBarModel.ResolveVisibility(p.visibility, c.combatMode, not c.locked)
     if driver == "hide" then
-        bar:Hide()
+        hideBar()
     elseif driver == "show" then
-        bar:Show()
+        showBar()
     elseif RegisterStateDriver then
         RegisterStateDriver(bar, "visibility", driver)
     else
-        bar:Show()
+        showBar()
     end
 end
 
@@ -614,7 +655,7 @@ function MB.Update()
             -- timer that is still going to wake up. Cleared rather than left
             -- armed to find a hidden bar.
             bar:SetScript("OnUpdate", nil)
-            bar:Hide()
+            hideBar()
         end
         return true
     end

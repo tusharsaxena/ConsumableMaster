@@ -284,8 +284,12 @@ local function watchBar(KCM)
     local seen = { buttons = {}, x = {} }
     local bar = frames.KCMMacroBar
     bar.SetPoint = function(_, point, _, relPoint, x, y) seen.anchor = { point, relPoint, x, y } end
-    bar.Show     = function() seen.visible = true end
-    bar.Hide     = function() seen.visible = false end
+    -- Each recorder chains to the stub's own Show / Hide, so the frame's IsShown
+    -- follows: the bar's Show and Hide go through the library's fader (FF-2), which
+    -- reads IsShown to decide whether a show is due.
+    local barShow, barHide = bar.Show, bar.Hide
+    bar.Show     = function(self) seen.visible = true; return barShow(self) end
+    bar.Hide     = function(self) seen.visible = false; return barHide(self) end
     for _, btn in ipairs(buttons) do
         btn.Show     = function(self) seen.buttons[self.catKey] = true end
         btn.Hide     = function(self) seen.buttons[self.catKey] = false end

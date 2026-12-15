@@ -185,8 +185,10 @@ local function build()
         if name then frames[name] = f end
         if type(f) == "table" then
             madeFrames[f] = parent or true
-            f.Show = function(self) shownState[self] = true; return self end
-            f.Hide = function(self) shownState[self] = false; return self end
+            -- Chained to the stub's own pair so IsShown follows (the fader reads it, FF-2).
+            local show, hide = f.Show, f.Hide
+            f.Show = function(self) shownState[self] = true; return show(self) end
+            f.Hide = function(self) shownState[self] = false; return hide(self) end
         end
         return f
     end
@@ -207,8 +209,12 @@ local function watchBar(frames)
     local seen = { shows = 0, hides = 0 }
     local bar = frames.KCMMacroBar
     if not bar then return seen end
-    bar.Show = function() seen.shows = seen.shows + 1; seen.visible = true end
-    bar.Hide = function() seen.hides = seen.hides + 1; seen.visible = false end
+    -- Each recorder chains to the stub's own Show / Hide, so the frame's IsShown
+    -- follows: the bar's Show and Hide go through the library's fader (FF-2), which
+    -- reads IsShown to decide whether a show is due.
+    local barShow, barHide = bar.Show, bar.Hide
+    bar.Show = function(self) seen.shows = seen.shows + 1; seen.visible = true; return barShow(self) end
+    bar.Hide = function(self) seen.hides = seen.hides + 1; seen.visible = false; return barHide(self) end
     return seen
 end
 

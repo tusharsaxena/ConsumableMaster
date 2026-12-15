@@ -59,10 +59,11 @@ under a group the page has already left draws that tab a second time — which `
 pins.
 
 **Who draws each strip.** The **General** page hands its whole strip to the library's
-`RenderTabbedSchema` (LibKa0s-Options-1.0, OptionsTabs minor 4): the page's schema rows declare one
-group, **Master controls**, which becomes the first tab, and **Maintenance** is a *host tab* passed in
-`opts.tabs`, placed after it and filled by `drawMaintenance`, and the library's **Skin** tab
-(`O.AppearanceTab`, key `Appearance`) is the second, placed last. The other three pages build their strip
+`RenderTabbedSchema` (LibKa0s-Options-1.0, OptionsTabs minor 4): the page's schema rows declare two
+groups, **Master controls**, which becomes the first tab, and **Window** (the three fade rows the
+library's `O.FadeRows` composes, `options-ui-§24`), the second; **Maintenance** is a *host tab* passed in
+`opts.tabs`, placed after them and filled by `drawMaintenance`, and the library's **Skin** tab
+(`O.AppearanceTab`, key `Appearance`) is the second host tab, placed last. The other three pages build their strip
 with `H.TabStrip` themselves, and [#41](https://github.com/tusharsaxena/ConsumableMaster/issues/41)
 records why: Macros and Stat Priority have no schema rows for the library to partition, and every
 reorder list (the Macro Bar's Buttons tab among them) must be released *before* the scroll is cleared,
@@ -154,10 +155,10 @@ own UI and last in every Ka0s addon that ships one.
 
 | Page | Strip | Covers |
 |---|---|---|
-| **General** | 3 tabs, drawn by `RenderTabbedSchema` | **Master controls** (the canonical set, `options-ui-§15`; the page's one schema group), **Maintenance** (Force resync, Force rewrite macros, Reset all priorities…; a host tab with no rows) and **Skin** (the library's tab over the seven `skin.*` rows, last; [below](#the-general-pages-skin-tab)). Maintenance was a subsection under the canonical block until 2026-09-09; it is its own tab now, which `options-ui-§15` permits because it forbids splitting only the *canonical set* and these three were never in it. Master controls stays first, which `options-ui-§15` does require. |
+| **General** | 4 tabs, drawn by `RenderTabbedSchema` | **Master controls** (the canonical set, `options-ui-§15`; the page's first schema group), **Window** (the fade, `options-ui-§24`: *Fade windows and displays*, *Fade-in duration (s)*, *Fade-out duration (s)*, at `general.fade`, `general.fadeIn`, `general.fadeOut`; on, 0.2, 0.2; the library's `O.FadeRows`, the sliders gray while the fade is off; [below](#the-general-pages-window-tab)), **Maintenance** (Force resync, Force rewrite macros, Reset all priorities…; a host tab with no rows) and **Skin** (the library's tab over the seven `skin.*` rows, last; [below](#the-general-pages-skin-tab)). Maintenance was a subsection under the canonical block until 2026-09-09; it is its own tab now, which `options-ui-§15` permits because it forbids splitting only the *canonical set* and these three were never in it. Master controls stays first, which `options-ui-§15` does require. |
 | **Macros** | 16 tabs + band | One tab per macro category — the per-category priority list, add-by-ID, and the discovered/added/blocked/pinned sets. The whole subject of the addon. Above the strip, the page band holds the one setting every tab shares, *Empty macro icon* ([below](#the-macros-strip-in-tab-order)) |
 | **Stat Priority** | 1 tab + banner | Per-spec stat ordering: the spec picker in the page banner, then the primary stat and the draggable secondary list (Retail), or one draggable list over every Forever stat (WoW Forever) |
-| **Macro Bar** | 7 tabs, host-built ([#41](https://github.com/tusharsaxena/ConsumableMaster/issues/41)) | The optional on-screen macro bar — 75 of the addon's 102 schema rows (100 on WoW Forever) live here |
+| **Macro Bar** | 7 tabs, host-built ([#41](https://github.com/tusharsaxena/ConsumableMaster/issues/41)) | The optional on-screen macro bar — 75 of the addon's 105 schema rows (103 on WoW Forever) live here |
 | **Profiles** | none (`options-ui-§13` exemption) | AceDBOptions' create / switch / copy / reset / delete and the scope choices, drawn by AceConfigDialog. No schema rows and no Defaults button. Every setting on the four pages above is in the profile, so a switch moves all of it ([profiles.md](./profiles.md)) |
 
 **Every Defaults button says what it resets** (`options-ui-§13`; the settings rework of 2026-12-09,
@@ -216,6 +217,28 @@ Four of the rows are **new** and three moved:
 | Minimap button | `global.minimap.shown` | **new** at LibKa0s v1.39.0 (`launcher-§3`). See below — it is the one row in the block whose store is neither the profile nor the session; the path says *shown*, the stored key is still LibDBIcon's `hide` |
 | *Reset position* | — | moved from Macro Bar → General |
 | *Reset all settings* | — | `options-ui-§12`'s global reset, verbatim wording. Its tooltip names the equivalence: *Reset the current profile to its defaults — the same thing Profiles → Reset Profile does. Your other profiles are not affected.* |
+
+### The General page's Window tab
+
+The fade (LibKa0s#98; `options-ui-§24`, standalone-windows *Fading in and out*), since the LibKa0s
+v1.134.0 re-vendor (FF-2). Three rows the library composes (`H.FadeRows{ base = "general" }`, the
+library's `O.FadeRows`), so the words are the library's and no host string is involved:
+
+| Row | Path | Default |
+|---|---|---|
+| Fade windows and displays | `general.fade` | on |
+| Fade-in duration (s) | `general.fadeIn` | 0.2 (0 to 1 in 0.05 steps; 0 = no fade) |
+| Fade-out duration (s) | `general.fadeOut` | 0.2 (the same range) |
+
+Stored per profile (`defaults/Profile.lua`'s `general` block, new keys, no migration) and read by the
+fader at every show and hide through the config `core/ConsumableMaster.lua`'s `OnInitialize` registers
+for the addon's folder, so the rows carry no `apply`. The two sliders gray while the fade is off (the
+rows' `owner`, the descriptor's `addonName`). What they govern: the macro bar (it fades in on every
+show and hides at once, because it parents secure buttons) and the library's windows (the debug
+console and its copy window and the perf panel fade both ways; the icon browser and the skin picker
+fade in). The tab is a schema group declared after Master controls, so it sits second, ahead of the
+Maintenance and Skin host tabs. The page's Defaults button walks its three rows. With LibKa0s absent
+`H.FadeRows` is the stub's empty list and the tab does not exist.
 
 ### The General page's Skin tab
 
@@ -720,8 +743,8 @@ Two different paths, and the difference is what a row shape can express.
 `settings/Panel.lua` and appended to by the page files. One row is simultaneously three things: the
 widget on its page, the `/cm list|get|set|reset <path>` CLI entry (`settings/Slash.lua` hands the
 whole array to LibKa0s-Slash-1.0 as `allRows`), and the validator applied on write by the
-`SetAndRefresh` → LibKa0s-Schema-1.0 seam (`Helpers.schema`). There are **102** on Retail (**100** on WoW Forever): 75 `macroBar.*` rows on the Macro Bar page, 15 on the
-General page (7 in its Master controls block and the 8 `skin.*` rows), 11 on the Macros page on Retail
+`SetAndRefresh` → LibKa0s-Schema-1.0 seam (`Helpers.schema`). There are **105** on Retail (**103** on WoW Forever): 75 `macroBar.*` rows on the Macro Bar page, 18 on the
+General page (7 in its Master controls block, the 3 Window tab rows and the 8 `skin.*` rows), 11 on the Macros page on Retail
 (9 on Forever: no `categories.BATTLE_REZ.mouseover`, and the Poison tab's 2 rows from
 `settings/CategoryPoison.lua` instead of 3; both counts include `emptyMacroIcon`, which earlier
 counts here missed) and 1 on the Stat Priority page. The eight `skin.*` rows are `skipRender`: the library's Skin tab draws seven
