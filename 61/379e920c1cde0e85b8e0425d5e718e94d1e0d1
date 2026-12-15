@@ -1,0 +1,6 @@
+FF-REV (independent review of master..HEAD, 2026-12-15): PASS_AFTER_FIX
+- Fixed 61379e9: docs/schema.md:13, docs/debug.md:236, docs/settings-panel.md:746 still said 102 schema rows (100 Forever) and 15 on General; now 105/103 and 18, Window rows named.
+- Verified: the macro bar (only HUD display) routed via showBar/hideBar at every Show/Hide; secure=true (fade in only, hide at once, refused in combat; MB.Update is combat-gated); resting alpha = targetAlpha (opacity x master, hover-aware); hover poll and applyAlpha skip a running fade-in; flyouts/slots/wash/strip not routed (C4/C8); no other standalone window (settings widgets only).
+- Window tab: General strip Master controls, Window, Maintenance, Skin; library labels; defaults on/0.2/0.2 in defaults/Profile.lua; page Defaults resets it; RegisterFade(addonName, profile.general) so library windows follow it.
+- No fold/hand-built mode word in this addon (FF-3 correctly skipped).
+- test_fade.lua: all 9 cases red against 91e4a92 code; gate 1731/0/1 on retail and forever, luacheck 0/0; libs/LibKa0s and tests/_kit identical to v1.134.0 (declared icon prune and unvendored sounds/callout as on master); CRLF kept; files under cap; smoke FADE-1..11 blank.
