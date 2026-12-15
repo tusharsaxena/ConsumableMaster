@@ -288,3 +288,210 @@ test("Trees: Forever registers its three talent events on the tree handler", fun
         end)
     end
 end)
+
+-- ---------------------------------------------------------------------------
+-- The Stat Priority banner across a tree move (docs/test-sim/2026-12-14 TS-2)
+-- ---------------------------------------------------------------------------
+--
+-- The banner is where another tree is previewed (the unlocked bar draws only the tree you
+-- play), so its retrack is the preview's behavior: settings/OptionsShim.lua's SPEC_CHANGED
+-- handler moves O._viewedSpec to GetCurrent()'s TREE key while Follow is ticked, and leaves it
+-- alone while it is not.
+
+-- red under: the shim's SPEC_CHANGED handler unregistered or reading a spec id instead of the
+-- key, OnSpecChanged not sending SPEC_CHANGED on a tree move, or (the unticked half) a handler
+-- that ignores _viewedSpecAuto.
+test("Trees: a tree move retracks a following banner to the new tree key, and an unticked banner keeps its tree",
+    asForever(function(t)
+        local KCM, mock = h.loader.loadFullAddon(), h.loader.mock
+        asDruid(mock)
+        KCM.Pipeline.RequestRecompute = function() end
+        local O = KCM.Options
+        stubGroups({ group(1, 31), group(2, 0), group(3, 0) })
+        t.eq(select(3, KCM.SpecHelper.GetCurrent()), "11_t1", "Balance first")
+        O._viewedSpec, O._viewedSpecAuto = "11_t1", true
+
+        stubGroups({ group(1, 0), group(2, 0), group(3, 31) })
+        KCM:OnTalentTreeChanged("PLAYER_TALENT_UPDATE")
+        t.eq(O._viewedSpec, "11_t3", "Follow ticked: the banner moves to Restoration's tree key")
+        t.truthy(O._viewedSpecAuto, "and keeps following")
+
+        O._viewedSpec, O._viewedSpecAuto = "11_t2", false
+        stubGroups({ group(1, 31), group(2, 0), group(3, 0) })
+        KCM:OnTalentTreeChanged("PLAYER_TALENT_UPDATE")
+        t.eq(select(3, KCM.SpecHelper.GetCurrent()), "11_t1", "the character now plays Balance")
+        t.eq(O._viewedSpec, "11_t2", "Follow unticked: the banner keeps the Feral Combat tree it shows")
+        t.falsy(O._viewedSpecAuto, "and stays unticked")
+    end))
+
+-- ---------------------------------------------------------------------------
+-- A tree's order reaches the picks and the Macros tabs (docs/test-sim/2026-12-14 TS-3)
+-- ---------------------------------------------------------------------------
+
+-- tests/test_statpriority.lua's item fixtures: a consumable whose tooltip parse is given.
+local function item(mock, id, sub, tt, ilvl)
+    mock.setItem(id, { classID = 0, subClassID = sub, tt = tt or {}, ilvl = ilvl })
+end
+local function buff(stat, amount) return { stat = stat, amount = amount } end
+local function stats(...) return { statBuffs = { ... }, hasStatBuff = true } end
+
+-- Two Stat Foods, one for each Druid tree the case contrasts. The pure layer reads the parsed
+-- `tt` the mock holds; the full addon's real TooltipCache parses the tooltip lines, which are real
+-- Forever text (tests/test_statpriority.lua's parser fixtures).
+local STR_FOOD, HEAL_FOOD = 9601, 9602
+local FOOD_LINES = {
+    [STR_FOOD]  = "Use: Increases Strength by 4 for 1 |4hour:hrs;.",
+    [HEAL_FOOD] = "Use: Drink to increase healing done by spells and effects by up to 20. Lasts 30 min.",
+}
+local function twoFoods(mock)
+    item(mock, STR_FOOD, 5, stats(buff("STR", 4)), 45)
+    item(mock, HEAL_FOOD, 5, stats(buff("HEAL", 20)), 45)
+    _G.C_TooltipInfo.GetItemByID = function(id)
+        local line = FOOD_LINES[id]
+        return line and { lines = { { leftText = "Some Food" }, { leftText = line } } } or nil
+    end
+end
+
+-- The two fixture foods in the order `list` holds them (the seeded foods are left out).
+local function foodsIn(list)
+    local out = {}
+    for _, id in ipairs(list or {}) do
+        if id == STR_FOOD or id == HEAL_FOOD then out[#out + 1] = id end
+    end
+    return out
+end
+
+-- red under: getRankedPriority ignoring the tree key (the pseudo spec key, or the class-wide t0
+-- order for every tree: t0 puts Strength ahead of healing, so Restoration would lead with it).
+test("Trees: Stat Food ranks by the tree, Feral Combat and Restoration order the same foods differently",
+    asForever(function(t)
+        local KCM, mock = h.loader.loadPure(), h.loader.mock
+        twoFoods(mock)
+        local R, SH = KCM.Ranker, KCM.SpecHelper
+        t.eqList(R.SortCandidates("STAT_FOOD", { HEAL_FOOD, STR_FOOD },
+                { specPriority = SH.GetStatPriority("11_t2") }),
+            { STR_FOOD, HEAL_FOOD }, "Feral Combat (11_t2): the Strength food first")
+        t.eqList(R.SortCandidates("STAT_FOOD", { STR_FOOD, HEAL_FOOD },
+                { specPriority = SH.GetStatPriority("11_t3") }),
+            { HEAL_FOOD, STR_FOOD }, "Restoration (11_t3): the healing food first")
+    end))
+
+-- The Macros page on the Stat Food tab, with every ranked list the page asks the Selector for
+-- recorded as { specKey, list }.
+local function statFoodTab(KCM)
+    local seen = {}
+    local real = KCM.Selector.GetEffectivePriority
+    KCM.Selector.GetEffectivePriority = function(catKey, specKey, ...)
+        local list = real(catKey, specKey, ...)
+        if catKey == "STAT_FOOD" then seen[#seen + 1] = { specKey = specKey, list = list } end
+        return list
+    end
+    local UI = KCM.Settings.Helpers.instance
+    KCM.Settings.builders.macros({})
+    local ctx = UI.__panelFor("macros")
+    ctx.panel.IsShown = function() return true end
+    KCM.Options.SetMacroTab("STAT_FOOD")
+    KCM.Settings.Helpers.RefreshAllPanels()
+    KCM.Selector.GetEffectivePriority = real
+    return seen[#seen]
+end
+
+-- The character plays Feral Combat, so a page that ranked by GetCurrent() would lead with the
+-- Strength food whichever tree the banner shows.
+-- red under: the page reading GetCurrent() instead of the viewed tree, or IsSpecKey rejecting a
+-- tree key on the page's path (no key, so the no-active-spec state and no list).
+test("Trees: a spec-aware Macros tab viewing a Forever tree ranks by that tree", asForever(function(t)
+    local KCM, mock = h.loader.loadFullAddon(), h.loader.mock
+    asDruid(mock)
+    stubGroups({ group(1, 0), group(2, 31), group(3, 0) })
+    t.eq(select(3, KCM.SpecHelper.GetCurrent()), "11_t2", "the character plays Feral Combat")
+    twoFoods(mock)
+    for _, key in ipairs({ "11_t2", "11_t3" }) do
+        KCM.Selector.AddItem("STAT_FOOD", STR_FOOD, key)
+        KCM.Selector.AddItem("STAT_FOOD", HEAL_FOOD, key)
+    end
+    local O = KCM.Options
+
+    O._viewedSpec, O._viewedSpecAuto = "11_t3", false
+    local shown = statFoodTab(KCM)
+    t.eq(shown and shown.specKey, "11_t3", "the tab asks for the viewed tree")
+    t.eqList(foodsIn(shown and shown.list), { HEAL_FOOD, STR_FOOD }, "Restoration viewed: the healing food leads")
+
+    O._viewedSpec = "11_t2"
+    shown = statFoodTab(KCM)
+    t.eq(shown and shown.specKey, "11_t2", "and the other tree when that is viewed")
+    t.eqList(foodsIn(shown and shown.list), { STR_FOOD, HEAL_FOOD }, "Feral Combat viewed: the Strength food leads")
+end))
+
+-- ---------------------------------------------------------------------------
+-- The in-combat read with nothing kept, under secrets (docs/test-sim/2026-12-14 TS-4)
+-- ---------------------------------------------------------------------------
+--
+-- A login straight into a fight, or talents not in yet before it, leaves no reading kept, and
+-- currentTree (core/SpecHelper.lua) then reads Groups() in combat. Whether Forever's talent reads
+-- answer secrets there is unmeasured (forever-quirks-§3), so the case hands it the kit's secret
+-- wrappers for `spent`. What Lua 5.1 cannot model here, stated: `tonumber` on a wrapper answers
+-- nil, which the client may not; and `issecretvalue` is installed on _G only, because the addon's
+-- chunks read a per-load environment this suite cannot reach, so Kit.installSecretType has no env
+-- to take (and on _G it would answer "string" to the kit's own asserts). Side finding S-1 of the
+-- bundle keeps the code question open.
+
+-- red under: a comparison or arithmetic on group.spent before tonumber (the kit's mixed-comparison
+-- trap raises), or a reading cached in combat (the out-of-combat read would answer t0 again).
+test("Trees: in combat with nothing kept, secret talent points never reach a comparison and nothing is kept",
+    asForever(function(t)
+        local KCM, mock = h.loader.loadPure(), h.loader.mock
+        asDruid(mock)
+        local restore = h.installSecretValue()
+        stubGroups({ group(1, h.secret(0)), group(2, h.secret(31)), group(3, h.secret(5)) })
+        mock.setCombat(true)
+        local ok, key = pcall(function() return select(3, KCM.SpecHelper.GetCurrent()) end)
+        mock.setCombat(false)
+        restore()
+        t.truthy(ok, "no trap on the secret points: " .. tostring(key))
+        t.eq(key, "11_t0", "secret points rank by the class-wide order")
+        stubGroups({ group(1, 0), group(2, 31), group(3, 0) })
+        t.eq(select(3, KCM.SpecHelper.GetCurrent()), "11_t2", "out of combat the real tree is read: nothing was kept")
+    end))
+
+-- ---------------------------------------------------------------------------
+-- Two talent events in one fight (docs/test-sim/2026-12-14 TS-5)
+-- ---------------------------------------------------------------------------
+
+-- red under: a replay per held event (a queue: two replays, two reads), a held event cleared by
+-- the second, or a talent read in combat.
+test("Trees: two talent events in one fight replay once at regen, and the tree read is the latest",
+    asForever(function(t)
+        local KCM, mock = h.loader.loadPure(), h.loader.mock
+        asDruid(mock)
+        local specChanges = 0
+        KCM.Pipeline.RequestRecompute = function() end
+        KCM.NewBusTarget():RegisterMessage(KCM.MSG.SPEC_CHANGED, function() specChanges = specChanges + 1 end)
+        stubGroups({ group(1, 10), group(2, 0), group(3, 0) })
+        t.eq(select(3, KCM.SpecHelper.GetCurrent()), "11_t1", "Balance before the fight")
+
+        local rows = { group(1, 0), group(2, 31), group(3, 0) }
+        local Role = stubGroups(rows)
+        local reads = 0
+        Role.Groups = function() reads = reads + 1; return rows end
+        mock.setCombat(true)
+        KCM:OnTalentTreeChanged("CHARACTER_POINTS_CHANGED")
+        rows = { group(1, 0), group(2, 0), group(3, 31) }
+        KCM:OnTalentTreeChanged("PLAYER_TALENT_UPDATE")
+        t.eq(reads, 0, "two events in the fight, no talent read")
+        t.eq(specChanges, 0, "and nothing moves mid-fight")
+
+        local replayed = {}
+        local handler = KCM.OnTalentTreeChanged
+        KCM.OnTalentTreeChanged = function(self, event)
+            replayed[#replayed + 1] = event
+            return handler(self, event)
+        end
+        mock.setCombat(false)
+        KCM:OnRegenEnabled("PLAYER_REGEN_ENABLED")
+        KCM.OnTalentTreeChanged = handler
+        t.eqList(replayed, { "PLAYER_TALENT_UPDATE" }, "one replay, of the latest event")
+        t.eq(reads, 1, "one talent read at regen")
+        t.eq(specChanges, 1, "one SPEC_CHANGED")
+        t.eq(select(3, KCM.SpecHelper.GetCurrent()), "11_t3", "keyed to the latest rows: Restoration")
+    end))

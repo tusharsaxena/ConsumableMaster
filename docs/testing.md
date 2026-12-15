@@ -285,7 +285,10 @@ indexing, field assignment and calls; `Kit.expose` publishes it on the test glob
 revision 73, and `tests/test_macrobar_display.lua` reads it there for the two cases that drive the
 combat cooldown paths with it (the GCD-suppress curve's output and a restricted spell's start and
 duration; test-sim 2026-12-09, TS-3). Until the LibKa0s v1.130.0 re-vendor that file loaded
-`secrets.lua` a second time onto a local table.
+`secrets.lua` a second time onto a local table. `tests/test_spectrees.lua` drives WoW Forever's
+in-combat talent-tree read with it (`Groups()` rows whose points are secrets, nothing kept;
+test-sim 2026-12-14, TS-4), installing `issecretvalue` on `_G` only: the addon's chunks read a
+per-load environment the suite cannot reach, so `Kit.installSecretType` has no env to take.
 
 Everything else about a frame is still a permissive stub, so the harness cannot see
 client-only behavior: taint, secure-snippet execution, whether a template
