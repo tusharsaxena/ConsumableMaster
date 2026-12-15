@@ -347,6 +347,10 @@ else
     -- A label's font (LibKa0s v1.85.0, OptionsWidgets minor 43), owed by every Options stub. No
     -- library, no widget to set it on.
     Helpers.LabelFont      = function() end
+    -- The Window tab's fade rows (LibKa0s v1.134.0, OptionsAppearance minor 9, options-ui-§24),
+    -- evaluated at FILE LOAD in settings/General.lua like the composers above, so the stub answers
+    -- the live shape's empty case: no rows. With no library there is no fader to configure.
+    Helpers.FadeRows       = function() return {} end
 
     -- The Skin tab (LibKa0s v1.78.0, OptionsAppearance minor 1; skinning-§3) and the first-run
     -- skin picker (LibKa0s v1.79.0, OptionsSkinPicker minor 1). Every Options stub owes all four,

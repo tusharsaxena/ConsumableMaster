@@ -51,6 +51,20 @@ function KCM:OnInitialize()
     -- first paint is already the profile's skin (skinning-§2).
     if KCM.ApplySkinChoice then KCM.ApplySkinChoice() end
 
+    -- The fade's config (LibKa0s#98; standalone-windows, *Fading in and out*; options-ui-§24),
+    -- registered once for this addon's folder name, the owner every fade here names: the macro bar
+    -- (modules/MacroBar.lua) and the library's own windows (the debug console, its copy window,
+    -- the perf panel, the icon browser, the skin picker). A FUNCTION, read at every show and hide,
+    -- so a Window tab write or a profile switch needs nothing else. The same registration grays the
+    -- tab's two sliders while the fade is off (O.FadeRows' owner). A Widgets without the fader
+    -- (a pre-v1.134.0 copy, or a degraded load) registers nothing.
+    local Widgets = LibStub("LibKa0s-Widgets-1.0", true)
+    if Widgets and Widgets.RegisterFade then
+        Widgets.RegisterFade(addonName, function()
+            return KCM.db and KCM.db.profile and KCM.db.profile.general
+        end)
+    end
+
     -- THE `disabled` HOLD, TAKEN FROM THE STORED PATH, and taken HERE because
     -- this is the first moment the path can be read: AceDB built the profile one
     -- line above. It is not a special case -- it is the same call the checkbox

@@ -269,6 +269,23 @@ fires at all — and records `RegisterStateDriver` /
 Getters the addon does arithmetic or concatenation on (`GetFrameLevel`, `GetWidth`,
 `GetName`, …) return numbers and strings rather than the stub itself.
 
+**Visibility is tracked** (since the LibKa0s v1.134.0 re-vendor, FF-1): `Show`, `Hide`,
+`SetShown`, `IsShown` and `IsVisible` keep a real shown flag (a new stub starts shown, as
+`CreateFrame` hands one back in the client), resolved through the metatable so a suite that assigns
+its own `Show` / `Hide` on a frame still wins. The library's fader reads `frame:IsShown() == true`,
+and the chaining no-op answered the frame itself, which read every routed frame as hidden. A suite
+that records a frame's `Show` and `Hide` chains to the stub's own pair so `IsShown` follows
+(`tests/macrobar_support.lua`, `tests/test_disabled.lua`, `tests/test_profiles.lua`).
+
+**The fade runs instant headless.** The kit's mock (revision 76) sets `LIBKA0S_FADE_MODE =
+"instant"`, so every fade completes inside its show or hide and an end-state assertion needs nothing.
+`tests/test_fade.lua` switches the fader to `"live"` (`W.FadeMode("live")`), steps it with
+`W.FadeStep(seconds)` or `W.FadeFinish()`, reads the bar's alpha off its fader (`W.FaderOf(bar):Alpha()`;
+the stub's `SetAlpha` stores nothing), and restores with an explicit `W.FadeMode(nil)`: the Window tab
+and its registered config, the macro bar's fade-in, its resting alpha, its secure hide and a double
+toggle, 0 s and Fade off, the hover poll leaving a fade-in alone, and the debug console by this
+addon's config.
+
 It also models **secret values**. `mock.setCooldownsRestricted(true)` makes the
 spell cooldown API return values that error on comparison or arithmetic — exactly
 how a restricted cooldown behaves for tainted code mid-fight — and flags them

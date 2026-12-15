@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1722%2F1722_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1731%2F1731_passing-green)
 
 ![Consumable Master: The best consumable in your bags, one macro each](https://media.forgecdn.net/attachments/2383/841/consumablemaster-showcase-gif.gif)
 
@@ -77,6 +77,8 @@ After that the macros look after themselves. If a pick ever looks stale, `/cm re
 The Rogue poison macro exists for every class; for anyone who isn't a rogue it just prints `[CM] no poison available`, as the Healthstone macro does for non-warlocks. On Retail, poisons are rogue spells that coat both weapons. You put your Lethal and Non-lethal poisons in order on the Poison tab, and out of combat the macro casts the first one you know that isn't on your weapons, lethal first. It keeps one of each up, or two of each if you've taken Dragon-Tempered Blades. Once they're all applied, clicking it just prints a note.
 
 The first time you log in on a profile, a small window asks you to choose a skin, and `/cm skin` opens that skin picker again whenever you want it. Click a skin in the list and the macro bar and the settings panel try it on straight away. Press **Apply** to keep it, or close the window to keep the skin you had (Ka0s Default, the first time). The picker unlocks the bar while it's open so you can see the skin on it; the eye button toggles that, and closing the picker restores the lock. General → **Skin** changes the skin too, sets the font outline, and can copy your pick to your other Ka0s addons. If you run EllesmereUI, choose it as the skin source there and the addon wears EllesmereUI's look. The macro bar's edges and label font follow the skin until you untick **Use the skin's border** or **Use the skin's font** on the Macro Bar page.
+
+The macro bar fades in when it appears, and the debug console and the addon's other windows fade in and out. General → **Window** turns the fade off or sets how long it takes each way, from 0 (no fade) to a second. The bar still disappears at once when you hide it, because it holds the secure buttons your clicks go through.
 
 Everything else is on the addon's page under Settings → AddOns, and `/cm` opens it. `/cm help` (or `/consumablemaster help`) lists every command.
 

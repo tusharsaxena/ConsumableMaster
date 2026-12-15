@@ -211,6 +211,18 @@ KCM.dbDefaults = {
             fullSkinReset = false,
         },
         macroState = {},
+        -- The fade (LibKa0s#98; standalone-windows, *Fading in and out*; options-ui-§24): how the
+        -- macro bar and the library's windows (the debug console, its copy window, the perf panel,
+        -- the icon browser, the skin picker) fade in on show and out on hide. Drawn by the General
+        -- page's Window tab (settings/General.lua, the library's O.FadeRows) and read by the fader
+        -- through the config core/ConsumableMaster.lua registers. The library's defaults
+        -- (W.FADE_DEFAULTS: on, 0.2 s, 0.2 s). New keys with defaults, so AceDB merges them into
+        -- every existing profile and no migration is owed.
+        general = {
+            fade    = true,
+            fadeIn  = 0.2,
+            fadeOut = 0.2,
+        },
         -- The CM-only macro bar (modules/MacroBar.lua). On and UNLOCKED out of
         -- the box so the feature is discoverable — a bar the user never sees is
         -- a bar they never configure, and unlocked means the drag handle is

@@ -544,6 +544,9 @@ local SUITES = {
     -- The item row's crafting-quality glyph, memoized per item ID (issue #12).
     "test_itemrow_quality",
     "test_events",
+    -- The fade (LibKa0s#98): the Window tab, the registered config, the macro bar through the
+    -- fader, and the debug console by this addon's config (FF-2).
+    "test_fade",
     "test_harness",
     "test_id",
     "test_libka0s",

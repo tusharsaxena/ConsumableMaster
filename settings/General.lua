@@ -1,6 +1,8 @@
 -- settings/General.lua — General page.
 --
--- TWO TABS on a pinned strip (options-ui-§13):
+-- FOUR TABS on a pinned strip (options-ui-§13), in this order: Master controls,
+-- Window, Maintenance and Skin. Window (options-ui-§24) and Skin (skinning-§3)
+-- are described where they are declared below; the first two the header covers:
 --
 --   * Master controls — the canonical eight (options-ui-§15), COMPOSED by the
 --     library's MasterControls rather than typed out here, and closed by the
@@ -363,6 +365,28 @@ H.RegisterRows(masterRows, "general", "general", {
 -- re-armed the picker would answer a question nobody asked. The global reset still clears it.
 local pageRows = {}
 
+-- ---------------------------------------------------------------------
+-- The Window tab (options-ui-§24; LibKa0s#98)
+-- ---------------------------------------------------------------------
+--
+-- The fade: how the macro bar and the library's windows fade in on show and out
+-- on hide. Three rows COMPOSED by the library (O.FadeRows, OptionsAppearance
+-- minor 9), never typed out, so the words are the library's: *Fade windows and
+-- displays*, *Fade-in duration (s)*, *Fade-out duration (s)* (on, 0.2, 0.2;
+-- sliders 0 to 1 in 0.05 steps, 0 = no fade). Stored per profile at
+-- `general.fade|fadeIn|fadeOut` (defaults/Profile.lua's `general` block), read
+-- by the fader through the config core/ConsumableMaster.lua registers, so no
+-- row needs an apply: the next show or hide reads the value. The rows' `owner`
+-- is the descriptor's addonName (this folder), which grays the two sliders while
+-- the fade is off. Their group is the library's "Window", declared after Master
+-- controls and before the Skin tab's group, so the schema tab sits second and
+-- Maintenance (a host tab placed before Skin) third (options-ui-§24's SHOULD:
+-- after the schema-drawn tabs, before the host tabs and Skin). The page's
+-- Defaults button walks them (pageRows).
+local WINDOW_ROWS = H.RegisterRows(H.FadeRows and H.FadeRows({ base = "general", page = "general" }) or {},
+    "general", "general")
+for _, row in ipairs(WINDOW_ROWS) do pageRows[#pageRows + 1] = row end
+
 local function doResetGeneralPage()
     H.Bulk("reset", "General page", function()
         for _, row in ipairs(masterRows) do
@@ -570,7 +594,7 @@ local function Build(mainCategory)
         defaultsAction  = doResetGeneralPage,
         -- What it resets, on the button (options-ui-§13). No O.KEYBINDS_UNCHANGED
         -- tail: this addon ships no key bindings (options-ui-§20).
-        defaultsTooltip = L["Restore this page's settings to their defaults: every Master controls row except Minimap button, and the Skin tab. Your macros' lists, stat priorities and the Macro Bar page are not changed."],
+        defaultsTooltip = L["Restore this page's settings to their defaults: every Master controls row except Minimap button, the Window tab and the Skin tab. Your macros' lists, stat priorities and the Macro Bar page are not changed."],
     })
     H.SetRenderer(ctx, render)
     return Settings.RegisterCanvasLayoutSubcategory(mainCategory, ctx.panel, L["General"])
