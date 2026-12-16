@@ -1,0 +1,7 @@
+TS2 review (independent, 2026-12-16): PASS
+- TS-1 applyVisibility pre-applies the driver's out-of-combat half through Widgets.FadeShow/FadeHide before RegisterStateDriver: live render path, not bus/SV; FadeShow on a shown bar and FadeHide on a hidden one are no-ops, so repeated Update passes leave the ramp alone.
+- Unlock strip (edit chrome) shows at once via applyLock; the bar has no folded layout.
+- Both new test_fade cases go red with master's MacroBar.lua (checked in a scratch copy).
+- No test-mode data, sample names or ids added; no one-client data; nothing under libs/ or tests/_kit/.
+- FADE-12 Result blank; test-cases.md matches a fresh --list; badge 1733/1733.
+- Gate: retail and forever 1733 passed/0 failed/1 skipped, serial and --jobs auto (16 shards); luacheck 0/0 in 174 files; MacroBar.lua 839 lines.
