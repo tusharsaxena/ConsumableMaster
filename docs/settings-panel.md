@@ -95,6 +95,11 @@ scroll, naming what the page is editing (`options-ui-§14`). It was a `Selection
 scroll before, which put the control that governs the dropdowns below it out of sight the moment you
 scrolled to them.
 
+On WoW Forever the picker lists talent trees, not specs (CM-51, issue #51): every class's **General**
+row (the class-wide order, for no points spent or a tie) and its three trees, named from
+`KCM.SEED.STAT_TREES` and listed for every class through `SpecHelper.AllSpecs`, with no spec icon.
+The current spec is the tree with the most points spent.
+
 Beside the picker, on the band's one row, sits a **Follow my current spec** checkbox, the banner's
 one act (`O.PageBanner`'s `acts`, issue #13). It shows and sets the page's mode: ticked, the viewed spec
 follows the player through a respec; unticked, it stays pinned, the current spec included. Picking

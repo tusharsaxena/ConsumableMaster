@@ -121,7 +121,7 @@ The owner's ruling of 2026-11-08, since built collection-wide as LibKa0s's `D:Re
 | Target | What it shows |
 |--------|---------------|
 | `categories` | The full `KCM.Categories.LIST`, serialized: each row's key, macro name, display name, spec-awareness flag and the rest of its fields. |
-| `statpriority` | Current spec's stat priority (primary + ordered secondary), with classID / specID / specKey. |
+| `statpriority` | Current spec's stat priority (primary + ordered secondary on Retail, the `ranked` list on WoW Forever), with classID / specID / specKey. On WoW Forever the spec is the talent tree: `specID` is the tree index and the key reads `<classID>_t<tree>` (CM-51). |
 | `bags` | `BagScanner.Scan()` output as `[itemID] = count`. |
 | `item <id>` | The header, instant info and classification, usability, the cached parse (serialized) and the raw tooltip lines (pattern-debugging view). Shows `pending: tooltip data not yet loaded` if the data hasn't hydrated yet. |
 | `events` | Every client event in `KCM.EVENTS` with its handler and its state: `registered`, `rejected` (the client refused the name; it is in `KCM.RejectedEvents`), or `off (addon disabled)` while a hold has the addon stood down. |
@@ -242,7 +242,7 @@ Three CLI namespaces cover the list-shaped state. The per-category priority list
 | Verb namespace | Verbs | Notes |
 |----------------|-------|-------|
 | `/cm priority <cat>` | `list / add / remove / up / down / reset` | `<id>` accepts `12345` (item) or `s:5512` (spell sentinel via `KCM.ID.AsSpell`). Composite categories rejected — use `/cm aio`. `poison`: `list` reports through `/cm dump pick poison` (each hand's pick, or the next cast); on Retail the edits are refused, since its lists are the `categories.POISON.lethal` / `nonLethal` / `enabled` rows. |
-| `/cm stat` | `list / primary / secondary / reset [<specKey>]` on Retail; `list / order / reset [<specKey>]` on WoW Forever | `<specKey>` is canonical `<classID>_<specID>` or friendly `CLASS:SPEC` (e.g. `SHAMAN:ENHANCEMENT`); defaults to current spec. |
+| `/cm stat` | `list / primary / secondary / reset [<specKey>]` on Retail; `list / order / reset [<specKey>]` on WoW Forever | `<specKey>` is canonical `<classID>_<specID>` or friendly `CLASS:SPEC` (e.g. `SHAMAN:ENHANCEMENT`) on Retail, and `<classID>_t<tree>` (e.g. `11_t2`; `t0` is the class-wide order) or `CLASS:TREE` (e.g. `DRUID:FERALCOMBAT`, `DRUID:GENERAL`) on WoW Forever (CM-51); defaults to current spec. |
 | `/cm aio <key>` | `list / toggle / up / down / reset` | Sub-categories are locked to their section, so `up` / `down` infer the section from where the ref appears. |
 
 All three namespaces dispatch through the library's `FindCommand` (via `KCM.SlashCommands.FindCommand`) against an ordered `*_COMMANDS` table; help is rendered from the same table by `lib.CommandRows`. Adding a verb = one row.

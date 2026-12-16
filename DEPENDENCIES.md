@@ -121,7 +121,7 @@ step regenerates, so they are recorded here for their licensing rather than as d
   assets this addon ships **of its own**.
 - **JetBrains Mono and the declared icons** — no longer ours. They arrive inside the vendored LibKa0s
   payload (`libs/LibKa0s/media/fonts/JetBrainsMono-Regular.ttf` under the SIL Open Font License,
-  `libs/LibKa0s/media/fonts/JetBrainsMono-OFL.txt`; `libs/LibKa0s/media/icons/`, which carries only the marks the `LibKa0s icons:` line declares, fifteen Open Iconic TGAs and Phosphor's `phosphor/question.tga`, with
+  `libs/LibKa0s/media/fonts/JetBrainsMono-OFL.txt`; `libs/LibKa0s/media/icons/`, which carries only the marks the `LibKa0s icons:` line declares, seventeen Open Iconic TGAs and Phosphor's `phosphor/question.tga`, with
   `LICENSE-open-iconic.txt`, `phosphor/LICENSE-phosphor.txt` and `CREDITS.txt`, cut by `tools/prune-icons.lua` at re-vendor), and the
   library owns both the bytes and the LibSharedMedia registration — `core/MediaSetup.lua` simply
   tells it this addon's folder name so it can build a path. This repo used to carry its own copy of

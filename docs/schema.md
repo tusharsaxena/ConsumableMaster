@@ -124,7 +124,7 @@ db.profile
 │   │   └── discovered  { [id] = unixTimestamp }         -- last-seen-in-bags
 │   ├── STAT_FOOD │ CMBT_POT │ FLASK │ WPN_ENCH │ ELIXIR │ SCROLL  ← single-pick, spec-aware
 │   │   └── bySpec
-│   │       └── ["<classID>_<specID>"]
+│   │       └── ["<classID>_<specID>"]   -- ["<classID>_t<tree>"] on WoW Forever (CM-51)
 │   │           ├── added
 │   │           ├── blocked
 │   │           ├── pins
