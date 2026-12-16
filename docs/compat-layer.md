@@ -15,17 +15,19 @@ category row in `defaults/Categories.lua` (clients-§4). Without the library bot
 stub that admits nil, `"both"` and any list naming `"retail"`. `KCM.SEED_CLIENT` also picks
 `KCM.EMPTY_ICON`, the icon an empty-state macro stores: `7704166` (the cooking pot) on Retail,
 `134328` (`inv_misc_note_02`) on WoW Forever, whose client has no file 7704166. The library documents them, and so does
-[module-map.md → LibKa0s adoption](./module-map.md#libka0s-adoption). This page covers only the three shims the
+[module-map.md → LibKa0s adoption](./module-map.md#libka0s-adoption). This page covers only the four shims the
 addon owns itself.
 
 | Shim | Wraps | Answers | Callers |
 |---|---|---|---|
 | `GetNumSpecializationsForClassID(classID)` | `C_SpecializationInfo.GetNumSpecializationsForClassID`, then the global | the spec count, or `0` when neither exists, because every caller loops `1..n` | `core/SpecHelper.lua`, `core/SlashCommands.lua`, `settings/StatPriority.lua` |
 | `GetSpecializationInfoForClassID(classID, index)` | `C_SpecializationInfo.GetSpecializationInfoForClassID`, then the global | `specID, specName, ...`, or `nil` | the same three |
+| `ClassIDs()` | `C_SpecializationInfo.GetAllClassIDs` on WoW Forever, else `1..GetNumClasses()` | a fresh array of the playable class ids, empty when neither answers. Forever's nine ids skip 6 and 10, and its `GetNumClasses` answers 9, so a `1..n` loop never reached the Druid (11) (CM-51, issue #51; [forever-quirks.md](./forever-quirks.md)) | `core/SpecHelper.lua` (`AllSpecs`, on both clients) |
 | `GetItemInfo(item)` | `C_Item.GetItemInfo`, then the deprecated `GetItemInfo` global as a guarded fallback | every return the client gives, or `nil` with neither API or before the item's data streams in | `modules/Ranker.lua` (quality and item level, memoized per recompute pass), `core/TooltipCache.lua` (name and required level), `modules/KCMItemRow.lua` (the name fallback and the item link), and the fallback rungs of `core/Classifier.lua` and `core/WeaponSlots.lua` behind `C_Item.GetItemInfoInstant` |
 
 The two class-ID readers stay host code because this addon is their only consumer in the collection,
-and the library takes a member only when two addons agree on it. `GetItemInfo` is host code because
+and the library takes a member only when two addons agree on it. `ClassIDs` is a host copy of KickCD's
+`Compat.ClassIDs`: with two consumers, a `LibKa0s-Compat-1.0` member is the follow-up. `GetItemInfo` is host code because
 the library carries no item resolver (LibKa0s's Compat document, *What is not here*).
 
 ## What still reads a client global directly
@@ -37,5 +39,7 @@ That is a ratified deviation, and the `compat` row in
 ## Tests
 
 `tests/test_compat.lua` covers each shim: the namespaced rung preferred, the global reached when the
-namespaced call is absent, and the absent value when neither exists. `tests/test_ranker.lua` pins the
+namespaced call is absent, and the absent value when neither exists. `ClassIDs` is covered in
+`tests/test_spectrees.lua`, beside the talent-tree specs it serves: Forever's `GetAllClassIDs`, else
+`1..GetNumClasses`. `tests/test_ranker.lua` pins the
 Ranker's use of the seam. It scores with the `GetItemInfo` global removed.
