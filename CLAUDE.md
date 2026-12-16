@@ -108,12 +108,14 @@ and never patched in place — a fix goes upstream and re-vendors ([docs/testing
 ```
 lua5.1 tests/run.lua    # headless test harness
 KA0S_KIT_CLIENT=forever lua5.1 tests/run.lua    # the same suite under the kit's forever profile (clients-§6)
+lua5.1 tests/run.lua --jobs auto    # the same suite sharded across workers; every suite stands on its own
+KA0S_KIT_CLIENT=forever lua5.1 tests/run.lua --jobs auto    # sharded, as WoW Forever
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .  # lint; luacheck loads no kit, so it runs bounded (testing-§15)
 python3 -m pytest -q tools/seeds    # the seed contract's own tests, as docs/validate-seeds.md -> ## Gate writes them (no network)
 ```
 
-All four must be green before committing: the addon serves Retail and WoW Forever, so the suite
-gates under both kit profiles. Neither gate can see the vendored library, so after any re-vendor of `libs/LibKa0s/` also run the copy diff in [docs/testing.md](./docs/testing.md#verifying-the-vendored-libka0s-copies). Manual in-game validation: [docs/smoke-tests.md](./docs/smoke-tests.md).
+All six must be green before committing: the addon serves Retail and WoW Forever, so the suite
+gates under both kit profiles, plain and sharded ([docs/testing.md](./docs/testing.md#suite-order-and---jobs)). Neither gate can see the vendored library, so after any re-vendor of `libs/LibKa0s/` also run the copy diff in [docs/testing.md](./docs/testing.md#verifying-the-vendored-libka0s-copies). Manual in-game validation: [docs/smoke-tests.md](./docs/smoke-tests.md).
 
 **At release, not at commit.** Produce a full automated-test bundle (its complexity suite is
 `~/.claude/dev-copilot/bin/ka0s-bounded bash tests/_kit/run-automated-tests.sh --suite complexity`, the sighted lizard run with function-count parity; a crashed or bounded lizard run is complexity fail, never a pass (`crashedFiles`))
