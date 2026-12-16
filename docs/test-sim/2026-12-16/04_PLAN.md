@@ -47,8 +47,8 @@ the unlock's fade: one host fix in `modules/MacroBar.lua` `applyVisibility` (TS-
 | ID | Priority | Fix | Status | Commit |
 |---|---|---|---|---|
 | TS-1 | P1 | `applyVisibility` pre-applies a driver's out-of-combat half through the fader; case: unlocking under General Never fades in | Done | 41c1cc3 |
-| TS-2 | P3 | Case: unlocking a bar Only in combat hid fades it in, and re-locking hides it at once | Done | this commit |
-| TS-3 | P3 | Smoke row FADE-12: the unlock preview fades in (both clients) | Pending | |
+| TS-2 | P3 | Case: unlocking a bar Only in combat hid fades it in, and re-locking hides it at once | Done | eda2c78 |
+| TS-3 | P3 | Smoke row FADE-12: the unlock preview fades in (both clients) | Done | this commit |
 | TS-4 | P3 | Docs: macro-bar.md, testing.md, test-cases.md regenerated, README Tests badge | Pending | |
 
 The Commit column names the commit that landed each row; a row's own commit cannot name its own hash,
