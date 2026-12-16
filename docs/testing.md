@@ -283,8 +283,10 @@ that records a frame's `Show` and `Hide` chains to the stub's own pair so `IsSho
 `W.FadeStep(seconds)` or `W.FadeFinish()`, reads the bar's alpha off its fader (`W.FaderOf(bar):Alpha()`;
 the stub's `SetAlpha` stores nothing), and restores with an explicit `W.FadeMode(nil)`: the Window tab
 and its registered config, the macro bar's fade-in, its resting alpha, its secure hide and a double
-toggle, 0 s and Fade off, the hover poll leaving a fade-in alone, and the debug console by this
-addon's config.
+toggle, 0 s and Fade off, the hover poll leaving a fade-in alone, the lock as a routed toggle
+(unlocking under General *Never* fades in while the driver keeps the in-combat half; unlocking a bar
+*Only in combat* hid fades in and re-locking hides it at once with no ramp left running;
+`docs/test-sim/2026-12-16/` TS-1, TS-2), and the debug console by this addon's config.
 
 It also models **secret values**. `mock.setCooldownsRestricted(true)` makes the
 spell cooldown API return values that error on comparison or arithmetic — exactly

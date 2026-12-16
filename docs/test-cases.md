@@ -499,7 +499,7 @@ Total.
 - the state-changing events each leave one [Event] line while logging is on
 - a non-weapon equipment change and a quiet session leave no [Event] line
 
-### test_fade.lua (9)
+### test_fade.lua (11)
 
 - fade: the Window tab is the library's three rows, per profile, at its defaults
 - fade: the config is registered for the addon's folder and follows the profile
@@ -509,6 +509,8 @@ Total.
 - fade: the bar is secure to the fader, hides at once, and a double toggle ends shown
 - fade: Fade off, or a 0 s fade-in, shows the bar at once
 - fade: the hover poll and the apply pass leave a fade-in's ramp alone
+- fade: unlocking the bar under General visibility Never fades it in, and the driver keeps the in-combat half
+- fade: unlocking a bar Only in combat hid fades it in, and re-locking hides it at once
 - fade: the debug console fades by the Window tab, and its row reads the logical state
 
 ### test_harness.lua (11)
@@ -2055,7 +2057,7 @@ Total.
 | test_itemsetup.lua | 11 |
 | test_itemrow_quality.lua | 8 |
 | test_events.lua | 31 |
-| test_fade.lua | 9 |
+| test_fade.lua | 11 |
 | test_harness.lua | 11 |
 | test_id.lua | 8 |
 | test_libka0s.lua | 8 |
@@ -2129,4 +2131,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1731** |
+| **Total** | **1733** |
