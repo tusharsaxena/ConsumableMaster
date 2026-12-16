@@ -239,6 +239,34 @@ test("fade: the hover poll and the apply pass leave a fade-in's ramp alone", fun
     end)
 end)
 
+-- red under: applyVisibility handing General Never's unlocked driver ("[combat] hide; show") to
+-- RegisterStateDriver alone, with no out-of-combat pre-apply through the fader. In the client the
+-- secure environment then shows the bar at once and unfaded (anti-pattern #134 on the test mode's
+-- own show route); here the mock's driver evaluates nothing, so the bar is neither shown nor
+-- fading. docs/test-sim/2026-12-16 TS-1.
+test("fade: unlocking the bar under General visibility Never fades it in, and the driver keeps the in-combat half", function(t)
+    live(function()
+        local KCM, w, bar = build("live")
+        local fd = w.FaderOf(bar)
+        w.FadeFinish()
+        KCM.MacroBar.SetLocked(true)
+        KCM.db.profile.visibility = "never"
+        KCM.MacroBar.Update()
+        t.eq(bar:IsShown(), false, "locked under Never: hidden")
+        KCM.MacroBar.SetLocked(false)
+        t.eq(bar:IsShown(), true, "unlocked: shown out of combat, to be placed")
+        t.eq(w.FadeIsFading(bar), "in", "through the fader: fading in")
+        t.truthy(fd and fd:Alpha() < fd:RestingAlpha(), "below its resting alpha at the start")
+        local d = h.mock.stateDrivers[bar]
+        t.eq(d and d.visibility, "[combat] hide; show",
+            "the driver is still registered, and keeps the in-combat half")
+        w.FadeStep(0.3)
+        t.eq(w.FadeIsFading(bar), nil, "the ramp ends")
+        t.eq(bar:IsShown(), true, "shown")
+        near(t, fd:Alpha(), fd:RestingAlpha(), "at its resting alpha")
+    end)
+end)
+
 -- ---------------------------------------------------------------------------
 -- A library window, by this addon's config
 -- ---------------------------------------------------------------------------

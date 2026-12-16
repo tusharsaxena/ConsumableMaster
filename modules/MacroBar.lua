@@ -532,6 +532,17 @@ local function applyVisibility()
     elseif driver == "show" then
         showBar()
     elseif RegisterStateDriver then
+        -- Out of combat, the driver's out-of-combat half goes through the fader
+        -- FIRST: the secure environment would otherwise show the bar at once and
+        -- unfaded (anti-pattern #134), and the unlock under General Never, the test
+        -- mode's own show, is exactly such a show. A secure hide is at once either
+        -- way, but hideBar also ends a running ramp. The driver then finds the bar
+        -- already in that state and keeps only the in-combat half, which stays the
+        -- secure environment's. docs/test-sim/2026-12-16 TS-1.
+        if not inCombat() then
+            if driver:find("; show$") then showBar()
+            elseif driver:find("; hide$") then hideBar() end
+        end
         RegisterStateDriver(bar, "visibility", driver)
     else
         showBar()
