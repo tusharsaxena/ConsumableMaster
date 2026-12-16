@@ -30,7 +30,9 @@ the unlock's fade: one host fix in `modules/MacroBar.lua` `applyVisibility` (TS-
   (expected true, got false)`), then green on both kit profiles.
 - TS-2's case: the fix list stood `bar:Hide()` in for the secure environment's out-of-combat hide,
   because the mock's `RegisterStateDriver` evaluates nothing. After TS-1 the pre-apply hides the bar
-  through the fader itself, so the case asserts that hide instead of faking it.
+  through the fader itself, so the case asserts that hide instead of faking it. Seen red in a scratch
+  copy of the tree (never this one): with TS-1's MacroBar.lua reverted, the locked hide fails; with a
+  bare `bar:Show()` in the `"show"` branch, the unlock's fade-in fails.
 
 ## Left for later
 
@@ -44,8 +46,8 @@ the unlock's fade: one host fix in `modules/MacroBar.lua` `applyVisibility` (TS-
 
 | ID | Priority | Fix | Status | Commit |
 |---|---|---|---|---|
-| TS-1 | P1 | `applyVisibility` pre-applies a driver's out-of-combat half through the fader; case: unlocking under General Never fades in | Done | this commit |
-| TS-2 | P3 | Case: unlocking a bar Only in combat hid fades it in, and re-locking hides it at once | Pending | |
+| TS-1 | P1 | `applyVisibility` pre-applies a driver's out-of-combat half through the fader; case: unlocking under General Never fades in | Done | 41c1cc3 |
+| TS-2 | P3 | Case: unlocking a bar Only in combat hid fades it in, and re-locking hides it at once | Done | this commit |
 | TS-3 | P3 | Smoke row FADE-12: the unlock preview fades in (both clients) | Pending | |
 | TS-4 | P3 | Docs: macro-bar.md, testing.md, test-cases.md regenerated, README Tests badge | Pending | |
 

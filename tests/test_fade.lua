@@ -267,6 +267,50 @@ test("fade: unlocking the bar under General visibility Never fades it in, and th
     end)
 end)
 
+-- The lock as a routed toggle (standalone-windows, *Fading in and out*, Testing): MB.SetLocked
+-- -> MB.ApplyLock -> applyVisibility -> the fader, under the live fader.
+-- red under: applyVisibility's "show" branch with a bare bar:Show() (no ramp on the unlock);
+-- hideBar fading out a secure frame (a ramp left running on the re-lock); or a driver registered
+-- without TS-1's pre-apply (locked Only in combat stays shown, and the re-lock leaves the fade-in
+-- running on a bar the driver hides). The unlock half characterizes shipped behavior; the
+-- re-lock half is red before TS-1. docs/test-sim/2026-12-16 TS-2.
+test("fade: unlocking a bar Only in combat hid fades it in, and re-locking hides it at once", function(t)
+    live(function()
+        local KCM, w, bar = build("live")
+        local fd = w.FaderOf(bar)
+        w.FadeFinish()
+        KCM.MacroBar.SetLocked(true)
+        KCM.db.profile.macroBar.combatMode = "ONLY_IN_COMBAT"
+        KCM.MacroBar.Update()
+        local d = h.mock.stateDrivers[bar]
+        t.eq(d and d.visibility, "[combat] show; hide", "locked Only in combat: the driver holds the fight")
+        t.eq(bar:IsShown(), false, "and the bar is off screen out of combat, hidden through the fader")
+        t.eq(w.FadeIsFading(bar), nil, "with no ramp")
+
+        KCM.MacroBar.SetLocked(false)
+        d = h.mock.stateDrivers[bar]
+        t.eq(d and d.visibility, nil, "unlocked: no driver (it shows in and out of combat)")
+        t.eq(bar:IsShown(), true, "shown, to be placed")
+        t.eq(w.FadeIsFading(bar), "in", "fading in")
+        t.truthy(fd and fd:Alpha() < fd:RestingAlpha(), "below its resting alpha")
+
+        w.FadeStep(0.05)
+        KCM.MacroBar.SetLocked(true)
+        d = h.mock.stateDrivers[bar]
+        t.eq(d and d.visibility, "[combat] show; hide", "re-locked mid-ramp: the driver is back")
+        t.eq(bar:IsShown(), false, "the bar is hidden at once (a secure frame never fades out)")
+        t.eq(w.FadeIsFading(bar), nil, "and no ramp is left running")
+
+        KCM.db.profile.macroBar.combatMode = "ALWAYS"
+        KCM.MacroBar.Update()
+        t.eq(w.FadeIsFading(bar), "in", "Combat visibility Always: locked, it fades back in")
+        KCM.db.profile.visibility = "never"
+        KCM.MacroBar.Update()
+        t.eq(bar:IsShown(), false, "General Never, locked: hidden at once, mid-ramp")
+        t.eq(w.FadeIsFading(bar), nil, "with no ramp left running")
+    end)
+end)
+
 -- ---------------------------------------------------------------------------
 -- A library window, by this addon's config
 -- ---------------------------------------------------------------------------
