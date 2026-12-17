@@ -161,31 +161,61 @@ local function treeKeyFromToken(classID, specToken)
     return nil
 end
 
+local function currentSpecKeyOrNil()
+    if KCM.SpecHelper and KCM.SpecHelper.GetCurrent then
+        local _, _, key = KCM.SpecHelper.GetCurrent()
+        return key
+    end
+    return nil
+end
+
+-- canonical "<classID>_<specID>" form ("<classID>_t<tree>" on WoW Forever)
+local function isCanonicalSpecKey(token)
+    local SH = KCM.SpecHelper
+    if SH and SH.IsSpecKey then return SH.IsSpecKey(token) and true or false end
+    return token:match("^%d+_%d+$") ~= nil
+end
+
+-- friendly "CLASS:SPEC" form
+local function resolveFriendlySpec(token)
+    local cls, spc = token:match("^([^:]+):([^:]+)$")
+    if not (cls and spc) then return nil end
+    local classID = classIDFromFile(cls)
+    local treeKey = treeKeyFromToken(classID, spc)
+    if treeKey then return treeKey end
+    local specID  = specIDFromToken(classID, spc)
+    if classID and specID and KCM.SpecHelper and KCM.SpecHelper.MakeKey then
+        return KCM.SpecHelper.MakeKey(classID, specID)
+    end
+    return nil
+end
+
 local function resolveSpecKey(token)
-    if not token or token == "" then
-        if KCM.SpecHelper and KCM.SpecHelper.GetCurrent then
-            local _, _, key = KCM.SpecHelper.GetCurrent()
-            return key
-        end
+    if not token or token == "" then return currentSpecKeyOrNil() end
+    if isCanonicalSpecKey(token) then return token end
+    return resolveFriendlySpec(token)
+end
+
+-- WoW Forever tree label "Druid — Feral Combat (11_t1)", or nil for a spec key.
+local function describeTreeSpec(specKey)
+    local SH = KCM.SpecHelper
+    -- Two returns: an `a and f()` chain would keep only the first.
+    local treeClass, treeIndex
+    if SH and SH.ParseTreeKey then treeClass, treeIndex = SH.ParseTreeKey(specKey) end
+    local treeName = treeClass and SH.TreeName(treeClass, treeIndex)
+    if not treeName then return nil end
+    local className = (GetClassInfo and GetClassInfo(treeClass)) or tostring(treeClass)
+    return ("%s — %s (%s)"):format(className, treeName, specKey)
+end
+
+local function specNameForClass(classID, specID)
+    local C = KCM.Compat
+    if not (classID and specID and C.GetNumSpecializationsForClassID and C.GetSpecializationInfoForClassID) then
         return nil
     end
-    -- canonical "<classID>_<specID>" form ("<classID>_t<tree>" on WoW Forever)
-    local SH = KCM.SpecHelper
-    if SH and SH.IsSpecKey then
-        if SH.IsSpecKey(token) then return token end
-    elseif token:match("^%d+_%d+$") then
-        return token
-    end
-    -- friendly "CLASS:SPEC" form
-    local cls, spc = token:match("^([^:]+):([^:]+)$")
-    if cls and spc then
-        local classID = classIDFromFile(cls)
-        local treeKey = treeKeyFromToken(classID, spc)
-        if treeKey then return treeKey end
-        local specID  = specIDFromToken(classID, spc)
-        if classID and specID and KCM.SpecHelper and KCM.SpecHelper.MakeKey then
-            return KCM.SpecHelper.MakeKey(classID, specID)
-        end
+    for i = 1, (C.GetNumSpecializationsForClassID(classID) or 0) do
+        local sid, name = C.GetSpecializationInfoForClassID(classID, i)
+        if sid == specID then return name end
     end
     return nil
 end
@@ -193,25 +223,12 @@ end
 -- Pretty spec label for output: "Shaman — Enhancement (7_263)".
 local function describeSpec(specKey)
     if not specKey then return "(no spec)" end
-    local SH = KCM.SpecHelper
-    -- Two returns: an `a and f()` chain would keep only the first.
-    local treeClass, treeIndex
-    if SH and SH.ParseTreeKey then treeClass, treeIndex = SH.ParseTreeKey(specKey) end
-    local treeName = treeClass and SH.TreeName(treeClass, treeIndex)
-    if treeName then
-        local className = (GetClassInfo and GetClassInfo(treeClass)) or tostring(treeClass)
-        return ("%s — %s (%s)"):format(className, treeName, specKey)
-    end
+    local treeLabel = describeTreeSpec(specKey)
+    if treeLabel then return treeLabel end
     local classID, specID = specKey:match("^(%d+)_(%d+)$")
     classID, specID = tonumber(classID), tonumber(specID)
     local className = (classID and GetClassInfo and GetClassInfo(classID)) or tostring(classID)
-    local specName
-    if classID and specID and KCM.Compat.GetNumSpecializationsForClassID and KCM.Compat.GetSpecializationInfoForClassID then
-        for i = 1, (KCM.Compat.GetNumSpecializationsForClassID(classID) or 0) do
-            local sid, name = KCM.Compat.GetSpecializationInfoForClassID(classID, i)
-            if sid == specID then specName = name; break end
-        end
-    end
+    local specName = specNameForClass(classID, specID)
     return ("%s — %s (%s)"):format(className, specName or tostring(specID), specKey)
 end
 

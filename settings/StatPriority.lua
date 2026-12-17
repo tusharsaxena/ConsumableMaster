@@ -184,38 +184,52 @@ end
 O.ResolveViewedSpec = resolveViewedSpec
 
 local specLabelCache = {}
+
+-- WoW Forever: a talent tree, named from the seed (CM-51). No spec icon: the
+-- trees have no spec rows to take one from. Nil for a spec key.
+local function treeSpecLabel(specKey)
+    local treeClass, treeIndex = KCM.SpecHelper.ParseTreeKey(specKey)
+    local treeName = treeClass and KCM.SpecHelper.TreeName(treeClass, treeIndex)
+    if not treeName then return nil end
+    local className = (GetClassInfo and GetClassInfo(treeClass)) or tostring(treeClass)
+    return ("%s — %s"):format(className, treeName)
+end
+
+local function classLabel(classID)
+    if GetClassInfo then
+        local n = GetClassInfo(classID)
+        if n then return n end
+    end
+    return tostring(classID)
+end
+
+local function specNameAndIcon(classID, specID)
+    local C = KCM.Compat
+    if not (C.GetNumSpecializationsForClassID and C.GetSpecializationInfoForClassID) then return nil, nil end
+    for i = 1, (C.GetNumSpecializationsForClassID(classID) or 0) do
+        local sid, name, _, icon = C.GetSpecializationInfoForClassID(classID, i)
+        if sid == specID then return name, icon end
+    end
+    return nil, nil
+end
+
 local function formatSpec(specKey)
     if not specKey then return L["(no spec)"] end
     local cached = specLabelCache[specKey]
     if cached then return cached end
 
-    -- WoW Forever: a talent tree, named from the seed (CM-51). No spec icon: the
-    -- trees have no spec rows to take one from.
-    local treeClass, treeIndex = KCM.SpecHelper.ParseTreeKey(specKey)
-    local treeName = treeClass and KCM.SpecHelper.TreeName(treeClass, treeIndex)
-    if treeName then
-        local className = (GetClassInfo and GetClassInfo(treeClass)) or tostring(treeClass)
-        specLabelCache[specKey] = ("%s — %s"):format(className, treeName)
-        return specLabelCache[specKey]
+    local treeLabel = treeSpecLabel(specKey)
+    if treeLabel then
+        specLabelCache[specKey] = treeLabel
+        return treeLabel
     end
 
     local classID, specID = specKey:match("^(%d+)_(%d+)$")
     classID, specID = tonumber(classID), tonumber(specID)
     if not (classID and specID) then return specKey end
 
-    local className = tostring(classID)
-    if GetClassInfo then
-        local n = GetClassInfo(classID)
-        if n then className = n end
-    end
-
-    local specName, specIcon
-    if KCM.Compat.GetNumSpecializationsForClassID and KCM.Compat.GetSpecializationInfoForClassID then
-        for i = 1, (KCM.Compat.GetNumSpecializationsForClassID(classID) or 0) do
-            local sid, name, _, icon = KCM.Compat.GetSpecializationInfoForClassID(classID, i)
-            if sid == specID then specName = name; specIcon = icon; break end
-        end
-    end
+    local className = classLabel(classID)
+    local specName, specIcon = specNameAndIcon(classID, specID)
 
     local label = ("%s — %s"):format(className, specName or tostring(specID))
     -- Inline markup takes no edge, so the icon rule (R5-ICON) is the crop alone: 5..59 of 64 a side.
