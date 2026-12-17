@@ -158,7 +158,7 @@ python3 -m pytest -q tools/seeds                        # the seed validator's o
 ```
 
 The first three and the fifth are the commit gate (`CLAUDE.md` → Gate): the addon serves Retail and WoW Forever, so the suite gates under
-both kit profiles. The fourth is the **release** checkpoint — regenerate
+both kit profiles, and the gate runs the first two again with `--jobs auto` (no extra install; [`docs/testing.md`](./docs/testing.md#suite-order-and---jobs)). The fourth is the **release** checkpoint — regenerate
 a full automated-test bundle and read its diff before tagging; it never gates a commit. Full detail, and
 the vendored-copy diff to run after any re-vendor, in [`docs/testing.md`](./docs/testing.md). The fifth is the
 seed validator's own suite, part of [`docs/validate-seeds.md`](./docs/validate-seeds.md)'s gate and, since SF-GATE-01, of the commit gate too.

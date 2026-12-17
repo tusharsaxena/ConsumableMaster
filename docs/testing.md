@@ -6,7 +6,8 @@ verify" doc; the player-facing [README](../README.md) deliberately keeps none of
 
 ## The green gate
 
-Two gates guard every change, and the headless one runs twice. **All must be green before
+Two gates guard every change, and the headless one runs four times: once per client, then once per
+client again with `--jobs auto`. **All must be green before
 every commit** — a commit with red tests or lint errors is not allowed.
 
 | Gate | Command | What it does |

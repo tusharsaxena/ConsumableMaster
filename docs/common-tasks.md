@@ -91,6 +91,6 @@ For the Midnight-specific gotcha catalog see [midnight-quirks.md](./midnight-qui
 
 ## Verify a behavior change in-game
 
-The pure layer is covered by a headless harness — run `lua5.1 tests/run.lua` and `KA0S_KIT_CLIENT=forever lua5.1 tests/run.lua` (current suite inventory in [test-cases.md](./test-cases.md)) and `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` before committing. In-game behavior still needs manual validation: run the quick pass MACRO-1 in [smoke-tests.md](./smoke-tests.md) as the post-change minimum, and use that file's [Index](./smoke-tests.md#index), which names the themes to run for the code you touched.
+The pure layer is covered by a headless harness — run `lua5.1 tests/run.lua` and `KA0S_KIT_CLIENT=forever lua5.1 tests/run.lua`, the same two with `--jobs auto` ([testing.md](./testing.md#suite-order-and---jobs); current suite inventory in [test-cases.md](./test-cases.md)) and `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` before committing. In-game behavior still needs manual validation: run the quick pass MACRO-1 in [smoke-tests.md](./smoke-tests.md) as the post-change minimum, and use that file's [Index](./smoke-tests.md#index), which names the themes to run for the code you touched.
 
 If you can only reason about the change from code and cannot test it in WoW, say so explicitly — don't claim it works.
