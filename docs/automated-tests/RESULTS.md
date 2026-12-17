@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261217-222709`](20261217-222709/) | `944f7d7` | clean | 2.0.0 → 2.1.0 | 0/0 | 174 | 1733/1/1734 | pass | 40505 | 4834 | 7.7 | 2.5 | 15 | 0 | **green** |
 | [`20261211-001116`](20261211-001116/) | `8e6d4d7` | clean | 1.8.0 → 2.0.0 | 0/0 | 171 | 1700/1/1701 | pass | 39497 | 4713 | 7.7 | 2.5 | 15 | 0 | **green** |
 | [`20261210-233335`](20261210-233335/) | `d1bdfd9` | clean | 1.8.0 → 2.0.0 | 0/0 | 171 | 1700/1/1701 | pass | 39493 | 4711 | 7.7 | 2.5 | 22 | 1 | **green** |
 | [`20261209-221851`](20261209-221851/) | `e01b239` | clean | 1.8.0 | 0/0 | 171 | 1693/1/1694 | pass | 39328 | 4693 | 7.7 | 2.5 | 15 | 0 | **green** |
@@ -66,18 +67,18 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**1701 cases** — 1700 passed, 0 failed, 1 skipped. The generated inventory
-[`20261211-001116/test-cases.md`](20261211-001116/test-cases.md) is the authority on which cases existed at this run;
+**1734 cases** — 1733 passed, 0 failed, 1 skipped. The generated inventory
+[`20261217-222709/test-cases.md`](20261217-222709/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Unchanged from the previous run at 1701 cases.
+Moved **1701 → 1734** since the previous run.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
 
 ## Lint
 
-**0 warnings / 0 errors over 171 files** (`luacheck .`).
+**0 warnings / 0 errors over 174 files** (`luacheck .`).
 
 Read that figure with its scope attached: `.luacheckrc` excludes 4 path(s) from it — `libs/`, `docs/audits/`, `docs/reviews/`, `tests/_kit/` —
 so nothing under them is in the count above. A `0/0` that never moves is partly a statement about
@@ -87,22 +88,22 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **5 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261211-001116/perf.json`](20261211-001116/perf.json).
+[`20261217-222709/perf.json`](20261217-222709/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `total` | `ms` |
 |---|---|---|---|---|
-| `recompute` | 200 | 1.45879 | 291.757 | 145050.5 |
-| `cooldownRefresh` | 200 | 0.01751 | 3.501 | 0.0 |
-| `probeOverheadOff` | 200 | 0.01845 | 3.691 | 0.0 |
-| `probeOverheadOn` | 200 | 0.01854 | 3.708 | 1.3 |
-| `refreshBurst` | 200 | 0.02749 | 5.498 | 528.2 |
+| `recompute` | 200 | 1.46283 | 292.567 | 145050.5 |
+| `cooldownRefresh` | 200 | 0.01872 | 3.744 | 0.0 |
+| `probeOverheadOff` | 200 | 0.02052 | 4.105 | 0.0 |
+| `probeOverheadOn` | 200 | 0.03028 | 6.056 | 1.3 |
+| `refreshBurst` | 200 | 0.02621 | 5.243 | 528.2 |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261211-001116`](20261211-001116/) — **this run's measurement, not its diff.** Max CCN **15** across 4713
+Current as of [`20261217-222709`](20261217-222709/) — **this run's measurement, not its diff.** Max CCN **15** across 4834
 functions, **0** of them warned on; 8 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
@@ -122,14 +123,14 @@ None.
 
 | Band | File | LOC | Disposition |
 |---|---|---|---|
-| 1000–1500 (on notice) | `core/ConsumableMaster.lua` | 1128 | **Newly crossed at [`20261209-184911`](20261209-184911/): on notice, re-check at 1300.** 479 NLOC across 58 functions at avg CCN 5.1. This is the addon's entry module, and the breadth is lifecycle wiring. If it grows, the next seam is the event table. At the 2.0.0 release run [`20261211-001116`](20261211-001116/) it reads 1128, 9 lines up from the REL-200 split of `KCM.OnRegenEnabled` into two local helpers (the CCN 22 that refused [`20261210-233335`](20261210-233335/)); still under the 1300 re-check. |
-| 1000–1500 (on notice) | `core/SlashCommands.lua` | 1056 | **Newly crossed at [`20261209-184911`](20261209-184911/): on notice, re-check at 1300.** 711 NLOC across 79 functions at avg CCN 4.7. Verb breadth, one handler per verb. If it grows, the next seam is a per-verb-family file. Unchanged at 1056 at the 2.0.0 release run [`20261211-001116`](20261211-001116/). |
-| 1000–1500 (on notice) | `settings/Category.lua` | 1241 | **Peeled 2026-10-31 ([#43](https://github.com/tusharsaxena/ConsumableMaster/issues/43)): 1186 → 1034.** The composite section editor moved whole to `settings/CategoryComposite.lua`, the seam the issue named. Its under-1000 estimate predated the file's growth, so it stays on notice by 34 lines; the shelf life this row spent is answered by that peel. Accepted — page breadth, not tangle; re-check at 1300. Next seam, if it has to leave: the reset popup block. At [`20261209-184911`](20261209-184911/) it reads 1241, 191 over the line and no longer "by 34 lines", but still under the 1300 re-check. Unchanged at 1241 at the 2.0.0 release run [`20261211-001116`](20261211-001116/), the first release run since the peel: acceptance 1 of 3. |
-| 1000–1500 (on notice) | `tests/test_disabled.lua` | 1022 | **Newly crossed at [`20261209-184911`](20261209-184911/): accepted, case count not tangle; re-check at 1300.** 631 NLOC across 71 functions at avg CCN 2.0. The 2.0.0 release run [`20261211-001116`](20261211-001116/) is acceptance 1 of 3. |
-| 1000–1500 (on notice) | `tests/test_macrobar_chrome.lua` | 1180 | **Newly crossed at [`20261209-184911`](20261209-184911/): accepted, case count not tangle; re-check at 1300.** 789 NLOC across 139 functions at avg CCN 1.5. The 2.0.0 release run [`20261211-001116`](20261211-001116/) is acceptance 1 of 3. |
-| 1000–1500 (on notice) | `tests/test_settingsui.lua` | 1130 | **Newly crossed at [`20261009-191755`](20261009-191755/): accepted — case count, not tangle; re-check at 1300.** 972 at the 1.7.0 tag → 1002, then 1151 at [`20261031-202052`](20261031-202052/). 570 NLOC across 68 functions at avg CCN 1.9. A suite file just past the line; the 1.8.0 release run is acceptance 1 of 3; the 2.0.0 release run [`20261211-001116`](20261211-001116/) is 2 of 3, so the next release run owes a fix or a tracked deviation ID (anti-pattern #53). |
-| 1000–1500 (on notice) | `tests/test_slash.lua` | 1071 | **Newly crossed at [`20261209-184911`](20261209-184911/): accepted, case count not tangle; re-check at 1300.** 831 NLOC across 120 functions at avg CCN 1.3. The 2.0.0 release run [`20261211-001116`](20261211-001116/) is acceptance 1 of 3. |
-| 1000–1500 (on notice) | `tests/wow_mock.lua` | 1038 | **Newly crossed at [`20261009-191755`](20261009-191755/): accepted — fake breadth, not tangle; re-check at 1300.** 990 at the 1.7.0 tag → 1012, all 22 added lines being the AceDB `GetProfiles` fake that `/cm profile` needs. 605 NLOC across 134 functions at avg CCN 2.2; one small stub per API. The 1.8.0 release run is acceptance 1 of 3; the 2.0.0 release run [`20261211-001116`](20261211-001116/) is 2 of 3, so the next release run owes a fix or a tracked deviation ID (anti-pattern #53). |
+| 1000–1500 (on notice) | `core/ConsumableMaster.lua` | 1178 | **Newly crossed at [`20261209-184911`](20261209-184911/): on notice, re-check at 1300.** 479 NLOC across 58 functions at avg CCN 5.1. This is the addon's entry module, and the breadth is lifecycle wiring. If it grows, the next seam is the event table. At the 2.0.0 release run [`20261211-001116`](20261211-001116/) it reads 1128, 9 lines up from the REL-200 split of `KCM.OnRegenEnabled` into two local helpers (the CCN 22 that refused [`20261210-233335`](20261210-233335/)); still under the 1300 re-check. At the 2.1.0 release run [`20261217-222709`](20261217-222709/) it reads 1178, +50 from the talent-tree events (CM-51, CM-REV) and the fade wiring (FF-2); still under the 1300 re-check. |
+| 1000–1500 (on notice) | `core/SlashCommands.lua` | 1106 | **Newly crossed at [`20261209-184911`](20261209-184911/): on notice, re-check at 1300.** 711 NLOC across 79 functions at avg CCN 4.7. Verb breadth, one handler per verb. If it grows, the next seam is a per-verb-family file. Unchanged at 1056 at the 2.0.0 release run [`20261211-001116`](20261211-001116/). At the 2.1.0 release run [`20261217-222709`](20261217-222709/) it reads 1106, +50 from `/cm stat` tree keys (CM-51) and the REL-FIX spec helpers; still under the 1300 re-check. |
+| 1000–1500 (on notice) | `settings/Category.lua` | 1241 | **Peeled 2026-10-31 ([#43](https://github.com/tusharsaxena/ConsumableMaster/issues/43)): 1186 → 1034.** The composite section editor moved whole to `settings/CategoryComposite.lua`, the seam the issue named. Its under-1000 estimate predated the file's growth, so it stays on notice by 34 lines; the shelf life this row spent is answered by that peel. Accepted — page breadth, not tangle; re-check at 1300. Next seam, if it has to leave: the reset popup block. At [`20261209-184911`](20261209-184911/) it reads 1241, 191 over the line and no longer "by 34 lines", but still under the 1300 re-check. Unchanged at 1241 at the 2.0.0 release run [`20261211-001116`](20261211-001116/), the first release run since the peel: acceptance 1 of 3. Unchanged at 1241 at the 2.1.0 release run [`20261217-222709`](20261217-222709/): acceptance 2 of 3, so the next release run owes a fix or a tracked deviation ID (anti-pattern #53). |
+| 1000–1500 (on notice) | `tests/test_disabled.lua` | 1028 | **Newly crossed at [`20261209-184911`](20261209-184911/): accepted, case count not tangle; re-check at 1300.** 631 NLOC across 71 functions at avg CCN 2.0. The 2.0.0 release run [`20261211-001116`](20261211-001116/) is acceptance 1 of 3. At 1028 at the 2.1.0 release run [`20261217-222709`](20261217-222709/): acceptance 2 of 3, so the next release run owes a fix or a tracked deviation ID (anti-pattern #53). |
+| 1000–1500 (on notice) | `tests/test_macrobar_chrome.lua` | 1180 | **Newly crossed at [`20261209-184911`](20261209-184911/): accepted, case count not tangle; re-check at 1300.** 789 NLOC across 139 functions at avg CCN 1.5. The 2.0.0 release run [`20261211-001116`](20261211-001116/) is acceptance 1 of 3. Unchanged at 1180 at the 2.1.0 release run [`20261217-222709`](20261217-222709/): acceptance 2 of 3, so the next release run owes a fix or a tracked deviation ID (anti-pattern #53). |
+| 1000–1500 (on notice) | `tests/test_settingsui.lua` | 1133 | **Newly crossed at [`20261009-191755`](20261009-191755/): accepted — case count, not tangle; re-check at 1300.** 972 at the 1.7.0 tag → 1002, then 1151 at [`20261031-202052`](20261031-202052/). 570 NLOC across 68 functions at avg CCN 1.9. A suite file just past the line; the 1.8.0 release run is acceptance 1 of 3; the 2.0.0 release run [`20261211-001116`](20261211-001116/) is 2 of 3, so the next release run owes a fix or a tracked deviation ID (anti-pattern #53). **Accepted ×3 at the 2.1.0 release run [`20261217-222709`](20261217-222709/)** (1133 LOC; 1.8.0, 2.0.0, 2.1.0): owed a peel under 1000 or a tracked deviation ID now (anti-pattern #53). |
+| 1000–1500 (on notice) | `tests/test_slash.lua` | 1071 | **Newly crossed at [`20261209-184911`](20261209-184911/): accepted, case count not tangle; re-check at 1300.** 831 NLOC across 120 functions at avg CCN 1.3. The 2.0.0 release run [`20261211-001116`](20261211-001116/) is acceptance 1 of 3. Unchanged at 1071 at the 2.1.0 release run [`20261217-222709`](20261217-222709/): acceptance 2 of 3, so the next release run owes a fix or a tracked deviation ID (anti-pattern #53). |
+| 1000–1500 (on notice) | `tests/wow_mock.lua` | 1055 | **Newly crossed at [`20261009-191755`](20261009-191755/): accepted — fake breadth, not tangle; re-check at 1300.** 990 at the 1.7.0 tag → 1012, all 22 added lines being the AceDB `GetProfiles` fake that `/cm profile` needs. 605 NLOC across 134 functions at avg CCN 2.2; one small stub per API. The 1.8.0 release run is acceptance 1 of 3; the 2.0.0 release run [`20261211-001116`](20261211-001116/) is 2 of 3, so the next release run owes a fix or a tracked deviation ID (anti-pattern #53). **Accepted ×3 at the 2.1.0 release run [`20261217-222709`](20261217-222709/)** (1055 LOC; 1.8.0, 2.0.0, 2.1.0): owed a peel under 1000 or a tracked deviation ID now (anti-pattern #53). |
 
 `lizard` counts every `and`/`or` short-circuit as a decision, so in Lua a run of
 `t.k = rec.k or D.k` defaulting lines scores high with no visible branching at all: a large CCN
