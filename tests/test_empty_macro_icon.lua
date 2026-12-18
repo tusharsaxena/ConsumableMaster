@@ -273,3 +273,14 @@ test("empty macro icon: the browser's pick is written through the schema and Res
         t.eq(KCM.db.profile.emptyMacroIcon, KCM.EMPTY_ICON, "and puts the client's icon back")
         t.eq(chooser.texture, KCM.EMPTY_ICON, "which the preview draws")
     end)
+
+-- standalone-windows, *Title text* (WT-CM, 2026-12-18): the browser this row opens takes its title
+-- bar from spec.title, and with none the library falls back to the settings parentTitle, the brand.
+-- red under: no title, so the empty-macro icon browser read "Ka0s Consumable Master".
+test("empty macro icon: the icon browser's title bar reads the bare name, Consumable Master", function(t)
+    local KCM = h.loader.loadFullAddon()
+    local chooser = renderChooser(KCM, "FOOD")
+    t.truthy(chooser, "the band's chooser")
+    t.eq(chooser.spec.title, "Consumable Master")
+    t.eq(chooser.spec.title, KCM.BRAND_SHORT, "the one plain-name constant")
+end)
