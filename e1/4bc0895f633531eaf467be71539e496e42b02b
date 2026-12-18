@@ -1,0 +1,1 @@
+WT-REV (2026-12-19): the review found the empty-macro icon browser read 'Ka0s Consumable Master' (IconChooser spec without title falls back to parentTitle); fixed in e14bc08, test red first.
