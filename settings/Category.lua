@@ -1127,6 +1127,8 @@ local function emptyIconSpec()
         default    = PROFILE_DEFAULTS.emptyMacroIcon,
         fileIdOnly = true,
         db         = KCM.db,
+        -- the browser's title bar: the bare name, not the settings parentTitle's brand (WT-CM)
+        title      = KCM.BRAND_SHORT,
     }
 end
 

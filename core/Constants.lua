@@ -17,6 +17,11 @@ local KCM = NS
 -- a hand-written literal. No trailing space; KCM.Say adds the separator.
 KCM.PREFIX = "|cff00ffff[CM]|r"
 
+-- The addon's name without the brand word, for every window title bar it draws or titles
+-- (standalone-windows, *Title text*; WT-CM). The brand stays in the settings category, the
+-- launcher label, the key-binding header and the diagnostics markers.
+KCM.BRAND_SHORT = "Consumable Master"
+
 -- Upper bound on the global cooldown, in seconds. Same value and reasoning as
 -- KickCD's Const.GCD_UPPER (its core/Constants.lua) — WoW's GCD is
 -- haste-modified (typically 1.0-1.5s), so 1.6s comfortably covers the
