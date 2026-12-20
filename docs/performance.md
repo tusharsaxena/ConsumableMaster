@@ -128,6 +128,34 @@ Five scenarios, run against the whole addon loaded under the test mock:
 | `probeOverheadOn` | the same cooldown walk with the brackets **armed** |
 | `refreshBurst` | `Options.RequestRefresh` × 150 — the first-open item-info storm, one burst |
 
+### Frame budgets
+
+After the five scenarios come the frame-budget checks (`performance-§13`, LibKa0s#149), through the
+kit's `tests/_kit/perf_budget.lua`. Each prints one `budget:` line, and the run exits 1 on any breach.
+Wall clock (the largest iteration) is held to the owner's budgets times the kit's machine factor (2):
+first open 50 ms, a transition or repaint 16 ms, any other frame 16 ms. The deterministic figures are
+held strictly to `BUDGET_CEIL`, one row per check and kit profile, set at the measured figure plus
+about 2%: bytes (gross, collector stopped), client API calls, `CreateFrame` calls, AceGUI widgets
+acquired, Macros rows built (`KCMItemRow`), and for reports the console and chat lines written.
+
+The addon opens no standalone window of its own (the debug console, the icon browser and the skin
+picker are LibKa0s's; Profiles is AceConfigDialog's), so the checks cover what it builds itself:
+
+| Checks | What they drive |
+|---|---|
+| `macroBarFirstBuild`, `macroBarUpdate`, `macroBarRefresh` | `MacroBar.Update` first build (the PEW one), a later one, the in-place `Refresh` |
+| `macroBarUnlock` | `/cm unlock` on a locked bar: the bar's preview (it has no test or sim mode) |
+| `macrosFirstOpen`, `macrosTab<KEY>` | the Macros page's first `OnShow`, then each tab button's `OnClick` |
+| `macrosRepaint`, `macrosScalars` | the structural rebuild a mutation, recompute or item-info burst runs; the in-place re-sync |
+| `statPriorityFirstOpen`, `statPrioritySpecSwitch` | Stat Priority's first draw, and the banner's spec pick |
+| `generalFirstOpen`, `generalTab<Label>` | the General page and each of its tabs |
+| `macroBarPageFirstOpen`, `macroBarPageTab<Label>` | the Macro Bar page and each tab, the host-built Buttons list among them |
+| `report<Verb>` | `/cm dump categories / statpriority / bags / pick stat_food / events`, `/cm priority stat_food list`, `/cm aio hp_aio list`, `/cm list`, `/cm diagnostics` |
+
+**Not yet covered:** the Macros tabs the 2026-12-19 perf audit measured over budget (Stat Food on
+Retail; Elixir, Stat Food, Scroll, Poison and Combat Potion on Forever). The kit cannot mark a check
+expected-OVER, so they arrive with their fix (`OVER_BUDGET_TABS` in `tests/perf.lua` names them).
+
 **`lua tests/run.lua` does not invoke this, and no commit depends on it.** Wall-clock numbers on a
 developer machine are not stable enough to fail a build on, and a perf suite that fails spuriously
 gets disabled within a week. The automated-tests runner records it, and `automated-tests-§3` lets

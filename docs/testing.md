@@ -366,7 +366,10 @@ skipped because the addon ships no `tests/perf.lua`, stated out loud in the rele
 `tests/perf.lua` runs the whole addon under the test mock and drives five scenarios: `recompute`,
 `cooldownRefresh`, the `probeOverheadOff` / `probeOverheadOn` pair that is `performance-§9`'s
 zero-overhead evidence, and `refreshBurst`, which drives the settings panel's 150-call first-open
-refresh storm and asserts on the number of timers the debounce arms for it. It asserts only the deterministic half — per-iteration byte counts and the
+refresh storm and asserts on the number of timers the debounce arms for it. Since 2026-12-20 it
+also runs 46 frame-budget checks on Retail (42 on Forever) through the kit's `tests/_kit/perf_budget.lua`:
+the macro bar, the four settings pages the addon draws, their tab switches and the report verbs
+(list in [performance.md](./performance.md#frame-budgets)). It asserts only the deterministic half — per-iteration byte counts and the
 bucket-note count — because wall-clock numbers on a developer machine are not stable enough to fail
 anything on. `lua tests/run.lua` does not invoke it. Detail in
 [performance.md](./performance.md).
