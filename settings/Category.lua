@@ -1107,6 +1107,12 @@ local function cancelBuild(ctx)
     ctx.__prioBuild = nil
 end
 
+-- The stand-down's cancel (core/LifecycleSetup.lua): no step left armed while the addon is down.
+-- A list it cut short is drawn whole by the page's next render.
+function O.CancelListBuild()
+    if O._macrosCtx then cancelBuild(O._macrosCtx) end
+end
+
 local function startBuild(ctx, build)
     local S = stepperLib()
     if not S then return end

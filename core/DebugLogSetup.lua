@@ -214,6 +214,12 @@ local D = lib:New({
     -- turning logging on.
     unchangedSuffix = true,
 
+    -- A long report writes its header in the verb's frame and the rest a step a frame (DebugLog
+    -- minor 26, performance-§13; the 2026-12-19 perf run): `/cm diagnostics` is ~260 lines and
+    -- `/cm dump categories` ~190, past REPORT_SYNC_LINES. The stand-down cancels a fill in flight
+    -- (core/LifecycleSetup.lua).
+    stepReports = true,
+
     -- Resolved EAGERLY and as a string, never lazily: lib:New type-checks the
     -- field and raises at construction, which would abort this whole file's
     -- load rather than just the window. Safe here — LibSharedMedia is vendored

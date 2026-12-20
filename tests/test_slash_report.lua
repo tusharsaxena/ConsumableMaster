@@ -253,3 +253,29 @@ test("Report: without the library the serializer answers one line, as the librar
     KCM.SlashDump.Serialize(function(l) lines[#lines + 1] = l end, 7)
     t.eqList(lines, { "  7" }, "a scalar is its text")
 end)
+
+-- red under: a descriptor without `stepReports` (DebugLog minor 26), which wrote all ~190 lines of
+-- `/cm dump categories` in the verb's frame (performance-§13: a long report is written in steps).
+test("Report: a long report writes its head in the verb's frame and the rest a step a frame", function(t)
+    local KCM, mock = load()
+    local queue, real = {}, _G.C_Timer.NewTimer
+    _G.C_Timer.NewTimer = function(_, fn)
+        local handle = { Cancel = function(self) self.dead = true end }
+        queue[#queue + 1] = { handle = handle, fn = fn }
+        return handle
+    end
+    local _, console = run(KCM, mock, "dump categories")
+    local lib = LibStub("LibKa0s-DebugLog-1.0")
+    t.truthy(#console <= lib.REPORT_SYNC_LINES, ("the verb's frame wrote %d lines"):format(#console))
+    local D = KCM.DebugLog.instance
+    local frames = 0
+    while #queue > 0 and frames < 50 do
+        local now = queue
+        queue = {}
+        for _, e in ipairs(now) do if not e.handle.dead then e.fn() end end
+        frames = frames + 1
+    end
+    _G.C_Timer.NewTimer = real
+    t.truthy(frames >= 2, "the rest took steps")
+    t.truthy(#D.buffer > lib.REPORT_SYNC_LINES, "and the whole report is in the console after them")
+end)

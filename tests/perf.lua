@@ -194,15 +194,16 @@ local BUDGET_CEIL = {
         macroBarUpdate                  = { bytes = 91000, api = 946, rows = 0, frames = 0, widgets = 0 },
         macroBarRefresh                 = { bytes = 79900, api = 527, rows = 0, frames = 0, widgets = 0 },
         macroBarUnlock                  = { bytes = 1100, api = 6, rows = 0, frames = 0, widgets = 0 },
-        reportDumpCategories            = { bytes = 219300, api = 59, rows = 0, frames = 18, widgets = 0, lines = 192, chat = 2 },
-        reportDumpStatPriority          = { bytes = 10300, api = 4, rows = 0, frames = 0, widgets = 0, lines = 10, chat = 2 },
-        reportDumpBags                  = { bytes = 4200, api = 7, rows = 0, frames = 0, widgets = 0, lines = 3, chat = 2 },
+        reportDumpCategories            = { bytes = 165200, api = 59, rows = 0, frames = 18, widgets = 0, lines = 2, chat = 2 },
+        reportDumpCategoriesStep        = { bytes = 18700, api = 2, rows = 0, frames = 0, widgets = 0, lines = 51, chat = 0 },
+        reportDumpStatPriority          = { bytes = 10700, api = 4, rows = 0, frames = 0, widgets = 0, lines = 10, chat = 2 },
+        reportDumpBags                  = { bytes = 3800, api = 7, rows = 0, frames = 0, widgets = 0, lines = 3, chat = 2 },
         reportDumpPick                  = { bytes = 57700, api = 328, rows = 0, frames = 0, widgets = 0, lines = 36, chat = 2 },
         reportDumpEvents                = { bytes = 15900, api = 2, rows = 0, frames = 0, widgets = 0, lines = 18, chat = 2 },
         reportPriorityList              = { bytes = 48200, api = 248, rows = 0, frames = 0, widgets = 0, lines = 33, chat = 2 },
         reportAIOList                   = { bytes = 5600, api = 0, rows = 0, frames = 0, widgets = 0, lines = 8, chat = 2 },
         reportList                      = { bytes = 72800, api = 0, rows = 0, frames = 0, widgets = 0, lines = 0, chat = 113 },
-        reportDiagnostics               = { bytes = 395800, api = 383, rows = 0, frames = 0, widgets = 0, lines = 263, chat = 3 },
+        reportDiagnostics               = { bytes = 402100, api = 383, rows = 0, frames = 0, widgets = 0, lines = 263, chat = 3 },
     },
     forever = {
         macroBarFirstBuild              = { bytes = 481900, api = 1330, rows = 0, frames = 8, widgets = 0 },
@@ -252,15 +253,16 @@ local BUDGET_CEIL = {
         macroBarUpdate                  = { bytes = 172600, api = 1284, rows = 0, frames = 0, widgets = 0 },
         macroBarRefresh                 = { bytes = 161600, api = 864, rows = 0, frames = 0, widgets = 0 },
         macroBarUnlock                  = { bytes = 1100, api = 6, rows = 0, frames = 0, widgets = 0 },
-        reportDumpCategories            = { bytes = 218800, api = 55, rows = 0, frames = 18, widgets = 0, lines = 193, chat = 2 },
-        reportDumpStatPriority          = { bytes = 20100, api = 2, rows = 0, frames = 0, widgets = 0, lines = 19, chat = 2 },
-        reportDumpBags                  = { bytes = 4200, api = 7, rows = 0, frames = 0, widgets = 0, lines = 3, chat = 2 },
+        reportDumpCategories            = { bytes = 164500, api = 55, rows = 0, frames = 18, widgets = 0, lines = 2, chat = 2 },
+        reportDumpCategoriesStep        = { bytes = 18700, api = 2, rows = 0, frames = 0, widgets = 0, lines = 51, chat = 0 },
+        reportDumpStatPriority          = { bytes = 20500, api = 2, rows = 0, frames = 0, widgets = 0, lines = 19, chat = 2 },
+        reportDumpBags                  = { bytes = 3800, api = 7, rows = 0, frames = 0, widgets = 0, lines = 3, chat = 2 },
         reportDumpPick                  = { bytes = 99600, api = 593, rows = 0, frames = 0, widgets = 0, lines = 47, chat = 2 },
         reportDumpEvents                = { bytes = 18300, api = 0, rows = 0, frames = 0, widgets = 0, lines = 20, chat = 2 },
         reportPriorityList              = { bytes = 87500, api = 503, rows = 0, frames = 0, widgets = 0, lines = 44, chat = 2 },
         reportAIOList                   = { bytes = 5600, api = 0, rows = 0, frames = 0, widgets = 0, lines = 8, chat = 2 },
         reportList                      = { bytes = 71200, api = 0, rows = 0, frames = 0, widgets = 0, lines = 0, chat = 111 },
-        reportDiagnostics               = { bytes = 510100, api = 1032, rows = 0, frames = 0, widgets = 0, lines = 276, chat = 3 },
+        reportDiagnostics               = { bytes = 516300, api = 1032, rows = 0, frames = 0, widgets = 0, lines = 276, chat = 3 },
     },
 }
 local function ceil(name) return BUDGET_CEIL[BUDGET_CLIENT][name] end
@@ -726,14 +728,29 @@ do
         { "reportList",             "list" },
         { "reportDiagnostics",      "diagnostics" },
     }
+    -- The console writes a long report (past REPORT_SYNC_LINES) a step a frame (stepReports, the
+    -- 2026-12-19 perf run), so the steps wait in the queue here: each check is the verb's frame, and
+    -- a report that left steps gets a `<name>Step` check of one of them.
+    queueSteps()
     for _, r in ipairs(REPORTS) do
+        local function setup() KCM.DebugLog.Clear(); stepQueue = {} end
         B:frame(r[1], function() KCM:OnSlashCommand(r[2]) end, {
             iters    = 5,
-            setup    = function() KCM.DebugLog.Clear() end,
+            setup    = setup,
             counters = { lines = lines, chat = chat },
             ceilings = ceil(r[1]),
         })
+        if #stepQueue > 0 then
+            B:frame(r[1] .. "Step", runStep, {
+                iters    = 5,
+                setup    = function() setup(); KCM:OnSlashCommand(r[2]) end,
+                counters = { lines = lines, chat = chat },
+                ceilings = ceil(r[1] .. "Step"),
+            })
+        end
     end
+    drainSteps()
+    _G.C_Timer.NewTimer = inlineNewTimer
     KCM.DebugLog.Clear()
 end
 
