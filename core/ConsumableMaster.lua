@@ -837,14 +837,19 @@ local skinPickerOffered = false
 function KCM:OnPlayerEnteringWorld(event, isLogin, isReload)
     traceEvent(event or "PLAYER_ENTERING_WORLD", " login=%s reload=%s",
         isLogin and true or false, isReload and true or false)
-    -- Fires on login and /reload. Discover + sweep, then recompute everything.
-    discoverAndSweep("player_entering_world")
-    requestRecompute("player_entering_world")
-    -- Build / re-show the optional macro bar. A no-op when it's disabled, which
-    -- is the default, so nothing is created for users who never enable it.
-    if KCM.MacroBar and KCM.MacroBar.Update then
-        KCM.MacroBar.Update()
-    end
+    -- Fires on login, /reload and every loading screen. Discover + sweep, then recompute
+    -- everything, and build / re-show the optional macro bar (a no-op when it's disabled, which is
+    -- the default, so nothing is created for users who never enable it). A FRAME LATER, never in
+    -- this one: every addon's world-entry work lands in the frame of PLAYER_ENTERING_WORLD, and
+    -- performance-§13 keeps an addon's own out of it (the 2026-12-19 perf run). KCM.After, so a
+    -- stand-down cancels it; the bar's own Update still defers in combat.
+    KCM.After(0, function()
+        discoverAndSweep("player_entering_world")
+        requestRecompute("player_entering_world")
+        if KCM.MacroBar and KCM.MacroBar.Update then
+            KCM.MacroBar.Update()
+        end
+    end)
     -- The first-run skin picker (core/SkinSetup.lua), once per session, on a profile that has not
     -- closed it: two seconds in, off the login spike. The stored skin was applied in
     -- OnInitialize; a stand-down inside the two seconds cancels the timer (KCM.After), and in
@@ -916,6 +921,9 @@ end
 -- A WoW Forever talent event that landed in combat, held for regen (KCM:OnTalentTreeChanged).
 local treeEventHeld
 
+-- What a fight held, replayed after it (KCM:OnRegenEnabled, below; assigned after it).
+local replayHeldWork
+
 function KCM:OnRegenEnabled(event)
     -- THE PENDING STAND-DOWN, FINISHED AND RELEASED (slash-commands-§7).
     -- A disable that landed mid-fight could not touch the bar's state driver or
@@ -925,6 +933,13 @@ function KCM:OnRegenEnabled(event)
     -- a disabled addon holds. No macro flush: a pending macro write is a feature,
     -- and the incoming body is recomputed from current state on the way back up.
     if KCM.IsStoodDown and KCM.IsStoodDown() then return finishStandDown(self, event) end
+    -- The fight's held work runs a FRAME LATER, never in the regen frame, where every addon's
+    -- deferred combat work lands at once (performance-§13, the 2026-12-19 perf run). Both flushes
+    -- guard combat themselves, so a pull inside that frame keeps the work held for the next regen.
+    KCM.After(0, function() replayHeldWork(self, event) end)
+end
+
+replayHeldWork = function(self, event)
     local flushed, still = 0, 0
     if KCM.MacroManager and KCM.MacroManager.FlushPending then
         flushed, still = KCM.MacroManager.FlushPending()

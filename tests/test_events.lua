@@ -532,3 +532,57 @@ test("a non-weapon equipment change and a quiet session leave no [Event] line", 
     KCM:OnRestrictionChanged("ADDON_RESTRICTION_STATE_CHANGED", 1, 1)
     t.eq(#lines, 0, "nothing is written while logging is off")
 end)
+
+-- ---------------------------------------------------------------------------
+-- Nothing stacked on the world-entry or regen frame (performance-§13, the 2026-12-19 perf run)
+-- ---------------------------------------------------------------------------
+
+-- The client's timers wait for a later frame; the harness's run before the call returns. These
+-- cases queue them, so "in the event's frame" and "a frame later" can be told apart.
+local function queueFrames()
+    local queue, real = {}, _G.C_Timer.NewTimer
+    _G.C_Timer.NewTimer = function(_, fn)
+        local handle = { Cancel = function(self) self.dead = true end }
+        queue[#queue + 1] = { handle = handle, fn = fn }
+        return handle
+    end
+    return function()                      -- run one frame; nil restores the harness's timers
+        local now = queue
+        queue = {}
+        for _, e in ipairs(now) do if not e.handle.dead then e.fn() end end
+        return #now
+    end, function() _G.C_Timer.NewTimer = real end
+end
+
+-- red under: the bag scan and the macro bar build in PLAYER_ENTERING_WORLD's own frame, which every
+-- loading screen stacks every addon's work in.
+test("PLAYER_ENTERING_WORLD scans the bags and builds the bar a frame later, not in its own frame", function(t)
+    local KCM = loadRouted()
+    local scans, builds = 0, 0
+    KCM.Selector.SweepStaleDiscovered = function() scans = scans + 1 end
+    KCM.MacroBar = KCM.MacroBar or {}
+    local realUpdate = KCM.MacroBar.Update
+    KCM.MacroBar.Update = function() builds = builds + 1 end
+    local frame, restore = queueFrames()
+    KCM:OnPlayerEnteringWorld("PLAYER_ENTERING_WORLD", true, false)
+    t.eq(scans, 0, "no bag sweep in the event's frame")
+    t.eq(builds, 0, "no bar build in the event's frame")
+    frame()
+    restore()
+    KCM.MacroBar.Update = realUpdate
+    t.eq(scans, 1, "the sweep ran a frame later")
+    t.eq(builds, 1, "and so did the bar")
+end)
+
+-- red under: the held macro writes and the held bar update replayed in PLAYER_REGEN_ENABLED's frame.
+test("PLAYER_REGEN_ENABLED replays the fight's held work a frame later", function(t)
+    local KCM = h.loader.loadPure()
+    local flushes = 0
+    KCM.MacroManager.FlushPending = function() flushes = flushes + 1; return 0 end
+    local frame, restore = queueFrames()
+    KCM:OnRegenEnabled("PLAYER_REGEN_ENABLED")
+    t.eq(flushes, 0, "nothing flushed in the regen frame")
+    frame()
+    restore()
+    t.eq(flushes, 1, "the held writes flushed a frame later")
+end)
