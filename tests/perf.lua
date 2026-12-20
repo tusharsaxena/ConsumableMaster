@@ -161,6 +161,7 @@ local BUDGET_CEIL = {
         macrosTabBATTLEREZ              = { bytes = 198200, api = 18, rows = 6, frames = 0, widgets = 62 },
         macrosRepaint                   = { bytes = 267900, api = 69, rows = 10, frames = 0, widgets = 84 },
         macrosScalars                   = { bytes = 0, api = 0, rows = 0, frames = 0, widgets = 0 },
+        macrosRepaintPipeline           = { bytes = 21500, api = 73, rows = 0, frames = 0, widgets = 0 },
         statPriorityFirstOpen           = { bytes = 83000, api = 45, rows = 0, frames = 13, widgets = 18 },
         statPrioritySpecSwitch          = { bytes = 55000, api = 30, rows = 0, frames = 2, widgets = 16 },
         generalFirstOpen                = { bytes = 81700, api = 8, rows = 0, frames = 6, widgets = 22 },
@@ -205,6 +206,7 @@ local BUDGET_CEIL = {
         macrosTabWPNENCH                = { bytes = 348200, api = 113, rows = 14, frames = 0, widgets = 111 },
         macrosRepaint                   = { bytes = 213100, api = 50, rows = 7, frames = 0, widgets = 66 },
         macrosScalars                   = { bytes = 0, api = 0, rows = 0, frames = 0, widgets = 0 },
+        macrosRepaintPipeline           = { bytes = 15700, api = 55, rows = 0, frames = 0, widgets = 0 },
         statPriorityFirstOpen           = { bytes = 217600, api = 90, rows = 0, frames = 50, widgets = 29 },
         statPrioritySpecSwitch          = { bytes = 115300, api = 4, rows = 0, frames = 2, widgets = 27 },
         generalFirstOpen                = { bytes = 81700, api = 8, rows = 0, frames = 6, widgets = 22 },
@@ -589,6 +591,11 @@ do
         { iters = 10, ceilings = ceil("macrosRepaint") })
     B:frame("macrosScalars", function() H.RefreshScalars() end,
         { iters = 20, ceilings = ceil("macrosScalars") })
+    -- The pipeline's refresh of an unchanged list (PANEL_REFRESH after a pass: a loot, a bag move,
+    -- an item-info arrival), through the debounce the bus message lands on. It re-dresses the drawn
+    -- rows in place (fix-list item 3): no widget, no frame.
+    B:repaint("macrosRepaintPipeline", function() O.RequestRefresh() end,
+        { iters = 10, ceilings = ceil("macrosRepaintPipeline") })
 end
 
 -- ── the Stat Priority page ──────────────────────────────────────────────────────────────────

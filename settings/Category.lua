@@ -758,23 +758,27 @@ end
 
 -- One priority row: the item cell, its score tooltip, and the move/remove buttons.
 -- `p` carries the list-wide facts the row reads: rankerCtx, pick, mh, oh, mhAff, ohAff.
+-- The item cell's data for one row, written into ONE scratch table: KCMItemRow's SetCustomData
+-- copies the fields out, so a render or an in-place re-sync of fifty rows builds no table a row.
+local rowScratch = {}
+local function rowData(cat, rowID, p)
+    local d = rowScratch
+    d.itemID = rowID
+    d.owned  = isOwned(rowID)
+    d.isPick = (p.pick and rowID == p.pick) and true or false
+    d.pickMH, d.pickOH, d.applicable = perHandFlags(cat, rowID, p)
+    return d
+end
+
 local function renderPriorityRow(scroll, cat, specKey, rowID, list, p)
     local scoreTitle, scoreDesc = scoreDescriptor(cat, rowID, p.rankerCtx)
-    local rowPickMH, rowPickOH, applicableArg = perHandFlags(cat, rowID, p)
 
     local row = newRow(scroll, ROW_H)
     -- HANDLE FIRST, at the left edge, then the item, then the actions on the right. Flow places
     -- its children in the order they are added, so this order IS the layout.
     local slot = list and renderRowHandle(row) or nil
-    local itemRow = makeItemRow(row, {
-        itemID     = rowID,
-        owned      = isOwned(rowID),
-        isPick     = (p.pick and rowID == p.pick) and true or false,
-        pickMH     = rowPickMH,
-        pickOH     = rowPickOH,
-        applicable = applicableArg,
-    }, ITEM_ROW_RW_SINGLE)
-    makeScoreBtn(row, {
+    local itemRow = makeItemRow(row, rowData(cat, rowID, p), ITEM_ROW_RW_SINGLE)
+    local scoreBtn = makeScoreBtn(row, {
         -- The catalog mark first, Blizzard's underneath. LootHistory draws the same glyph for the
         -- same job through the same catalog, and a player reads both panels in one session -- one
         -- addon's info mark being the library's and the other's the client's was reported as the
@@ -807,6 +811,9 @@ local function renderPriorityRow(scroll, cat, specKey, rowID, list, p)
     -- because the box fills the frame it is parented to -- a taller row is a taller box, not a
     -- space between two of them. This is what makes the drawn pitch equal ROW_STRIDE.
     H.AddSpacer(scroll, ROW_GAP)
+
+    -- What an in-place re-sync needs of this row (fix-list item 3 of the 2026-12-19 perf audit).
+    return { itemRow = itemRow, scoreBtn = scoreBtn, title = scoreTitle, desc = scoreDesc }
 end
 
 -- Ranker context shared across rows so every score tooltip uses the same numbers as the
@@ -892,6 +899,59 @@ local function tracePaint(catKey, rows, specKey)
     KCM.DebugChanged("prio.paint", "Prio", "paint %s rows=%s spec=%s", catKey, rows, tostring(specKey))
 end
 
+-- ── repainting in place (fix-list items 3 and 4 of the 2026-12-19 perf audit) ────────────────
+--
+-- Every pipeline pass publishes PANEL_REFRESH -- each loot, each bag move, each item-info arrival,
+-- each spec change -- and that refresh used to rebuild the whole tab: every row released and
+-- acquired again, ~300 widgets and ~1 MB on Forever's Elixir tab, in one frame. Most passes change
+-- no row: the same candidates in the same order, with at most an owned mark, the pick star or a
+-- score moved. So the PIPELINE'S refresh (settings/OptionsShim.lua's debounce, which sets
+-- O._refreshInPlace around its O.Refresh) first asks whether the list on screen is the list it
+-- would draw, and if so re-dresses the drawn rows and touches nothing else. Any other refresh --
+-- a mutation, a profile change, a skin switch, a page Defaults -- stays structural, because what
+-- those change is not only the rows' data. The paint a mutation runs at once is therefore the one
+-- rebuild, and the pipeline's follow-up paint about a second later is the in-place one (item 4).
+--
+-- The signature holds everything the structural render draws OUTSIDE the rows that a pass can
+-- move: the tab, the viewed spec (the spec line), the two hands' affinities (the legend), Cast on
+-- mouseover, and the candidate list itself in order.
+local function listSignature(cat, specKey, priority, mhAff, ohAff)
+    local bucket = cat.targeted and KCM.db and KCM.db.profile.categories[cat.key]
+    return table.concat({ cat.key, tostring(specKey), tostring(mhAff), tostring(ohAff),
+        tostring(bucket and bucket.mouseover), table.concat(priority, ",") }, "|")
+end
+
+-- One drawn row brought up to date: the item cell's marks, and the score tooltip only when its
+-- words moved (re-attaching it costs the library's two closures).
+local function resyncRow(row, cat, id, p)
+    row.itemRow:SetCustomData(rowData(cat, id, p))
+    local title, desc = scoreDescriptor(cat, id, p.rankerCtx)
+    if title ~= row.title or desc ~= row.desc then
+        H.AttachTooltip(row.scoreBtn, title, desc)
+        row.title, row.desc = title, desc
+    end
+end
+
+--- Re-dress the drawn list in place when the pipeline's refresh finds it unchanged. Answers true
+--- when it did, false when the caller must rebuild. Plain single tabs only: a composite's two
+--- sections and the poison tabs (their hand families) draw more than rows.
+local function repaintInPlace(ctx)
+    local drawn = ctx.__prio
+    if not (O._refreshInPlace and drawn and drawn.tab == ctx.activeTab) then return false end
+    local cat = KCM.Categories.Get(ctx.activeTab)
+    if not cat or cat.composite or cat.poison then return false end
+    local specKey = cat.specAware and (O.ResolveViewedSpec and O.ResolveViewedSpec()) or nil
+    local priority = (KCM.Selector and KCM.Selector.GetEffectivePriority
+        and KCM.Selector.GetEffectivePriority(cat.key, specKey)) or {}
+    local mh, oh, mhAff, ohAff = computePerHand(cat)
+    if listSignature(cat, specKey, priority, mhAff, ohAff) ~= drawn.sig then return false end
+    local p = priorityRowContext(cat, specKey, priority, mh, oh, mhAff, ohAff)
+    for i, id in ipairs(priority) do resyncRow(drawn.rows[i], cat, id, p) end
+    -- The page's own in-place refreshers too (the band's icon preview), as RefreshScalars would.
+    for _, fn in ipairs(type(ctx.refreshers) == "table" and ctx.refreshers or {}) do pcall(fn) end
+    return true
+end
+
 -- The priority list proper: the no-spec and empty states, or one row per candidate.
 local function renderPriorityList(ctx, scroll, cat, specKey, mh, oh, mhAff, ohAff)
     local priority = (KCM.Selector and KCM.Selector.GetEffectivePriority
@@ -908,9 +968,12 @@ local function renderPriorityList(ctx, scroll, cat, specKey, mh, oh, mhAff, ohAf
 
     if isDebugOn() and KCM.Debug then tracePaint(cat.key, #priority, specKey) end
 
-    for _, id in ipairs(priority) do
-        renderPriorityRow(scroll, cat, specKey, id, list, p)
+    -- The drawn list, for the in-place re-sync below: what it shows and the row widgets.
+    local drawn = { tab = cat.key, sig = listSignature(cat, specKey, priority, mhAff, ohAff), rows = {} }
+    for i, id in ipairs(priority) do
+        drawn.rows[i] = renderPriorityRow(scroll, cat, specKey, id, list, p)
     end
+    ctx.__prio = drawn
 
     -- The insertion line lives on what every row shares as an ancestor.
     if list then list:Finish(scroll.content or scroll.frame) end
@@ -1165,6 +1228,10 @@ local function renderMacrosBody(ctx, cat)
 end
 
 local function renderMacros(ctx)
+    -- The pipeline's refresh of an unchanged list re-dresses the rows and stops here (item 3).
+    if repaintInPlace(ctx) then return end
+    -- Anything else rebuilds, and the rows recorded for the re-sync go with the widgets.
+    ctx.__prio = nil
     local cat, tabs = activeCategory(ctx)
 
     -- The band FIRST, then the strip: the strip's reservation reads the band's height

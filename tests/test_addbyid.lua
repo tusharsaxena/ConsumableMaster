@@ -672,7 +672,11 @@ test("Category page: the ready icon reads the selector's rule, class gate and al
         AceGUI.Create = function(self, kind)
             local w = real(self, kind)
             if kind == "KCMItemRow" then
-                w.SetCustomData = function(_, data) rows[#rows + 1] = data end
+                -- Copied: the page hands every row the same scratch table (settings/Category.lua's
+                -- rowData), which KCMItemRow's SetCustomData copies out, as this spy does.
+                w.SetCustomData = function(_, data)
+                    rows[#rows + 1] = { itemID = data.itemID, owned = data.owned }
+                end
             end
             return w
         end

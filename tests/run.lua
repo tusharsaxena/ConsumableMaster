@@ -602,6 +602,8 @@ local SUITES = {
     "test_skin_settings",
     "test_settingsui",
     "test_settingsui_category",
+    -- The Macros list under the 2026-12-19 perf run (PL-R-ConsumableMaster): in-place repaint, steps.
+    "test_macros_list",
     "test_settingsui_optionsui",
     "test_settings_gaps",
     -- Item 020 (settings layout): what the General, Macros and Stat Priority pages say.
