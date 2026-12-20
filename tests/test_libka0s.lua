@@ -56,12 +56,15 @@ local MAJORS = {
         -- LibKa0s v1.65.0 the same way: the change gates and the at-enable queue.
         -- DebugLogWindow joined at LibKa0s v1.78.0: the console window peeled out of
         -- DebugLog.lua when it learned its skin owner, paired on the shell's minor.
-        files = { "DebugLog", "DebugLogDiagnostics", "DebugLogGates", "DebugLogWindow" },
+        -- DebugLogTiming joined at LibKa0s v1.137.0: the open timer and the long-frame
+        -- watch (LibKa0s#149), paired on the shell's minor.
+        files = { "DebugLog", "DebugLogDiagnostics", "DebugLogGates", "DebugLogWindow", "DebugLogTiming" },
         primary = "DebugLog",
         paired = {
             { file = "DebugLogDiagnostics", minor = "__diagMinor", shell = "__diagShellMinor" },
             { file = "DebugLogGates",       minor = "__gatesMinor", shell = "__gatesShellMinor" },
             { file = "DebugLogWindow",      minor = "__windowMinor", shell = "__windowShellMinor" },
+            { file = "DebugLogTiming",      minor = "__timingMinor", shell = "__timingShellMinor" },
         },
     },
     {

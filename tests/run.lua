@@ -645,6 +645,8 @@ local SUITES = {
     --   test_skin_switch -- each declared painted surface changes on a skin switch (kit
     --                      revision 50), wired below through Kit.skinSwitch
     --   test_toc_paths   -- every path a TOC comment names resolves (kit revision 68)
+    --   test_foreverdb_loads -- no addon file loads ForeverDB itself; the library's scheduler
+    --                      does (kit revision 78, performance-§14)
     { name = "test_eol",                  dir = "tests/_kit/" },
     { name = "test_prose",                dir = "tests/_kit/" },
     { name = "test_layout_cap",           dir = "tests/_kit/" },
@@ -654,6 +656,7 @@ local SUITES = {
     { name = "test_skin_switch",          dir = "tests/_kit/" },
     { name = "test_client_globals", dir = "tests/_kit/" },
     { name = "test_toc_paths",            dir = "tests/_kit/" },
+    { name = "test_foreverdb_loads",      dir = "tests/_kit/" },
 }
 
 -- The kit's diagnostics contract (debug-logging-§14), wired to THIS addon's dispatcher: the five
