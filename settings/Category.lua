@@ -473,6 +473,22 @@ local function newRow(scroll, height)
     return row
 end
 
+-- ONE click handler for every icon button on the page, bound to its button at click time (fix-list
+-- item 6 of the 2026-12-19 perf audit). The action and its label ride on the widget's AceGUI user
+-- data, which Release clears, so a render builds no closure a button: the per-row pair it used to
+-- build was much of the ~1 MB a big tab's repaint left behind.
+local function iconBtnClicked(widget)
+    local fn = widget:GetUserData("kcmClick")
+    if not fn then return end
+    local ok, err = pcall(fn, widget)
+    if not ok then
+        H.TraceCaught("icon-button '" .. tostring(widget:GetUserData("kcmLabel")) .. "'", err)
+        KCM.Say("icon-button onClick failed: " .. tostring(err))
+    end
+end
+
+--- `opts.onClick(widget)` is a function shared across buttons; what it acts on is read off the
+--- widget (`opts.data`, written into its user data).
 local function makeIconBtn(parent, opts)
     local btn = KCM.SkinAcquire(AceGUI, "KCMIconButton")
     btn:SetImageSize(opts.size or 24, opts.size or 24)
@@ -481,13 +497,10 @@ local function makeIconBtn(parent, opts)
     btn:SetWidth(opts.width or ROW_BTN_W)
     if opts.disabled then btn:SetDisabled(true) end
     if opts.onClick then
-        btn:SetCallback("OnClick", function()
-            local ok, err = pcall(opts.onClick)
-            if not ok then
-                H.TraceCaught("icon-button '" .. tostring(opts.label) .. "'", err)
-                KCM.Say("icon-button onClick failed: " .. tostring(err))
-            end
-        end)
+        btn:SetUserData("kcmClick", opts.onClick)
+        btn:SetUserData("kcmLabel", opts.label)
+        for k, v in pairs(opts.data or {}) do btn:SetUserData(k, v) end
+        btn:SetCallback("OnClick", iconBtnClicked)
     end
     if opts.tooltip then H.AttachTooltip(btn, opts.label, opts.tooltip) end
     parent:AddChild(btn)
@@ -725,21 +738,29 @@ local function renderRowHandle(row)
     return slot
 end
 
-local function renderRowButtons(row, cat, specKey, rowID)
-    local function selectorAction(verb, reason)
-        return function()
-            local fn = KCM.Selector and KCM.Selector[verb]
-            if fn and fn(cat.key, rowID, specKey) then afterMutation(reason) end
-        end
+-- Remove: the row it is on is read off the button at click time. Reports a mutation only when the
+-- Selector says something changed.
+local function removeRowClicked(widget)
+    local catKey, rowID = widget:GetUserData("kcmCat"), widget:GetUserData("kcmRow")
+    local fn = KCM.Selector and KCM.Selector.Block
+    if fn and catKey and rowID ~= nil and fn(catKey, rowID, widget:GetUserData("kcmSpec")) then
+        afterMutation("options_remove")
     end
+end
 
+local REMOVE_TIP = L["Remove from this category. Blocks the item so auto-discovery won't re-add it."]
+local removeData = {}   -- the user data each Remove carries, written into the widget (no table a row)
+
+local function renderRowButtons(row, cat, specKey, rowID)
+    removeData.kcmCat, removeData.kcmRow, removeData.kcmSpec = cat.key, rowID, specKey
     makeIconBtn(row, {
         image    = REMOVE_ART,
         mark     = KCM.SkinPanelMarkOpts(REMOVE_ART, "close", "btn.icon"),
         size     = 22,
         label    = L["Remove"],
-        tooltip  = L["Remove from this category. Blocks the item so auto-discovery won't re-add it."],
-        onClick  = selectorAction("Block", "options_remove"),
+        tooltip  = REMOVE_TIP,
+        onClick  = removeRowClicked,
+        data     = removeData,
     })
 end
 

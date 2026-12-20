@@ -31,6 +31,9 @@ local function openMacros(tab)
         -- The mock's permissive widget swallows callbacks; keep a button's, so a case can click it.
         if wtype == "KCMIconButton" then
             w.SetCallback = function(me, name, fn) me.cb = me.cb or {}; me.cb[name] = fn; return me end
+            -- And AceGUI's per-widget scratch table, which the real WidgetBase keeps.
+            w.SetUserData = function(me, k, v) me.ud = me.ud or {}; me.ud[k] = v end
+            w.GetUserData = function(me, k) return me.ud and me.ud[k] end
         end
         -- The mock's widget keeps no item fields, so the row's last data is recorded on it.
         if wtype == "KCMItemRow" then
@@ -164,4 +167,27 @@ test("Macros list: a Remove rebuilds the tab once, and the pipeline's paint afte
     t.eq(recomputes, 1, "the Remove asked for one pass")
     t.eq(#priorityOf(KCM, "FOOD"), n - 1, "and the row left the list")
     t.eq(#page.rows(), n - 1, "the shorter list was drawn once")
+end)
+
+-- ── item 6: one Remove handler, bound to its row at click time ─────────────────────────────
+
+-- red under: a fresh pair of closures per row per render (selectorAction and makeIconBtn's pcall
+-- wrapper), the ~1 MB of garbage a big tab's repaint left (audit rank 2, fix-list item 6).
+test("Macros list: every row's Remove shares one handler and removes its own row", function(t)
+    local page = openMacros("FOOD")
+    local KCM = page.KCM
+    local ids = priorityOf(KCM, "FOOD")
+    t.truthy(#ids >= 2, "FOOD has two rows")
+    local buttons = {}
+    for _, m in ipairs(page.made) do
+        if m.type == "KCMIconButton" then buttons[#buttons + 1] = m.w end
+    end
+    t.eq(#buttons, #ids, "one Remove a row")
+    t.truthy(buttons[1].cb.OnClick == buttons[2].cb.OnClick, "the two rows' Remove is one function")
+
+    local second = ids[2]
+    buttons[2].cb.OnClick(buttons[2], "OnClick")
+    local after = priorityOf(KCM, "FOOD")
+    t.eq(#after, #ids - 1, "one row left the list")
+    for _, id in ipairs(after) do t.ne(id, second, "and it was the second row's item") end
 end)
