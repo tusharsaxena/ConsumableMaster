@@ -141,7 +141,11 @@ What it *does* assert is the deterministic half, which is machine-independent:
   to both (145053.1 / 294028.9): the pass's one one-shot timer now goes through `KCM.After`'s
   cancelable `C_Timer.NewTimer` handle, spent on purpose so a stand-down can cancel it. The margin is the file's 1.9% rule,
   under half of the last real step (POISON-01's sixteenth category, 5602 bytes) on Retail. Before
-  that the one ceiling was Retail's 252000, and the Forever run had never been under it;
+  that the one ceiling was Retail's 252000, and the Forever run had never been under it. **Forever
+  re-pinned 2026-12-20 to 311200** (measured 305388.1, three runs, Retail unchanged): bisected to
+  `e765709` (CM-51), where the mock's class began resolving its seeded `<classID>_t0` stat order
+  instead of the one-stat fallback, mostly ten `SpecHelper.CleanRanked` copies a pass. The feature
+  working, so the ceiling moved; the suite had failed on Forever from CM-51 until then;
 * the dormant arm allocates no more than an **absolute ceiling** (128 bytes/iter, two empty
   tables, against a measured 0.0 on both profiles that repeats to the tenth of a byte because the
   walk is deterministic under the mock). The ceiling exists because the relation alone cannot go red
@@ -162,8 +166,8 @@ as absolute numbers to compare across machines.
 ### Byte figures read with the collector stopped
 
 `measure` stops the collector across the loop, so a byte column is what the loop allocated. A
-`recompute` pass allocates **145053.1 bytes** under the mock on the `retail` profile (294028.9 on
-`forever`), identical to the tenth from run to run.
+`recompute` pass allocates **145053.1 bytes** under the mock on the `retail` profile (305388.1 on
+`forever` since CM-51; 294028.9 before it), identical to the tenth from run to run.
 
 **ConsumableMaster#50 (2026-12-08): most of the old figures was the mock.** The frame stub in
 `tests/wow_mock.lua` built a fresh closure on every method lookup, and a vararg one, so each call

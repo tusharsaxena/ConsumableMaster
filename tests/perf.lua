@@ -154,11 +154,26 @@ local CLIENT = KCM.SEED_CLIENT or "retail"
 --              line at about one. The rest of the figure is CM-06's per-pass scoreCache memo
 --              rows, spent on purpose (one row per candidate, scored once per refresh).
 --
+-- RE-PINNED (forever only) 2026-12-20, PL-R-ConsumableMaster, three consecutive runs.
+--
+--   measured   forever 305388.1 bytes/iter, identical in all three; retail unchanged at 145052.4.
+--              Bisected to e765709 (CM-51, spec-aware stat priorities keyed by talent tree):
+--              294028.2 at its parent, 305388.1 at it, flat since. The +11360 is the stat order
+--              now RESOLVING: the mock's class lands on its seeded "<classID>_t0" order where the
+--              pseudo spec key used to miss the seed and fall to the one-stat class fallback.
+--              Most of it is ten SpecHelper.CleanRanked copies a pass of that full ranked list;
+--              the rest is GetCurrent's tree lookup (thirty a pass, uncached on the mock because
+--              its Role.Groups() is empty; cached in game once talents load). Spent on
+--              purpose: it is the feature working, so the ceiling moves rather than the code.
+--   ceiling    forever 311200 = the measured figure plus 1.9%.
+--   margin     As above: POISON-01's 5602-byte step still trips it at about one step.
+--
 -- History: pinned 247385.5 / 252000 on 2026-10-31; the 2026-11-27 batch (#47, #48) and earlier
--- drift carried Retail to 275885.1 before the fixes above recovered it.
+-- drift carried Retail to 275885.1 before the fixes above recovered it. Forever 299100 from
+-- 2026-12-08 until CM-51 (2026-12-14) took it over; the suite failed on Forever until 2026-12-20.
 --
 -- Lower it freely; raise it only by filling in those lines again — a rise IS the finding.
-local RECOMPUTE_BYTES_CEILINGS = { retail = 147300, forever = 299100 }
+local RECOMPUTE_BYTES_CEILINGS = { retail = 147300, forever = 311200 }
 local RECOMPUTE_BYTES_CEILING = RECOMPUTE_BYTES_CEILINGS[CLIENT] or RECOMPUTE_BYTES_CEILINGS.retail
 assert_(recompute.bytesPerIter <= RECOMPUTE_BYTES_CEILING,
     ("a recompute pass allocated %.1f bytes/iter, over the %d-byte %s ceiling")
