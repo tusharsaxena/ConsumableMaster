@@ -310,3 +310,87 @@ test("Macros list: each structural render is timed, first open and tab switches 
     for _, entry in ipairs(KCM.Diagnostics.Sections()) do names[entry[1]] = true end
     t.truthy(names.timing, "diagnostics lists the timed labels")
 end)
+
+-- ── review fixes (PL-R-ConsumableMaster review) ─────────────────────────────────────────────
+
+-- red under: a stand-down cancel that clears the build but keeps the half-drawn record, so the
+-- next pipeline refresh re-dressed rows that were never built ("attempt to index local 'row'").
+test("Macros list: a build the stand-down cut short is drawn whole by the next pipeline refresh", function(t)
+    local page = openMacros("HP_POT")
+    local KCM = page.KCM
+    local undo = longFood(KCM, 20)
+    local q = queueTimers()
+    KCM.Options.SetMacroTab("FOOD")
+    KCM.Settings.Helpers.RefreshAllPanels()
+    q.frame()                                   -- one step: 11 of 20 drawn
+    KCM.Options.CancelListBuild()
+    q.restore()
+    page.mark()
+    KCM.Options.RequestRefresh()                -- the library's pcall would swallow a raise
+    undo()
+    t.eq(#page.rows(), 20, "and drew the list again, whole")
+end)
+
+-- red under: an in-place repaint that re-dresses the item cell and leaves the reorder row's drag
+-- ghost reading what the cell said at draw time ("[Loading]" for an item not yet cached).
+test("Macros list: a name that resolves after the draw reaches the row's drag ghost", function(t)
+    local page = openMacros("HP_POT")
+    local KCM = page.KCM
+    local names = {}
+    local AceGUI = LibStub("AceGUI-3.0")
+    local realCreate = AceGUI.Create
+    AceGUI.Create = function(self, wtype, ...)
+        local w = realCreate(self, wtype, ...)
+        -- A label that reads a name the case controls ("[Loading]" until it resolves), as the real
+        -- KCMItemRow's does; the mock's widget has none of its own.
+        if wtype == "KCMItemRow" then
+            w.label = { GetText = function() return w.last and (names[w.last.itemID] or "[Loading]") end }
+        end
+        return w
+    end
+    KCM.Options.SetMacroTab("FOOD")
+    KCM.Settings.Helpers.RefreshAllPanels()
+    local ids = priorityOf(KCM, "FOOD")
+    local lists = page.ctx.kcmReorder or {}
+    local list = lists[#lists]
+    t.truthy(list and list.rows and list.rows[1], "the tab has a reorder list")
+    t.eq(list.rows[1].ghostText, "[Loading]", "drawn before the item's name arrived")
+
+    names[ids[1]] = "Resolved Bread"
+    KCM.Options.RequestRefresh()
+    AceGUI.Create = realCreate
+    lists = page.ctx.kcmReorder or {}
+    list = lists[#lists]
+    t.eq(list.rows[1].ghostText, "Resolved Bread", "the carried copy names the resolved item")
+end)
+
+-- red under: an in-place repaint that never re-resolves the Macro section's drag icon (its icon is
+-- the pick's, and its created / not-created state is read only when its data is set).
+test("Macros list: the pipeline's in-place refresh re-resolves the macro drag icon", function(t)
+    local page = openMacros("HP_POT")
+    local KCM = page.KCM
+    local AceGUI = LibStub("AceGUI-3.0")
+    local realCreate = AceGUI.Create
+    local icon
+    AceGUI.Create = function(self, wtype, ...)
+        local w = realCreate(self, wtype, ...)
+        if wtype == "KCMMacroDragIcon" then
+            icon = w
+            local real = w.SetCustomData
+            w.SetCustomData = function(me, data)
+                me.resolved = (me.resolved or 0) + 1
+                if real then return real(me, data) end
+            end
+        end
+        return w
+    end
+    KCM.Options.SetMacroTab("FOOD")
+    KCM.Settings.Helpers.RefreshAllPanels()
+    AceGUI.Create = realCreate
+    t.truthy(icon, "the tab drew its drag icon")
+    local before = icon.resolved or 0
+    page.mark()
+    KCM.Options.RequestRefresh()
+    t.eq(page.count(), 0, "the refresh was the in-place one")
+    t.eq(icon.resolved, before + 1, "and it re-resolved the drag icon")
+end)

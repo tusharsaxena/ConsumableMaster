@@ -573,7 +573,10 @@ KCM.Settings.MacrosPage.AfterMutation = afterMutation
 -- floating above the Add block.
 local function renderCategoryHeader(ctx, scroll, cat, specKey)
     H.Section(ctx, L["Macro"])
-    makeMacroDragIcon(scroll, cat.macroName)
+    -- Kept for the in-place repaint: the icon is the pick's and the created state can move on a
+    -- pass that leaves the list alone (repaintInPlace re-resolves it).
+    ctx.__macroIcon = { widget = makeMacroDragIcon(scroll, cat.macroName), tab = cat.key,
+        data = { macroName = cat.macroName } }
     H.AddSpacer(scroll, 6)
 
     if cat.specAware then
@@ -840,7 +843,10 @@ local function renderPriorityRow(scroll, cat, specKey, rowID, list, p)
     H.AddSpacer(scroll, ROW_GAP)
 
     -- What an in-place re-sync needs of this row (fix-list item 3 of the 2026-12-19 perf audit).
-    return { itemRow = itemRow, scoreBtn = scoreBtn, title = scoreTitle, desc = scoreDesc }
+    -- `ghost` is what the drag ghost was registered with: a re-sync that moves the name (an item
+    -- that was "[Loading]" at draw time) cannot re-register it, so it asks for a rebuild instead.
+    return { itemRow = itemRow, scoreBtn = scoreBtn, title = scoreTitle, desc = scoreDesc,
+        ghost = slot and ghostTextOf(itemRow) or nil }
 end
 
 -- Ranker context shared across rows so every score tooltip uses the same numbers as the
@@ -984,13 +990,24 @@ local function listSignature(cat, specKey, priority, mhAff, ohAff)
 end
 
 -- One drawn row brought up to date: the item cell's marks, and the score tooltip only when its
--- words moved (re-attaching it costs the library's two closures).
+-- words moved (re-attaching it costs the library's two closures). Answers false when the row's
+-- name moved under a registered drag ghost, which only a rebuild can re-register.
 local function resyncRow(row, cat, id, p)
     row.itemRow:SetCustomData(rowData(cat, id, p))
     local title, desc = scoreDescriptor(cat, id, p.rankerCtx)
     if title ~= row.title or desc ~= row.desc then
         H.AttachTooltip(row.scoreBtn, title, desc)
         row.title, row.desc = title, desc
+    end
+    return row.ghost == nil or row.ghost == ghostTextOf(row.itemRow)
+end
+
+-- The Macro section's drag icon, re-resolved: its icon is the pick's, and its created / not
+-- created state (label, Enable) is read only when its data is set.
+local function resyncMacroIcon(ctx, cat)
+    local m = ctx.__macroIcon
+    if m and m.tab == cat.key and m.widget and m.widget.SetCustomData then
+        m.widget:SetCustomData(m.data)   -- the widget copies the name out: one table a render
     end
 end
 
@@ -1008,8 +1025,16 @@ local function repaintInPlace(ctx)
         and KCM.Selector.GetEffectivePriority(cat.key, specKey)) or {}
     local mh, oh, mhAff, ohAff = computePerHand(cat)
     if listSignature(cat, specKey, priority, mhAff, ohAff) ~= drawn.sig then return false end
+    -- A record with fewer rows than the list is a build cut short (the stand-down's cancel).
+    if #drawn.rows ~= #priority then return false end
     local p = priorityRowContext(cat, specKey, priority, mh, oh, mhAff, ohAff)
-    for i, id in ipairs(priority) do resyncRow(drawn.rows[i], cat, id, p) end
+    local ghostsHold = true
+    for i, id in ipairs(priority) do
+        if not resyncRow(drawn.rows[i], cat, id, p) then ghostsHold = false end
+    end
+    -- A name resolved since the draw: the drag ghosts need the rebuild (a hydration burst, once).
+    if not ghostsHold then return false end
+    resyncMacroIcon(ctx, cat)
     -- The page's own in-place refreshers too (the band's icon preview), as RefreshScalars would.
     for _, fn in ipairs(type(ctx.refreshers) == "table" and ctx.refreshers or {}) do pcall(fn) end
     return true
@@ -1104,11 +1129,13 @@ end
 --- would add rows to containers AceGUI has already handed back to its pool.
 local function cancelBuild(ctx)
     if ctx.__prioStepper then ctx.__prioStepper:Cancel() end
+    -- A cut-short build's record goes with it, so no in-place repaint re-dresses rows never drawn.
+    if ctx.__prioBuild then ctx.__prio = nil end
     ctx.__prioBuild = nil
 end
 
 -- The stand-down's cancel (core/LifecycleSetup.lua): no step left armed while the addon is down.
--- A list it cut short is drawn whole by the page's next render.
+-- A list it cut short is drawn whole by the page's next render (its record is dropped above).
 function O.CancelListBuild()
     if O._macrosCtx then cancelBuild(O._macrosCtx) end
 end

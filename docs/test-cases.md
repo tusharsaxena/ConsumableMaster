@@ -1505,7 +1505,7 @@ Total.
 - Settings: the Macros page reset is refused in combat
 - Settings: every page's Defaults button says what it resets
 
-### test_macros_list.lua (9)
+### test_macros_list.lua (12)
 
 - Macros list: the pipeline's refresh re-syncs an unchanged list in place
 - Macros list: a changed list is still rebuilt by the pipeline's refresh
@@ -1516,6 +1516,9 @@ Total.
 - Macros list: a tab switch cancels a build still in flight
 - Macros list: the pipeline's refresh during a build rebuilds rather than re-dressing
 - Macros list: each structural render is timed, first open and tab switches apart
+- Macros list: a build the stand-down cut short is drawn whole by the next pipeline refresh
+- Macros list: a name that resolves after the draw reaches the row's drag ghost
+- Macros list: the pipeline's in-place refresh re-resolves the macro drag icon
 
 ### test_settingsui_optionsui.lua (23)
 
@@ -2127,7 +2130,7 @@ Total.
 | test_skin_settings.lua | 11 |
 | test_settingsui.lua | 34 |
 | test_settingsui_category.lua | 17 |
-| test_macros_list.lua | 9 |
+| test_macros_list.lua | 12 |
 | test_settingsui_optionsui.lua | 23 |
 | test_settings_gaps.lua | 2 |
 | test_settings_layout.lua | 9 |
@@ -2156,4 +2159,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1750** |
+| **Total** | **1753** |
