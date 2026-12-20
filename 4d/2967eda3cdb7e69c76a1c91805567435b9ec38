@@ -1,0 +1,7 @@
+PL-R-ConsumableMaster review (lenses: correctness, lifecycle/stand-down, regression vs pre-branch rebuild, perf ceilings).
+F1 (Category.lua:1105, medium) cancelBuild keeps half-drawn __prio -> in-place repaint indexes nil row after /cm disable mid-build + /cm enable. CONFIRMED (test red: 0 of 20 rows redrawn). Fix: cancelBuild drops __prio when it cuts a build short; repaintInPlace refuses #drawn.rows ~= #priority.
+F3 (Category.lua:1004, medium) same defect as F1. CONFIRMED, same fix.
+F2 (Category.lua:987, low) in-place resync leaves ReorderList ghostText at draw-time '[Loading]'. CONFIRMED (test red). Fix: rows record the registered ghost; resyncRow answers false when the label moved, repaintInPlace then rebuilds once (ReorderList has no public ghost setter; library internals left alone).
+F5 (Category.lua:1001, low) same defect as F2. CONFIRMED, same fix.
+F4 (Category.lua:1013, medium) in-place path skips KCMMacroDragIcon (pick icon, created state). CONFIRMED (test red). Fix: ctx.__macroIcon kept at header render; repaintInPlace re-runs SetCustomData with one reused data table.
+Gate: Retail 1753/0/1, Forever 1753/0/1, luacheck 0/0 (175 files), perf Retail 53 checks 0 over, Forever 57 checks 0 over, Category.lua 1468 lines.
