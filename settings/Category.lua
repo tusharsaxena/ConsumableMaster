@@ -926,6 +926,41 @@ local function tracePaint(catKey, rows, specKey)
     KCM.DebugChanged("prio.paint", "Prio", "paint %s rows=%s spec=%s", catKey, rows, tostring(specKey))
 end
 
+-- ── the first screenful now, the rest in steps (fix-list item 7 of the 2026-12-19 perf audit) ──
+--
+-- A tab switch built every row in one frame: Forever's Elixir tab is 48 rows, ~317 widgets, 17-25
+-- ms of Lua offline and an estimated 50-100 ms in the client with a cold pool. The page now draws
+-- the first FIRST_ROWS rows (what shows under the header without scrolling) in the frame the tab
+-- opens in, and LibKa0s-Stepper-1.0 adds the rest STEP_ROWS a frame, under its 5 ms step budget,
+-- paused in combat. A new render cancels a build still in flight before it clears the scroll, and
+-- the in-place repaint waits until the build is whole. The visible-rows pool the audit ranked
+-- first (item 2) is not taken: performance.md says why.
+local FIRST_ROWS = 8
+local STEP_ROWS  = 3
+
+local function stepperLib()
+    local S = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
+    return (S and S.New) and S or nil
+end
+
+local function newListGroup(scroll)
+    local g = KCM.SkinAcquire(AceGUI, "SimpleGroup")
+    g:SetLayout("List")
+    g:SetFullWidth(true)
+    scroll:AddChild(g)
+    return g
+end
+
+-- Draw up to `n` more rows of `build` into its parent.
+local function buildRows(build, n)
+    local ids, last = build.ids, math.min(#build.ids, build.nextRow + n - 1)
+    for i = build.nextRow, last do
+        build.drawn.rows[i] = renderPriorityRow(build.parent, build.cat, build.specKey, ids[i],
+            build.list, build.p)
+    end
+    build.nextRow = last + 1
+end
+
 -- ── repainting in place (fix-list items 3 and 4 of the 2026-12-19 perf audit) ────────────────
 --
 -- Every pipeline pass publishes PANEL_REFRESH -- each loot, each bag move, each item-info arrival,
@@ -965,6 +1000,7 @@ end
 local function repaintInPlace(ctx)
     local drawn = ctx.__prio
     if not (O._refreshInPlace and drawn and drawn.tab == ctx.activeTab) then return false end
+    if ctx.__prioBuild then return false end   -- still stepping: a rebuild restarts it
     local cat = KCM.Categories.Get(ctx.activeTab)
     if not cat or cat.composite or cat.poison then return false end
     local specKey = cat.specAware and (O.ResolveViewedSpec and O.ResolveViewedSpec()) or nil
@@ -997,13 +1033,19 @@ local function renderPriorityList(ctx, scroll, cat, specKey, mh, oh, mhAff, ohAf
 
     -- The drawn list, for the in-place re-sync below: what it shows and the row widgets.
     local drawn = { tab = cat.key, sig = listSignature(cat, specKey, priority, mhAff, ohAff), rows = {} }
-    for i, id in ipairs(priority) do
-        drawn.rows[i] = renderPriorityRow(scroll, cat, specKey, id, list, p)
-    end
     ctx.__prio = drawn
+    -- A list longer than a screenful goes into its own group, so the rows the later steps add land
+    -- above Reset category… (item 7; the group's List layout keeps the page's pitch).
+    local stepped = #priority > FIRST_ROWS and stepperLib() ~= nil
+    local parent = stepped and newListGroup(scroll) or scroll
+    local build = { cat = cat, specKey = specKey, ids = priority, list = list, p = p, drawn = drawn,
+        parent = parent, scroll = scroll, nextRow = 1 }
+    buildRows(build, stepped and FIRST_ROWS or #priority)
 
     -- The insertion line lives on what every row shares as an ancestor.
-    if list then list:Finish(scroll.content or scroll.frame) end
+    if list then list:Finish(parent.content or parent.frame) end
+    -- The rest, for renderSingle to step (nil when the list is whole).
+    if build.nextRow <= #priority then return build end
 end
 
 -- ── keeping your place across a repaint ───────────────────────────────────────────────────────
@@ -1041,6 +1083,46 @@ local function restoreScroll(ctx, value)
     if sc.scrollbar and sc.scrollbar.SetValue then sc.scrollbar:SetValue(value) end
 end
 
+-- One step of a build in flight: STEP_ROWS more rows, then the layout; the last step puts a kept
+-- scroll offset back, now that the rows it pointed into exist. Answers true when the list is whole.
+local function stepBuild(ctx)
+    local b = ctx.__prioBuild
+    if not b then return true end
+    local g = b.parent
+    if g.PauseLayout then g:PauseLayout() end
+    buildRows(b, STEP_ROWS)
+    if g.ResumeLayout then g:ResumeLayout() end
+    if g.DoLayout then g:DoLayout() end
+    if b.scroll.DoLayout then b.scroll:DoLayout() end
+    if b.nextRow <= #b.ids then return false end
+    ctx.__prioBuild = nil
+    restoreScroll(ctx, b.keepScroll)
+    return true
+end
+
+--- Stop a build still in flight. CALLED BEFORE ANY RENDER CLEARS THE SCROLL: a step that ran after
+--- would add rows to containers AceGUI has already handed back to its pool.
+local function cancelBuild(ctx)
+    if ctx.__prioStepper then ctx.__prioStepper:Cancel() end
+    ctx.__prioBuild = nil
+end
+
+local function startBuild(ctx, build)
+    local S = stepperLib()
+    if not S then return end
+    ctx.__prioBuild = build
+    ctx.__prioStepper = ctx.__prioStepper or S:New({
+        name  = "macros-list",
+        step  = function() return stepBuild(ctx) end,
+        -- [TIMING] in the debug console: the steps a build took and its largest step.
+        debug = function(tag, msg) if KCM.Debug then KCM.Debug(tag, "%s", msg) end end,
+    })
+    -- Cancel first: a stepper whose last run ended inside its own arm (a client timer that fires
+    -- at once, as the headless harness's does) still reads "armed", and Start would keep that.
+    ctx.__prioStepper:Cancel()
+    ctx.__prioStepper:Start()
+end
+
 local function renderSingle(ctx, cat)
     local keepScroll = scrollOffset(ctx)
     cancelReorder(ctx)
@@ -1071,7 +1153,7 @@ local function renderSingle(ctx, cat)
     H.Section(ctx, L["Priority list"])
     renderPriorityLegend(ctx, cat, mhAff, ohAff)
     H.AddSpacer(scroll, H.ROW_VSPACER)
-    renderPriorityList(ctx, scroll, cat, specKey, mh, oh, mhAff, ohAff)
+    local build = renderPriorityList(ctx, scroll, cat, specKey, mh, oh, mhAff, ohAff)
 
     -- Inline reset
     H.AddSpacer(scroll, 12)
@@ -1087,6 +1169,11 @@ local function renderSingle(ctx, cat)
     -- AFTER the layout, or it is restored onto content that is not there yet and clamped back to
     -- zero for its trouble.
     restoreScroll(ctx, keepScroll)
+    -- The rows past the first screenful, a step a frame; the last step restores the offset again.
+    if build then
+        build.keepScroll = keepScroll
+        startBuild(ctx, build)
+    end
 end
 
 -- ---------------------------------------------------------------------
@@ -1257,7 +1344,9 @@ end
 local function renderMacros(ctx)
     -- The pipeline's refresh of an unchanged list re-dresses the rows and stops here (item 3).
     if repaintInPlace(ctx) then return end
-    -- Anything else rebuilds, and the rows recorded for the re-sync go with the widgets.
+    -- Anything else rebuilds: a build in flight stops first, and the rows recorded for the re-sync
+    -- go with the widgets.
+    cancelBuild(ctx)
     ctx.__prio = nil
     local cat, tabs = activeCategory(ctx)
 

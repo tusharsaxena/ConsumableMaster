@@ -191,3 +191,103 @@ test("Macros list: every row's Remove shares one handler and removes its own row
     t.eq(#after, #ids - 1, "one row left the list")
     for _, id in ipairs(after) do t.ne(id, second, "and it was the second row's item") end
 end)
+
+-- ── item 7: the first screenful now, the rest in steps ───────────────────────────────────
+
+-- Timers that wait for the case to run them, one "frame" at a time, as the client's do (the
+-- harness's own C_Timer runs a callback before the call returns). Answers `frame()`, which runs
+-- what was queued before it and answers how many ran, and `restore()`.
+local function queueTimers()
+    local queue, real = {}, _G.C_Timer.NewTimer
+    _G.C_Timer.NewTimer = function(_, fn)
+        local handle = { Cancel = function(self) self.dead = true end }
+        queue[#queue + 1] = { handle = handle, fn = fn }
+        return handle
+    end
+    local q = {}
+    function q.frame()
+        local now = queue
+        queue = {}
+        local ran = 0
+        for _, e in ipairs(now) do
+            if not e.handle.dead then ran = ran + 1; e.fn() end
+        end
+        return ran
+    end
+    function q.restore() _G.C_Timer.NewTimer = real end
+    return q
+end
+
+-- FOOD's list made `n` rows long out of its own ids (the rows only need to be candidates).
+local function longFood(KCM, n)
+    local realGet = KCM.Selector.GetEffectivePriority
+    local base = realGet("FOOD", nil)
+    KCM.Selector.GetEffectivePriority = function(catKey, specKey)
+        if catKey ~= "FOOD" then return realGet(catKey, specKey) end
+        local out = {}
+        for i = 1, n do out[i] = base[((i - 1) % #base) + 1] end
+        return out
+    end
+    return function() KCM.Selector.GetEffectivePriority = realGet end
+end
+
+-- red under: every row built in the frame the tab opens in (48 rows, ~317 widgets on Forever's
+-- Elixir tab: the audit's rank 1).
+test("Macros list: a long list draws its first screenful at once and the rest a step a frame", function(t)
+    local page = openMacros("HP_POT")
+    local KCM = page.KCM
+    local undo = longFood(KCM, 20)
+    local q = queueTimers()
+    page.mark()
+    KCM.Options.SetMacroTab("FOOD")
+    KCM.Settings.Helpers.RefreshAllPanels()
+    t.eq(#page.rows(), 8, "the frame the tab opens in draws eight rows")
+
+    local perFrame = {}
+    for _ = 1, 20 do
+        local before = #page.rows()
+        if q.frame() == 0 then break end
+        perFrame[#perFrame + 1] = #page.rows() - before
+    end
+    q.restore()
+    undo()
+    t.eq(#page.rows(), 20, "the steps drew the other twelve")
+    t.eqList(perFrame, { 3, 3, 3, 3 }, "three rows a step, one step a frame")
+    t.eq(page.ctx.__prioBuild, nil, "and the build is whole")
+end)
+
+-- red under: a step that outlives the render that started it, adding rows to released containers.
+-- HP_POT is short on both clients (under the first screenful), so it draws whole at once.
+test("Macros list: a tab switch cancels a build still in flight", function(t)
+    local page = openMacros("HP_POT")
+    local KCM = page.KCM
+    local undo = longFood(KCM, 20)
+    local q = queueTimers()
+    KCM.Options.SetMacroTab("FOOD")
+    KCM.Settings.Helpers.RefreshAllPanels()
+    q.frame()                                   -- one step: 11 of 20 drawn
+    page.mark()
+    KCM.Options.SetMacroTab("HP_POT")
+    KCM.Settings.Helpers.RefreshAllPanels()
+    local shortRows = #page.rows()
+    while q.frame() > 0 do end
+    q.restore()
+    undo()
+    t.eq(#page.rows(), shortRows, "no FOOD row was drawn after the switch")
+    t.eq(page.ctx.__prioBuild, nil, "and nothing is left in flight")
+end)
+
+-- red under: the in-place repaint taken over a half-built list (the rows past the step never drawn).
+test("Macros list: the pipeline's refresh during a build rebuilds rather than re-dressing", function(t)
+    local page = openMacros("HP_POT")
+    local KCM = page.KCM
+    local undo = longFood(KCM, 20)
+    local q = queueTimers()
+    KCM.Options.SetMacroTab("FOOD")
+    KCM.Settings.Helpers.RefreshAllPanels()
+    page.mark()
+    q.restore()                                 -- the refresh's own timers run inline again
+    KCM.Options.RequestRefresh()
+    undo()
+    t.eq(#page.rows(), 20, "the refresh drew the list again, whole (the harness's timers are inline)")
+end)

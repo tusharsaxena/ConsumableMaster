@@ -140,29 +140,43 @@ local BUDGET_CLIENT = KCM.SEED_CLIENT or "retail"
 -- runs per profile, identical) plus about 2%, rounded up; a zero stays zero. Every figure is
 -- deterministic under the mock. A count that has to grow (a new control on a tab) moves its row in
 -- the same commit, and the commit says why. Lower them freely.
+--
+-- Re-pinned 2026-12-20 for fix-list items 3-7 (in-place repaint, steps): every macros* row, plus
+-- statPriorityFirstOpen (the drag handles the Macros tabs used to leave in the library's handle pool
+-- are fewer now, so the Stat Priority page makes its own: frames +2 Retail, +9 Forever) and
+-- macroBarPageTabText. A bytes figure near 256, 512 or 640 KB above its neighbors (Retail's
+-- macroBarPageTabText) is not the page: it is the kit mock's AceGUI creation log (`__created`, one
+-- entry a widget, never trimmed) doubling its array inside that check. Which check it lands in
+-- moves with the number of widgets made before it, so a change that moves that count re-pins the
+-- row the doubling moved to.
 local BUDGET_CEIL = {
     retail = {
         macroBarFirstBuild              = { bytes = 371000, api = 994, rows = 0, frames = 8, widgets = 0 },
-        macrosFirstOpen                 = { bytes = 374900, api = 114, rows = 10, frames = 40, widgets = 86 },
-        macrosTabFOOD                   = { bytes = 284500, api = 69, rows = 10, frames = 0, widgets = 84 },
-        macrosTabDRINK                  = { bytes = 228700, api = 42, rows = 6, frames = 0, widgets = 60 },
-        macrosTabHPPOT                  = { bytes = 248500, api = 46, rows = 5, frames = 0, widgets = 54 },
-        macrosTabMPPOT                  = { bytes = 204600, api = 35, rows = 4, frames = 0, widgets = 47 },
+        macrosFirstOpen                 = { bytes = 351300, api = 104, rows = 9, frames = 37, widgets = 81 },
+        macrosTabFOOD                   = { bytes = 255300, api = 66, rows = 9, frames = 0, widgets = 79 },
+        macrosStepFOOD                  = { bytes = 23200, api = 8, rows = 2, frames = 3, widgets = 7 },
+        macrosTabDRINK                  = { bytes = 260400, api = 42, rows = 6, frames = 0, widgets = 60 },
+        macrosTabHPPOT                  = { bytes = 180600, api = 46, rows = 5, frames = 0, widgets = 54 },
+        macrosTabMPPOT                  = { bytes = 162300, api = 35, rows = 4, frames = 0, widgets = 47 },
         macrosTabHS                     = { bytes = 141800, api = 18, rows = 3, frames = 0, widgets = 41 },
-        macrosTabHPAIO                  = { bytes = 137600, api = 49, rows = 4, frames = 0, widgets = 40 },
-        macrosTabMPAIO                  = { bytes = 255500, api = 29, rows = 3, frames = 0, widgets = 35 },
-        macrosTabFLASK                  = { bytes = 200500, api = 48, rows = 6, frames = 0, widgets = 61 },
-        macrosTabCMBTPOT                = { bytes = 218400, api = 54, rows = 7, frames = 0, widgets = 67 },
-        macrosTabWPNENCH                = { bytes = 275700, api = 64, rows = 10, frames = 0, widgets = 86 },
-        macrosTabPOISON                 = { bytes = 181500, api = 9, rows = 8, frames = 0, widgets = 61 },
-        macrosTabAUGRUNE                = { bytes = 598100, api = 106, rows = 13, frames = 7, widgets = 102 },
-        macrosTabVANTUS                 = { bytes = 122700, api = 10, rows = 2, frames = 0, widgets = 35 },
-        macrosTabBLOODLUST              = { bytes = 228300, api = 24, rows = 8, frames = 0, widgets = 72 },
-        macrosTabBATTLEREZ              = { bytes = 198200, api = 18, rows = 6, frames = 0, widgets = 62 },
-        macrosRepaint                   = { bytes = 267900, api = 69, rows = 10, frames = 0, widgets = 84 },
+        macrosTabHPAIO                  = { bytes = 138800, api = 49, rows = 4, frames = 0, widgets = 40 },
+        macrosTabMPAIO                  = { bytes = 205400, api = 29, rows = 3, frames = 0, widgets = 35 },
+        macrosTabFLASK                  = { bytes = 198600, api = 48, rows = 6, frames = 0, widgets = 61 },
+        macrosTabCMBTPOT                = { bytes = 216200, api = 54, rows = 7, frames = 0, widgets = 67 },
+        macrosTabSTATFOOD               = { bytes = 268000, api = 182, rows = 9, frames = 0, widgets = 80 },
+        macrosStepSTATFOOD              = { bytes = 62900, api = 16, rows = 4, frames = 5, widgets = 19 },
+        macrosTabWPNENCH                = { bytes = 523400, api = 60, rows = 9, frames = 0, widgets = 81 },
+        macrosStepWPNENCH               = { bytes = 19200, api = 7, rows = 2, frames = 0, widgets = 7 },
+        macrosTabPOISON                 = { bytes = 182700, api = 9, rows = 8, frames = 0, widgets = 61 },
+        macrosTabAUGRUNE                = { bytes = 257700, api = 87, rows = 9, frames = 0, widgets = 79 },
+        macrosStepAUGRUNE               = { bytes = 54500, api = 12, rows = 4, frames = 0, widgets = 19 },
+        macrosTabVANTUS                 = { bytes = 124600, api = 10, rows = 2, frames = 0, widgets = 35 },
+        macrosTabBLOODLUST              = { bytes = 225300, api = 24, rows = 8, frames = 0, widgets = 72 },
+        macrosTabBATTLEREZ              = { bytes = 196400, api = 18, rows = 6, frames = 0, widgets = 62 },
+        macrosRepaint                   = { bytes = 249200, api = 66, rows = 9, frames = 0, widgets = 79 },
         macrosScalars                   = { bytes = 0, api = 0, rows = 0, frames = 0, widgets = 0 },
         macrosRepaintPipeline           = { bytes = 21500, api = 73, rows = 0, frames = 0, widgets = 0 },
-        statPriorityFirstOpen           = { bytes = 83000, api = 45, rows = 0, frames = 13, widgets = 18 },
+        statPriorityFirstOpen           = { bytes = 87500, api = 47, rows = 0, frames = 15, widgets = 18 },
         statPrioritySpecSwitch          = { bytes = 55000, api = 30, rows = 0, frames = 2, widgets = 16 },
         generalFirstOpen                = { bytes = 81700, api = 8, rows = 0, frames = 6, widgets = 22 },
         generalTabMastercontrols        = { bytes = 61600, api = 2, rows = 0, frames = 0, widgets = 20 },
@@ -174,7 +188,7 @@ local BUDGET_CEIL = {
         macroBarPageTabLayout           = { bytes = 70100, api = 2, rows = 0, frames = 0, widgets = 23 },
         macroBarPageTabBarappearance    = { bytes = 95600, api = 16, rows = 0, frames = 0, widgets = 32 },
         macroBarPageTabButtonappearance = { bytes = 125900, api = 6, rows = 0, frames = 0, widgets = 45 },
-        macroBarPageTabText             = { bytes = 125600, api = 6, rows = 0, frames = 0, widgets = 41 },
+        macroBarPageTabText             = { bytes = 655200, api = 6, rows = 0, frames = 0, widgets = 41 },
         macroBarPageTabFlyout           = { bytes = 146900, api = 2, rows = 0, frames = 0, widgets = 54 },
         macroBarPageTabButtons          = { bytes = 219300, api = 67, rows = 0, frames = 66, widgets = 22 },
         macroBarUpdate                  = { bytes = 91000, api = 946, rows = 0, frames = 0, widgets = 0 },
@@ -192,22 +206,35 @@ local BUDGET_CEIL = {
     },
     forever = {
         macroBarFirstBuild              = { bytes = 481900, api = 1330, rows = 0, frames = 8, widgets = 0 },
-        macrosFirstOpen                 = { bytes = 304600, api = 89, rows = 7, frames = 34, widgets = 68 },
-        macrosTabFOOD                   = { bytes = 223800, api = 50, rows = 7, frames = 0, widgets = 66 },
-        macrosTabDRINK                  = { bytes = 246500, api = 50, rows = 7, frames = 0, widgets = 66 },
-        macrosTabHPPOT                  = { bytes = 220300, api = 69, rows = 7, frames = 0, widgets = 66 },
-        macrosTabMPPOT                  = { bytes = 287100, api = 69, rows = 7, frames = 0, widgets = 66 },
-        macrosTabHS                     = { bytes = 422500, api = 142, rows = 16, frames = 19, widgets = 121 },
-        macrosTabBANDAGE                = { bytes = 197100, api = 42, rows = 6, frames = 0, widgets = 60 },
-        macrosTabHPAIO                  = { bytes = 141500, api = 90, rows = 4, frames = 0, widgets = 40 },
-        macrosTabMPAIO                  = { bytes = 123600, api = 44, rows = 3, frames = 0, widgets = 35 },
-        macrosTabFLASK                  = { bytes = 186300, api = 53, rows = 5, frames = 0, widgets = 55 },
-        macrosTabPROTPOT                = { bytes = 289500, api = 83, rows = 11, frames = 0, widgets = 90 },
-        macrosTabWPNENCH                = { bytes = 348200, api = 113, rows = 14, frames = 0, widgets = 111 },
-        macrosRepaint                   = { bytes = 213100, api = 50, rows = 7, frames = 0, widgets = 66 },
+        macrosFirstOpen                 = { bytes = 299700, api = 84, rows = 7, frames = 33, widgets = 68 },
+        macrosTabFOOD                   = { bytes = 221300, api = 50, rows = 7, frames = 0, widgets = 66 },
+        macrosTabDRINK                  = { bytes = 244100, api = 50, rows = 7, frames = 0, widgets = 66 },
+        macrosTabHPPOT                  = { bytes = 218000, api = 69, rows = 7, frames = 0, widgets = 66 },
+        macrosTabMPPOT                  = { bytes = 284800, api = 69, rows = 7, frames = 0, widgets = 66 },
+        macrosTabHS                     = { bytes = 267600, api = 107, rows = 9, frames = 5, widgets = 79 },
+        macrosStepHS                    = { bytes = 67200, api = 18, rows = 4, frames = 7, widgets = 19 },
+        macrosTabBANDAGE                = { bytes = 329100, api = 42, rows = 6, frames = 0, widgets = 60 },
+        macrosTabHPAIO                  = { bytes = 142700, api = 90, rows = 4, frames = 0, widgets = 40 },
+        macrosTabMPAIO                  = { bytes = 124900, api = 44, rows = 3, frames = 0, widgets = 35 },
+        macrosTabFLASK                  = { bytes = 186500, api = 53, rows = 5, frames = 0, widgets = 55 },
+        macrosTabELIXIR                 = { bytes = 304400, api = 468, rows = 9, frames = 0, widgets = 80 },
+        macrosStepELIXIR                = { bytes = 53400, api = 12, rows = 4, frames = 0, widgets = 19 },
+        macrosTabCMBTPOT                = { bytes = 541300, api = 201, rows = 9, frames = 0, widgets = 80 },
+        macrosStepCMBTPOT               = { bytes = 53400, api = 12, rows = 4, frames = 0, widgets = 19 },
+        macrosTabPROTPOT                = { bytes = 418900, api = 77, rows = 9, frames = 0, widgets = 79 },
+        macrosStepPROTPOT               = { bytes = 35900, api = 9, rows = 3, frames = 0, widgets = 13 },
+        macrosTabSTATFOOD               = { bytes = 298200, api = 403, rows = 9, frames = 0, widgets = 80 },
+        macrosStepSTATFOOD              = { bytes = 53400, api = 12, rows = 4, frames = 0, widgets = 19 },
+        macrosTabSCROLL                 = { bytes = 279200, api = 257, rows = 9, frames = 0, widgets = 80 },
+        macrosStepSCROLL                = { bytes = 53400, api = 12, rows = 4, frames = 0, widgets = 19 },
+        macrosTabWPNENCH                = { bytes = 259600, api = 92, rows = 9, frames = 0, widgets = 81 },
+        macrosStepWPNENCH               = { bytes = 52700, api = 15, rows = 4, frames = 0, widgets = 19 },
+        macrosTabPOISON                 = { bytes = 274300, api = 79, rows = 9, frames = 0, widgets = 85 },
+        macrosStepPOISON                = { bytes = 54100, api = 15, rows = 4, frames = 0, widgets = 19 },
+        macrosRepaint                   = { bytes = 210600, api = 50, rows = 7, frames = 0, widgets = 66 },
         macrosScalars                   = { bytes = 0, api = 0, rows = 0, frames = 0, widgets = 0 },
         macrosRepaintPipeline           = { bytes = 15700, api = 55, rows = 0, frames = 0, widgets = 0 },
-        statPriorityFirstOpen           = { bytes = 217600, api = 90, rows = 0, frames = 50, widgets = 29 },
+        statPriorityFirstOpen           = { bytes = 236400, api = 98, rows = 0, frames = 59, widgets = 29 },
         statPrioritySpecSwitch          = { bytes = 115300, api = 4, rows = 0, frames = 2, widgets = 27 },
         generalFirstOpen                = { bytes = 81700, api = 8, rows = 0, frames = 6, widgets = 22 },
         generalTabMastercontrols        = { bytes = 61600, api = 2, rows = 0, frames = 0, widgets = 20 },
@@ -516,14 +543,11 @@ assert_(notedBefore == 2,
 --      * the report verbs that walk SavedVariables or the whole category list, in report lines.
 --    A tab switch is the tab button's own OnClick, which is the strip's onSelect, as a click is.
 --
---    NOT HERE YET: the Macros tabs the audit measured over budget (rank 2: lists of about twenty
---    rows and more) -- Stat Food on Retail; Elixir, Stat Food, Scroll, Poison and Combat Potion on
---    Forever. The kit cannot mark a check expected-OVER, so those arrive with their fix (the
---    visible-rows list, step 3 of PL-R-ConsumableMaster), red first.
-local OVER_BUDGET_TABS = {
-    retail  = { STAT_FOOD = true },
-    forever = { ELIXIR = true, STAT_FOOD = true, SCROLL = true, POISON = true, CMBT_POT = true },
-}
+--    The Macros tabs the audit measured over budget (rank 2: about twenty rows and more; Stat Food on
+--    Retail, Elixir, Stat Food, Scroll, Poison and Combat Potion on Forever) are checked like the rest
+--    since fix-list item 7: a tab draws its first screenful in the click's frame and the rest a step a
+--    frame, so the transition is the first frame and each longer tab gets a `macrosStep<TAB>` check,
+--    one step of its build.
 
 local UI      = KCM.Settings.Helpers.instance
 local H       = KCM.Settings.Helpers
@@ -566,29 +590,58 @@ local function tabName(prefix, key)
 end
 
 -- ── the Macros page ─────────────────────────────────────────────────────────────────────────
+-- The client's timers wait for a later frame; the harness's run before the call returns, which
+-- would put a whole stepped build (fix-list item 7) inside the frame that started it. Around the
+-- Macros checks a step waits in a queue instead, so each check is the one frame it names, and a
+-- step check runs exactly one queued step.
+local stepQueue, inlineNewTimer = {}, _G.C_Timer.NewTimer
+local function queueSteps()
+    _G.C_Timer.NewTimer = function(_, fn)
+        local handle = { Cancel = function(me) me.dead = true end }
+        stepQueue[#stepQueue + 1] = { handle = handle, fn = fn }
+        return handle
+    end
+end
+local function runStep()
+    local now = stepQueue
+    stepQueue = {}
+    for _, e in ipairs(now) do if not e.handle.dead then e.fn() end end
+    return #now
+end
+local function drainSteps() for _ = 1, 100 do if runStep() == 0 then return end end end
 do
     local ctx = pages.macros
+    queueSteps()
     B:open("macrosFirstOpen", function() firstOpen("macros") end, { ceilings = ceil("macrosFirstOpen") })
     local tabs = O.MacroTabs()
     assert(tabCount("macros") == #tabs, "perf: the Macros strip has one button a tab")
     assert(ctx.activeTab == tabs[1].key, "perf: the Macros page opens on its first tab")
-    local skip = OVER_BUDGET_TABS[BUDGET_CLIENT] or {}
     for i, tab in ipairs(tabs) do
-        if not skip[tab.key] then
-            local from = (i == 1) and 2 or 1
-            local name = tabName("macrosTab", tab.key)
-            B:transition(name, function() clickTab("macros", i) end, {
+        local from = (i == 1) and 2 or 1
+        local name = tabName("macrosTab", tab.key)
+        local function setup() clickTab("macros", from); stepQueue = {} end
+        B:transition(name, function() clickTab("macros", i) end, {
+            iters = 10, setup = setup, ceilings = ceil(name),
+        })
+        assert(ctx.activeTab == tab.key, "perf: the click selected " .. tab.key)
+        -- A tab longer than a screenful left a step queued: one step of its build, from a fresh
+        -- click each time.
+        if ctx.__prioBuild then
+            local stepName = tabName("macrosStep", tab.key)
+            B:frame(stepName, runStep, {
                 iters    = 10,
-                setup    = function() clickTab("macros", from) end,
-                ceilings = ceil(name),
+                setup    = function() setup(); clickTab("macros", i) end,
+                ceilings = ceil(stepName),
             })
-            assert(ctx.activeTab == tab.key, "perf: the click selected " .. tab.key)
         end
     end
     clickTab("macros", 2)
     clickTab("macros", 1)
     B:repaint("macrosRepaint", function() H.RefreshAllPanels() end,
-        { iters = 10, ceilings = ceil("macrosRepaint") })
+        { iters = 10, setup = function() stepQueue = {} end, ceilings = ceil("macrosRepaint") })
+    -- The list whole again, and the harness's own timers back for the debounce below.
+    drainSteps()
+    _G.C_Timer.NewTimer = inlineNewTimer
     B:frame("macrosScalars", function() H.RefreshScalars() end,
         { iters = 20, ceilings = ceil("macrosScalars") })
     -- The pipeline's refresh of an unchanged list (PANEL_REFRESH after a pass: a loot, a bag move,
