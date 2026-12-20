@@ -291,3 +291,22 @@ test("Macros list: the pipeline's refresh during a build rebuilds rather than re
     undo()
     t.eq(#page.rows(), 20, "the refresh drew the list again, whole (the harness's timers are inline)")
 end)
+
+-- ── the in-game timer: [TIMING] lines and the diagnostics section ──────────────────────────
+
+-- red under: no D:OpenTimer around the Macros page's renders (performance-§13's in-game timer),
+-- so the owner had no [TIMING] line to read and diagnostics no timing section.
+test("Macros list: each structural render is timed, first open and tab switches apart", function(t)
+    local page = openMacros("FOOD")
+    local KCM = page.KCM
+    KCM.Options.SetMacroTab("HP_POT")
+    KCM.Settings.Helpers.RefreshAllPanels()
+    local D = KCM.DebugLog.instance
+    local seen = {}
+    for _, row in ipairs(D:Timings()) do seen[row.label] = row.count end
+    t.truthy(seen["macros:FOOD"], "the first open of FOOD was timed")
+    t.truthy(seen["macros:HP_POT"], "and the switch to HP_POT")
+    local names = {}
+    for _, entry in ipairs(KCM.Diagnostics.Sections()) do names[entry[1]] = true end
+    t.truthy(names.timing, "diagnostics lists the timed labels")
+end)

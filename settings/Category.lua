@@ -1355,6 +1355,14 @@ local function renderMacros(ctx)
     cancelBuild(ctx)
     ctx.__prio = nil
     local cat, tabs = activeCategory(ctx)
+    -- The in-game timer (DebugLogTiming, performance-§13): one [TIMING] line a structural render in
+    -- the debug console, the page's first draw against the first-open budget and every later one
+    -- (a tab switch, a mutation's repaint) against the transition budget. The rows a build steps
+    -- in later are the stepper's own [TIMING] line.
+    local D = KCM.DebugLog and KCM.DebugLog.instance
+    local timer = D and D.OpenTimer
+        and D:OpenTimer("macros:" .. tostring(ctx.activeTab), ctx.__timedOnce and "transition" or "open")
+    ctx.__timedOnce = true
 
     -- The band FIRST, then the strip: the strip's reservation reads the band's height
     -- (O.PageHeader's own instruction).
@@ -1384,6 +1392,7 @@ local function renderMacros(ctx)
     })
 
     renderMacrosBody(ctx, cat)
+    if timer then timer:Done() end
     local chooser = ctx.__emptyIconChooser
     if chooser and chooser.Paint and type(ctx.refreshers) == "table" then
         ctx.refreshers[#ctx.refreshers + 1] = chooser.Paint

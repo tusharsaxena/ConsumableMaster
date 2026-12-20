@@ -203,7 +203,7 @@ local BUDGET_CEIL = {
         reportPriorityList              = { bytes = 48200, api = 248, rows = 0, frames = 0, widgets = 0, lines = 33, chat = 2 },
         reportAIOList                   = { bytes = 5600, api = 0, rows = 0, frames = 0, widgets = 0, lines = 8, chat = 2 },
         reportList                      = { bytes = 72800, api = 0, rows = 0, frames = 0, widgets = 0, lines = 0, chat = 113 },
-        reportDiagnostics               = { bytes = 402100, api = 383, rows = 0, frames = 0, widgets = 0, lines = 263, chat = 3 },
+        reportDiagnostics               = { bytes = 434800, api = 383, rows = 0, frames = 0, widgets = 0, lines = 279, chat = 3 },
     },
     forever = {
         macroBarFirstBuild              = { bytes = 481900, api = 1330, rows = 0, frames = 8, widgets = 0 },
@@ -262,7 +262,7 @@ local BUDGET_CEIL = {
         reportPriorityList              = { bytes = 87500, api = 503, rows = 0, frames = 0, widgets = 0, lines = 44, chat = 2 },
         reportAIOList                   = { bytes = 5600, api = 0, rows = 0, frames = 0, widgets = 0, lines = 8, chat = 2 },
         reportList                      = { bytes = 71200, api = 0, rows = 0, frames = 0, widgets = 0, lines = 0, chat = 111 },
-        reportDiagnostics               = { bytes = 516300, api = 1032, rows = 0, frames = 0, widgets = 0, lines = 276, chat = 3 },
+        reportDiagnostics               = { bytes = 544800, api = 1032, rows = 0, frames = 0, widgets = 0, lines = 292, chat = 3 },
     },
 }
 local function ceil(name) return BUDGET_CEIL[BUDGET_CLIENT][name] end

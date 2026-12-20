@@ -79,6 +79,8 @@ end
 local SECTIONS = {
     "state", "settings", "spec", "tooltip cache", "categories", "weapon enchant",
     "macros", "macro bar", "bags", "events",
+    -- The library's timed opens and transitions (D.TimingSection, the 2026-12-19 perf run).
+    "timing",
 }
 
 test("Diagnostics: the DX-CM sections are supplied in order, and every one runs", function(t)
