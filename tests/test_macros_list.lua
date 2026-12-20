@@ -28,6 +28,10 @@ local function openMacros(tab)
     AceGUI.Create = function(self, wtype, ...)
         local w = realCreate(self, wtype, ...)
         made[#made + 1] = { type = wtype, w = w }
+        -- The mock's permissive widget swallows callbacks; keep a button's, so a case can click it.
+        if wtype == "KCMIconButton" then
+            w.SetCallback = function(me, name, fn) me.cb = me.cb or {}; me.cb[name] = fn; return me end
+        end
         -- The mock's widget keeps no item fields, so the row's last data is recorded on it.
         if wtype == "KCMItemRow" then
             local real = w.SetCustomData
@@ -122,4 +126,42 @@ test("Macros list: a refresh that is not the pipeline's stays structural", funct
     page.mark()
     page.KCM.Settings.Helpers.RefreshAllPanels()
     t.eq(#page.rows(), n, "RefreshAllPanels rebuilt every row")
+end)
+
+-- ── item 4: one rebuild after a mutation ──────────────────────────────────────────────────
+
+-- Row `index`'s Remove among the widgets made since the last mark, as the player clicks it (the
+-- button's OnClick callback). Answers the click, to run after the case marks.
+local function removeButton(page, index)
+    local n = 0
+    for _, m in ipairs(page.made) do
+        if m.type == "KCMIconButton" then
+            n = n + 1
+            if n == index then return function() return m.w.cb.OnClick(m.w, "OnClick") end end
+        end
+    end
+    error("no Remove button " .. tostring(index))
+end
+
+-- red under: afterMutation asking for the recompute before it paints, so a pass that lands at
+-- once (the harness's inline timers; in the client, a recompute already due this frame) rebuilt
+-- the tab, and the mutation's own paint rebuilt it again.
+test("Macros list: a Remove rebuilds the tab once, and the pipeline's paint after it is in place", function(t)
+    local page = openMacros("FOOD")
+    local KCM = page.KCM
+    local n = #priorityOf(KCM, "FOOD")
+    t.truthy(n >= 2, "FOOD has rows to remove from")
+    local recomputes = 0
+    local realReq = KCM.Pipeline.RequestRecompute
+    KCM.Pipeline.RequestRecompute = function(...)
+        recomputes = recomputes + 1
+        return realReq(...)
+    end
+    local click = removeButton(page, 1)
+    page.mark()
+    click()
+    KCM.Pipeline.RequestRecompute = realReq
+    t.eq(recomputes, 1, "the Remove asked for one pass")
+    t.eq(#priorityOf(KCM, "FOOD"), n - 1, "and the row left the list")
+    t.eq(#page.rows(), n - 1, "the shorter list was drawn once")
 end)

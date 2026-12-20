@@ -175,11 +175,17 @@ local function warnText(text)
     return (KCM.SkinPanelEscape("cm.warn") or "") .. text .. "|r"
 end
 
+--
+-- ONE REBUILD A MUTATION (fix-list item 4 of the 2026-12-19 perf audit). The page paints FIRST, a
+-- structural rebuild of the changed list; the recompute is asked for after it, and the pass's
+-- PANEL_REFRESH then finds the list it would draw already on screen and only re-dresses the rows
+-- (repaintInPlace below). Asked the other way round, a pass that lands at once (a recompute already
+-- due this frame) rebuilt the tab and this paint rebuilt it again: two full rebuilds for one click.
 local function afterMutation(reason)
+    H.RefreshAllPanels()
     if KCM.Pipeline and KCM.Pipeline.RequestRecompute then
         KCM.Pipeline.RequestRecompute(reason or "options_mutation")
     end
-    H.RefreshAllPanels()
 end
 
 -- ---------------------------------------------------------------------
@@ -984,8 +990,8 @@ end
 -- Every mutation on this page repaints it, and a repaint rebuilds the scroll's children from
 -- nothing -- which drops the scroll offset and throws the list back to the top. That is merely
 -- untidy when the list is short and genuinely hostile when it is not: drag the eleventh item, and
--- the row you were working on is off screen before you can look at it. The macro pipeline repaints
--- a second time about a second later, so it happens twice.
+-- the row you were working on is off screen before you can look at it. (The macro pipeline's paint
+-- about a second later re-dresses the rows in place and leaves the scroll alone: repaintInPlace.)
 --
 -- The offset is read off AceGUI's own status table -- the same one its scrollbar drives -- and put
 -- back once the new children are in and laid out. Restoring it BEFORE the render would be
