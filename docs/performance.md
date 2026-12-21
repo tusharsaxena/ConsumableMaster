@@ -273,6 +273,14 @@ report rows were re-measured, two runs a profile with identical counts. Retail's
 `macroBarPageTabText` ceiling (655200 B) is the mock's `AceGUI.__created` log doubling its array in
 that check, not the page: which check the spike lands in moves with the widget count.
 
+**Re-pinned at the LibKa0s v1.138.0 re-vendor (IR-RV-ConsumableMaster).** The library moved, not
+this addon: a schema tab now draws through the flow cursor (OptionsTabbed 5, the stepped first
+visit) and the console's report writer carries the per-line-tag fill (DebugLogDiagnostics 19). Four
+byte ceilings went over by 0.4 to 2 %, identical on two runs a profile: `generalTabMastercontrols`
+62871 B (61600 -> 63500, both profiles), `macroBarPageTabGeneral` 56325 B (56100 -> 56900, both),
+Retail `macroBarPageTabBarappearance` 96317 B (95600 -> 97300) and `reportDumpBags` 3824 B (3800 ->
+3900, both). Widget, API and frame counts did not move.
+
 **Not taken, with reasons (deviations):**
 
 * **Item 2, `W.VirtualList` for the priority list.** The rows are a `ReorderList` (drag to reorder),

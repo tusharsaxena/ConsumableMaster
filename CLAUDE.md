@@ -58,10 +58,11 @@ are **frozen history** — never treat them as a live requirement, and never "re
 
 ## Vendored payload — the LibKa0s provenance line
 
-Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.137.0 (MIT).
+Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.138.0 (MIT).
 LibKa0s icons: chevron-down, chevron-up, clear, close, confirm, copy, expand, eye, info, minimise, move, ph:question, reset, search, segment, settings, star, volume-high.
+LibKa0s forever: no.
 
-Those two lines are the answer to "which LibKa0s does this build carry, and which of its icons?",
+Those lines are the answer to "which LibKa0s does this build carry, which of its icons, and does it ship the WoW Forever data?",
 and they are a **gate input, not a comment**: `tests/test_vendor_sync.lua` greps them out of this file
 and compares both vendored payloads — `libs/LibKa0s/` and `tests/_kit/` — against that tag in the
 sibling `../LibKa0s` checkout, with `media/icons/` held to exactly the declared marks. So they move in
@@ -88,7 +89,7 @@ launcher adoption, `Lifecycle` at v1.41.0 with the stand-down
 ([ARCHITECTURE.md](./docs/ARCHITECTURE.md#the-disabled-state-is-total)), and `Compat` and `Bus` at
 v1.55.0, and `Schema` at v1.56.0 with the write seam
 ([#39](https://github.com/tusharsaxena/ConsumableMaster/issues/39)), and `Skin` at v1.80.0 with the skinning rollout
-([skins.md](./docs/skins.md)), and `Tooltip` at the v1.105.0 adoption with the macro bar's tooltip placement (AD-92-CM, LibKa0s#92; `core/MacroDisplay.lua`, `modules/MacroBar.lua`), and `Role` with the WoW Forever talent-tree stat priority (CM-51, issue #51; `Groups()`, `core/SpecHelper.lua`); `IconBrowser` is reached only through `Options`' icon chooser, the Macros page's Empty macro icon row (IC-CM, v1.124.0), and never called directly; `Pool`, `Glow`, `Sim`, `Toast`, `Charts`, `Callout`, `WaypointArrow`, `TooltipBlock`, `ForeverDB`, `Verdict`, `Feed`, `Recipes`, `Export` and `Stepper` ship in the payload unused. It is vendored whole-folder,
+([skins.md](./docs/skins.md)), and `Tooltip` at the v1.105.0 adoption with the macro bar's tooltip placement (AD-92-CM, LibKa0s#92; `core/MacroDisplay.lua`, `modules/MacroBar.lua`), and `Role` with the WoW Forever talent-tree stat priority (CM-51, issue #51; `Groups()`, `core/SpecHelper.lua`); `IconBrowser` is reached only through `Options`' icon chooser, the Macros page's Empty macro icon row (IC-CM, v1.124.0), and never called directly; `Pool`, `Glow`, `Sim`, `Toast`, `Charts`, `Callout`, `WaypointArrow`, `TooltipBlock`, `Verdict`, `Feed`, `Export` and `Stepper` ship in the payload unused, and `ForeverDB` and `Recipes` do not ship at all: `LibKa0s forever: no.` prunes `LibKa0sForever.xml` and the six files it lists (`library-stack-§7`, *The Forever data opt-in*). It is vendored whole-folder,
 except `media/icons/`, which ships only the declared marks (`tools/prune-icons.lua`; `library-stack-§7`),
 and never patched in place — a fix goes upstream and re-vendors ([docs/testing.md](./docs/testing.md#verifying-the-vendored-libka0s-copies)).
 

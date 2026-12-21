@@ -1063,6 +1063,18 @@ Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`, item
 |---|---|---|
 | RV133CM-1 | **The debug console folds to its title bar (LibKa0s v1.133.0, DebugLogWindow minor 6, LK-139).** `/reload` → no Lua error. `/cm debug` → the console's title bar reads, right to left, close, the gear, a **minimize** mark (a drawn bar, not blank and not a bare `-`), then clear and copy. Hover it → *Minimize window*. Click it → the log, the scrollbar, the line counter and the size grip hide and the window shrinks to its title bar, which stays where it was; the mark turns to **expand** (drawn, not blank and not a bare `+`), tip *Expand window*. Click again → the window comes back at the height it had. Resize the console with the grip first, then fold and expand → the size you set comes back. Fold it, close it and reopen it with `/cm debug` → still folded; `/reload` and reopen → expanded at the default size. Fold it in combat → it folds (no refusal line). The macro bar, its flyouts and the copy window carry no such mark. *Failure:* a blank mark, a moved title bar, a lost size, or a Lua error. | pass (owner-marked 2026-12-16) |
 
+## LibKa0s v1.138.0 re-vendor (2026-12-22, IR-RV-ConsumableMaster)
+
+Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`, item IR-RV-ConsumableMaster. Not yet run. Each check runs on both clients.
+
+| ID | Check | Result |
+|---|---|---|
+| IRRVCM-1 | **Loads without the Forever data (`LibKa0s forever: no.`, LibKa0s#153).** `/reload` on each client → no Lua error, the macro bar and the `KCM_*` macros as before. `/cm diagnostics` → the identity header lists no `LibKa0s-ForeverDB-1.0` or `LibKa0s-Recipes-1.0` and prints no ForeverDB line. | |
+| IRRVCM-2 | **The diagnostics report fills in steps (DebugLogDiagnostics 19).** `/cm debug on`, then `/cm diagnostics` → the report's head appears at once and the rest over a few frames, every section present and in order; the chat line reads "Diagnostics: N lines written, M to come" while it fills. Copy mid-fill → the pasted report is whole. | |
+| IRRVCM-3 | **Settings tabs draw and come back whole (Options 43, OptionsTabbed 5, LibKa0s#160).** `/cm config` → General → each of Master controls, Window, Maintenance and Skin; then Macro Bar → each of its seven tabs → every row present, in order, no Lua error. Switch pages, change profile, and switch skin → each tab shows its current values, nothing doubled. | |
+| IRRVCM-4 | **Header titles stay clear of their buttons (SkinPaintTitle 1, LibKa0s#140).** Narrow the settings window and the debug console as far as they go → each title ends in an ellipsis before the title-bar marks and never runs under them. Switch skin → the same. | |
+| IRRVCM-5 | **Icon art in the library's own draws is cropped 0.08 (CoreIcon 1).** Macros page → Empty macro icon → the icon browser's icons and the chooser's preview show no gray border at their edges. | |
+
 ## Spec-aware stat priorities on WoW Forever (2026-12-13, CM-51, issue #51)
 
 Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, item CM-51. Not yet run. Each check names its client.

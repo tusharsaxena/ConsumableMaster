@@ -41,11 +41,13 @@ local MAJORS = {
     {
         major = "LibKa0s-Core-1.0",
         -- CorePixel joined at LibKa0s v1.91.0: the pixel edges section peeled out of Core.lua,
-        -- paired on the shell's minor. The first time Core spans two files.
-        files = { "Core", "CorePixel" },
+        -- paired on the shell's minor. The first time Core spans two files. CoreIcon (the
+        -- 0.08 icon crop) joined at LibKa0s v1.138.0, paired the same way.
+        files = { "Core", "CorePixel", "CoreIcon" },
         primary = "Core",
         paired = {
             { file = "CorePixel", minor = "__pixelMinor", shell = "__pixelShellMinor" },
+            { file = "CoreIcon",  minor = "__iconMinor",  shell = "__iconShellMinor" },
         },
     },
     {
@@ -151,10 +153,11 @@ local MAJORS = {
         -- (out of SkinDefs) joined at LibKa0s v1.84.0, paired the same way. SkinPaintHud and
         -- SkinAceConfirm (both out of SkinPaintExtras) joined at LibKa0s v1.91.0, paired the same way.
         -- SkinPaintNav (the tabs and the navigation, out of SkinPaintControls) joined at LibKa0s
-        -- v1.109.0, paired the same way.
+        -- v1.109.0, paired the same way. SkinPaintTitle (the bounded header title, out of
+        -- SkinPaintExtras) joined at LibKa0s v1.138.0, paired the same way.
         files = { "Skin", "SkinDefs", "SkinPaint", "SkinPaintExtras", "SkinPaintHud", "SkinAceConfirm",
                   "SkinPaintControls", "SkinEUI", "SkinAce", "SkinOwnerTokens", "SkinDefsOthers",
-                  "SkinPaintNav" },
+                  "SkinPaintNav", "SkinPaintTitle" },
         primary = "Skin",
         paired = {
             { file = "SkinDefs",          minor = "__defsMinor",     shell = "__defsShellMinor" },
@@ -168,6 +171,7 @@ local MAJORS = {
             { file = "SkinOwnerTokens",   minor = "__tokensMinor",   shell = "__tokensShellMinor" },
             { file = "SkinDefsOthers",    minor = "__othersMinor",   shell = "__othersShellMinor" },
             { file = "SkinPaintNav",      minor = "__paintNavMinor", shell = "__paintNavShellMinor" },
+            { file = "SkinPaintTitle",    minor = "__titleMinor",    shell = "__titleShellMinor" },
         },
     },
     {

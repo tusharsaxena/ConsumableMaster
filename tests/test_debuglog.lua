@@ -418,10 +418,17 @@ test("DebugLog: RunDiagnostics forwards to the library instance and answers its 
     -- it on for the session first (debug-logging-§14 at v2.71.0). The count is the
     -- report's alone: the enable line and the [Init] summary are SetEnabled's, so
     -- the exact buffer arithmetic is pinned on a second run, with logging already on.
+    -- The console opts into stepped reports (stepReports, DebugLogDiagnostics minor 19 at
+    -- LibKa0s v1.138.0), so a report past REPORT_SYNC_LINES lands a step a frame: each run is
+    -- drained before the buffer is read, as the kit's diagnostics contract does.
     local KCM, DL = load()
     KCM.State.debug = false
+    local function drain()
+        if DL.instance.__flushReport then DL.instance.__flushReport() end
+    end
     local before = DL.instance:BufferSize()
     local n = DL.RunDiagnostics()
+    drain()
     t.eq(type(n), "number", "a line count comes back")
     t.truthy(n > 0, "the report wrote lines")
     t.truthy(DL.instance:BufferSize() > before + n,
@@ -429,6 +436,7 @@ test("DebugLog: RunDiagnostics forwards to the library instance and answers its 
     t.truthy(KCM.State.debug, "the report switched logging on for the session")
     before = DL.instance:BufferSize()
     local again = DL.RunDiagnostics()
+    drain()
     t.eq(DL.instance:BufferSize(), before + again,
         "with logging already on, every counted line landed and nothing else")
     t.truthy(KCM.State.debug, "a second run leaves logging on")
