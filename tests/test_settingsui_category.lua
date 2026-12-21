@@ -131,6 +131,11 @@ local function renderAddByIDLine(KCM, catKey)
         w.SetText = function(self, v) self._text = v; return self end
         w.GetText = function(self) return self._text end
         w.SetLabel = function(self, v) self._label = v; return self end
+        -- AceGUI's per-widget user data, as the real WidgetBase keeps it: a row's Remove reads its
+        -- row off the button at click time (settings/Category.lua's removeRowClicked).
+        local ud = {}
+        w.SetUserData = function(_, k, v) ud[k] = v end
+        w.GetUserData = function(_, k) return ud[k] end
         made[#made + 1] = w
         return w
     end
@@ -314,8 +319,8 @@ test("Settings: add-by-ID rebuilds the page only after the id line has finished 
     end)
 
 test("Settings: a priority row's Remove button still calls Selector.Block", function(t)
-    -- red under: the add-by-ID change reaching into the rows (renderRowButtons'
-    -- selectorAction("Block", ...) is the writer the row has always used)
+    -- red under: the add-by-ID change reaching into the rows (Selector.Block, through the
+    -- shared removeRowClicked since the 2026-12-19 perf run, is the writer the row has always used)
     local KCM = loadCategorySettings()
     seedAddables()
     KCM.Selector.AddItem("HP_POT", 960010)

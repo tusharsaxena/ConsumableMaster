@@ -465,7 +465,7 @@ Total.
 - Quality glyph: the Force resync button drops the memo
 - Quality glyph on Forever: no getters, no glyph, one lookup per item
 
-### test_events.lua (31)
+### test_events.lua (33)
 
 - OnEnable registers every client event the addon reacts to
 - OnEnable registers no event without a matching handler method
@@ -498,6 +498,8 @@ Total.
 - RequestRecompute's frame callback is inert if the request was already served
 - the state-changing events each leave one [Event] line while logging is on
 - a non-weapon equipment change and a quiet session leave no [Event] line
+- PLAYER_ENTERING_WORLD scans the bags and builds the bar a frame later, not in its own frame
+- PLAYER_REGEN_ENABLED replays the fight's held work a frame later
 
 ### test_fade.lua (11)
 
@@ -1503,7 +1505,22 @@ Total.
 - Settings: the Macros page reset is refused in combat
 - Settings: every page's Defaults button says what it resets
 
-### test_settingsui_optionsui.lua (22)
+### test_macros_list.lua (12)
+
+- Macros list: the pipeline's refresh re-syncs an unchanged list in place
+- Macros list: a changed list is still rebuilt by the pipeline's refresh
+- Macros list: a refresh that is not the pipeline's stays structural
+- Macros list: a Remove rebuilds the tab once, and the pipeline's paint after it is in place
+- Macros list: every row's Remove shares one handler and removes its own row
+- Macros list: a long list draws its first screenful at once and the rest a step a frame
+- Macros list: a tab switch cancels a build still in flight
+- Macros list: the pipeline's refresh during a build rebuilds rather than re-dressing
+- Macros list: each structural render is timed, first open and tab switches apart
+- Macros list: a build the stand-down cut short is drawn whole by the next pipeline refresh
+- Macros list: a name that resolves after the draw reaches the row's drag ghost
+- Macros list: the pipeline's in-place refresh re-resolves the macro drag icon
+
+### test_settingsui_optionsui.lua (23)
 
 - Settings: every page draws a tab strip, and General opens on Master controls
 - Settings: the Stat Priority page draws its strip with no spec resolvable
@@ -1527,6 +1544,7 @@ Total.
 - Settings: a registration parked by a stand-down in combat still registers on regen
 - Settings: Options.Open hands a page key to the library's opener
 - Settings: /cm config in combat answers false and prints the library's refusal once
+- Settings: the font preload and the skin picker's warm wait for the idle queue
 
 ### test_settings_gaps.lua (2)
 
@@ -1674,7 +1692,7 @@ Total.
 - /cm profile <name>: the current profile answers that it already is
 - /cm profile: the published CliProfile and ProfileSwitch reach the library
 
-### test_slash_report.lua (12)
+### test_slash_report.lua (13)
 
 - Report: every report verb writes to the console with logging off and says one chat line
 - Report: a hidden console is revealed, a shown one stays shown
@@ -1688,6 +1706,7 @@ Total.
 - Report: a body that raises keeps what it wrote, adds one failed line and still points
 - Report: SlashDump.Serialize renders through the library's D:Serialize
 - Report: without the library the serializer answers one line, as the library's stub does
+- Report: a long report writes its head in the verb's frame and the rest a step a frame
 
 ### test_slash_store.lua (26)
 
@@ -2031,6 +2050,12 @@ Total.
 - toc paths: every core/modules/settings path a TOC comment names exists
 - toc paths: the check is falsifiable, a planted stale path fails and a live one passes
 
+### test_foreverdb_loads.lua (3)
+
+- foreverdb loads: no addon code loads ForeverDB, ForeverDB_Full or ForeverDB_Locales itself
+- foreverdb loads: every allowlist row has a path, a reason and a load to excuse
+- foreverdb loads: the check is falsifiable, a planted load is flagged and a comment is not
+
 ## Totals
 
 | Suite | Cases |
@@ -2057,7 +2082,7 @@ Total.
 | test_poison.lua | 29 |
 | test_itemsetup.lua | 11 |
 | test_itemrow_quality.lua | 8 |
-| test_events.lua | 31 |
+| test_events.lua | 33 |
 | test_fade.lua | 11 |
 | test_harness.lua | 11 |
 | test_id.lua | 8 |
@@ -2105,13 +2130,14 @@ Total.
 | test_skin_settings.lua | 11 |
 | test_settingsui.lua | 34 |
 | test_settingsui_category.lua | 17 |
-| test_settingsui_optionsui.lua | 22 |
+| test_macros_list.lua | 12 |
+| test_settingsui_optionsui.lua | 23 |
 | test_settings_gaps.lua | 2 |
 | test_settings_layout.lua | 9 |
 | test_slash.lua | 96 |
 | test_slash_degraded.lua | 15 |
 | test_slash_profile.lua | 9 |
-| test_slash_report.lua | 12 |
+| test_slash_report.lua | 13 |
 | test_slash_store.lua | 26 |
 | test_slashsetup.lua | 26 |
 | test_statpriority.lua | 37 |
@@ -2131,5 +2157,6 @@ Total.
 | test_skin_switch.lua | 49 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
+| test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1734** |
+| **Total** | **1753** |

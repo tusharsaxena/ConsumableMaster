@@ -474,6 +474,12 @@ local function events(out)
     end
 end
 
+-- Resolved at RUN time: the console instance is core/DebugLogSetup.lua's, which loads later.
+local function timing(out)
+    local D = KCM.DebugLog and KCM.DebugLog.instance
+    if D and D.TimingSection then return D.TimingSection(out) end
+end
+
 --- The report's host sections, in order, as { name, fn } pairs.
 function Dx.Sections()
     return {
@@ -490,5 +496,8 @@ function Dx.Sections()
         { "macro bar",      macroBar },
         { "bags",           bags },
         { "events",         events },
+        -- The library's timed opens and transitions (DebugLogTiming, performance-§13; the
+        -- 2026-12-19 perf run): one line a timed label, the Macros page's renders among them.
+        { "timing",         timing },
     }
 end

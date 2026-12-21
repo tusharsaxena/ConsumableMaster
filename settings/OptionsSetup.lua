@@ -236,6 +236,13 @@ if optionsLib and AceGUI then
         -- read once at :New would freeze whatever happened to exist first.
         getLSM = function() return LibStub and LibStub("LibSharedMedia-3.0", true) end,
 
+        -- The idle slot (Options minor 42, performance-§13; the 2026-12-19 perf run, X-7 and X-8 of
+        -- its 01_AUDIT.md): the LibSharedMedia font preload and the skin picker's face warm run on
+        -- LibKa0s-Stepper-1.0's idle queue a few seconds after login, out of combat, once a session
+        -- for every host, not in the frame a settings page or the first-run picker first shows.
+        fontPreload    = "idle",
+        skinPickerWarm = "idle",
+
         -- Both resolved off the shared Helpers table at CALL time, because the
         -- functions they name are declared in settings/Panel.lua, which has not
         -- loaded yet when this runs.

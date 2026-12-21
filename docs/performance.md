@@ -128,6 +128,37 @@ Five scenarios, run against the whole addon loaded under the test mock:
 | `probeOverheadOn` | the same cooldown walk with the brackets **armed** |
 | `refreshBurst` | `Options.RequestRefresh` × 150 — the first-open item-info storm, one burst |
 
+### Frame budgets
+
+After the five scenarios come the frame-budget checks (`performance-§13`, LibKa0s#149), through the
+kit's `tests/_kit/perf_budget.lua`. Each prints one `budget:` line, and the run exits 1 on any breach.
+Wall clock (the largest iteration) is held to the owner's budgets times the kit's machine factor (2):
+first open 50 ms, a transition or repaint 16 ms, any other frame 16 ms. The deterministic figures are
+held strictly to `BUDGET_CEIL`, one row per check and kit profile, set at the measured figure plus
+about 2%: bytes (gross, collector stopped), client API calls, `CreateFrame` calls, AceGUI widgets
+acquired, Macros rows built (`KCMItemRow`), and for reports the console and chat lines written.
+
+The addon opens no standalone window of its own (the debug console, the icon browser and the skin
+picker are LibKa0s's; Profiles is AceConfigDialog's), so the checks cover what it builds itself:
+
+| Checks | What they drive |
+|---|---|
+| `macroBarFirstBuild`, `macroBarUpdate`, `macroBarRefresh` | `MacroBar.Update` first build (the PEW one), a later one, the in-place `Refresh` |
+| `macroBarUnlock` | `/cm unlock` on a locked bar: the bar's preview (it has no test or sim mode) |
+| `macrosFirstOpen`, `macrosTab<KEY>` | the Macros page's first `OnShow`, then each tab button's `OnClick` (every tab, both clients): the frame the click lands in |
+| `macrosStep<KEY>` | one later step of a long tab's list (more than 8 rows): 3 rows a frame through `LibKa0s-Stepper-1.0` |
+| `macrosRepaint`, `macrosScalars`, `macrosRepaintPipeline` | the structural rebuild a mutation runs; the scalar re-sync; the pipeline's refresh of an unchanged list, which re-dresses the drawn rows in place |
+| `statPriorityFirstOpen`, `statPrioritySpecSwitch` | Stat Priority's first draw, and the banner's spec pick |
+| `generalFirstOpen`, `generalTab<Label>` | the General page and each of its tabs |
+| `macroBarPageFirstOpen`, `macroBarPageTab<Label>` | the Macro Bar page and each tab, the host-built Buttons list among them |
+| `report<Verb>` | `/cm dump categories / statpriority / bags / pick stat_food / events`, `/cm priority stat_food list`, `/cm aio hp_aio list`, `/cm list`, `/cm diagnostics`: the verb's frame |
+| `reportDumpCategoriesStep` | one later step of a report past the console's 100-line head (`stepReports`, 50 lines a frame) |
+
+Every Macros tab is covered on both clients since the 2026-12-19 perf run's fixes (the tabs its audit
+measured over budget arrived with their stepped build; [Frame-budget fixes](#frame-budget-fixes-2026-12-19-perf-run-pl-r-consumablemaster)).
+The checks' steps wait in a queue in place of the mock's inline `C_Timer.NewTimer`, so each check is one
+frame.
+
 **`lua tests/run.lua` does not invoke this, and no commit depends on it.** Wall-clock numbers on a
 developer machine are not stable enough to fail a build on, and a perf suite that fails spuriously
 gets disabled within a week. The automated-tests runner records it, and `automated-tests-§3` lets
@@ -141,7 +172,11 @@ What it *does* assert is the deterministic half, which is machine-independent:
   to both (145053.1 / 294028.9): the pass's one one-shot timer now goes through `KCM.After`'s
   cancelable `C_Timer.NewTimer` handle, spent on purpose so a stand-down can cancel it. The margin is the file's 1.9% rule,
   under half of the last real step (POISON-01's sixteenth category, 5602 bytes) on Retail. Before
-  that the one ceiling was Retail's 252000, and the Forever run had never been under it;
+  that the one ceiling was Retail's 252000, and the Forever run had never been under it. **Forever
+  re-pinned 2026-12-20 to 311200** (measured 305388.1, three runs, Retail unchanged): bisected to
+  `e765709` (CM-51), where the mock's class began resolving its seeded `<classID>_t0` stat order
+  instead of the one-stat fallback, mostly ten `SpecHelper.CleanRanked` copies a pass. The feature
+  working, so the ceiling moved; the suite had failed on Forever from CM-51 until then;
 * the dormant arm allocates no more than an **absolute ceiling** (128 bytes/iter, two empty
   tables, against a measured 0.0 on both profiles that repeats to the tenth of a byte because the
   walk is deterministic under the mock). The ceiling exists because the relation alone cannot go red
@@ -162,8 +197,8 @@ as absolute numbers to compare across machines.
 ### Byte figures read with the collector stopped
 
 `measure` stops the collector across the loop, so a byte column is what the loop allocated. A
-`recompute` pass allocates **145053.1 bytes** under the mock on the `retail` profile (294028.9 on
-`forever`), identical to the tenth from run to run.
+`recompute` pass allocates **145053.1 bytes** under the mock on the `retail` profile (305388.1 on
+`forever` since CM-51; 294028.9 before it), identical to the tenth from run to run.
 
 **ConsumableMaster#50 (2026-12-08): most of the old figures was the mock.** The frame stub in
 `tests/wow_mock.lua` built a fresh closure on every method lookup, and a vararg one, so each call
@@ -212,3 +247,50 @@ There was no avoidable allocation to remove.
 qualify and does not claim it: the cooldown repaint is an in-combat event handler doing real
 per-frame work, so the full section binds. There is no deviation row for perf in
 [ARCHITECTURE.md](./ARCHITECTURE.md#documented-deviations), and there should not be one.
+
+## Frame-budget fixes (2026-12-19 perf run, PL-R-ConsumableMaster)
+
+Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`, section 5 of its `01_AUDIT.md`, on
+LibKa0s v1.137.0 and standard v2.136.0. The owner's budgets: any frame 16 ms after the first open,
+a first open 50 ms, a transition 16 ms, a step 5 ms. Figures are offline, under the kit's mock, on the
+frame the action lands in; the commit bodies carry each one.
+
+| Item | What changed | Before -> after |
+|---|---|---|
+| 3, in-place repaint | The pipeline's refresh (`PANEL_REFRESH` after loot, a recompute or an item-info burst) of an unchanged Macros list re-dresses the drawn rows (owned marks, scores, picks) through `KCMItemRow:SetCustomData` and stops: no release, no rebuild, the scroll stays. A changed list (`listSignature`: tab, spec, hands, the ids in order) rebuilds as before. | Retail Food: 261879 B / 82 widgets / 4.5 ms -> 21012 B / 0 widgets / 0.3 ms. Forever: 208599 B / 64 widgets -> 15332 B / 0 |
+| 4, one rebuild a mutation | `afterMutation` paints once, structurally, then asks for the recompute, whose refresh lands on the in-place path. | Two structural paints a Remove, Pin or drag -> one, plus the re-dress |
+| 6, shared handlers | Every row's Remove button and the icon buttons share one click handler each, reading their row from the widget's user data, in place of a closure a row. | 480 B a row a repaint: Retail 261879 -> 257559, Forever 208599 -> 205719 |
+| 7, stepped list | A list longer than 8 rows builds 8 in the click's frame, in a nested group, then 3 a frame through `LibKa0s-Stepper-1.0` (`macros-list`, `[TIMING]` line in the debug console). A rebuild, a tab switch or the stand-down cancels a build in flight; the last step restores the scroll. | Forever Elixir, 48 rows: 317 widgets / 1152871 B / 25.3 ms -> 78 widgets / 298407 B / 4.8 ms, then 14 steps of 18 widgets / about 52 KB / 1.8 ms. Forever Stat Food 16.9 -> 4.7 ms, Scroll 10.5 -> 5.4, Poison 10.1 -> 4.9, Combat Potion 9.0 -> 4.3. Retail Stat Food 11.5 -> 3.6 ms (steps 2.3 ms) |
+| perf-13, login and regen frames | `PLAYER_ENTERING_WORLD`'s bag sweep, recompute and the bar's first build, and `PLAYER_REGEN_ENABLED`'s held-work replay (macro flush, held tree event, recompute, bar flush), run one frame later through `KCM.After(0)`, so nothing unasked stacks on the client's own frame. | The PEW frame drops the sweep and the bar build (994 API calls on Retail, 1330 on Forever); the regen frame drops the flushes |
+| perf-13, stepped reports | The debug console's descriptor sets `stepReports = true`: a report past 100 lines writes its head in the verb's frame and the rest 50 lines a frame. The stand-down cancels a fill in flight. | `/cm dump categories`: 188 lines / 214985 B in one frame -> 1 line / 161957 B, then 50 lines a step (18324 B, about 1 ms) |
+| perf-13, idle slot | The Options descriptor sets `fontPreload = "idle"` and `skinPickerWarm = "idle"`: the LibSharedMedia font preload and the skin picker's face warm run on the stepper's idle queue a few seconds after login, out of combat, not in a settings page's or the picker's first show. | Not visible offline (the mock registers no faces); in game the first settings show no longer loads every face |
+| perf-13, in-game timer | Each structural render of the Macros page writes one `[TIMING] macros:<TAB>` line (first open against 50 ms, later renders against 16 ms) and `/cm diagnostics` lists the timed labels in a `timing` section. | No in-game figure -> one line a render |
+
+**Ceilings re-pinned, with reasons.** The stepped build adds the stepper's timers (+4 API calls on a
+long tab's click) and pools fewer drag handles, so `statPriorityFirstOpen`'s frames moved; the report
+checks moved with `stepReports` and the timing section. Every `macros*` row, those two and the
+report rows were re-measured, two runs a profile with identical counts. Retail's
+`macroBarPageTabText` ceiling (655200 B) is the mock's `AceGUI.__created` log doubling its array in
+that check, not the page: which check the spike lands in moves with the widget count.
+
+**Not taken, with reasons (deviations):**
+
+* **Item 2, `W.VirtualList` for the priority list.** The rows are a `ReorderList` (drag to reorder),
+  which needs every row registered in order; a virtual list draws only the visible rows. The
+  documented no-AceGUI variant needs a nested fixed-height scroller inside a settings page, a
+  visible UX change for the owner to rule on. Item 7's stepping bounds the frame instead.
+* **Item 5, memoizing `Explain` / `scoreDescriptor` / `isOwned`.** Measured 0.35 ms for 48 rows.
+  There is no one score generation to invalidate a memo on (bags, item info, the tooltip cache,
+  stat priorities and the spec all feed it), so a memo risks a stale score tooltip for a saving
+  the budget does not need.
+* **Item 7's idle AceGUI pre-warm.** It would spend frames every session on a page most sessions
+  never open; the stepped build already holds the click's frame under budget.
+* **`W.LoadingState` for the stepped list.** The steps finish in about 14 frames (about a quarter
+  second), all below the fold; a loading row would flash for less time than it takes to read.
+* **`/cm diagnostics` is not stepped.** It is the library's `RunDiagnostics`, which writes its
+  sections in one frame (about 260 lines, 8 ms offline) and does not honor `stepReports`; a
+  library follow-up, not an addon change.
+
+**No login timer walks SavedVariables.** The addon's login-time timers are the PEW work above (now a
+frame later) and the skin picker's two-second offer, which reads one flag.
+

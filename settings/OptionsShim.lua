@@ -156,7 +156,14 @@ local function onRefreshDue()
     if not stalled and heldByEntry(now) then return end
 
     O._refreshFirstAt, O._refreshLastAt = nil, nil
-    O.Refresh()
+    -- The pipeline's refresh may re-dress an unchanged Macros list in place rather than rebuild it
+    -- (settings/Category.lua's repaintInPlace, fix-list item 3 of the 2026-12-19 perf audit). Only
+    -- this path: a mutation, a profile change or a skin switch still rebuilds. The flag is put back
+    -- whatever the refresh does; the library's renderer pcall keeps a raise from reaching here.
+    O._refreshInPlace = true
+    local ok, err = pcall(O.Refresh)
+    O._refreshInPlace = nil
+    if not ok then error(err, 0) end
 end
 
 -- `want` is the quiet the caller would like; what gets scheduled is whatever

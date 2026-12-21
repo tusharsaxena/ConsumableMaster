@@ -888,3 +888,13 @@ test("Settings: /cm config in combat answers false and prints the library's refu
         t.eq(hits, 1, "the library's COMBAT_REFUSED line, exactly once")
         t.eq(other, 0, "and nothing else is said")
     end)
+
+-- red under: a descriptor without the idle opt-ins, so the panel's first show loads every
+-- LibSharedMedia face and the first-run skin picker its faces in their own frames (performance-§13,
+-- the 2026-12-19 perf run; X-7 and X-8 of its 01_AUDIT.md).
+test("Settings: the font preload and the skin picker's warm wait for the idle queue", function(t)
+    h.loader.loadFullAddon()
+    local S = LibStub("LibKa0s-Stepper-1.0")
+    t.truthy(S.IdleState("LibKa0s-Options.fonts"), "the font preload is queued (or ran) idle")
+    t.truthy(S.IdleState("LibKa0s-Options.skinPicker"), "and so is the skin picker's warm")
+end)

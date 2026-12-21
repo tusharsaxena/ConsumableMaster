@@ -12,6 +12,10 @@
 -- (someone puts an allocation in the cooldown repaint, or un-gates a Perf bracket) fails here
 -- loudly while a busy CPU never does. Exit code is non-zero on an assertion failure.
 --
+-- Section 5 adds the frame-budget checks (performance-§13): wall clock against the owner's budgets
+-- times the kit's machine factor, and deterministic counts against BUDGET_CEIL. A breach there
+-- also exits non-zero.
+--
 -- Timings are printed for orientation only. Read them as ratios between scenarios in one run,
 -- never as absolute numbers to compare across machines.
 --
@@ -76,10 +80,198 @@ if not (KCM.db and KCM.Perf and KCM.Perf.Note) then
     os.exit(2)
 end
 
+-- ── frame budgets: the harness (performance-§13, LibKa0s#149) ───────────────────────────────
+--
+-- The budget checks go through the kit's tests/_kit/perf_budget.lua, which prints one `budget:`
+-- line each (the shape run-automated-tests.sh records) and judges two ways: wall clock against the
+-- owner's budgets (first open 50 ms, a transition or repaint 16 ms, any other frame 16 ms) times the
+-- kit's machine factor, and the DETERMINISTIC figures strictly against the ceilings in BUDGET_CEIL
+-- below. It is built here, before the bar's first build, so that build is one of them; the rest
+-- of the checks are section 5.
+--
+-- The counters every check samples:
+--   api      client API calls: every global function whose name starts upper-case, and every
+--            function member of a C_* table, wrapped by PB.countCalls (frame methods are not
+--            counted, as performance-§9 has it). A file that captured a global in a load-time local
+--            is not counted; the count is a regression line, not a census.
+--   frames   CreateFrame calls (counted before the API wrap, so the API count includes them too).
+--   widgets  AceGUI widgets acquired: the kit mock logs every Create in __created.
+--   rows     Macros priority rows built: KCMItemRow acquisitions, one a candidate row.
+-- None allocates per call. (Retail's recompute reads 145041.3 bytes/iter with them, 11 less than
+-- before: the first-build check's full collection leaves a different heap, not a cheaper pass.)
+local PB     = dofile("tests/_kit/perf_budget.lua")
+local AceGUI = LibStub("AceGUI-3.0")
+local framesMade, itemRows = 0, 0
+do
+    local realCreateFrame = _G.CreateFrame
+    _G.CreateFrame = function(...) framesMade = framesMade + 1; return realCreateFrame(...) end
+    local realCreate = AceGUI.Create
+    AceGUI.Create = function(self, wtype, ...)
+        if wtype == "KCMItemRow" then itemRows = itemRows + 1 end
+        return realCreate(self, wtype, ...)
+    end
+end
+local apiCalls
+do
+    local client, names = {}, {}
+    for k in pairs(_G) do names[#names + 1] = k end
+    for _, k in ipairs(names) do
+        local v = rawget(_G, k)
+        if type(k) == "string" and k:match("^[A-Z]") and k ~= "LibStub"
+            and (type(v) == "function" or (type(v) == "table" and k:sub(1, 2) == "C_")) then
+            client[k] = v
+        end
+    end
+    apiCalls = PB.countCalls(client)   -- wraps C_* members in place, swaps the functions in client
+    for k, v in pairs(client) do
+        if type(v) == "function" then _G[k] = v end
+    end
+end
+local B = PB.new{ print = realprint, counters = {
+    api     = apiCalls.count,
+    frames  = function() return framesMade end,
+    widgets = function() return #AceGUI.__created end,
+    rows    = function() return itemRows end,
+} }
+local BUDGET_CLIENT = KCM.SEED_CLIENT or "retail"
+
+-- THE CEILINGS, one row per check and kit profile (the tab lists, seeds and rows differ by client):
+-- the figures measured when the scenarios were added (PL-R-ConsumableMaster, 2026-12-20, three
+-- runs per profile, identical) plus about 2%, rounded up; a zero stays zero. Every figure is
+-- deterministic under the mock. A count that has to grow (a new control on a tab) moves its row in
+-- the same commit, and the commit says why. Lower them freely.
+--
+-- Re-pinned 2026-12-20 for fix-list items 3-7 (in-place repaint, steps): every macros* row, plus
+-- statPriorityFirstOpen (the drag handles the Macros tabs used to leave in the library's handle pool
+-- are fewer now, so the Stat Priority page makes its own: frames +2 Retail, +9 Forever) and
+-- macroBarPageTabText. A bytes figure near 256, 512 or 640 KB above its neighbors (Retail's
+-- macroBarPageTabText) is not the page: it is the kit mock's AceGUI creation log (`__created`, one
+-- entry a widget, never trimmed) doubling its array inside that check. Which check it lands in
+-- moves with the number of widgets made before it, so a change that moves that count re-pins the
+-- row the doubling moved to.
+local BUDGET_CEIL = {
+    retail = {
+        macroBarFirstBuild              = { bytes = 371000, api = 994, rows = 0, frames = 8, widgets = 0 },
+        macrosFirstOpen                 = { bytes = 351300, api = 104, rows = 9, frames = 37, widgets = 81 },
+        macrosTabFOOD                   = { bytes = 255300, api = 66, rows = 9, frames = 0, widgets = 79 },
+        macrosStepFOOD                  = { bytes = 23200, api = 8, rows = 2, frames = 3, widgets = 7 },
+        macrosTabDRINK                  = { bytes = 260400, api = 42, rows = 6, frames = 0, widgets = 60 },
+        macrosTabHPPOT                  = { bytes = 180600, api = 46, rows = 5, frames = 0, widgets = 54 },
+        macrosTabMPPOT                  = { bytes = 162300, api = 35, rows = 4, frames = 0, widgets = 47 },
+        macrosTabHS                     = { bytes = 141800, api = 18, rows = 3, frames = 0, widgets = 41 },
+        macrosTabHPAIO                  = { bytes = 138800, api = 49, rows = 4, frames = 0, widgets = 40 },
+        macrosTabMPAIO                  = { bytes = 205400, api = 29, rows = 3, frames = 0, widgets = 35 },
+        macrosTabFLASK                  = { bytes = 198600, api = 48, rows = 6, frames = 0, widgets = 61 },
+        macrosTabCMBTPOT                = { bytes = 216200, api = 54, rows = 7, frames = 0, widgets = 67 },
+        macrosTabSTATFOOD               = { bytes = 268000, api = 182, rows = 9, frames = 0, widgets = 80 },
+        macrosStepSTATFOOD              = { bytes = 62900, api = 16, rows = 4, frames = 5, widgets = 19 },
+        macrosTabWPNENCH                = { bytes = 523400, api = 60, rows = 9, frames = 0, widgets = 81 },
+        macrosStepWPNENCH               = { bytes = 19200, api = 7, rows = 2, frames = 0, widgets = 7 },
+        macrosTabPOISON                 = { bytes = 182700, api = 9, rows = 8, frames = 0, widgets = 61 },
+        macrosTabAUGRUNE                = { bytes = 257700, api = 87, rows = 9, frames = 0, widgets = 79 },
+        macrosStepAUGRUNE               = { bytes = 54500, api = 12, rows = 4, frames = 0, widgets = 19 },
+        macrosTabVANTUS                 = { bytes = 124600, api = 10, rows = 2, frames = 0, widgets = 35 },
+        macrosTabBLOODLUST              = { bytes = 225300, api = 24, rows = 8, frames = 0, widgets = 72 },
+        macrosTabBATTLEREZ              = { bytes = 196400, api = 18, rows = 6, frames = 0, widgets = 62 },
+        macrosRepaint                   = { bytes = 249200, api = 66, rows = 9, frames = 0, widgets = 79 },
+        macrosScalars                   = { bytes = 0, api = 0, rows = 0, frames = 0, widgets = 0 },
+        macrosRepaintPipeline           = { bytes = 21500, api = 73, rows = 0, frames = 0, widgets = 0 },
+        statPriorityFirstOpen           = { bytes = 87500, api = 47, rows = 0, frames = 15, widgets = 18 },
+        statPrioritySpecSwitch          = { bytes = 55000, api = 30, rows = 0, frames = 2, widgets = 16 },
+        generalFirstOpen                = { bytes = 81700, api = 8, rows = 0, frames = 6, widgets = 22 },
+        generalTabMastercontrols        = { bytes = 61600, api = 2, rows = 0, frames = 0, widgets = 20 },
+        generalTabWindow                = { bytes = 36300, api = 2, rows = 0, frames = 0, widgets = 8 },
+        generalTabMaintenance           = { bytes = 24800, api = 2, rows = 0, frames = 0, widgets = 6 },
+        generalTabSkin                  = { bytes = 152900, api = 2, rows = 0, frames = 0, widgets = 49 },
+        macroBarPageFirstOpen           = { bytes = 83900, api = 11, rows = 0, frames = 9, widgets = 20 },
+        macroBarPageTabGeneral          = { bytes = 56100, api = 2, rows = 0, frames = 0, widgets = 18 },
+        macroBarPageTabLayout           = { bytes = 70100, api = 2, rows = 0, frames = 0, widgets = 23 },
+        macroBarPageTabBarappearance    = { bytes = 95600, api = 16, rows = 0, frames = 0, widgets = 32 },
+        macroBarPageTabButtonappearance = { bytes = 125900, api = 6, rows = 0, frames = 0, widgets = 45 },
+        macroBarPageTabText             = { bytes = 655200, api = 6, rows = 0, frames = 0, widgets = 41 },
+        macroBarPageTabFlyout           = { bytes = 146900, api = 2, rows = 0, frames = 0, widgets = 54 },
+        macroBarPageTabButtons          = { bytes = 219300, api = 67, rows = 0, frames = 66, widgets = 22 },
+        macroBarUpdate                  = { bytes = 91000, api = 946, rows = 0, frames = 0, widgets = 0 },
+        macroBarRefresh                 = { bytes = 79900, api = 527, rows = 0, frames = 0, widgets = 0 },
+        macroBarUnlock                  = { bytes = 1100, api = 6, rows = 0, frames = 0, widgets = 0 },
+        reportDumpCategories            = { bytes = 165200, api = 59, rows = 0, frames = 18, widgets = 0, lines = 2, chat = 2 },
+        reportDumpCategoriesStep        = { bytes = 18700, api = 2, rows = 0, frames = 0, widgets = 0, lines = 51, chat = 0 },
+        reportDumpStatPriority          = { bytes = 10700, api = 4, rows = 0, frames = 0, widgets = 0, lines = 10, chat = 2 },
+        reportDumpBags                  = { bytes = 3800, api = 7, rows = 0, frames = 0, widgets = 0, lines = 3, chat = 2 },
+        reportDumpPick                  = { bytes = 57700, api = 328, rows = 0, frames = 0, widgets = 0, lines = 36, chat = 2 },
+        reportDumpEvents                = { bytes = 15900, api = 2, rows = 0, frames = 0, widgets = 0, lines = 18, chat = 2 },
+        reportPriorityList              = { bytes = 48200, api = 248, rows = 0, frames = 0, widgets = 0, lines = 33, chat = 2 },
+        reportAIOList                   = { bytes = 5600, api = 0, rows = 0, frames = 0, widgets = 0, lines = 8, chat = 2 },
+        reportList                      = { bytes = 72800, api = 0, rows = 0, frames = 0, widgets = 0, lines = 0, chat = 113 },
+        reportDiagnostics               = { bytes = 434800, api = 383, rows = 0, frames = 0, widgets = 0, lines = 279, chat = 3 },
+    },
+    forever = {
+        macroBarFirstBuild              = { bytes = 481900, api = 1330, rows = 0, frames = 8, widgets = 0 },
+        macrosFirstOpen                 = { bytes = 299700, api = 84, rows = 7, frames = 33, widgets = 68 },
+        macrosTabFOOD                   = { bytes = 221300, api = 50, rows = 7, frames = 0, widgets = 66 },
+        macrosTabDRINK                  = { bytes = 244100, api = 50, rows = 7, frames = 0, widgets = 66 },
+        macrosTabHPPOT                  = { bytes = 218000, api = 69, rows = 7, frames = 0, widgets = 66 },
+        macrosTabMPPOT                  = { bytes = 284800, api = 69, rows = 7, frames = 0, widgets = 66 },
+        macrosTabHS                     = { bytes = 267600, api = 107, rows = 9, frames = 5, widgets = 79 },
+        macrosStepHS                    = { bytes = 67200, api = 18, rows = 4, frames = 7, widgets = 19 },
+        macrosTabBANDAGE                = { bytes = 329100, api = 42, rows = 6, frames = 0, widgets = 60 },
+        macrosTabHPAIO                  = { bytes = 142700, api = 90, rows = 4, frames = 0, widgets = 40 },
+        macrosTabMPAIO                  = { bytes = 124900, api = 44, rows = 3, frames = 0, widgets = 35 },
+        macrosTabFLASK                  = { bytes = 186500, api = 53, rows = 5, frames = 0, widgets = 55 },
+        macrosTabELIXIR                 = { bytes = 304400, api = 468, rows = 9, frames = 0, widgets = 80 },
+        macrosStepELIXIR                = { bytes = 53400, api = 12, rows = 4, frames = 0, widgets = 19 },
+        macrosTabCMBTPOT                = { bytes = 541300, api = 201, rows = 9, frames = 0, widgets = 80 },
+        macrosStepCMBTPOT               = { bytes = 53400, api = 12, rows = 4, frames = 0, widgets = 19 },
+        macrosTabPROTPOT                = { bytes = 418900, api = 77, rows = 9, frames = 0, widgets = 79 },
+        macrosStepPROTPOT               = { bytes = 35900, api = 9, rows = 3, frames = 0, widgets = 13 },
+        macrosTabSTATFOOD               = { bytes = 298200, api = 403, rows = 9, frames = 0, widgets = 80 },
+        macrosStepSTATFOOD              = { bytes = 53400, api = 12, rows = 4, frames = 0, widgets = 19 },
+        macrosTabSCROLL                 = { bytes = 279200, api = 257, rows = 9, frames = 0, widgets = 80 },
+        macrosStepSCROLL                = { bytes = 53400, api = 12, rows = 4, frames = 0, widgets = 19 },
+        macrosTabWPNENCH                = { bytes = 259600, api = 92, rows = 9, frames = 0, widgets = 81 },
+        macrosStepWPNENCH               = { bytes = 52700, api = 15, rows = 4, frames = 0, widgets = 19 },
+        macrosTabPOISON                 = { bytes = 274300, api = 79, rows = 9, frames = 0, widgets = 85 },
+        macrosStepPOISON                = { bytes = 54100, api = 15, rows = 4, frames = 0, widgets = 19 },
+        macrosRepaint                   = { bytes = 210600, api = 50, rows = 7, frames = 0, widgets = 66 },
+        macrosScalars                   = { bytes = 0, api = 0, rows = 0, frames = 0, widgets = 0 },
+        macrosRepaintPipeline           = { bytes = 15700, api = 55, rows = 0, frames = 0, widgets = 0 },
+        statPriorityFirstOpen           = { bytes = 236400, api = 98, rows = 0, frames = 59, widgets = 29 },
+        statPrioritySpecSwitch          = { bytes = 115300, api = 4, rows = 0, frames = 2, widgets = 27 },
+        generalFirstOpen                = { bytes = 81700, api = 8, rows = 0, frames = 6, widgets = 22 },
+        generalTabMastercontrols        = { bytes = 61600, api = 2, rows = 0, frames = 0, widgets = 20 },
+        generalTabWindow                = { bytes = 36300, api = 2, rows = 0, frames = 0, widgets = 8 },
+        generalTabMaintenance           = { bytes = 24800, api = 2, rows = 0, frames = 0, widgets = 6 },
+        generalTabSkin                  = { bytes = 153000, api = 2, rows = 0, frames = 0, widgets = 49 },
+        macroBarPageFirstOpen           = { bytes = 83900, api = 11, rows = 0, frames = 9, widgets = 20 },
+        macroBarPageTabGeneral          = { bytes = 56100, api = 2, rows = 0, frames = 0, widgets = 18 },
+        macroBarPageTabLayout           = { bytes = 70100, api = 2, rows = 0, frames = 0, widgets = 23 },
+        macroBarPageTabBarappearance    = { bytes = 259100, api = 16, rows = 0, frames = 0, widgets = 32 },
+        macroBarPageTabButtonappearance = { bytes = 125900, api = 6, rows = 0, frames = 0, widgets = 45 },
+        macroBarPageTabText             = { bytes = 125400, api = 6, rows = 0, frames = 0, widgets = 41 },
+        macroBarPageTabFlyout           = { bytes = 146900, api = 2, rows = 0, frames = 0, widgets = 54 },
+        macroBarPageTabButtons          = { bytes = 220600, api = 67, rows = 0, frames = 66, widgets = 22 },
+        macroBarUpdate                  = { bytes = 172600, api = 1284, rows = 0, frames = 0, widgets = 0 },
+        macroBarRefresh                 = { bytes = 161600, api = 864, rows = 0, frames = 0, widgets = 0 },
+        macroBarUnlock                  = { bytes = 1100, api = 6, rows = 0, frames = 0, widgets = 0 },
+        reportDumpCategories            = { bytes = 164500, api = 55, rows = 0, frames = 18, widgets = 0, lines = 2, chat = 2 },
+        reportDumpCategoriesStep        = { bytes = 18700, api = 2, rows = 0, frames = 0, widgets = 0, lines = 51, chat = 0 },
+        reportDumpStatPriority          = { bytes = 20500, api = 2, rows = 0, frames = 0, widgets = 0, lines = 19, chat = 2 },
+        reportDumpBags                  = { bytes = 3800, api = 7, rows = 0, frames = 0, widgets = 0, lines = 3, chat = 2 },
+        reportDumpPick                  = { bytes = 99600, api = 593, rows = 0, frames = 0, widgets = 0, lines = 47, chat = 2 },
+        reportDumpEvents                = { bytes = 18300, api = 0, rows = 0, frames = 0, widgets = 0, lines = 20, chat = 2 },
+        reportPriorityList              = { bytes = 87500, api = 503, rows = 0, frames = 0, widgets = 0, lines = 44, chat = 2 },
+        reportAIOList                   = { bytes = 5600, api = 0, rows = 0, frames = 0, widgets = 0, lines = 8, chat = 2 },
+        reportList                      = { bytes = 71200, api = 0, rows = 0, frames = 0, widgets = 0, lines = 0, chat = 111 },
+        reportDiagnostics               = { bytes = 544800, api = 1032, rows = 0, frames = 0, widgets = 0, lines = 292, chat = 3 },
+    },
+}
+local function ceil(name) return BUDGET_CEIL[BUDGET_CLIENT][name] end
+
 -- Build the bar for real, so the cooldown walk below has buttons to walk. Every slot is created
 -- (modules/MacroBar.lua creates them for ALL categories, not just the visible ones), which is the
--- worst realistic case and the one the user is running.
-KCM.MacroBar.Update()
+-- worst realistic case and the one the user is running. The bar is on and unlocked by default, so
+-- this is MacroBar.Update's first build, the one PLAYER_ENTERING_WORLD runs: a frame check.
+B:frame("macroBarFirstBuild", function() KCM.MacroBar.Update() end, { ceilings = ceil("macroBarFirstBuild") })
 
 -- ── measurement helpers ─────────────────────────────────────────────────────────────────────
 
@@ -154,11 +346,26 @@ local CLIENT = KCM.SEED_CLIENT or "retail"
 --              line at about one. The rest of the figure is CM-06's per-pass scoreCache memo
 --              rows, spent on purpose (one row per candidate, scored once per refresh).
 --
+-- RE-PINNED (forever only) 2026-12-20, PL-R-ConsumableMaster, three consecutive runs.
+--
+--   measured   forever 305388.1 bytes/iter, identical in all three; retail unchanged at 145052.4.
+--              Bisected to e765709 (CM-51, spec-aware stat priorities keyed by talent tree):
+--              294028.2 at its parent, 305388.1 at it, flat since. The +11360 is the stat order
+--              now RESOLVING: the mock's class lands on its seeded "<classID>_t0" order where the
+--              pseudo spec key used to miss the seed and fall to the one-stat class fallback.
+--              Most of it is ten SpecHelper.CleanRanked copies a pass of that full ranked list;
+--              the rest is GetCurrent's tree lookup (thirty a pass, uncached on the mock because
+--              its Role.Groups() is empty; cached in game once talents load). Spent on
+--              purpose: it is the feature working, so the ceiling moves rather than the code.
+--   ceiling    forever 311200 = the measured figure plus 1.9%.
+--   margin     As above: POISON-01's 5602-byte step still trips it at about one step.
+--
 -- History: pinned 247385.5 / 252000 on 2026-10-31; the 2026-11-27 batch (#47, #48) and earlier
--- drift carried Retail to 275885.1 before the fixes above recovered it.
+-- drift carried Retail to 275885.1 before the fixes above recovered it. Forever 299100 from
+-- 2026-12-08 until CM-51 (2026-12-14) took it over; the suite failed on Forever until 2026-12-20.
 --
 -- Lower it freely; raise it only by filling in those lines again — a rise IS the finding.
-local RECOMPUTE_BYTES_CEILINGS = { retail = 147300, forever = 299100 }
+local RECOMPUTE_BYTES_CEILINGS = { retail = 147300, forever = 311200 }
 local RECOMPUTE_BYTES_CEILING = RECOMPUTE_BYTES_CEILINGS[CLIENT] or RECOMPUTE_BYTES_CEILINGS.retail
 assert_(recompute.bytesPerIter <= RECOMPUTE_BYTES_CEILING,
     ("a recompute pass allocated %.1f bytes/iter, over the %d-byte %s ceiling")
@@ -320,6 +527,233 @@ assert_(notedBefore == 2,
     ("an armed capture recorded %d bucket notes over the two bracketed paths, expected 2 — "
      .. "a bracket is missing or is not gated on Perf.on"):format(notedBefore))
 
+-- 5. FRAME BUDGETS (performance-§13; 01_AUDIT.md of the 2026-12-19 perf run, fix-list item 8).
+--
+--    This addon opens no standalone window of its own: the debug console, the icon browser behind
+--    Empty macro icon and the skin picker are the library's, and the Profiles page is
+--    AceConfigDialog's. What it builds itself is the macro bar (above: its first build) and four
+--    settings pages, all drawn here through the real page code on the kit's mock AceGUI, so `ms`
+--    is the Lua alone and the widget and row counts are what carry the in-client cost:
+--      * Macros: the first open (on its first tab), every tab switch, a structural repaint (what
+--        a mutation, a recompute's PANEL_REFRESH or an item-info burst runs) and the in-place
+--        re-sync;
+--      * Stat Priority: the first open and a change of the viewed spec in the banner;
+--      * General and Macro Bar: the first open and every tab (the Macro Bar page's Buttons tab is
+--        its host-built slot list);
+--      * the macro bar again: a later Update, the in-place Refresh and the unlock (the addon's
+--        preview; it has no test or sim mode);
+--      * the report verbs that walk SavedVariables or the whole category list, in report lines.
+--    A tab switch is the tab button's own OnClick, which is the strip's onSelect, as a click is.
+--
+--    The Macros tabs the audit measured over budget (rank 2: about twenty rows and more; Stat Food on
+--    Retail, Elixir, Stat Food, Scroll, Poison and Combat Potion on Forever) are checked like the rest
+--    since fix-list item 7: a tab draws its first screenful in the click's frame and the rest a step a
+--    frame, so the transition is the first frame and each longer tab gets a `macrosStep<TAB>` check,
+--    one step of its build.
+
+local UI      = KCM.Settings.Helpers.instance
+local H       = KCM.Settings.Helpers
+local O       = KCM.Options
+local yes, no = function() return true end, function() return false end
+
+-- Build every page the addon draws itself (registration runs at login in game, not at the open),
+-- each hidden until a check shows it. Only the page on screen is rebuilt by a refresh.
+local PAGE_KEYS = { "macros", "statpriority", "general", "macrobar" }
+local pages = {}
+for _, key in ipairs(PAGE_KEYS) do
+    KCM.Settings.builders[key]({})
+    local ctx = UI.__panelFor(key)
+    assert(ctx and ctx.panel, "perf: the " .. key .. " page did not build")
+    ctx.panel.IsShown = no
+    pages[key] = ctx
+end
+local function onScreen(key)
+    for k, ctx in pairs(pages) do ctx.panel.IsShown = (k == key) and yes or no end
+end
+local function firstOpen(key)
+    onScreen(key)
+    local panel = pages[key].panel
+    panel:GetScript("OnShow")(panel)
+end
+-- Click the strip's tab `i` of a page, as the player does. The OnClick pcalls onSelect, so a raise
+-- there would be silent: each caller checks the selection moved.
+local function clickTab(key, i)
+    local layout = pages[key].__tabLayout
+    local button = layout and layout.buttons[i]
+    assert(button, ("perf: the %s page has no tab %d"):format(key, i))
+    button:GetScript("OnClick")(button)
+end
+local function tabCount(key)
+    local layout = pages[key].__tabLayout
+    return layout and #layout.buttons or 0
+end
+local function tabName(prefix, key)
+    return prefix .. tostring(key):gsub("%W", "")
+end
+
+-- ── the Macros page ─────────────────────────────────────────────────────────────────────────
+-- The client's timers wait for a later frame; the harness's run before the call returns, which
+-- would put a whole stepped build (fix-list item 7) inside the frame that started it. Around the
+-- Macros checks a step waits in a queue instead, so each check is the one frame it names, and a
+-- step check runs exactly one queued step.
+local stepQueue, inlineNewTimer = {}, _G.C_Timer.NewTimer
+local function queueSteps()
+    _G.C_Timer.NewTimer = function(_, fn)
+        local handle = { Cancel = function(me) me.dead = true end }
+        stepQueue[#stepQueue + 1] = { handle = handle, fn = fn }
+        return handle
+    end
+end
+local function runStep()
+    local now = stepQueue
+    stepQueue = {}
+    for _, e in ipairs(now) do if not e.handle.dead then e.fn() end end
+    return #now
+end
+local function drainSteps() for _ = 1, 100 do if runStep() == 0 then return end end end
+do
+    local ctx = pages.macros
+    queueSteps()
+    B:open("macrosFirstOpen", function() firstOpen("macros") end, { ceilings = ceil("macrosFirstOpen") })
+    local tabs = O.MacroTabs()
+    assert(tabCount("macros") == #tabs, "perf: the Macros strip has one button a tab")
+    assert(ctx.activeTab == tabs[1].key, "perf: the Macros page opens on its first tab")
+    for i, tab in ipairs(tabs) do
+        local from = (i == 1) and 2 or 1
+        local name = tabName("macrosTab", tab.key)
+        local function setup() clickTab("macros", from); stepQueue = {} end
+        B:transition(name, function() clickTab("macros", i) end, {
+            iters = 10, setup = setup, ceilings = ceil(name),
+        })
+        assert(ctx.activeTab == tab.key, "perf: the click selected " .. tab.key)
+        -- A tab longer than a screenful left a step queued: one step of its build, from a fresh
+        -- click each time.
+        if ctx.__prioBuild then
+            local stepName = tabName("macrosStep", tab.key)
+            B:frame(stepName, runStep, {
+                iters    = 10,
+                setup    = function() setup(); clickTab("macros", i) end,
+                ceilings = ceil(stepName),
+            })
+        end
+    end
+    clickTab("macros", 2)
+    clickTab("macros", 1)
+    B:repaint("macrosRepaint", function() H.RefreshAllPanels() end,
+        { iters = 10, setup = function() stepQueue = {} end, ceilings = ceil("macrosRepaint") })
+    -- The list whole again, and the harness's own timers back for the debounce below.
+    drainSteps()
+    _G.C_Timer.NewTimer = inlineNewTimer
+    B:frame("macrosScalars", function() H.RefreshScalars() end,
+        { iters = 20, ceilings = ceil("macrosScalars") })
+    -- The pipeline's refresh of an unchanged list (PANEL_REFRESH after a pass: a loot, a bag move,
+    -- an item-info arrival), through the debounce the bus message lands on. It re-dresses the drawn
+    -- rows in place (fix-list item 3): no widget, no frame.
+    B:repaint("macrosRepaintPipeline", function() O.RequestRefresh() end,
+        { iters = 10, ceilings = ceil("macrosRepaintPipeline") })
+end
+
+-- ── the Stat Priority page ──────────────────────────────────────────────────────────────────
+do
+    B:open("statPriorityFirstOpen", function() firstOpen("statpriority") end,
+        { ceilings = ceil("statPriorityFirstOpen") })
+    -- The banner's onSelect, for two specs of the player's class in turn (Forever: the class's
+    -- General and first tree). The Retail mock knows one spec of the class, so there the pick is
+    -- of that spec again, which runs the same onSelect and the same rebuild.
+    local _, _, classID = UnitClass("player")
+    local mine = {}
+    for _, spec in ipairs(KCM.SpecHelper.AllSpecs()) do
+        if spec.classID == classID then mine[#mine + 1] = spec.specKey end
+    end
+    assert(#mine >= 1, "perf: the player's class has a spec to view")
+    mine[2] = mine[2] or mine[1]
+    local flip = false
+    B:transition("statPrioritySpecSwitch", function()
+        flip = not flip
+        O._viewedSpec, O._viewedSpecAuto = flip and mine[2] or mine[1], false
+        H.RefreshAllPanels()
+    end, { iters = 10, ceilings = ceil("statPrioritySpecSwitch") })
+    O._viewedSpec, O._viewedSpecAuto = nil, true
+end
+
+-- ── the General and Macro Bar pages ─────────────────────────────────────────────────────────
+for _, key in ipairs({ "general", "macrobar" }) do
+    local label = (key == "general") and "general" or "macroBarPage"
+    B:open(label .. "FirstOpen", function() firstOpen(key) end, { ceilings = ceil(label .. "FirstOpen") })
+    local n = tabCount(key)
+    assert(n >= 2, "perf: the " .. key .. " page has a tab strip")
+    local tabLabels = {}   -- read off the strip as first drawn: the library keeps each tab's label
+    for i = 1, n do tabLabels[i] = pages[key].__tabLayout.buttons[i].__ka0sTabTipLabel or i end
+    for i = 1, n do
+        local name = tabName(label .. "Tab", tabLabels[i])
+        local before
+        B:transition(name, function() clickTab(key, i) end, {
+            iters    = 10,
+            setup    = function() clickTab(key, (i == 1) and 2 or 1); before = pages[key].activeTab end,
+            ceilings = ceil(name),
+        })
+        assert(pages[key].activeTab ~= before, "perf: tab " .. i .. " of " .. key .. " was selected")
+    end
+end
+onScreen(nil)
+
+-- ── the macro bar after its first build ─────────────────────────────────────────────────────
+B:frame("macroBarUpdate", function() KCM.MacroBar.Update() end,
+    { iters = 10, ceilings = ceil("macroBarUpdate") })
+B:frame("macroBarRefresh", function() KCM.MacroBar.Refresh() end,
+    { iters = 10, ceilings = ceil("macroBarRefresh") })
+-- The unlock, the bar's preview (preview-mode's unlock exception): `/cm unlock` on a locked bar.
+B:frame("macroBarUnlock", function() KCM.SlashCommands.Verbs.RunLock(false) end, {
+    iters    = 10,
+    setup    = function() KCM.SlashCommands.Verbs.RunLock(true) end,
+    ceilings = ceil("macroBarUnlock"),
+})
+
+-- ── report verbs ────────────────────────────────────────────────────────────────────────────
+-- Each writes its body in one frame; `lines` is what it wrote to the debug console, header
+-- included (the library's REPORT_SYNC_LINES is the line past which a report should step), and
+-- `chat` the chat lines (the pointer line, or `/cm list`'s whole answer).
+do
+    local console = KCM.DebugLog.instance
+    local lines = function() return #console.buffer end
+    local chat  = function() return #mock.output end   -- `/cm list` answers in chat
+    local REPORTS = {
+        { "reportDumpCategories",   "dump categories" },
+        { "reportDumpStatPriority", "dump statpriority" },
+        { "reportDumpBags",         "dump bags" },
+        { "reportDumpPick",         "dump pick stat_food" },
+        { "reportDumpEvents",       "dump events" },
+        { "reportPriorityList",     "priority stat_food list" },
+        { "reportAIOList",          "aio hp_aio list" },
+        { "reportList",             "list" },
+        { "reportDiagnostics",      "diagnostics" },
+    }
+    -- The console writes a long report (past REPORT_SYNC_LINES) a step a frame (stepReports, the
+    -- 2026-12-19 perf run), so the steps wait in the queue here: each check is the verb's frame, and
+    -- a report that left steps gets a `<name>Step` check of one of them.
+    queueSteps()
+    for _, r in ipairs(REPORTS) do
+        local function setup() KCM.DebugLog.Clear(); stepQueue = {} end
+        B:frame(r[1], function() KCM:OnSlashCommand(r[2]) end, {
+            iters    = 5,
+            setup    = setup,
+            counters = { lines = lines, chat = chat },
+            ceilings = ceil(r[1]),
+        })
+        if #stepQueue > 0 then
+            B:frame(r[1] .. "Step", runStep, {
+                iters    = 5,
+                setup    = function() setup(); KCM:OnSlashCommand(r[2]) end,
+                counters = { lines = lines, chat = chat },
+                ceilings = ceil(r[1] .. "Step"),
+            })
+        end
+    end
+    drainSteps()
+    _G.C_Timer.NewTimer = inlineNewTimer
+    KCM.DebugLog.Clear()
+end
+
 -- ── report ──────────────────────────────────────────────────────────────────────────────────
 
 realprint(("Ka0s Consumable Master \226\128\148 offline perf  (v%s, label '%s')")
@@ -385,4 +819,14 @@ if opts.out then
     realprint("wrote " .. opts.out)
 end
 
-os.exit(#failures == 0 and 0 or 1)
+-- The budget summary last, so its line ends the output; on any breach the kit names each on stderr.
+local budgetOver = B:finish(true)
+if budgetOver > 0 then
+    for _, rec in ipairs(B:results()) do
+        if not rec.ok then
+            io.stderr:write(("perf: %s (%s) over its budget: %s\n"):format(rec.name, rec.kind,
+                table.concat(rec.over, ", ")))
+        end
+    end
+end
+os.exit((#failures == 0 and budgetOver == 0) and 0 or 1)

@@ -175,11 +175,17 @@ local function warnText(text)
     return (KCM.SkinPanelEscape("cm.warn") or "") .. text .. "|r"
 end
 
+--
+-- ONE REBUILD A MUTATION (fix-list item 4 of the 2026-12-19 perf audit). The page paints FIRST, a
+-- structural rebuild of the changed list; the recompute is asked for after it, and the pass's
+-- PANEL_REFRESH then finds the list it would draw already on screen and only re-dresses the rows
+-- (repaintInPlace below). Asked the other way round, a pass that lands at once (a recompute already
+-- due this frame) rebuilt the tab and this paint rebuilt it again: two full rebuilds for one click.
 local function afterMutation(reason)
+    H.RefreshAllPanels()
     if KCM.Pipeline and KCM.Pipeline.RequestRecompute then
         KCM.Pipeline.RequestRecompute(reason or "options_mutation")
     end
-    H.RefreshAllPanels()
 end
 
 -- ---------------------------------------------------------------------
@@ -467,6 +473,22 @@ local function newRow(scroll, height)
     return row
 end
 
+-- ONE click handler for every icon button on the page, bound to its button at click time (fix-list
+-- item 6 of the 2026-12-19 perf audit). The action and its label ride on the widget's AceGUI user
+-- data, which Release clears, so a render builds no closure a button: the per-row pair it used to
+-- build was much of the ~1 MB a big tab's repaint left behind.
+local function iconBtnClicked(widget)
+    local fn = widget:GetUserData("kcmClick")
+    if not fn then return end
+    local ok, err = pcall(fn, widget)
+    if not ok then
+        H.TraceCaught("icon-button '" .. tostring(widget:GetUserData("kcmLabel")) .. "'", err)
+        KCM.Say("icon-button onClick failed: " .. tostring(err))
+    end
+end
+
+--- `opts.onClick(widget)` is a function shared across buttons; what it acts on is read off the
+--- widget (`opts.data`, written into its user data).
 local function makeIconBtn(parent, opts)
     local btn = KCM.SkinAcquire(AceGUI, "KCMIconButton")
     btn:SetImageSize(opts.size or 24, opts.size or 24)
@@ -475,13 +497,10 @@ local function makeIconBtn(parent, opts)
     btn:SetWidth(opts.width or ROW_BTN_W)
     if opts.disabled then btn:SetDisabled(true) end
     if opts.onClick then
-        btn:SetCallback("OnClick", function()
-            local ok, err = pcall(opts.onClick)
-            if not ok then
-                H.TraceCaught("icon-button '" .. tostring(opts.label) .. "'", err)
-                KCM.Say("icon-button onClick failed: " .. tostring(err))
-            end
-        end)
+        btn:SetUserData("kcmClick", opts.onClick)
+        btn:SetUserData("kcmLabel", opts.label)
+        for k, v in pairs(opts.data or {}) do btn:SetUserData(k, v) end
+        btn:SetCallback("OnClick", iconBtnClicked)
     end
     if opts.tooltip then H.AttachTooltip(btn, opts.label, opts.tooltip) end
     parent:AddChild(btn)
@@ -554,7 +573,10 @@ KCM.Settings.MacrosPage.AfterMutation = afterMutation
 -- floating above the Add block.
 local function renderCategoryHeader(ctx, scroll, cat, specKey)
     H.Section(ctx, L["Macro"])
-    makeMacroDragIcon(scroll, cat.macroName)
+    -- Kept for the in-place repaint: the icon is the pick's and the created state can move on a
+    -- pass that leaves the list alone (repaintInPlace re-resolves it).
+    ctx.__macroIcon = { widget = makeMacroDragIcon(scroll, cat.macroName), tab = cat.key,
+        data = { macroName = cat.macroName } }
     H.AddSpacer(scroll, 6)
 
     if cat.specAware then
@@ -719,21 +741,29 @@ local function renderRowHandle(row)
     return slot
 end
 
-local function renderRowButtons(row, cat, specKey, rowID)
-    local function selectorAction(verb, reason)
-        return function()
-            local fn = KCM.Selector and KCM.Selector[verb]
-            if fn and fn(cat.key, rowID, specKey) then afterMutation(reason) end
-        end
+-- Remove: the row it is on is read off the button at click time. Reports a mutation only when the
+-- Selector says something changed.
+local function removeRowClicked(widget)
+    local catKey, rowID = widget:GetUserData("kcmCat"), widget:GetUserData("kcmRow")
+    local fn = KCM.Selector and KCM.Selector.Block
+    if fn and catKey and rowID ~= nil and fn(catKey, rowID, widget:GetUserData("kcmSpec")) then
+        afterMutation("options_remove")
     end
+end
 
+local REMOVE_TIP = L["Remove from this category. Blocks the item so auto-discovery won't re-add it."]
+local removeData = {}   -- the user data each Remove carries, written into the widget (no table a row)
+
+local function renderRowButtons(row, cat, specKey, rowID)
+    removeData.kcmCat, removeData.kcmRow, removeData.kcmSpec = cat.key, rowID, specKey
     makeIconBtn(row, {
         image    = REMOVE_ART,
         mark     = KCM.SkinPanelMarkOpts(REMOVE_ART, "close", "btn.icon"),
         size     = 22,
         label    = L["Remove"],
-        tooltip  = L["Remove from this category. Blocks the item so auto-discovery won't re-add it."],
-        onClick  = selectorAction("Block", "options_remove"),
+        tooltip  = REMOVE_TIP,
+        onClick  = removeRowClicked,
+        data     = removeData,
     })
 end
 
@@ -758,23 +788,27 @@ end
 
 -- One priority row: the item cell, its score tooltip, and the move/remove buttons.
 -- `p` carries the list-wide facts the row reads: rankerCtx, pick, mh, oh, mhAff, ohAff.
+-- The item cell's data for one row, written into ONE scratch table: KCMItemRow's SetCustomData
+-- copies the fields out, so a render or an in-place re-sync of fifty rows builds no table a row.
+local rowScratch = {}
+local function rowData(cat, rowID, p)
+    local d = rowScratch
+    d.itemID = rowID
+    d.owned  = isOwned(rowID)
+    d.isPick = (p.pick and rowID == p.pick) and true or false
+    d.pickMH, d.pickOH, d.applicable = perHandFlags(cat, rowID, p)
+    return d
+end
+
 local function renderPriorityRow(scroll, cat, specKey, rowID, list, p)
     local scoreTitle, scoreDesc = scoreDescriptor(cat, rowID, p.rankerCtx)
-    local rowPickMH, rowPickOH, applicableArg = perHandFlags(cat, rowID, p)
 
     local row = newRow(scroll, ROW_H)
     -- HANDLE FIRST, at the left edge, then the item, then the actions on the right. Flow places
     -- its children in the order they are added, so this order IS the layout.
     local slot = list and renderRowHandle(row) or nil
-    local itemRow = makeItemRow(row, {
-        itemID     = rowID,
-        owned      = isOwned(rowID),
-        isPick     = (p.pick and rowID == p.pick) and true or false,
-        pickMH     = rowPickMH,
-        pickOH     = rowPickOH,
-        applicable = applicableArg,
-    }, ITEM_ROW_RW_SINGLE)
-    makeScoreBtn(row, {
+    local itemRow = makeItemRow(row, rowData(cat, rowID, p), ITEM_ROW_RW_SINGLE)
+    local scoreBtn = makeScoreBtn(row, {
         -- The catalog mark first, Blizzard's underneath. LootHistory draws the same glyph for the
         -- same job through the same catalog, and a player reads both panels in one session -- one
         -- addon's info mark being the library's and the other's the client's was reported as the
@@ -807,6 +841,12 @@ local function renderPriorityRow(scroll, cat, specKey, rowID, list, p)
     -- because the box fills the frame it is parented to -- a taller row is a taller box, not a
     -- space between two of them. This is what makes the drawn pitch equal ROW_STRIDE.
     H.AddSpacer(scroll, ROW_GAP)
+
+    -- What an in-place re-sync needs of this row (fix-list item 3 of the 2026-12-19 perf audit).
+    -- `ghost` is what the drag ghost was registered with: a re-sync that moves the name (an item
+    -- that was "[Loading]" at draw time) cannot re-register it, so it asks for a rebuild instead.
+    return { itemRow = itemRow, scoreBtn = scoreBtn, title = scoreTitle, desc = scoreDesc,
+        ghost = slot and ghostTextOf(itemRow) or nil }
 end
 
 -- Ranker context shared across rows so every score tooltip uses the same numbers as the
@@ -892,6 +932,114 @@ local function tracePaint(catKey, rows, specKey)
     KCM.DebugChanged("prio.paint", "Prio", "paint %s rows=%s spec=%s", catKey, rows, tostring(specKey))
 end
 
+-- ── the first screenful now, the rest in steps (fix-list item 7 of the 2026-12-19 perf audit) ──
+--
+-- A tab switch built every row in one frame: Forever's Elixir tab is 48 rows, ~317 widgets, 17-25
+-- ms of Lua offline and an estimated 50-100 ms in the client with a cold pool. The page now draws
+-- the first FIRST_ROWS rows (what shows under the header without scrolling) in the frame the tab
+-- opens in, and LibKa0s-Stepper-1.0 adds the rest STEP_ROWS a frame, under its 5 ms step budget,
+-- paused in combat. A new render cancels a build still in flight before it clears the scroll, and
+-- the in-place repaint waits until the build is whole. The visible-rows pool the audit ranked
+-- first (item 2) is not taken: performance.md says why.
+local FIRST_ROWS = 8
+local STEP_ROWS  = 3
+
+local function stepperLib()
+    local S = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
+    return (S and S.New) and S or nil
+end
+
+local function newListGroup(scroll)
+    local g = KCM.SkinAcquire(AceGUI, "SimpleGroup")
+    g:SetLayout("List")
+    g:SetFullWidth(true)
+    scroll:AddChild(g)
+    return g
+end
+
+-- Draw up to `n` more rows of `build` into its parent.
+local function buildRows(build, n)
+    local ids, last = build.ids, math.min(#build.ids, build.nextRow + n - 1)
+    for i = build.nextRow, last do
+        build.drawn.rows[i] = renderPriorityRow(build.parent, build.cat, build.specKey, ids[i],
+            build.list, build.p)
+    end
+    build.nextRow = last + 1
+end
+
+-- ── repainting in place (fix-list items 3 and 4 of the 2026-12-19 perf audit) ────────────────
+--
+-- Every pipeline pass publishes PANEL_REFRESH -- each loot, each bag move, each item-info arrival,
+-- each spec change -- and that refresh used to rebuild the whole tab: every row released and
+-- acquired again, ~300 widgets and ~1 MB on Forever's Elixir tab, in one frame. Most passes change
+-- no row: the same candidates in the same order, with at most an owned mark, the pick star or a
+-- score moved. So the PIPELINE'S refresh (settings/OptionsShim.lua's debounce, which sets
+-- O._refreshInPlace around its O.Refresh) first asks whether the list on screen is the list it
+-- would draw, and if so re-dresses the drawn rows and touches nothing else. Any other refresh --
+-- a mutation, a profile change, a skin switch, a page Defaults -- stays structural, because what
+-- those change is not only the rows' data. The paint a mutation runs at once is therefore the one
+-- rebuild, and the pipeline's follow-up paint about a second later is the in-place one (item 4).
+--
+-- The signature holds everything the structural render draws OUTSIDE the rows that a pass can
+-- move: the tab, the viewed spec (the spec line), the two hands' affinities (the legend), Cast on
+-- mouseover, and the candidate list itself in order.
+local function listSignature(cat, specKey, priority, mhAff, ohAff)
+    local bucket = cat.targeted and KCM.db and KCM.db.profile.categories[cat.key]
+    return table.concat({ cat.key, tostring(specKey), tostring(mhAff), tostring(ohAff),
+        tostring(bucket and bucket.mouseover), table.concat(priority, ",") }, "|")
+end
+
+-- One drawn row brought up to date: the item cell's marks, and the score tooltip only when its
+-- words moved (re-attaching it costs the library's two closures). Answers false when the row's
+-- name moved under a registered drag ghost, which only a rebuild can re-register.
+local function resyncRow(row, cat, id, p)
+    row.itemRow:SetCustomData(rowData(cat, id, p))
+    local title, desc = scoreDescriptor(cat, id, p.rankerCtx)
+    if title ~= row.title or desc ~= row.desc then
+        H.AttachTooltip(row.scoreBtn, title, desc)
+        row.title, row.desc = title, desc
+    end
+    return row.ghost == nil or row.ghost == ghostTextOf(row.itemRow)
+end
+
+-- The Macro section's drag icon, re-resolved: its icon is the pick's, and its created / not
+-- created state (label, Enable) is read only when its data is set.
+local function resyncMacroIcon(ctx, cat)
+    local m = ctx.__macroIcon
+    if m and m.tab == cat.key and m.widget and m.widget.SetCustomData then
+        m.widget:SetCustomData(m.data)   -- the widget copies the name out: one table a render
+    end
+end
+
+--- Re-dress the drawn list in place when the pipeline's refresh finds it unchanged. Answers true
+--- when it did, false when the caller must rebuild. Plain single tabs only: a composite's two
+--- sections and the poison tabs (their hand families) draw more than rows.
+local function repaintInPlace(ctx)
+    local drawn = ctx.__prio
+    if not (O._refreshInPlace and drawn and drawn.tab == ctx.activeTab) then return false end
+    if ctx.__prioBuild then return false end   -- still stepping: a rebuild restarts it
+    local cat = KCM.Categories.Get(ctx.activeTab)
+    if not cat or cat.composite or cat.poison then return false end
+    local specKey = cat.specAware and (O.ResolveViewedSpec and O.ResolveViewedSpec()) or nil
+    local priority = (KCM.Selector and KCM.Selector.GetEffectivePriority
+        and KCM.Selector.GetEffectivePriority(cat.key, specKey)) or {}
+    local mh, oh, mhAff, ohAff = computePerHand(cat)
+    if listSignature(cat, specKey, priority, mhAff, ohAff) ~= drawn.sig then return false end
+    -- A record with fewer rows than the list is a build cut short (the stand-down's cancel).
+    if #drawn.rows ~= #priority then return false end
+    local p = priorityRowContext(cat, specKey, priority, mh, oh, mhAff, ohAff)
+    local ghostsHold = true
+    for i, id in ipairs(priority) do
+        if not resyncRow(drawn.rows[i], cat, id, p) then ghostsHold = false end
+    end
+    -- A name resolved since the draw: the drag ghosts need the rebuild (a hydration burst, once).
+    if not ghostsHold then return false end
+    resyncMacroIcon(ctx, cat)
+    -- The page's own in-place refreshers too (the band's icon preview), as RefreshScalars would.
+    for _, fn in ipairs(type(ctx.refreshers) == "table" and ctx.refreshers or {}) do pcall(fn) end
+    return true
+end
+
 -- The priority list proper: the no-spec and empty states, or one row per candidate.
 local function renderPriorityList(ctx, scroll, cat, specKey, mh, oh, mhAff, ohAff)
     local priority = (KCM.Selector and KCM.Selector.GetEffectivePriority
@@ -908,12 +1056,21 @@ local function renderPriorityList(ctx, scroll, cat, specKey, mh, oh, mhAff, ohAf
 
     if isDebugOn() and KCM.Debug then tracePaint(cat.key, #priority, specKey) end
 
-    for _, id in ipairs(priority) do
-        renderPriorityRow(scroll, cat, specKey, id, list, p)
-    end
+    -- The drawn list, for the in-place re-sync below: what it shows and the row widgets.
+    local drawn = { tab = cat.key, sig = listSignature(cat, specKey, priority, mhAff, ohAff), rows = {} }
+    ctx.__prio = drawn
+    -- A list longer than a screenful goes into its own group, so the rows the later steps add land
+    -- above Reset category… (item 7; the group's List layout keeps the page's pitch).
+    local stepped = #priority > FIRST_ROWS and stepperLib() ~= nil
+    local parent = stepped and newListGroup(scroll) or scroll
+    local build = { cat = cat, specKey = specKey, ids = priority, list = list, p = p, drawn = drawn,
+        parent = parent, scroll = scroll, nextRow = 1 }
+    buildRows(build, stepped and FIRST_ROWS or #priority)
 
     -- The insertion line lives on what every row shares as an ancestor.
-    if list then list:Finish(scroll.content or scroll.frame) end
+    if list then list:Finish(parent.content or parent.frame) end
+    -- The rest, for renderSingle to step (nil when the list is whole).
+    if build.nextRow <= #priority then return build end
 end
 
 -- ── keeping your place across a repaint ───────────────────────────────────────────────────────
@@ -921,8 +1078,8 @@ end
 -- Every mutation on this page repaints it, and a repaint rebuilds the scroll's children from
 -- nothing -- which drops the scroll offset and throws the list back to the top. That is merely
 -- untidy when the list is short and genuinely hostile when it is not: drag the eleventh item, and
--- the row you were working on is off screen before you can look at it. The macro pipeline repaints
--- a second time about a second later, so it happens twice.
+-- the row you were working on is off screen before you can look at it. (The macro pipeline's paint
+-- about a second later re-dresses the rows in place and leaves the scroll alone: repaintInPlace.)
 --
 -- The offset is read off AceGUI's own status table -- the same one its scrollbar drives -- and put
 -- back once the new children are in and laid out. Restoring it BEFORE the render would be
@@ -949,6 +1106,54 @@ local function restoreScroll(ctx, value)
     -- The bar carries its own value and does not follow SetScroll, so a restore that skipped it
     -- would move the content and leave the thumb at the top saying otherwise.
     if sc.scrollbar and sc.scrollbar.SetValue then sc.scrollbar:SetValue(value) end
+end
+
+-- One step of a build in flight: STEP_ROWS more rows, then the layout; the last step puts a kept
+-- scroll offset back, now that the rows it pointed into exist. Answers true when the list is whole.
+local function stepBuild(ctx)
+    local b = ctx.__prioBuild
+    if not b then return true end
+    local g = b.parent
+    if g.PauseLayout then g:PauseLayout() end
+    buildRows(b, STEP_ROWS)
+    if g.ResumeLayout then g:ResumeLayout() end
+    if g.DoLayout then g:DoLayout() end
+    if b.scroll.DoLayout then b.scroll:DoLayout() end
+    if b.nextRow <= #b.ids then return false end
+    ctx.__prioBuild = nil
+    restoreScroll(ctx, b.keepScroll)
+    return true
+end
+
+--- Stop a build still in flight. CALLED BEFORE ANY RENDER CLEARS THE SCROLL: a step that ran after
+--- would add rows to containers AceGUI has already handed back to its pool.
+local function cancelBuild(ctx)
+    if ctx.__prioStepper then ctx.__prioStepper:Cancel() end
+    -- A cut-short build's record goes with it, so no in-place repaint re-dresses rows never drawn.
+    if ctx.__prioBuild then ctx.__prio = nil end
+    ctx.__prioBuild = nil
+end
+
+-- The stand-down's cancel (core/LifecycleSetup.lua): no step left armed while the addon is down.
+-- A list it cut short is drawn whole by the page's next render (its record is dropped above).
+function O.CancelListBuild()
+    if O._macrosCtx then cancelBuild(O._macrosCtx) end
+end
+
+local function startBuild(ctx, build)
+    local S = stepperLib()
+    if not S then return end
+    ctx.__prioBuild = build
+    ctx.__prioStepper = ctx.__prioStepper or S:New({
+        name  = "macros-list",
+        step  = function() return stepBuild(ctx) end,
+        -- [TIMING] in the debug console: the steps a build took and its largest step.
+        debug = function(tag, msg) if KCM.Debug then KCM.Debug(tag, "%s", msg) end end,
+    })
+    -- Cancel first: a stepper whose last run ended inside its own arm (a client timer that fires
+    -- at once, as the headless harness's does) still reads "armed", and Start would keep that.
+    ctx.__prioStepper:Cancel()
+    ctx.__prioStepper:Start()
 end
 
 local function renderSingle(ctx, cat)
@@ -981,7 +1186,7 @@ local function renderSingle(ctx, cat)
     H.Section(ctx, L["Priority list"])
     renderPriorityLegend(ctx, cat, mhAff, ohAff)
     H.AddSpacer(scroll, H.ROW_VSPACER)
-    renderPriorityList(ctx, scroll, cat, specKey, mh, oh, mhAff, ohAff)
+    local build = renderPriorityList(ctx, scroll, cat, specKey, mh, oh, mhAff, ohAff)
 
     -- Inline reset
     H.AddSpacer(scroll, 12)
@@ -997,6 +1202,11 @@ local function renderSingle(ctx, cat)
     -- AFTER the layout, or it is restored onto content that is not there yet and clamped back to
     -- zero for its trouble.
     restoreScroll(ctx, keepScroll)
+    -- The rows past the first screenful, a step a frame; the last step restores the offset again.
+    if build then
+        build.keepScroll = keepScroll
+        startBuild(ctx, build)
+    end
 end
 
 -- ---------------------------------------------------------------------
@@ -1165,7 +1375,21 @@ local function renderMacrosBody(ctx, cat)
 end
 
 local function renderMacros(ctx)
+    -- The pipeline's refresh of an unchanged list re-dresses the rows and stops here (item 3).
+    if repaintInPlace(ctx) then return end
+    -- Anything else rebuilds: a build in flight stops first, and the rows recorded for the re-sync
+    -- go with the widgets.
+    cancelBuild(ctx)
+    ctx.__prio = nil
     local cat, tabs = activeCategory(ctx)
+    -- The in-game timer (DebugLogTiming, performance-§13): one [TIMING] line a structural render in
+    -- the debug console, the page's first draw against the first-open budget and every later one
+    -- (a tab switch, a mutation's repaint) against the transition budget. The rows a build steps
+    -- in later are the stepper's own [TIMING] line.
+    local D = KCM.DebugLog and KCM.DebugLog.instance
+    local timer = D and D.OpenTimer
+        and D:OpenTimer("macros:" .. tostring(ctx.activeTab), ctx.__timedOnce and "transition" or "open")
+    ctx.__timedOnce = true
 
     -- The band FIRST, then the strip: the strip's reservation reads the band's height
     -- (O.PageHeader's own instruction).
@@ -1195,6 +1419,7 @@ local function renderMacros(ctx)
     })
 
     renderMacrosBody(ctx, cat)
+    if timer then timer:Done() end
     local chooser = ctx.__emptyIconChooser
     if chooser and chooser.Paint and type(ctx.refreshers) == "table" then
         ctx.refreshers[#ctx.refreshers + 1] = chooser.Paint
