@@ -226,6 +226,12 @@ local function recordControllers(fn)
         local list = realPool(parent, opts)
         list.__specs = specs
         list.__pooled = true
+        list.__parks = 0
+        local realPark = list.Park
+        list.Park = function(self, ...)
+            self.__parks = self.__parks + 1
+            return realPark(self, ...)
+        end
         made[#made + 1] = list
         return list
     end
@@ -235,10 +241,11 @@ local function recordControllers(fn)
     return made
 end
 
---- Build the Macros page, select `catKey`, render, and hand back the ctx.
+--- Build the Macros page (once a namespace: a second build is a second page the refresh does not
+--- draw), select `catKey`, render, and hand back the ctx.
 local function showMacroTab(KCM, catKey)
     local UI = KCM.Settings.Helpers.instance
-    KCM.Settings.builders.macros({})
+    if not UI.__panelFor("macros") then KCM.Settings.builders.macros({}) end
     local ctx = UI.__panelFor("macros")
     ctx.panel.IsShown = function() return true end
     KCM.Options.SetMacroTab(catKey)
@@ -278,44 +285,44 @@ end)
 
 -- The AIO tabs route to the composite renderer, which drew PAIRED ARROWS and
 -- constructed no controller at all (anti-patterns #75). Each of its two sections
--- is a separate stored array, so it gets its OWN flat controller — two, not one
--- with a boundary — and the cancel seam has to hold both.
+-- is a separate stored array, so it gets its OWN flat list -- two, not one with a
+-- boundary -- and since FU-CM-LISTS each is a pooled list the page keeps by name.
 --
--- red under: building one controller for both sections, or reverting
--- cancelReorder to a single `ctx.kcmReorder` (the first section's handles and
--- boxes then leak onto whatever the next render pools).
-test("Settings: a composite tab builds one reorder controller per combat section",
+-- red under: building one list for both sections, or a list the page does not keep
+-- (its rows would then ride the next render's holder back into AceGUI's pool).
+test("Settings: a composite tab builds one reorder list per combat section",
     function(t)
         local KCM = loader.loadFullAddon()
         local made = recordControllers(function() showMacroTab(KCM, "HP_AIO") end)
 
-        t.eq(#made, 2, "In Combat and Out of Combat each got their own controller")
+        t.eq(#made, 2, "In Combat and Out of Combat each got their own list")
         for i, list in ipairs(made) do
+            t.truthy(list.__pooled, "list #" .. i .. " is the library's pooled list")
             t.eq(list.boundary, nil,
-                "controller #" .. i .. " is FLAT — the sections are separate arrays")
+                "list #" .. i .. " is FLAT — the sections are separate arrays")
         end
 
-        local ctx = KCM.Options._macrosCtx
-        t.eq(type(ctx.kcmReorder), "table", "the cancel seam holds a LIST of controllers")
-        t.eq(#ctx.kcmReorder, 2, "…with both of them in it")
+        local pools = KCM.Options._macrosCtx.kcmPools or {}
+        t.eq(pools["aio:orderInCombat"], made[1], "the page keeps the In Combat list")
+        t.eq(pools["aio:orderOutOfCombat"], made[2], "and the Out of Combat one")
     end)
 
--- The single most common way an adoption of this widget goes wrong: a controller
--- released late leaves pooled handles and boxes attached to recycled widgets
--- belonging to something else.
+-- The lists are KEPT across renders and parked before the scroll is cleared: a render
+-- that rebuilt them would remake every row, and one that left them on the old holder
+-- would hand that holder back to AceGUI's pool with the list still on it.
 --
--- red under: moving cancelReorder below H.ResetScroll, or dropping either
--- controller from the list the seam holds.
-test("Settings: re-rendering a composite tab cancels EVERY controller it built",
+-- red under: a re-render that builds new lists, or skips parking either one.
+test("Settings: re-rendering a composite tab parks EVERY list and builds none",
     function(t)
         local KCM = loader.loadFullAddon()
         local first = recordControllers(function() showMacroTab(KCM, "HP_AIO") end)
         t.eq(#first, 2, "the first render built two")
 
-        recordControllers(function() KCM.Settings.Helpers.RefreshAllPanels() end)
+        local again = recordControllers(function() KCM.Settings.Helpers.RefreshAllPanels() end)
+        t.eq(#again, 0, "the repaint built no list")
         for i, list in ipairs(first) do
-            t.truthy(list.__cancels >= 1,
-                "controller #" .. i .. " from the previous render was canceled")
+            t.truthy(list.__parks >= 1,
+                "list #" .. i .. " from the previous render was parked")
         end
     end)
 
@@ -328,7 +335,7 @@ test("Settings: re-rendering a composite tab cancels EVERY controller it built",
 -- Observed on the OPTS each call site hands the widget, because the divergence
 -- being pinned is the declaration, not the pixel.
 --
--- red under: passing handleSize back to any of the three ReorderList calls (the
+-- red under: passing handleSize back to any of the lists (the
 -- old value was ROW_BTN_W = 32, the width of the row's square ACTION buttons,
 -- which was only ever the same number by coincidence).
 test("Settings: every reorder list takes the library's handle gutter", function(t)
@@ -370,6 +377,28 @@ test("Settings: every reorder list takes the library's handle gutter", function(
             "list #" .. i .. " declares no handleSize, so the library's default decides")
     end
 end)
+
+-- Retail's Poison tab draws its Lethal and Non-lethal orders as two pooled lists, the composite
+-- sections' shape, which the owner and gutter checks above never reached (the FU-CM-LISTS recon's
+-- gap): each is this addon's, takes the library's gutter and is kept by the page by name.
+--
+-- red under: a poison section built off the shared toggle rows (no owner, a handleSize of its own),
+-- or one list for both orders (a drag could then carry a lethal poison into the non-lethal order).
+h.retailTest("Settings: the Retail Poison tab is two pooled lists, this addon's, on the library's gutter",
+    function(t)
+        local KCM = loader.loadFullAddon()
+        local made = recordControllers(function() showMacroTab(KCM, "POISON") end)
+        t.eq(#made, 2, "Lethal and Non-lethal each got their own list")
+        local pools = KCM.Options._macrosCtx.kcmPools or {}
+        t.eq(pools["poison:lethal"], made[1], "the page keeps the Lethal list")
+        t.eq(pools["poison:nonLethal"], made[2], "and the Non-lethal one")
+        for i, list in ipairs(made) do
+            t.truthy(list.__pooled, "list #" .. i .. " is the library's pooled list")
+            t.eq(list.opts.owner, "ConsumableMaster", "list #" .. i .. " is skinned as this addon's")
+            t.eq(list.opts.handleSize, nil, "list #" .. i .. " takes the library's gutter")
+            t.truthy(next(list.__specs) ~= nil, "list #" .. i .. " bound its poisons")
+        end
+    end)
 
 -- The Stat Priority page's four "Secondary stat #N" dropdowns became ONE list.
 --
@@ -448,8 +477,8 @@ h.retailTest("Settings: a secondary stat row is boxed full-width and spaced from
 -- library drew its fill and 1px edge around the gutter and the row itself was
 -- bare -- and they are the same control, so they must read the same.
 --
--- red under: restoring `parent = slot.frame` on either renderer, or setting
--- either stride back to the row height (which closes the gap between rows).
+-- red under: a pooled row with no box of its own, or a stride back at the row
+-- height (which closes the gap between rows).
 h.retailTest("Settings: every draggable row on the Macros page is boxed full-width and spaced",
     function(t)
         local KCM = loader.loadFullAddon()
@@ -458,13 +487,14 @@ h.retailTest("Settings: every draggable row on the Macros page is boxed full-wid
             local made = recordControllers(function() showMacroTab(KCM, catKey) end)
             local registered = 0
             for _, list in ipairs(made) do
-                for i, spec in ipairs(list.__specs) do
+                for i in pairs(list.__specs) do
                     registered = registered + 1
-                    t.eq(spec.parent, nil, catKey .. " row " .. i ..
-                        ": the box must default to the ROW frame, not the handle's gutter")
-                    t.truthy(spec.height and list.stride > spec.height,
+                    local row = list:RowFor(i)
+                    t.truthy(row and row.box, catKey .. " row " .. i ..
+                        ": the box is the row frame's own, behind the whole row")
+                    t.truthy(list.rowHeight and list.stride > list.rowHeight,
                         catKey .. " row " .. i .. ": the stride must exceed the row height (" ..
-                        tostring(list.stride) .. " vs " .. tostring(spec.height) .. ")")
+                        tostring(list.stride) .. " vs " .. tostring(list.rowHeight) .. ")")
                 end
             end
             t.truthy(registered > 0, catKey .. " registered no rows at all")

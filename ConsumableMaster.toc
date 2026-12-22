@@ -257,6 +257,13 @@ settings\MacroBar.lua
 settings\MacroBarSlots.lua
 settings\StatPriority.lua
 settings\Category.lua
+# settings/CategoryPools.lua -- the Macros page's pooled reorder lists (FU-CM-LISTS):
+# the hold that keeps a row's AceGUI widgets on a library row, the page's list
+# registry, and the toggle rows a composite section and Retail Poison draw.
+# Immediately AFTER Category.lua, and load-bearing: it takes that file's
+# KCM.Settings.MacrosPage helpers as file-scope locals and adds its own, which
+# CategoryComposite.lua and CategoryPoison.lua take at their load.
+settings\CategoryPools.lua
 # settings/CategoryAddByID.lua — the Macros page's "Add an item or spell"
 # line, peeled off Category.lua at the 1500-line cap (layout-§1): the Type
 # dropdown, the two ID kinds, this addon's resolver over the library's IdInput

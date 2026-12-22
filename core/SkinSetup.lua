@@ -48,8 +48,8 @@
 --   KCM.SkinPanelColor(name) draw through the three panel helpers, never KCM.SkinColor / S.Text:
 --   KCM.SkinPanelEscape(name) each answers the skin while the panel is skinned and the STOCK look
 --   KCM.SkinPanelText(fs, r) (the host copy of Ka0s Default, today's pixels) while it is ignored.
---                            The reorder lists take this owner plainly: ReorderList is
---                            panel-scoped by default (WidgetsReorder minor 3). See below.
+--                            The reorder lists take this owner plainly: ReorderPool, like
+--                            ReorderList, is panel-scoped by default (WidgetsReorder minor 3). See below.
 --   KCM.SkinPanelMark(t,a,n,c) a settings mark (cause L6): the Ka0s icon `n` in token `c` while the
 --                            panel is skinned, the client's art `a` otherwise. SkinPanelMarkOpts
 --                            builds its S.Mark options, SkinPanelGlyph takes a button's normal
@@ -229,7 +229,7 @@ function KCM.SkinEscape(name) return escape(KCM.Skin.Color(name)) end
 -- Priority and macro bar slot rows, the pages' warning lines and score tooltips) stay stock while
 -- it is on, which is the default, as the library's rows on the same page do. The strings go
 -- through the library's own panel scope (`S.Text(fs, role, { panel = true })`, SkinPaintExtras
--- minor 6) and the reorder lists through ReorderList's (panel-scoped by default). The raw colors
+-- minor 6) and the reorder lists through ReorderPool's (panel-scoped by default, as ReorderList's). The raw colors
 -- (SetColorTexture, SetVertexColor, ghost colors, tooltip escapes) no primitive draws, so those
 -- gate on the same public answer, Skin:GetIgnore (D-03). Turning the exception either way
 -- repaints live: SetIgnore repaints the recorded strings and notifies OnLooksChanged, and the

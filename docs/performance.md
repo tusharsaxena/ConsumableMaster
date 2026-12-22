@@ -146,7 +146,7 @@ picker are LibKa0s's; Profiles is AceConfigDialog's), so the checks cover what i
 | `macroBarFirstBuild`, `macroBarUpdate`, `macroBarRefresh` | `MacroBar.Update` first build (the PEW one), a later one, the in-place `Refresh` |
 | `macroBarUnlock` | `/cm unlock` on a locked bar: the bar's preview (it has no test or sim mode) |
 | `macrosFirstOpen`, `macrosTab<KEY>` | the Macros page's first `OnShow`, then each tab button's `OnClick` (every tab, both clients): the frame the click lands in |
-| `macrosStep<KEY>` | one later step of a long tab's list (more than 8 rows): 3 rows a frame through `LibKa0s-Stepper-1.0` |
+| `macrosStep<KEY>` | one later step of a long tab's first build (more than 8 rows): 3 rows a frame, the pooled list's stepped first build on `LibKa0s-Stepper-1.0` |
 | `macrosRepaint`, `macrosScalars`, `macrosRepaintPipeline` | the structural rebuild a mutation runs; the scalar re-sync; the pipeline's refresh of an unchanged list, which re-dresses the drawn rows in place |
 | `statPriorityFirstOpen`, `statPrioritySpecSwitch` | Stat Priority's first draw, and the banner's spec pick |
 | `generalFirstOpen`, `generalTab<Label>` | the General page and each of its tabs |
@@ -260,7 +260,7 @@ frame the action lands in; the commit bodies carry each one.
 | 3, in-place repaint | The pipeline's refresh (`PANEL_REFRESH` after loot, a recompute or an item-info burst) of an unchanged Macros list re-dresses the drawn rows (owned marks, scores, picks) through `KCMItemRow:SetCustomData` and stops: no release, no rebuild, the scroll stays. A changed list (`listSignature`: tab, spec, hands, the ids in order) rebuilds as before. | Retail Food: 261879 B / 82 widgets / 4.5 ms -> 21012 B / 0 widgets / 0.3 ms. Forever: 208599 B / 64 widgets -> 15332 B / 0 |
 | 4, one rebuild a mutation | `afterMutation` paints once, structurally, then asks for the recompute, whose refresh lands on the in-place path. | Two structural paints a Remove, Pin or drag -> one, plus the re-dress |
 | 6, shared handlers | Every row's Remove button and the icon buttons share one click handler each, reading their row from the widget's user data, in place of a closure a row. | 480 B a row a repaint: Retail 261879 -> 257559, Forever 208599 -> 205719 |
-| 7, stepped list | A list longer than 8 rows builds 8 in the click's frame, in a nested group, then 3 a frame through `LibKa0s-Stepper-1.0` (`macros-list`, `[TIMING]` line in the debug console). A rebuild, a tab switch or the stand-down cancels a build in flight; the last step restores the scroll. | Forever Elixir, 48 rows: 317 widgets / 1152871 B / 25.3 ms -> 78 widgets / 298407 B / 4.8 ms, then 14 steps of 18 widgets / about 52 KB / 1.8 ms. Forever Stat Food 16.9 -> 4.7 ms, Scroll 10.5 -> 5.4, Poison 10.1 -> 4.9, Combat Potion 9.0 -> 4.3. Retail Stat Food 11.5 -> 3.6 ms (steps 2.3 ms) |
+| 7, stepped list | A list longer than 8 rows builds 8 in the click's frame, in a nested group (since FU-CM-LISTS: the pooled list's stepped first build, no group), then 3 a frame through `LibKa0s-Stepper-1.0` (`macros-list`, `[TIMING]` line in the debug console). A rebuild, a tab switch or the stand-down cancels a build in flight; the last step restores the scroll. | Forever Elixir, 48 rows: 317 widgets / 1152871 B / 25.3 ms -> 78 widgets / 298407 B / 4.8 ms, then 14 steps of 18 widgets / about 52 KB / 1.8 ms. Forever Stat Food 16.9 -> 4.7 ms, Scroll 10.5 -> 5.4, Poison 10.1 -> 4.9, Combat Potion 9.0 -> 4.3. Retail Stat Food 11.5 -> 3.6 ms (steps 2.3 ms) |
 | perf-13, login and regen frames | `PLAYER_ENTERING_WORLD`'s bag sweep, recompute and the bar's first build, and `PLAYER_REGEN_ENABLED`'s held-work replay (macro flush, held tree event, recompute, bar flush), run one frame later through `KCM.After(0)`, so nothing unasked stacks on the client's own frame. | The PEW frame drops the sweep and the bar build (994 API calls on Retail, 1330 on Forever); the regen frame drops the flushes |
 | perf-13, stepped reports | The debug console's descriptor sets `stepReports = true`: a report past 100 lines writes its head in the verb's frame and the rest 50 lines a frame. The stand-down cancels a fill in flight. | `/cm dump categories`: 188 lines / 214985 B in one frame -> 1 line / 161957 B, then 50 lines a step (18324 B, about 1 ms) |
 | perf-13, idle slot | The Options descriptor sets `fontPreload = "idle"` and `skinPickerWarm = "idle"`: the LibSharedMedia font preload and the skin picker's face warm run on the stepper's idle queue a few seconds after login, out of combat, not in a settings page's or the picker's first show. | Not visible offline (the mock registers no faces); in game the first settings show no longer loads every face |
@@ -287,8 +287,22 @@ first open and bound again on every repaint ([ARCHITECTURE.md → Reorder lists]
 `statPriorityFirstOpen` makes more frames (19 Retail, 71 Forever, from 15 and 59; bytes 92887 and
 237529), and the banner's spec switch, a repaint, got cheaper: `statPrioritySpecSwitch` 45882 B and
 12 widgets on Retail, 73734 B and 10 widgets on Forever, under ceilings of 55000 and 115300 B. Both
-rows were re-pinned at the figures plus 2 %. The other four reorder lists stay on `ReorderList`, for
-the reasons that section records.
+rows were re-pinned at the figures plus 2 %. The other four reorder lists stayed on `ReorderList`
+then, for the reasons that section recorded; FU-CM-LISTS moved them (below).
+
+**Every Macros list pooled (FU-CM-LISTS, LibKa0s v1.139.0's `ReorderPool` minor 2).** A single tab's
+priority list, each composite and Retail Poison section and the Macro Bar's Buttons list are pooled
+lists kept by name on the page's ctx ([ARCHITECTURE.md → Reorder lists](./ARCHITECTURE.md#reorder-lists)).
+Item 7's stepping is the pool's own stepped first build now (8 rows, then 3 a frame, `macros-list`,
+the same `[TIMING]` line), so the page's stepped group and its own stepper calls are gone. A tab's
+first visit costs about what it did (each row's frame, handle and box on top of the same AceGUI
+widgets, less the group: frames +4 to +26, widgets -1 to -10, bytes +10 to +25 % a transition); every
+later visit and every structural repaint binds the rows the tab already built and makes none
+(Retail `macrosTabFOOD` 9 rows / 79 widgets / 255 KB ceiling -> 0 rows / 29 widgets / 130 KB,
+`macrosRepaint` 249 KB -> 122 KB; Forever `macrosRepaint` 211 KB -> 116 KB). A build a tab switch
+parks goes on at the tab's next render instead of starting over. Every `macros*` row on both
+profiles and Forever's `generalTabMastercontrols` (where the mock's `__created` doubling landed)
+were re-pinned at the figures plus 2 %.
 
 **`/cm diagnostics` is stepped (IR-R-ConsumableMaster, LibKa0s#154).** The deviation recorded here
 at the 2026-12-19 run ("`/cm diagnostics` is not stepped") is retired: from LibKa0s v1.138.0 the
@@ -301,8 +315,9 @@ the figures plus 2 %.
 
 **Not taken, with reasons (deviations):**
 
-* **Item 2, `W.VirtualList` for the priority list.** The rows are a `ReorderList` (drag to reorder),
-  which needs every row registered in order; a virtual list draws only the visible rows. The
+* **Item 2, `W.VirtualList` for the priority list.** The rows are a reorder list (a `ReorderPool`
+  since FU-CM-LISTS) that lays every row out in order so a drag can land anywhere; a virtual list
+  draws only the visible rows. The
   documented no-AceGUI variant needs a nested fixed-height scroller inside a settings page, a
   visible UX change for the owner to rule on. Item 7's stepping bounds the frame instead.
 * **Item 5, memoizing `Explain` / `scoreDescriptor` / `isOwned`.** Measured 0.35 ms for 48 rows.

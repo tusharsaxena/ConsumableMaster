@@ -177,7 +177,7 @@ return function(L, owner, realprint)
     end
 
     --- A reorder row's carried copy, dressed from what the Stat Priority and Buttons lists hand the
-    --- library's ReorderList (settings/StatPriority.lua, settings/MacroBarSlots.lua): the icon's
+    --- library's ReorderPool (settings/StatPriority.lua, settings/MacroBarSlots.lua): the icon's
     --- tint from KCM.SkinPanelGhost and the text in the row's role color, set the way the library's
     --- raiseGhost sets them. The pages hand them again on every render.
     local function onGhost(part)

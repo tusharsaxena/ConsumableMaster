@@ -713,21 +713,22 @@ Total.
 - macrobar handle: the settings mark's tooltip says what the click does
 - macrobar handle: in combat the X stores the flag and the bar hides at combat end
 
-### test_macrobar_buttons.lua (14)
+### test_macrobar_buttons.lua (15)
 
 - Buttons: shown slots first in order, then hidden ones dimmed and handle-less, boundary = shown count
 - Buttons: a drag splices the shown group and writes the order once; a drop in place writes nothing
 - Buttons: untick goes to the top of the hidden group, tick to the end of the shown group
 - Buttons: every slot can be hidden, as the checkboxes allowed
-- Buttons: the last render's controller is canceled before the scroll is cleared
+- Buttons: one list for the page, parked before the scroll is cleared and placed again
 - Buttons: in combat a drag and a tick are refused, write nothing and repaint nothing
 - Buttons: each act re-applies the bar once, and the bar carries the new order and set
 - macrobar: the slot swap, the list's drag and its tick write through the schema helper
 - Buttons: the rule sits between the groups, and only when both have a slot
-- Buttons: the list's options -- stride, boundary, handle icon and tooltip, move, no debug sink
+- Buttons: the pooled rows keep the old pitch, and the rule is inert
+- Buttons: the list's options -- stride, boundary, handle icon and tooltip, move, a quiet sink
 - Buttons: with logging on the list's sink writes [Bar] lines
 - Buttons: with no icon helper the handle carries no icon
-- Buttons: without the library's reorder list the rows still draw, with no controller
+- Buttons: without the library's pooled list the rows still draw, with no list
 - Buttons: with no bar config the list draws nothing
 
 ### test_macrobar_layout.lua (39)
@@ -1508,30 +1509,32 @@ Total.
 - Settings: the Macros page reset is refused in combat
 - Settings: every page's Defaults button says what it resets
 
-### test_macros_list.lua (12)
+### test_macros_list.lua (13)
 
 - Macros list: the pipeline's refresh re-syncs an unchanged list in place
-- Macros list: a changed list is still rebuilt by the pipeline's refresh
+- Macros list: a changed list is still redrawn by the pipeline's refresh
 - Macros list: a refresh that is not the pipeline's stays structural
 - Macros list: a Remove rebuilds the tab once, and the pipeline's paint after it is in place
 - Macros list: every row's Remove shares one handler and removes its own row
 - Macros list: a long list draws its first screenful at once and the rest a step a frame
 - Macros list: a tab switch cancels a build still in flight
-- Macros list: the pipeline's refresh during a build rebuilds rather than re-dressing
+- Macros list: the pipeline's refresh during a build re-dresses the rows built, and the build goes on
 - Macros list: each structural render is timed, first open and tab switches apart
 - Macros list: a build the stand-down cut short is drawn whole by the next pipeline refresh
 - Macros list: a name that resolves after the draw reaches the row's drag ghost
 - Macros list: the pipeline's in-place refresh re-resolves the macro drag icon
+- Macros list: without the library's pooled list the rows draw plain, with no handle
 
-### test_settingsui_optionsui.lua (23)
+### test_settingsui_optionsui.lua (24)
 
 - Settings: every page draws a tab strip, and General opens on Master controls
 - Settings: the Stat Priority page draws its strip with no spec resolvable
 - Settings: the Macros page reaches its strip with no categories to tab
 - Settings: an AIO tab explains its own in-bags / not-in-bags glyphs
-- Settings: a composite tab builds one reorder controller per combat section
-- Settings: re-rendering a composite tab cancels EVERY controller it built
+- Settings: a composite tab builds one reorder list per combat section
+- Settings: re-rendering a composite tab parks EVERY list and builds none
 - Settings: every reorder list takes the library's handle gutter
+- Settings: the Retail Poison tab is two pooled lists, this addon's, on the library's gutter
 - Settings: the Stat Priority secondaries are one bounded reorder list
 - Settings: a secondary stat row is boxed full-width and spaced from the next
 - Settings: every draggable row on the Macros page is boxed full-width and spaced
@@ -2101,7 +2104,7 @@ Total.
 | test_locale.lua | 11 |
 | test_macrobar.lua | 38 |
 | test_macrobar_chrome.lua | 44 |
-| test_macrobar_buttons.lua | 14 |
+| test_macrobar_buttons.lua | 15 |
 | test_macrobar_layout.lua | 39 |
 | test_macrobar_display.lua | 34 |
 | test_macrobar_flyout.lua | 21 |
@@ -2136,8 +2139,8 @@ Total.
 | test_skin_settings.lua | 11 |
 | test_settingsui.lua | 34 |
 | test_settingsui_category.lua | 17 |
-| test_macros_list.lua | 12 |
-| test_settingsui_optionsui.lua | 23 |
+| test_macros_list.lua | 13 |
+| test_settingsui_optionsui.lua | 24 |
 | test_settings_gaps.lua | 2 |
 | test_settings_layout.lua | 9 |
 | test_slash.lua | 96 |
@@ -2165,4 +2168,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1759** |
+| **Total** | **1762** |

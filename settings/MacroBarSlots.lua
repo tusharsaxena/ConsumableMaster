@@ -2,7 +2,7 @@
 --
 -- What this file owns: the one draggable list the Buttons tab draws over the
 -- `macroBar.order` and `macroBar.shown` rows, its two moves and their one write,
--- the pooled slot rows and the reorder controllers' lifetime.
+-- its rows and the pooled list's lifetime.
 --
 -- WHY IT IS ITS OWN FILE. It was a block inside settings/MacroBar.lua until
 -- 2026-10-31. That file stood at 1231 lines with its Accepted shelf life nearly
@@ -59,11 +59,15 @@ local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 -- anchors protected frames. A refused act writes nothing and repaints nothing, so
 -- the page is never redrawn from a state that was not stored.
 --
--- THE ROWS ARE POOLED RAW FRAMES, for the reason settings/StatPriority.lua gives
--- (and MultiMeters paid for first): H.ResetScroll hands every AceGUI container on
--- the page back to AceGUI's process-wide pool, and a raw frame parented to one
--- rides it into whatever asks for a SimpleGroup next. Every script reads its slot
--- off the row at fire time (`row.kcmSlot`), never off an upvalue.
+-- ONE POOLED LIST, BUILT ONCE (FU-CM-LISTS, the owner's C6 of Ka0sAddonsCommonTasks
+-- docs/2026-12-22-IR_FOLLOWUPS: "pool the same rows"). The library's ReorderPool owns the
+-- row frames, handles and boxes; the rule between the groups is a FIXED row of the same list
+-- (WidgetsReorderPool minor 2's kinds), holding the page's own 12 px Heading as it did when it
+-- sat in the page's flow, and a drag stays inside the section the rule closes. The list lives on
+-- the page's ctx: each render parks it before H.ResetScroll and places it on that render's
+-- holder, so a repaint binds the same rows and makes no frame. Every script reads its slot off
+-- the row at fire time (`row.kcmSlot`), never off an upvalue. Without the library the rows draw
+-- as plain frames from this file's own free list, with no handle (options-ui-§18).
 
 -- ROW_H is the box, ROW_STRIDE top-of-row to top-of-row: the library's drop is
 -- arithmetic on the stride, so the two are declared together (options-ui-§18).
@@ -74,6 +78,8 @@ local SLOT_HANDLE_ICON  = "segment"
 local SLOT_GLYPH_GAP    = 12
 local SLOT_GLYPH_SIZE   = 18
 local SLOT_LABEL_INSET  = 12
+-- The rule's height: the AceGUI Heading's, as drawn in the page's flow before the pool.
+local SLOT_RULE_H       = 12
 local SHOWN_TEX         = "Interface\\RaidFrame\\ReadyCheck-Ready"
 local HIDDEN_TEX        = "Interface\\RaidFrame\\ReadyCheck-NotReady"
 -- The handle's gutter is the LIBRARY'S (lib.ROW_BOX.HANDLE_W), read and never
@@ -81,9 +87,10 @@ local HIDDEN_TEX        = "Interface\\RaidFrame\\ReadyCheck-NotReady"
 -- too old to publish it.
 local HANDLE_W_FALLBACK = 30
 
+-- The pooled list with kinds (WidgetsReorderPool minor 2, LibKa0s v1.139.0), or nil.
 local function reorderWidgets()
     local W = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
-    return (W and W.ReorderList) and W or nil
+    return (W and W.ReorderPool and W.REORDER_POOL) and W or nil
 end
 
 local function handleGutter()
@@ -217,6 +224,8 @@ end
 local function releaseSlotRows(ctx)
     local live = ctx and ctx.kcmSlotRows
     if not live then return end
+    -- The pooled list's rows are the pool's: nothing to give back here.
+    if live.kcmPooled then ctx.kcmSlotRows = nil; return end
     for i = #live, 1, -1 do
         local slotRow = live[i]
         live[i] = nil
@@ -243,9 +252,9 @@ end
 
 -- The row frames are named `slotRow` throughout, never `row`, because `row` is this
 -- file's schema-row declarer above and a local of that name would shadow it.
-local function buildSlotRow(parent)
-    local slotRow = CreateFrame("Frame", nil, parent)
-    slotRow:SetHeight(SLOT_ROW_H)
+--
+-- The glyph and the label on a row frame: the pool's `create`, and the degraded arm's builder.
+local function dressSlotRow(slotRow)
 
     -- The tick. A BUTTON with two textures, the glyph MultiMeters' columns and this
     -- addon's Stat Priority list wear, rather than a checkbox with a label beside it.
@@ -266,6 +275,12 @@ local function buildSlotRow(parent)
     slotRow.kcmLabel:SetPoint("RIGHT", slotRow, "RIGHT", -SLOT_LABEL_INSET, 0)
     slotRow.kcmLabel:SetJustifyH("RIGHT")
     return slotRow
+end
+
+local function buildSlotRow(parent)
+    local slotRow = CreateFrame("Frame", nil, parent)
+    slotRow:SetHeight(SLOT_ROW_H)
+    return dressSlotRow(slotRow)
 end
 
 --- One row frame, from the free list or newly built, filling `parent` horizontally.
@@ -296,39 +311,28 @@ local function applySlotRow(slotRow, key, shown)
 end
 
 -- ---------------------------------------------------------------------------
--- The controller's lifetime (settings/Category.lua's pattern)
+-- The list's lifetime (settings/StatPriority.lua's pattern)
 -- ---------------------------------------------------------------------------
 
---- Stop the previous render's drag and give its handles, row boxes and row frames
---- back. CALLED AT THE TOP OF EVERY RENDER, on every tab, BEFORE H.ResetScroll:
---- releasing a handle is what takes it off the AceGUI container it sits on, and
---- ResetScroll hands those containers to AceGUI's process-wide pool, where the next
---- thing to ask for a SimpleGroup would get one with a live handle still on it.
+--- Park the pooled list and give the degraded arm's rows back. CALLED AT THE TOP OF
+--- EVERY RENDER, on every tab, BEFORE H.ResetScroll: the list's frame sits on an
+--- AceGUI holder, and ResetScroll hands that holder to AceGUI's process-wide pool,
+--- where the next thing to ask for a SimpleGroup would get one with the list on it.
+--- Parked, the list keeps every row it built (and Park ends a drag in flight).
 local function cancelReorder(ctx)
     releaseSlotRows(ctx)
-    local lists = ctx and ctx.kcmReorder
-    if not lists then return end
-    for _, list in ipairs(lists) do list:Cancel() end
-    ctx.kcmReorder = nil
-end
-
---- Remember one controller for the cancel above. Nil-tolerant: with
---- LibKa0s-Widgets absent there is no controller, and the list draws without
---- handles, its ticks still working (options-ui-§18).
-local function trackReorder(ctx, list)
-    if not list then return nil end
-    ctx.kcmReorder = ctx.kcmReorder or {}
-    ctx.kcmReorder[#ctx.kcmReorder + 1] = list
-    return list
+    local list = ctx and ctx.kcmReorder
+    if list then list:Park() end
 end
 
 -- ---------------------------------------------------------------------------
 -- Drawing the list
 -- ---------------------------------------------------------------------------
 
---- One slot's row. The SLOT is an AceGUI SimpleGroup a stride tall and the row
---- frame inside it is ROW_H tall, anchored to its top; the difference is the gap.
-local function renderSlotRow(ctx, scroll, list, key, shown)
+--- One slot's row without the library (the degraded arm). The SLOT is an AceGUI
+--- SimpleGroup a stride tall and the row frame inside it is ROW_H tall, anchored to
+--- its top; the difference is the gap.
+local function renderPlainSlot(ctx, scroll, key, shown)
     local slot = KCM.SkinAcquire(AceGUI, "SimpleGroup")
     slot:SetLayout(nil)
     slot:SetFullWidth(true)
@@ -338,67 +342,116 @@ local function renderSlotRow(ctx, scroll, list, key, shown)
     local slotRow = acquireSlotRow(slot.frame or slot.content)
     applySlotRow(slotRow, key, shown)
     ctx.kcmSlotRows[#ctx.kcmSlotRows + 1] = slotRow
-
-    if list then
-        local ghostIcon, ghostIconColor = KCM.SkinPanelGhost(slotRow.kcmGlyphTexture,
-            shown and "confirm" or "close", shown and "sem.good" or "sem.bad")
-        -- NO `parent`: the box and the handle default to the whole row, as on every
-        -- other draggable list in the collection. A hidden slot is registered all
-        -- the same -- it still counts for indices and still anchors the line -- but
-        -- with no handle and in the library's muted box.
-        list:AddRow(slotRow, {
-            ghostText      = slotLabel(key),
-            ghostIcon      = ghostIcon,
-            ghostIconColor = ghostIconColor,
-            ghostTextColor = { KCM.SkinPanelColor(shown and "text.accent" or "text.disabled") },
-            height         = SLOT_ROW_H,
-            draggable      = shown,
-            dimmed         = not shown,
-        })
-    end
 end
 
---- The rule under the last shown slot, when there is a divide to mark.
+--- The rule under the last shown slot, when there is a divide to mark (the degraded arm's).
 local function addBoundaryRule(scroll)
     local rule = KCM.SkinAcquire(AceGUI, "Heading")
     rule:SetText("")
     rule:SetFullWidth(true)
-    rule:SetHeight(12)
+    rule:SetHeight(SLOT_RULE_H)
     scroll:AddChild(rule)
 end
 
---- The list's `[Bar]` sink while logging is on, else nil (the library logs nothing).
-local function slotListDebug()
-    if not (KCM.State and KCM.State.debug and KCM.Debug) then return nil end
-    return function(fmt, ...) KCM.Debug("Bar", fmt, ...) end
+--- The slot data row `di` shows this render, and whether it is shown on the bar.
+local function slotAt(d, di)
+    if di <= #d.on then return d.on[di], true end
+    return d.off[di - #d.on], false
 end
 
---- The reorder controller for `shownCount` draggable slots, or nil with
---- LibKa0s-Widgets absent (the rows then draw without handles).
----
---- STAYS ON ReorderList, not LibKa0s#161's ReorderPool (IR-R-ConsumableMaster;
---- docs/ARCHITECTURE.md's *Reorder lists*): the rows are not one contiguous stack.
---- The rule between the shown and hidden groups is an AceGUI Heading 12px tall in
---- the page's flow, and a pool lays every row a uniform stride apart in one frame,
---- so the move would drop the rule or move every hidden row's drop arithmetic.
-local function newSlotList(shownCount)
-    local W = reorderWidgets()
-    if not W then return nil end
-    return W.ReorderList({
-        -- The STRIDE, not the row height: the drop arithmetic is top of row to top
-        -- of row.
+--- Bind pooled slot row `index` and answer its spec: the carried copy's text, glyph and colors,
+--- and whether it drags. A hidden slot is a row all the same -- it still counts for indices and
+--- still takes the line -- but with no handle and in the library's muted box.
+local function bindSlotRow(ctx, slotRow)
+    local d = ctx.kcmSlotData
+    if not (d and slotRow.dataIndex) then return nil end
+    local key, shown = slotAt(d, slotRow.dataIndex)
+    if not key then return nil end
+    applySlotRow(slotRow, key, shown)
+    local ghostIcon, ghostIconColor = KCM.SkinPanelGhost(slotRow.kcmGlyphTexture,
+        shown and "confirm" or "close", shown and "sem.good" or "sem.bad")
+    return {
+        ghostText      = slotLabel(key),
+        ghostIcon      = ghostIcon,
+        ghostIconColor = ghostIconColor,
+        ghostTextColor = { KCM.SkinPanelColor(shown and "text.accent" or "text.disabled") },
+        draggable      = shown,
+        dimmed         = not shown,
+    }
+end
+
+--- The rule row's widget: the page's own AceGUI Heading, held by the row (parented by frame
+--- only, so no ResetScroll reaches it) and given back when the list releases its rows.
+local RULE_KIND = {
+    fixed  = true,
+    height = SLOT_RULE_H,
+    -- No gap of its own: the rule sat straight under the last shown slot's 4 px and straight
+    -- over the first hidden slot, as the Heading did between the 32 px slot groups.
+    gap    = 0,
+    create = function(slotRow)
+        local rule = KCM.SkinAcquire(AceGUI, "Heading")
+        rule:SetText("")
+        rule:SetHeight(SLOT_RULE_H)
+        local f = rule.frame
+        f:SetParent(slotRow)
+        f:ClearAllPoints()
+        f:SetPoint("TOPLEFT", slotRow, "TOPLEFT", 0, 0)
+        f:SetPoint("BOTTOMRIGHT", slotRow, "BOTTOMRIGHT", 0, 0)
+        f:Show()
+        slotRow.kcmRule = rule
+    end,
+    bind    = function() return nil end,
+    release = function(slotRow)
+        if slotRow.kcmRule then AceGUI:Release(slotRow.kcmRule) end
+        slotRow.kcmRule = nil
+    end,
+    restyle = function(slotRow)
+        if slotRow.kcmRule and KCM.SkinPaintAce then KCM.SkinPaintAce(slotRow.kcmRule) end
+    end,
+}
+
+--- The list's `[Bar]` sink: a CALL-TIME forwarder, because the list is built once and the
+--- debug flag can change after (the library logs nothing while it is off).
+local function slotListDebug(fmt, ...)
+    if KCM.State and KCM.State.debug and KCM.Debug then KCM.Debug("Bar", fmt, ...) end
+end
+
+--- The page's one pooled list, built on the first render and kept on the ctx: every later render
+--- places its frame on this render's holder and binds the rows again, making no frame. Count,
+--- boundary and kinds are read off `ctx.kcmSlotData` on every Refresh.
+local function slotList(ctx, W, parent)
+    local list = ctx.kcmReorder
+    if list then
+        list:Attach(parent)
+        list:Refresh()
+        return list
+    end
+    list = W.ReorderPool(parent, {
+        -- The STRIDE, not the row height: a slot's box and its 4 px gap, as the old 32 px slots.
         stride        = SLOT_ROW_STRIDE,
-        boundary      = shownCount,
+        rowHeight     = SLOT_ROW_H,
+        count         = function() return ctx.kcmSlotData and ctx.kcmSlotData.count or 0 end,
+        -- The shown count: the rule already closes the shown section, and the boundary keeps a
+        -- drag out of the hidden slots when there is no rule to (every slot hidden).
+        boundary      = function() return ctx.kcmSlotData and #ctx.kcmSlotData.on or 0 end,
+        kinds         = { slot = {}, rule = RULE_KIND },
+        kindOf        = function(i)
+            return (ctx.kcmSlotData and ctx.kcmSlotData.ruleAt == i) and "rule" or "slot"
+        end,
         -- The skin owner (skinning-§1): this addon's folder, so the list's boxes, drop line, ghost
-        -- and handle tints come from the skin it wears (WidgetsReorder minor 2), and its
-        -- minor-1 colors while the Scope ignores the settings panel (panel-scoped by default, minor 3).
+        -- and handle tints come from the skin it wears, re-read on every Refresh.
         owner         = addonName,
 
         handleIcon    = KCM.Icon and KCM.Icon(SLOT_HANDLE_ICON) or nil,
         handleTooltip = L["Drag to reorder"],
+        create        = function(slotRow) dressSlotRow(slotRow) end,
+        bind          = function(slotRow) return bindSlotRow(ctx, slotRow) end,
+        -- Data indexes (the rule left out), so a shown slot's index is its place in the shown group.
         onMove        = moveSlot,
-        debug         = slotListDebug(),
+        debug         = slotListDebug,
     })
+    ctx.kcmReorder = list
+    return list
 end
 
 local function renderSlotList(ctx, scroll)
@@ -410,17 +463,34 @@ local function renderSlotList(ctx, scroll)
     -- reach a row.
     ctx.kcmSlotRows = {}
 
-    local list = trackReorder(ctx, newSlotList(#on))
+    local W = reorderWidgets()
+    if not W then
+        for _, key in ipairs(on) do renderPlainSlot(ctx, scroll, key, true) end
+        if #on > 0 and #off > 0 then addBoundaryRule(scroll) end
+        for _, key in ipairs(off) do renderPlainSlot(ctx, scroll, key, false) end
+        return
+    end
 
-    for _, key in ipairs(on) do renderSlotRow(ctx, scroll, list, key, true) end
-    if #on > 0 and #off > 0 then addBoundaryRule(scroll) end
-    for _, key in ipairs(off) do renderSlotRow(ctx, scroll, list, key, false) end
-
-    -- The insertion line lives on what every row shares as an ancestor.
-    if list then list:Finish(scroll.content or scroll.frame) end
+    local ruleAt = (#on > 0 and #off > 0) and (#on + 1) or nil
+    ctx.kcmSlotData = { on = on, off = off, ruleAt = ruleAt, count = #on + #off + (ruleAt and 1 or 0) }
+    local holder = KCM.SkinAcquire(AceGUI, "SimpleGroup")
+    holder:SetLayout(nil)
+    holder:SetFullWidth(true)
+    scroll:AddChild(holder)
+    local list = slotList(ctx, W, holder.content or holder.frame)
+    -- Height() stops at the last row's box; the trailing gap keeps the button below where the
+    -- last 32 px slot put it.
+    holder:SetHeight(list:Height() + (SLOT_ROW_STRIDE - SLOT_ROW_H))
+    ctx.kcmSlotHolder = holder
+    -- The pool's rows, not this page's: releaseSlotRows leaves them to the pool (`kcmPooled`).
+    for i = 1, ctx.kcmSlotData.count do
+        local slotRow = list:RowFor(i)
+        if slotRow and slotRow.dataIndex then ctx.kcmSlotRows[#ctx.kcmSlotRows + 1] = slotRow end
+    end
+    ctx.kcmSlotRows.kcmPooled = true
 end
 
 -- The page's two reaches, at render time: draw the list on the Buttons tab, and
--- give the last render's controllers and rows back at the top of every tab.
+-- park the list and give the degraded rows back at the top of every tab.
 KCM.Settings.MacroBarSlots.Render = renderSlotList
 KCM.Settings.MacroBarSlots.Cancel = cancelReorder

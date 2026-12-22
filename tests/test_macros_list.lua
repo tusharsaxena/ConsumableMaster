@@ -10,6 +10,11 @@
 --   * item 7: a long list draws its first screenful in the open frame and the rest in steps
 --     (LibKa0s-Stepper-1.0), and a new render cancels a build still in flight.
 --
+-- Since FU-CM-LISTS (the owner's C6 of Ka0sAddonsCommonTasks docs/2026-12-22-IR_FOLLOWUPS) each tab's
+-- list is the library's ReorderPool, built once and bound again: a render, structural or in place,
+-- makes no row widget once the tab has built its rows, and a build cut short goes on from where it
+-- stopped. The cases below pin that on the same paths the perf run's did.
+--
 -- Every case renders through the real page code on the kit's mock AceGUI, as tests/perf.lua does.
 
 local h = _G.KCM_TEST
@@ -67,6 +72,11 @@ local function openMacros(tab)
     return page
 end
 
+-- The tab's pooled list (settings/CategoryPools.lua's registry, by name).
+local function prioList(page, tab)
+    return page.ctx.kcmPools and page.ctx.kcmPools["prio:" .. tab]
+end
+
 -- The FOOD list as the page orders it, for the current spec (FOOD is not spec-aware).
 local function priorityOf(KCM, catKey)
     return KCM.Selector.GetEffectivePriority(catKey, nil) or {}
@@ -103,7 +113,7 @@ test("Macros list: the pipeline's refresh re-syncs an unchanged list in place", 
 end)
 
 -- red under: an in-place path that does not compare the list (a new candidate never drawn).
-test("Macros list: a changed list is still rebuilt by the pipeline's refresh", function(t)
+test("Macros list: a changed list is still redrawn by the pipeline's refresh", function(t)
     local page = openMacros("FOOD")
     local KCM = page.KCM
     local n = #priorityOf(KCM, "FOOD")
@@ -115,10 +125,13 @@ test("Macros list: a changed list is still rebuilt by the pipeline's refresh", f
         for i = 2, #list do copy[#copy + 1] = list[i] end
         return copy
     end
+    local before = page.ctx.__prio
     page.mark()
     KCM.Options.RequestRefresh()
     KCM.Selector.GetEffectivePriority = realGet
-    t.eq(#page.rows(), n - 1, "the shorter list was drawn row by row")
+    t.truthy(page.ctx.__prio ~= before, "the page took the structural path")
+    t.eq(prioList(page, "FOOD"):Stats().laid, n - 1, "the shorter list was bound row by row")
+    t.eq(#page.rows(), 0, "on the rows the list already had")
 end)
 
 -- red under: an in-place path taken by a refresh that is not the pipeline's (a profile change, a
@@ -126,9 +139,13 @@ end)
 test("Macros list: a refresh that is not the pipeline's stays structural", function(t)
     local page = openMacros("FOOD")
     local n = #priorityOf(page.KCM, "FOOD")
+    local list = prioList(page, "FOOD")
+    local before, binds = page.ctx.__prio, list:Stats().binds
     page.mark()
     page.KCM.Settings.Helpers.RefreshAllPanels()
-    t.eq(#page.rows(), n, "RefreshAllPanels rebuilt every row")
+    t.truthy(page.ctx.__prio ~= before, "RefreshAllPanels took the structural path")
+    t.eq(list:Stats().binds - binds, n, "and bound every row again")
+    t.eq(#page.rows(), 0, "making no row: the list keeps its own (FU-CM-LISTS)")
 end)
 
 -- ── item 4: one rebuild after a mutation ──────────────────────────────────────────────────
@@ -161,12 +178,17 @@ test("Macros list: a Remove rebuilds the tab once, and the pipeline's paint afte
         return realReq(...)
     end
     local click = removeButton(page, 1)
+    local H = KCM.Settings.Helpers
+    local structural, realReset = 0, H.ResetScroll
+    H.ResetScroll = function(...) structural = structural + 1; return realReset(...) end
     page.mark()
     click()
+    H.ResetScroll = realReset
     KCM.Pipeline.RequestRecompute = realReq
     t.eq(recomputes, 1, "the Remove asked for one pass")
     t.eq(#priorityOf(KCM, "FOOD"), n - 1, "and the row left the list")
-    t.eq(#page.rows(), n - 1, "the shorter list was drawn once")
+    t.eq(structural, 1, "the tab was rebuilt once")
+    t.eq(prioList(page, "FOOD"):Stats().laid, n - 1, "showing the shorter list")
 end)
 
 -- ── item 6: one Remove handler, bound to its row at click time ─────────────────────────────
@@ -253,7 +275,7 @@ test("Macros list: a long list draws its first screenful at once and the rest a 
     undo()
     t.eq(#page.rows(), 20, "the steps drew the other twelve")
     t.eqList(perFrame, { 3, 3, 3, 3 }, "three rows a step, one step a frame")
-    t.eq(page.ctx.__prioBuild, nil, "and the build is whole")
+    t.eq(prioList(page, "FOOD"):Stats().laid, 20, "and the build is whole")
 end)
 
 -- red under: a step that outlives the render that started it, adding rows to released containers.
@@ -274,11 +296,12 @@ test("Macros list: a tab switch cancels a build still in flight", function(t)
     q.restore()
     undo()
     t.eq(#page.rows(), shortRows, "no FOOD row was drawn after the switch")
-    t.eq(page.ctx.__prioBuild, nil, "and nothing is left in flight")
+    t.eq(prioList(page, "FOOD"):Stats().laid, 11, "FOOD's list keeps the rows it built, for its next visit")
 end)
 
--- red under: the in-place repaint taken over a half-built list (the rows past the step never drawn).
-test("Macros list: the pipeline's refresh during a build rebuilds rather than re-dressing", function(t)
+-- red under: a refresh during a build that rebuilds the rows already built, or one that stops the
+-- build (the rows past the step never drawn).
+test("Macros list: the pipeline's refresh during a build re-dresses the rows built, and the build goes on", function(t)
     local page = openMacros("HP_POT")
     local KCM = page.KCM
     local undo = longFood(KCM, 20)
@@ -286,10 +309,12 @@ test("Macros list: the pipeline's refresh during a build rebuilds rather than re
     KCM.Options.SetMacroTab("FOOD")
     KCM.Settings.Helpers.RefreshAllPanels()
     page.mark()
-    q.restore()                                 -- the refresh's own timers run inline again
     KCM.Options.RequestRefresh()
+    for _ = 1, 50 do if q.frame() == 0 then break end end
+    q.restore()
     undo()
-    t.eq(#page.rows(), 20, "the refresh drew the list again, whole (the harness's timers are inline)")
+    t.eq(#page.rows(), 12, "only the twelve rows the build had left were made")
+    t.eq(prioList(page, "FOOD"):Stats().laid, 20, "and the list is whole")
 end)
 
 -- ── the in-game timer: [TIMING] lines and the diagnostics section ──────────────────────────
@@ -328,7 +353,8 @@ test("Macros list: a build the stand-down cut short is drawn whole by the next p
     page.mark()
     KCM.Options.RequestRefresh()                -- the library's pcall would swallow a raise
     undo()
-    t.eq(#page.rows(), 20, "and drew the list again, whole")
+    t.eq(#page.rows(), 9, "it made the nine rows the stand-down left")
+    t.eq(prioList(page, "FOOD"):Stats().laid, 20, "and the list is whole")
 end)
 
 -- red under: an in-place repaint that re-dresses the item cell and leaves the reorder row's drag
@@ -351,16 +377,13 @@ test("Macros list: a name that resolves after the draw reaches the row's drag gh
     KCM.Options.SetMacroTab("FOOD")
     KCM.Settings.Helpers.RefreshAllPanels()
     local ids = priorityOf(KCM, "FOOD")
-    local lists = page.ctx.kcmReorder or {}
-    local list = lists[#lists]
+    local list = prioList(page, "FOOD")
     t.truthy(list and list.rows and list.rows[1], "the tab has a reorder list")
     t.eq(list.rows[1].ghostText, "[Loading]", "drawn before the item's name arrived")
 
     names[ids[1]] = "Resolved Bread"
     KCM.Options.RequestRefresh()
     AceGUI.Create = realCreate
-    lists = page.ctx.kcmReorder or {}
-    list = lists[#lists]
     t.eq(list.rows[1].ghostText, "Resolved Bread", "the carried copy names the resolved item")
 end)
 
@@ -393,4 +416,37 @@ test("Macros list: the pipeline's in-place refresh re-resolves the macro drag ic
     KCM.Options.RequestRefresh()
     t.eq(page.count(), 0, "the refresh was the in-place one")
     t.eq(icon.resolved, before + 1, "and it re-resolved the drag icon")
+end)
+
+-- ── without the library's pooled list ─────────────────────────────────────────────────────
+
+-- The degraded arm (a load whose Widgets lacks ReorderPool minor 2): the same rows draw as plain
+-- Flow rows, one item row and one Remove a priority, one item row and one check box a composite
+-- sub-category, with no list and no drag, and the pipeline's refresh rebuilds rather than taking
+-- the in-place path a pooled list answers.
+--
+-- red under: a render that reaches the pool unguarded (index-of-nil takes the tab), or a degraded
+-- arm that draws no rows.
+test("Macros list: without the library's pooled list the rows draw plain, with no handle", function(t)
+    local page = openMacros("HP_POT")
+    local KCM = page.KCM
+    local W = LibStub("LibKa0s-Widgets-1.0")
+    local realPool = W.ReorderPool
+    W.ReorderPool = nil
+    local ok, err = pcall(function()
+        page.mark()
+        KCM.Options.SetMacroTab("FOOD")
+        KCM.Settings.Helpers.RefreshAllPanels()
+        t.eq(#page.rows(), #priorityOf(KCM, "FOOD"), "every FOOD priority drew a plain row")
+        t.eq((page.ctx.kcmPools or {})["prio:FOOD"], nil, "and no list was built for it")
+        t.eq(page.ctx.__prio.list, nil, "the drawn record holds no list")
+        page.mark()
+        KCM.Options.SetMacroTab("HP_AIO")
+        KCM.Settings.Helpers.RefreshAllPanels()
+        t.truthy(#page.rows() > 0, "the composite's sub-categories drew plain rows")
+        t.eq(page.count("CheckBox") >= #page.rows(), true, "each with its In macro box")
+        t.eq((page.ctx.kcmPools or {})["aio:orderInCombat"], nil, "and no list was built for them")
+    end)
+    W.ReorderPool = realPool
+    if not ok then error(err, 0) end
 end)

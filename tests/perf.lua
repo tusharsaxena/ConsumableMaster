@@ -157,33 +157,43 @@ local BUDGET_CLIENT = KCM.SEED_CLIENT or "retail"
 -- And for LibKa0s#154: `/cm diagnostics` is stepped now (DebugLogDiagnostics minor 19 honors the
 -- console's stepReports), so reportDiagnostics writes 4 lines in the verb's frame, not 279 / 292,
 -- and gains a reportDiagnosticsStep row (50 lines a step).
+--
+-- Re-pinned 2026-12-22 for FU-CM-LISTS: every Macros list is the library's ReorderPool too, one a
+-- single tab and one a composite or Retail Poison section, kept by name across renders. A tab's
+-- first visit builds each row's frame, handle and box on top of the widgets it drew before (frames
+-- +4 to +26 a transition, +4 to +10 a step; api up by the row frames' own calls), while it makes
+-- one AceGUI widget fewer a row (the stepped group and the per-row slot are gone: widgets -1 to
+-- -10). A tab the page has built already makes no row (macrosTabFOOD, macrosTabDRINK,
+-- macrosTabMPAIO, macrosRepaint: rows 9 -> 0, widgets 79 -> 30, bytes about -50%). The Buttons
+-- tab's two lists are one pool with a rule row, and generalTabMastercontrols (Forever) is where the
+-- `__created` doubling landed this time (bytes 63500 -> 231300).
 local BUDGET_CEIL = {
     retail = {
         macroBarFirstBuild              = { bytes = 371000, api = 994, rows = 0, frames = 8, widgets = 0 },
-        macrosFirstOpen                 = { bytes = 351300, api = 104, rows = 9, frames = 37, widgets = 81 },
-        macrosTabFOOD                   = { bytes = 255300, api = 66, rows = 9, frames = 0, widgets = 79 },
-        macrosStepFOOD                  = { bytes = 23200, api = 8, rows = 2, frames = 3, widgets = 7 },
-        macrosTabDRINK                  = { bytes = 260400, api = 42, rows = 6, frames = 0, widgets = 60 },
-        macrosTabHPPOT                  = { bytes = 180600, api = 46, rows = 5, frames = 0, widgets = 54 },
-        macrosTabMPPOT                  = { bytes = 162300, api = 35, rows = 4, frames = 0, widgets = 47 },
-        macrosTabHS                     = { bytes = 141800, api = 18, rows = 3, frames = 0, widgets = 41 },
-        macrosTabHPAIO                  = { bytes = 138800, api = 49, rows = 4, frames = 0, widgets = 40 },
-        macrosTabMPAIO                  = { bytes = 205400, api = 29, rows = 3, frames = 0, widgets = 35 },
-        macrosTabFLASK                  = { bytes = 198600, api = 48, rows = 6, frames = 0, widgets = 61 },
-        macrosTabCMBTPOT                = { bytes = 216200, api = 54, rows = 7, frames = 0, widgets = 67 },
-        macrosTabSTATFOOD               = { bytes = 268000, api = 182, rows = 9, frames = 0, widgets = 80 },
-        macrosStepSTATFOOD              = { bytes = 62900, api = 16, rows = 4, frames = 5, widgets = 19 },
-        macrosTabWPNENCH                = { bytes = 523400, api = 60, rows = 9, frames = 0, widgets = 81 },
-        macrosStepWPNENCH               = { bytes = 19200, api = 7, rows = 2, frames = 0, widgets = 7 },
-        macrosTabPOISON                 = { bytes = 182700, api = 9, rows = 8, frames = 0, widgets = 61 },
-        macrosTabAUGRUNE                = { bytes = 257700, api = 87, rows = 9, frames = 0, widgets = 79 },
-        macrosStepAUGRUNE               = { bytes = 54500, api = 12, rows = 4, frames = 0, widgets = 19 },
-        macrosTabVANTUS                 = { bytes = 124600, api = 10, rows = 2, frames = 0, widgets = 35 },
-        macrosTabBLOODLUST              = { bytes = 225300, api = 24, rows = 8, frames = 0, widgets = 72 },
-        macrosTabBATTLEREZ              = { bytes = 196400, api = 18, rows = 6, frames = 0, widgets = 62 },
-        macrosRepaint                   = { bytes = 249200, api = 66, rows = 9, frames = 0, widgets = 79 },
+        macrosFirstOpen                 = { bytes = 362600, api = 113, rows = 9, frames = 46, widgets = 73 },
+        macrosTabFOOD                   = { bytes = 132500, api = 66, rows = 0, frames = 0, widgets = 30 },
+        macrosStepFOOD                  = { bytes = 23200, api = 9, rows = 2, frames = 4, widgets = 6 },
+        macrosTabDRINK                  = { bytes = 116600, api = 42, rows = 0, frames = 0, widgets = 30 },
+        macrosTabHPPOT                  = { bytes = 213500, api = 60, rows = 5, frames = 14, widgets = 50 },
+        macrosTabMPPOT                  = { bytes = 188800, api = 45, rows = 4, frames = 11, widgets = 45 },
+        macrosTabHS                     = { bytes = 164500, api = 25, rows = 3, frames = 8, widgets = 40 },
+        macrosTabHPAIO                  = { bytes = 169100, api = 61, rows = 4, frames = 12, widgets = 39 },
+        macrosTabMPAIO                  = { bytes = 99900, api = 29, rows = 0, frames = 0, widgets = 27 },
+        macrosTabFLASK                  = { bytes = 235000, api = 65, rows = 6, frames = 17, widgets = 57 },
+        macrosTabCMBTPOT                = { bytes = 260600, api = 73, rows = 7, frames = 20, widgets = 62 },
+        macrosTabSTATFOOD               = { bytes = 319400, api = 208, rows = 9, frames = 26, widgets = 72 },
+        macrosStepSTATFOOD              = { bytes = 71800, api = 21, rows = 4, frames = 10, widgets = 16 },
+        macrosTabWPNENCH                = { bytes = 307500, api = 85, rows = 9, frames = 26, widgets = 73 },
+        macrosStepWPNENCH               = { bytes = 23900, api = 10, rows = 2, frames = 4, widgets = 6 },
+        macrosTabPOISON                 = { bytes = 228500, api = 32, rows = 8, frames = 24, widgets = 56 },
+        macrosTabAUGRUNE                = { bytes = 308400, api = 113, rows = 9, frames = 26, widgets = 71 },
+        macrosStepAUGRUNE               = { bytes = 68300, api = 21, rows = 4, frames = 10, widgets = 16 },
+        macrosTabVANTUS                 = { bytes = 140700, api = 14, rows = 2, frames = 5, widgets = 35 },
+        macrosTabBLOODLUST              = { bytes = 270500, api = 46, rows = 8, frames = 23, widgets = 66 },
+        macrosTabBATTLEREZ              = { bytes = 234500, api = 34, rows = 6, frames = 17, widgets = 58 },
+        macrosRepaint                   = { bytes = 124600, api = 69, rows = 0, frames = 0, widgets = 30 },
         macrosScalars                   = { bytes = 0, api = 0, rows = 0, frames = 0, widgets = 0 },
-        macrosRepaintPipeline           = { bytes = 21500, api = 73, rows = 0, frames = 0, widgets = 0 },
+        macrosRepaintPipeline           = { bytes = 22900, api = 73, rows = 0, frames = 0, widgets = 0 },
         statPriorityFirstOpen           = { bytes = 94800, api = 53, rows = 0, frames = 20, widgets = 15 },
         statPrioritySpecSwitch          = { bytes = 46800, api = 30, rows = 0, frames = 2, widgets = 13 },
         generalFirstOpen                = { bytes = 81700, api = 8, rows = 0, frames = 6, widgets = 22 },
@@ -216,38 +226,38 @@ local BUDGET_CEIL = {
     },
     forever = {
         macroBarFirstBuild              = { bytes = 481900, api = 1330, rows = 0, frames = 8, widgets = 0 },
-        macrosFirstOpen                 = { bytes = 299700, api = 84, rows = 7, frames = 33, widgets = 68 },
-        macrosTabFOOD                   = { bytes = 221300, api = 50, rows = 7, frames = 0, widgets = 66 },
-        macrosTabDRINK                  = { bytes = 244100, api = 50, rows = 7, frames = 0, widgets = 66 },
-        macrosTabHPPOT                  = { bytes = 218000, api = 69, rows = 7, frames = 0, widgets = 66 },
-        macrosTabMPPOT                  = { bytes = 284800, api = 69, rows = 7, frames = 0, widgets = 66 },
-        macrosTabHS                     = { bytes = 267600, api = 107, rows = 9, frames = 5, widgets = 79 },
-        macrosStepHS                    = { bytes = 67200, api = 18, rows = 4, frames = 7, widgets = 19 },
-        macrosTabBANDAGE                = { bytes = 329100, api = 42, rows = 6, frames = 0, widgets = 60 },
-        macrosTabHPAIO                  = { bytes = 142700, api = 90, rows = 4, frames = 0, widgets = 40 },
-        macrosTabMPAIO                  = { bytes = 124900, api = 44, rows = 3, frames = 0, widgets = 35 },
-        macrosTabFLASK                  = { bytes = 186500, api = 53, rows = 5, frames = 0, widgets = 55 },
-        macrosTabELIXIR                 = { bytes = 304400, api = 468, rows = 9, frames = 0, widgets = 80 },
-        macrosStepELIXIR                = { bytes = 53400, api = 12, rows = 4, frames = 0, widgets = 19 },
-        macrosTabCMBTPOT                = { bytes = 541300, api = 201, rows = 9, frames = 0, widgets = 80 },
-        macrosStepCMBTPOT               = { bytes = 53400, api = 12, rows = 4, frames = 0, widgets = 19 },
-        macrosTabPROTPOT                = { bytes = 418900, api = 77, rows = 9, frames = 0, widgets = 79 },
-        macrosStepPROTPOT               = { bytes = 35900, api = 9, rows = 3, frames = 0, widgets = 13 },
-        macrosTabSTATFOOD               = { bytes = 298200, api = 403, rows = 9, frames = 0, widgets = 80 },
-        macrosStepSTATFOOD              = { bytes = 53400, api = 12, rows = 4, frames = 0, widgets = 19 },
-        macrosTabSCROLL                 = { bytes = 279200, api = 257, rows = 9, frames = 0, widgets = 80 },
-        macrosStepSCROLL                = { bytes = 53400, api = 12, rows = 4, frames = 0, widgets = 19 },
-        macrosTabWPNENCH                = { bytes = 259600, api = 92, rows = 9, frames = 0, widgets = 81 },
-        macrosStepWPNENCH               = { bytes = 52700, api = 15, rows = 4, frames = 0, widgets = 19 },
-        macrosTabPOISON                 = { bytes = 274300, api = 79, rows = 9, frames = 0, widgets = 85 },
-        macrosStepPOISON                = { bytes = 54100, api = 15, rows = 4, frames = 0, widgets = 19 },
-        macrosRepaint                   = { bytes = 210600, api = 50, rows = 7, frames = 0, widgets = 66 },
+        macrosFirstOpen                 = { bytes = 312100, api = 91, rows = 7, frames = 40, widgets = 63 },
+        macrosTabFOOD                   = { bytes = 125500, api = 50, rows = 0, frames = 0, widgets = 30 },
+        macrosTabDRINK                  = { bytes = 135100, api = 50, rows = 0, frames = 0, widgets = 30 },
+        macrosTabHPPOT                  = { bytes = 260300, api = 88, rows = 7, frames = 20, widgets = 61 },
+        macrosTabMPPOT                  = { bytes = 258400, api = 88, rows = 7, frames = 20, widgets = 61 },
+        macrosTabHS                     = { bytes = 308800, api = 128, rows = 9, frames = 26, widgets = 71 },
+        macrosStepHS                    = { bytes = 66800, api = 21, rows = 4, frames = 10, widgets = 16 },
+        macrosTabBANDAGE                = { bytes = 231600, api = 59, rows = 6, frames = 17, widgets = 56 },
+        macrosTabHPAIO                  = { bytes = 169700, api = 101, rows = 4, frames = 12, widgets = 39 },
+        macrosTabMPAIO                  = { bytes = 101700, api = 44, rows = 0, frames = 0, widgets = 27 },
+        macrosTabFLASK                  = { bytes = 217800, api = 66, rows = 5, frames = 14, widgets = 51 },
+        macrosTabELIXIR                 = { bytes = 357500, api = 493, rows = 9, frames = 26, widgets = 72 },
+        macrosStepELIXIR                = { bytes = 71800, api = 21, rows = 4, frames = 10, widgets = 16 },
+        macrosTabCMBTPOT                = { bytes = 325300, api = 227, rows = 9, frames = 26, widgets = 72 },
+        macrosStepCMBTPOT               = { bytes = 67900, api = 21, rows = 4, frames = 10, widgets = 16 },
+        macrosTabPROTPOT                = { bytes = 303800, api = 102, rows = 9, frames = 26, widgets = 71 },
+        macrosStepPROTPOT               = { bytes = 45200, api = 15, rows = 3, frames = 7, widgets = 11 },
+        macrosTabSTATFOOD               = { bytes = 351100, api = 429, rows = 9, frames = 26, widgets = 72 },
+        macrosStepSTATFOOD              = { bytes = 77700, api = 21, rows = 4, frames = 10, widgets = 16 },
+        macrosTabSCROLL                 = { bytes = 330500, api = 282, rows = 9, frames = 26, widgets = 72 },
+        macrosStepSCROLL                = { bytes = 67800, api = 21, rows = 4, frames = 10, widgets = 16 },
+        macrosTabWPNENCH                = { bytes = 310300, api = 118, rows = 9, frames = 26, widgets = 73 },
+        macrosStepWPNENCH               = { bytes = 66600, api = 24, rows = 4, frames = 10, widgets = 16 },
+        macrosTabPOISON                 = { bytes = 324500, api = 105, rows = 9, frames = 26, widgets = 77 },
+        macrosStepPOISON                = { bytes = 68500, api = 24, rows = 4, frames = 10, widgets = 16 },
+        macrosRepaint                   = { bytes = 118300, api = 50, rows = 0, frames = 0, widgets = 30 },
         macrosScalars                   = { bytes = 0, api = 0, rows = 0, frames = 0, widgets = 0 },
-        macrosRepaintPipeline           = { bytes = 15700, api = 55, rows = 0, frames = 0, widgets = 0 },
+        macrosRepaintPipeline           = { bytes = 16600, api = 55, rows = 0, frames = 0, widgets = 0 },
         statPriorityFirstOpen           = { bytes = 242300, api = 113, rows = 0, frames = 73, widgets = 13 },
         statPrioritySpecSwitch          = { bytes = 75300, api = 4, rows = 0, frames = 2, widgets = 11 },
         generalFirstOpen                = { bytes = 81700, api = 8, rows = 0, frames = 6, widgets = 22 },
-        generalTabMastercontrols        = { bytes = 63500, api = 2, rows = 0, frames = 0, widgets = 20 },
+        generalTabMastercontrols        = { bytes = 231300, api = 2, rows = 0, frames = 0, widgets = 20 },
         generalTabWindow                = { bytes = 36300, api = 2, rows = 0, frames = 0, widgets = 8 },
         generalTabMaintenance           = { bytes = 24800, api = 2, rows = 0, frames = 0, widgets = 6 },
         generalTabSkin                  = { bytes = 153000, api = 2, rows = 0, frames = 0, widgets = 49 },
@@ -559,7 +569,10 @@ assert_(notedBefore == 2,
 --    Retail, Elixir, Stat Food, Scroll, Poison and Combat Potion on Forever) are checked like the rest
 --    since fix-list item 7: a tab draws its first screenful in the click's frame and the rest a step a
 --    frame, so the transition is the first frame and each longer tab gets a `macrosStep<TAB>` check,
---    one step of its build.
+--    one step of its build. Since FU-CM-LISTS each tab's list is the library's ReorderPool, built
+--    once: a transition's worst iteration is the tab's first visit (its first screenful of rows
+--    built), every later one binds the rows already built, and a step check's worst is one step of
+--    the first build (its setup's click parks the list, and the next click takes the build up again).
 
 local UI      = KCM.Settings.Helpers.instance
 local H       = KCM.Settings.Helpers
@@ -636,9 +649,11 @@ do
             iters = 10, setup = setup, ceilings = ceil(name),
         })
         assert(ctx.activeTab == tab.key, "perf: the click selected " .. tab.key)
-        -- A tab longer than a screenful left a step queued: one step of its build, from a fresh
-        -- click each time.
-        if ctx.__prioBuild then
+        -- A tab longer than a screenful left its first build in flight: one step of it, from a
+        -- fresh click each time.
+        local rl = ctx.kcmPools and ctx.kcmPools["prio:" .. tab.key]
+        local st = rl and rl:Stats()
+        if st and st.laid < st.count then
             local stepName = tabName("macrosStep", tab.key)
             B:frame(stepName, runStep, {
                 iters    = 10,

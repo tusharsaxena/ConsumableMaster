@@ -9,7 +9,8 @@
 --           list are the ranks the hands pick from.
 --   spells  (Retail) the whole tab: the Macro section, then a Lethal and a
 --           Non-lethal section, each a draggable list of the poison spells with an
---           In macro check box, the composite tabs' shape (settings/CategoryComposite.lua).
+--           In macro check box: settings/CategoryPools.lua's toggle rows, the
+--           composite tabs' shape, one pooled list a section (FU-CM-LISTS).
 --
 -- The rows are DECLARED FOR THE RUNNING MODEL ONLY, at load: a Forever profile has
 -- no lethal order and a Retail one no hand family, so neither client registers a
@@ -22,34 +23,25 @@
 -- Outward it publishes KCM.Settings.CategoryPoison: RenderHands, OwnsTab, Render
 -- and Reset, which Category.lua reaches at render time.
 
-local addonName, NS = ...
+local _, NS = ...
 local KCM = NS
 local L = KCM.L
 local H = KCM.Settings.Helpers
 local AceGUI = LibStub("AceGUI-3.0", true)
 
 local Page = KCM.Settings.MacrosPage
-local ROW_H, ROW_GAP, ROW_STRIDE = Page.ROW_H, Page.ROW_GAP, Page.ROW_STRIDE
 local OWNED_ICON          = Page.OWNED_ICON
 local NOT_OWNED_ICON      = Page.NOT_OWNED_ICON
 local newRow              = Page.NewRow
 local afterMutation       = Page.AfterMutation
-local isOwned             = Page.IsOwned
-local makeItemRow         = Page.MakeItemRow
-local makeCheckbox        = Page.MakeCheckbox
 local makeMacroDragIcon   = Page.MakeMacroDragIcon
-local reorderWidgets      = Page.ReorderWidgets
 local cancelReorder       = Page.CancelReorder
-local trackReorder        = Page.TrackReorder
-local renderRowHandle     = Page.RenderRowHandle
+local renderToggleSection = Page.RenderToggleSection
 local scrollOffset        = Page.ScrollOffset
 local restoreScroll       = Page.RestoreScroll
 local promptResetCategory = Page.PromptResetCategory
 
 local CAT_KEY               = "POISON"
-local HANDLE_ICON           = "segment"
-local ITEM_ROW_RW_POISON    = 0.72
-local CHECK_W               = 78
 
 local MODEL = KCM.POISON_MODEL or {}
 local DEFAULTS = (KCM.dbDefaults and KCM.dbDefaults.profile and KCM.dbDefaults.profile.categories
@@ -178,57 +170,41 @@ local SPELL_SECTIONS = {
     { orderField = "nonLethal", label = L["Non-lethal"], members = MODEL.nonLethal or {} },
 }
 
-local function renderSpellRow(scroll, cfg, token, list)
+--- One poison's row: its spell, the In macro tick and what the tick writes. The handle's slot, the
+--- item cell and the check box are the toggle row's (settings/CategoryPools.lua).
+local function spellRow(cfg, token)
     local P = KCM.Poison
-    local id = P and P.SpellOf and P.SpellOf(token) or nil
     local label = FAMILY_LABELS[token] or token
-
-    local row = newRow(scroll, ROW_H)
-    local slot = list and renderRowHandle(row) or nil
-    makeItemRow(row, {
-        itemID       = id,
-        owned        = isOwned(id),
-        isPick       = false,
-        fallbackName = label,
-    }, ITEM_ROW_RW_POISON)
-    makeCheckbox(row, {
-        label    = L["In macro"],
+    return {
+        id       = P and P.SpellOf and P.SpellOf(token) or nil,
+        label    = label,
         tooltip  = (L["Let the macro cast %s."]):format(label),
         value    = (cfg.enabled == nil) or (cfg.enabled[token] ~= false),
-        width    = CHECK_W,
-        onChange = function(v)
+        onToggle = function(v)
             local flags = {}
             for k, flag in pairs(cfg.enabled or {}) do flags[k] = flag end
             flags[token] = v and true or false
             setRow("enabled", flags, "options_poison_toggle")
         end,
-    })
-    if slot then list:AddRow(row.frame, { ghostText = label, height = ROW_H }) end
-    H.AddSpacer(scroll, ROW_GAP)
+    }
 end
 
--- STAYS ON ReorderList, not LibKa0s#161's ReorderPool (IR-R-ConsumableMaster; docs/ARCHITECTURE.md's
--- *Reorder lists*): each row is AceGUI widgets the Flow layout measures -- KCMItemRow, the In macro checkbox --
--- which a pool's library-owned row frames cannot hold, so the migration would not keep the row.
+-- One pooled list a section (`poison:<orderField>`): the two orders are separate stored arrays, so
+-- a drag never crosses between them.
 local function renderSpellSection(ctx, scroll, cfg, section)
     H.Section(ctx, section.label)
-    local orderArr = cfg[section.orderField] or section.members
-    local W = reorderWidgets()
-    local list = trackReorder(ctx, W and W.ReorderList({
-        stride        = ROW_STRIDE,
-        owner         = addonName,
-        handleIcon    = KCM.Icon and KCM.Icon(HANDLE_ICON) or nil,
-        handleTooltip = L["Drag to reorder"],
-        onMove        = function(from, to)
+    renderToggleSection(ctx, scroll, {
+        key    = "poison:" .. section.orderField,
+        ids    = cfg[section.orderField] or section.members,
+        row    = function(token) return spellRow(cfg, token) end,
+        onMove = function(from, to)
             -- The composite sections' splice, on this category's order row.
             if KCM.Selector and KCM.Selector.MoveCompositeRef
                 and KCM.Selector.MoveCompositeRef(CAT_KEY, section.orderField, from, to) then
                 afterMutation("options_poison_move_drag")
             end
         end,
-    }) or nil)
-    for _, token in ipairs(orderArr) do renderSpellRow(scroll, cfg, token, list) end
-    if list then list:Finish(scroll.content or scroll.frame) end
+    })
 end
 
 local function renderSpells(ctx, cat)

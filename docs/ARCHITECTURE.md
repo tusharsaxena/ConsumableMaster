@@ -282,18 +282,25 @@ The libraries are listed directly in `ConsumableMaster.toc` under `# Libraries` 
 
 LibKa0s#161 (v1.138.0, IR-R-ConsumableMaster) added `ReorderPool`, a pooled, data-driven reorder list
 built once and bound again on every repaint, beside `ReorderList`, and asked every consumer to move
-each `ReorderList` site to it unless the move cannot keep the site's behavior. Nothing here reads
-`.dragging`; a drag in flight is read with `IsDragging()`.
+each `ReorderList` site to it unless the move cannot keep the site's behavior. LibKa0s v1.139.0
+(`ReorderPool` minor 2: row kinds, fixed rows, per-kind heights and gaps, host widgets held by
+`release` / `Attach` / `Park` / `restyle`, and a stepped first build) took away every reason the four
+Macros and Macro Bar sites gave for staying, and FU-CM-LISTS (the owner's C6 of the 2026-12-22 IR
+follow-ups) moved them. **No site is on `ReorderList` any more.** Nothing here reads `.dragging`; a
+drag in flight is read with `IsDragging()`. Without minor 2 (`W.REORDER_POOL` is its marker) every
+site draws the same rows as plain AceGUI rows with no handle and no drag.
 
-| Site | List | Why |
+| Site | List | How |
 |---|---|---|
 | `settings/StatPriority.lua` `renderSecondaries` (the secondary or ranked stats) | `ReorderPool` | Plain row frames, one height, one stack: built once on the page's ctx (`ctx.kcmReorder`), parked in the attic at the top of each render and placed on that render's holder `SimpleGroup`, then `Refresh`ed. Count and boundary are read off `ctx.kcmStatData`. |
-| `settings/Category.lua` `makePriorityList` (a category's priority rows) | `ReorderList` | Each row is AceGUI widgets the Flow layout measures (KCMItemRow, the score button, the remove button); a pool's rows are the library's own frames. |
-| `settings/CategoryComposite.lua` `renderCompositeSection` (a composite's two combat sections) | `ReorderList` | The same: KCMItemRow and the In macro checkbox in a Flow row. |
-| `settings/CategoryPoison.lua` `renderSpellSection` (the poison spells) | `ReorderList` | The same: KCMItemRow and the In macro checkbox in a Flow row. |
-| `settings/MacroBarSlots.lua` `newSlotList` (the Macro Bar's Buttons tab) | `ReorderList` | The rows are not one contiguous stack: a 12px AceGUI Heading rule sits between the shown and hidden groups, and a pool lays every row a uniform stride apart in one frame. |
+| `settings/Category.lua` `renderPriorityList` (a single tab's priority rows) | `ReorderPool`, one a tab (`prio:<KEY>`) | The row's own AceGUI widgets (KCMItemRow, the score button, the remove button) are made once by `create` into a Flow "hold" parented to the pooled row and laid out to its width; `bind` re-dresses them. Built 8 rows in the click's frame and 3 a frame after (`firstRows`, `stepRows`, `step`), so the stepped group the page used to keep is gone; a build a tab switch parks goes on at the tab's next render. |
+| `settings/CategoryComposite.lua` `renderCompositeSection` (a composite's two combat sections) | `ReorderPool`, one a section (`aio:<orderField>`) | `settings/CategoryPools.lua`'s toggle rows: KCMItemRow and the In macro check box in the hold. The two sections are separate stored arrays, so two flat lists. |
+| `settings/CategoryPoison.lua` `renderSpellSection` (Retail's poison spells) | `ReorderPool`, one a section (`poison:<orderField>`) | The same toggle rows. |
+| `settings/MacroBarSlots.lua` `slotList` (the Macro Bar's Buttons tab) | `ReorderPool`, one with two kinds | `slot` rows (28 px, 4 px gap) and a `rule` kind (`fixed`, 12 px, no gap) carrying the AceGUI Heading between the shown and hidden groups, so every row sits where the 32 px groups and the 12 px rule put it before; the rule has no handle, no box and is never a drop target, and the boundary (`#shown`) keeps a drag on its side. |
 
-Each stay is recorded beside its call site as well.
+Every Macros page list is made by `settings/CategoryPools.lua`'s one `W.ReorderPool` call and kept on
+the page's ctx by name (`ctx.kcmPools`); a render parks them all before it clears the scroll, and the
+stand-down (`O.CancelListBuild`) cancels any build in flight.
 
 ## Load order
 
@@ -304,7 +311,7 @@ Each stay is recorded beside its call site as well.
 3. `# Core` — `Namespace.lua` (names `NS` and `KCM.VERSION`) → `LifecycleSetup.lua` (the `LibKa0s-Lifecycle-1.0` latch; **load-bearing position** — `PerfSetup.lua` takes the instance as `descriptor.lifecycle` at load) → `PerfSetup.lua` (`performance-§1`: ahead of every file taking `local Perf = NS.Perf` as a load-time upvalue) → `MediaSetup.lua` (the `LibKa0s-Media-1.0` seam; **load-bearing position** — `DebugLogSetup.lua` resolves the console font eagerly at load, so the seam has to be published first) → `ConsumableMaster.lua` (AceAddon promotion + DB + pipeline) → `Bus.lua` → `Constants.lua` → `CoreSetup.lua` → `SkinSetup.lua` (the `LibKa0s-Skin-1.0` seam; **load-bearing position** — it registers the skin owner at file load, so the EllesmereUI provider can offer it before EllesmereUI dispatches its skins, and every file that builds a frame, `settings/General.lua` among them, which reads the Skin tab's option lists at load, comes after it) → `Compat.lua` → `EnvSetup.lua` (the `LibKa0s-Env-1.0` seam; position conventional — nothing resolves at load and both callers are in `settings/`) → `ItemSetup.lua` (the `LibKa0s-Item-1.0` seam; anywhere after the libs block and before `settings/Category.lua`, its only caller) → `LauncherSetup.lua` (the `LibKa0s-Launcher-1.0` seam; position conventional — it resolves the library at load and nothing else, and `Register()` runs from `KCM:OnInitialize` once AceDB has built `db.global.minimap`) → `State.lua` → `DebugLogSetup.lua` (`debug-logging-§1`: the console seam, after the printer and the flag, before every sink caller) → `Database.lua` → `Debug.lua` → `SpecHelper` → `TooltipCache` → `WeaponSlots` → `BagScanner` → `Classifier` → `MacroDisplay` → `MacroBarModel` → `MacroBarLayout` → `SlashDump` → `SlashCommands` → `Diagnostics` (the diagnostics report's sections, asked for at run time) → `SeedProbeStore` → `SeedProbe` (the seed probe; after `CoreSetup.lua` because `SeedProbe.lua` takes the printer at load, and `SeedProbeStore.lua` first because it opens `KCM.SeedProbe`)
 4. `# Defaults` — `Categories.lua` (filtered to this client's rows), then `Profile.lua` (`KCM.dbDefaults`; **load-bearing position**, it builds the buckets, `perRow` and the slot order from `KCM.Categories.BY_KEY`), then `Defaults_*.lua`
 5. `# Modules` — `Ranker` → `Selector` → `Poison` → `MacroManager` → the macro bar (`MacroBarFlyout` → `MacroBarButton` → `MacroBar`, in that order: the container builds slots that own flyouts) → AceGUI widgets (`KCMIconButton` → `KCMScoreButton` → `KCMMacroDragIcon` → `KCMItemRow`)
-6. `# Settings` — `SchemaStub.lua` (the `LibKa0s-Schema-1.0` degradation stub, `KCM.SchemaStub`; it only has to precede `Panel.lua`, which takes it at file load when the library is absent) → `OptionsSetup.lua` (before `Panel.lua` — the `LibKa0s-Options-1.0` seam; creates `KCM.Settings.Helpers` and publishes `KCM.Settings.optionsUI`) → `Panel.lua` (the schema half, `RegisterTab`, the panel bootstrap and `KCM.Options.Register`) → `PanelRows.lua` (the type rules and `Helpers.AddRows`; after `Panel.lua`, whose write seam it reads at load, and before every page, which declares its rows at load) → `About.lua` → `OptionsShim.lua` (the run-time `KCM.Options` surface: `Refresh` / `RequestRefresh` / `Open`, the refresh debounce and the bus receivers; after `Panel.lua`, whose `Helpers`, `optionsUI` and panel-unavailable notice it takes as file-scope locals) → `General.lua` → `MacroBar.lua` → `MacroBarSlots.lua` → `StatPriority.lua` → `Category.lua` → `CategoryAddByID.lua` (the Add-by-ID line) → `CategoryComposite.lua` (the composite tabs) → `CategoryPoison.lua` (the Poison tab's per-client half; all three after Category.lua, whose `KCM.Settings.MacrosPage` helpers they take as file-scope locals) → `Slash.lua` → `Profiles.lua` (last, as the Profiles page is last in the sidebar)
+6. `# Settings` — `SchemaStub.lua` (the `LibKa0s-Schema-1.0` degradation stub, `KCM.SchemaStub`; it only has to precede `Panel.lua`, which takes it at file load when the library is absent) → `OptionsSetup.lua` (before `Panel.lua` — the `LibKa0s-Options-1.0` seam; creates `KCM.Settings.Helpers` and publishes `KCM.Settings.optionsUI`) → `Panel.lua` (the schema half, `RegisterTab`, the panel bootstrap and `KCM.Options.Register`) → `PanelRows.lua` (the type rules and `Helpers.AddRows`; after `Panel.lua`, whose write seam it reads at load, and before every page, which declares its rows at load) → `About.lua` → `OptionsShim.lua` (the run-time `KCM.Options` surface: `Refresh` / `RequestRefresh` / `Open`, the refresh debounce and the bus receivers; after `Panel.lua`, whose `Helpers`, `optionsUI` and panel-unavailable notice it takes as file-scope locals) → `General.lua` → `MacroBar.lua` → `MacroBarSlots.lua` → `StatPriority.lua` → `Category.lua` → `CategoryPools.lua` (the Macros page's pooled lists: the row hold, the list registry and the toggle rows, FU-CM-LISTS) → `CategoryAddByID.lua` (the Add-by-ID line) → `CategoryComposite.lua` (the composite tabs) → `CategoryPoison.lua` (the Poison tab's per-client half; all four after Category.lua, whose `KCM.Settings.MacrosPage` helpers they take as file-scope locals) → `Slash.lua` → `Profiles.lua` (last, as the Profiles page is last in the sidebar)
 
 Event handlers and `Pipeline` functions are *defined* while `core/ConsumableMaster.lua` loads but only *called* from `OnEnable` / Ace event dispatch, which runs after every file has loaded — so the bodies can freely reference modules that load later.
 
@@ -442,7 +449,7 @@ git ls-files '*.lua' | grep -v '^libs/' | grep -v '^tests/_kit/' | xargs wc -l |
 ```
 
 and re-measured 2026-09-26 by the kit's gate, `tests/_kit/test_layout_cap.lua`, green on its five
-`layoutcap:` cases; the largest authored file is `settings/Category.lua`, at 1468 lines (measured 2026-12-20).
+`layoutcap:` cases; the largest authored file is `settings/Category.lua`, at 1323 lines (measured 2026-12-22, FU-CM-LISTS).
 
 | File | Lines | Disposition |
 |---|---|---|
@@ -459,7 +466,8 @@ down, and it is what an audit reads before re-filing `layout-§1` against anythi
 `tests/test_macrobar_chrome.lua` (1180, crossed 1000 with the v1.124.0 DragHandle place-spec
 adoption, PS-CM), `settings/Category.lua` (1468 on 2026-12-20, grown by the Empty macro icon row, IC-CM, then by the Macros band
 and the page-wide Defaults of the 2026-12-09 settings rework, then by the 2026-12-19 perf run's in-place repaint and stepped
-list, PL-R-ConsumableMaster; its next peel is that list half, into a file of its own), `tests/test_settingsui.lua` (1130), `tests/wow_mock.lua` (1038,
+list, PL-R-ConsumableMaster; 1323 on 2026-12-22, when FU-CM-LISTS moved the list onto the library's pool and its shared
+row helpers into `settings/CategoryPools.lua`), `tests/test_settingsui.lua` (1130), `tests/wow_mock.lua` (1038,
 crossed 1000 with the `/cm profile` fakes), `tests/test_disabled.lua` (1022), and three that crossed 1000 in the #40/#46/#47/#48 batch:
 `core/SlashCommands.lua` (1056), `core/ConsumableMaster.lua` (1047) and `tests/test_slash.lua`
 (1059). The three test suites that

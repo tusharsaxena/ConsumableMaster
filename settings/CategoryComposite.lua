@@ -17,37 +17,28 @@
 --   * Outward, it publishes ONE entry point, KCM.Settings.CategoryComposite.Render,
 --     which settings/Category.lua's renderMacros calls at RENDER time.
 --
--- ITEM_ROW_RW_COMPOSITE and CHECK_W came across with the block because it is
--- their only reader. HANDLE_ICON is restated, as on every page with a drag list,
--- because tests/test_mediasetup.lua resolves a KCM.Icon constant per file.
+-- THE ROWS ARE settings/CategoryPools.lua's toggle rows since FU-CM-LISTS (the
+-- owner's C6): each section is one of the page's pooled lists, built once and
+-- bound again on every render, holding the same KCMItemRow and In macro check
+-- box it drew before. This file says what each row shows and what a drag and a
+-- tick write; that file draws them, here and on Retail's Poison tab.
 
-local addonName, NS = ...
+local _, NS = ...
 local KCM = NS
 local L = KCM.L
 local H = KCM.Settings.Helpers
 
 local Page = KCM.Settings.MacrosPage
-local ROW_H, ROW_GAP, ROW_STRIDE = Page.ROW_H, Page.ROW_GAP, Page.ROW_STRIDE
 local OWNED_ICON          = Page.OWNED_ICON
 local NOT_OWNED_ICON      = Page.NOT_OWNED_ICON
-local newRow              = Page.NewRow
 local afterMutation       = Page.AfterMutation
-local isOwned             = Page.IsOwned
 local warnText            = Page.WarnText
-local makeItemRow         = Page.MakeItemRow
-local makeCheckbox        = Page.MakeCheckbox
 local makeMacroDragIcon   = Page.MakeMacroDragIcon
-local reorderWidgets      = Page.ReorderWidgets
 local cancelReorder       = Page.CancelReorder
-local trackReorder        = Page.TrackReorder
-local renderRowHandle     = Page.RenderRowHandle
+local renderToggleSection = Page.RenderToggleSection
 local scrollOffset        = Page.ScrollOffset
 local restoreScroll       = Page.RestoreScroll
 local promptResetCategory = Page.PromptResetCategory
-
-local HANDLE_ICON           = "segment"
-local ITEM_ROW_RW_COMPOSITE = 0.72
-local CHECK_W               = 78
 
 -- The glyph legend, in the flavor a COMPOSITE page needs: the owned swatch and
 -- nothing else. A composite row draws no pick star -- makeItemRow is passed
@@ -66,42 +57,27 @@ local function renderCompositeLegend(ctx)
         "medium")
 end
 
--- One sub-category row of a composite section: the drag handle's slot, the pick,
--- and the Enabled checkbox.
+-- One sub-category row of a composite section: the pick, the In macro tick and what the tick
+-- writes. The drag handle's slot, the item cell and the check box are the toggle row's
+-- (settings/CategoryPools.lua).
 --
 -- THE UP AND DOWN ARROWS ARE GONE, for the same reason they went from the
 -- priority rows: two buttons that each moved a row one place could not express
 -- "put this one third" without being clicked until it was, and every click was a
 -- macro rebuild. `Selector.MoveCompositeRef` says it in one call and the drag is
 -- how a player says it (options-ui-§18, anti-patterns #75).
---
--- Extracted out of renderComposite rather than left inlined: the loop body was
--- four widget declarations with closures over the same locals, and the whole
--- function sat at CCN 18 with it.
-local function renderCompositeRow(scroll, catKey, cfg, ref, list)
+local function compositeRow(catKey, cfg, ref)
     local refCat   = KCM.Categories.Get(ref)
     local refLabel = refCat and refCat.displayName or ref
-    local pick     = (KCM.Selector and KCM.Selector.PickBestForCategory)
-        and KCM.Selector.PickBestForCategory(ref) or nil
-
-    local row = newRow(scroll, ROW_H)
-    -- HANDLE FIRST, at the left edge, then the item, then the checkbox. Flow places its children in
-    -- the order they are added, so this order IS the layout.
-    local slot = list and renderRowHandle(row) or nil
-    makeItemRow(row, {
-        itemID       = pick,
-        owned        = isOwned(pick),
-        isPick       = false,
-        fallbackName = refLabel,
-    }, ITEM_ROW_RW_COMPOSITE)
-    makeCheckbox(row, {
-        label    = L["In macro"],
+    return {
+        id       = (KCM.Selector and KCM.Selector.PickBestForCategory)
+            and KCM.Selector.PickBestForCategory(ref) or nil,
+        label    = refLabel,
         tooltip  = (L["Include %s in the macro body."]):format(refLabel),
         value    = (cfg.enabled == nil) or (cfg.enabled[ref] ~= false),
-        width    = CHECK_W,
         -- The whole flag map with this sub-category's flag replaced, through the
         -- `categories.<KEY>.enabled` row.
-        onChange = function(v)
+        onToggle = function(v)
             local flags = {}
             for k, flag in pairs(cfg.enabled or {}) do flags[k] = flag end
             flags[ref] = v and true or false
@@ -109,23 +85,7 @@ local function renderCompositeRow(scroll, catKey, cfg, ref, list)
                 afterMutation("options_aio_toggle")
             end
         end,
-    })
-
-    -- Registered LAST, once the item cell has resolved the name the carried copy reads. The slot it
-    -- goes into was claimed before any of this, so the layout is unaffected by the order these two
-    -- things happen in.
-    if slot then
-        -- NO `parent`, for the reason renderPriorityRow gives: the box belongs behind the whole
-        -- row, and naming the handle's slot boxed the gutter alone.
-        list:AddRow(row.frame, {
-            ghostText = refLabel,
-            height    = ROW_H,
-        })
-    end
-
-    -- The gap, for the reason renderPriorityRow's states: a taller row is a taller box, not a
-    -- space between two boxes.
-    H.AddSpacer(scroll, ROW_GAP)
+    }
 end
 
 -- The two combat-state sections a composite is made of. Sub-categories are
@@ -135,14 +95,12 @@ local AIO_SECTIONS = {
     { orderField = "orderOutOfCombat", label = L["Out of combat"] },
 }
 
--- ONE CONTROLLER PER SECTION, and that is the shape the DATA has: the two sections are two
--- SEPARATE stored arrays, so they are two flat lists rather than one list with a boundary. A drag
--- therefore cannot cross between In Combat and Out of Combat, which is exactly right -- a
--- sub-category is locked to its section and a gesture that appeared to move one across would be a
--- gesture with nothing to save.
--- STAYS ON ReorderList, not LibKa0s#161's ReorderPool (IR-R-ConsumableMaster; docs/ARCHITECTURE.md's
--- *Reorder lists*): each row is AceGUI widgets the Flow layout measures -- KCMItemRow, the In macro checkbox --
--- which a pool's library-owned row frames cannot hold, so the migration would not keep the row.
+-- ONE LIST PER SECTION, and that is the shape the DATA has: the two sections are two SEPARATE
+-- stored arrays, so they are two flat lists rather than one list with a boundary. A drag therefore
+-- cannot cross between In Combat and Out of Combat, which is exactly right -- a sub-category is
+-- locked to its section and a gesture that appeared to move one across would be a gesture with
+-- nothing to save. Each section slot's list is the page's, shared by HP_AIO and MP_AIO
+-- (`aio:<orderField>`).
 local function renderCompositeSection(ctx, catKey, scroll, cfg, section)
     H.Section(ctx, section.label)
     local orderArr = cfg[section.orderField] or {}
@@ -150,35 +108,18 @@ local function renderCompositeSection(ctx, catKey, scroll, cfg, section)
         H.Label(ctx, warnText(L["(no sub-categories)"]), "medium")
         return
     end
-
-    local W = reorderWidgets()
-    local list = trackReorder(ctx, W and W.ReorderList({
-        stride        = ROW_STRIDE,
-        -- The skin owner (skinning-§1): this addon's folder, so the list's boxes, drop line, ghost
-        -- and handle tints come from the skin it wears (WidgetsReorder minor 2), and its
-        -- minor-1 colors while the Scope ignores the settings panel (panel-scoped by default, minor 3).
-        owner         = addonName,
-
-        handleIcon    = KCM.Icon and KCM.Icon(HANDLE_ICON) or nil,
-        handleTooltip = L["Drag to reorder"],
-        onMove        = function(from, to)
+    renderToggleSection(ctx, scroll, {
+        key    = "aio:" .. section.orderField,
+        ids    = orderArr,
+        row    = function(ref) return compositeRow(catKey, cfg, ref) end,
+        onMove = function(from, to)
             -- A splice to index, one write and one re-render -- never a run of adjacent swaps.
             if KCM.Selector and KCM.Selector.MoveCompositeRef
                 and KCM.Selector.MoveCompositeRef(catKey, section.orderField, from, to) then
                 afterMutation("options_aio_move_drag")
             end
         end,
-        debug         = (KCM.State and KCM.State.debug and KCM.Debug)
-            and function(fmt, ...) KCM.Debug("Prio", fmt, ...) end or nil,
-    }) or nil)
-
-    for _, ref in ipairs(orderArr) do
-        renderCompositeRow(scroll, catKey, cfg, ref, list)
-    end
-
-    -- The insertion line lives on what every row in THIS section shares as an ancestor. Each
-    -- controller gets its own call, so neither section inherits the other's.
-    if list then list:Finish(scroll.content or scroll.frame) end
+    })
 end
 
 local function renderComposite(ctx, cat)
