@@ -1,0 +1,9 @@
+# 05 Summary
+
+- **Tag:** v1.138.0 -> v1.139.0 (base from the CLAUDE.md provenance line, 01_DELTA 3a). Eight files moved a minor or arrived (01_DELTA 3c): TooltipBlock 5, TooltipBlockRoles 2, WidgetsReorder 9, WidgetsReorderPool 2, WidgetsVirtualBand 2, ExportWindow 4, OptionsTabbed 6, and the new ExportChat 1. Kit unchanged at 81. No skew, nothing removed upstream.
+- **Span bundle:** none. No base correction (Step 0 row ok).
+- **Contract blockers:** none. Every moved file's *What a consumer owes* is "Nothing in code", and this addon's suites pin none of the moved minors. No host or test change in the re-vendor commit.
+- **Delivered on the copy (class A):** the band's re-entrant redraw fix, tooltip role fonts that survive another addon's show, and the drag engine's optional hooks (the four `ReorderList` sites and StatPriority's pool drag exactly as before).
+- **Icons:** the `LibKa0s icons:` line kept (18 names; kept 21 files, removed 5821); all sounds removed (362, no sounds line); `LibKa0s forever: no.` kept, the prune removed `LibKa0sForever.xml` and its six files, and the TOC does not list the aggregate. README credits unchanged (Open Iconic and Phosphor still ship). No provenance split, no dead stub mirror.
+- **Adopted in this commit:** nothing. **Adopt: this run (FU-CM-LISTS):** B1, the pooled reorder list extensions for Category, CategoryComposite, CategoryPoison, MacroBarSlots and StatPriority's attic. **Deferred, out of scope:** B2-B4. **Declined / filed:** nothing (no GitHub writes this run).
+- **Gate:** `ka0s-bounded lua tests/run.lua` 1759 passed, 0 failed, 1 skipped (1760) under the default and the forever kit profiles (`tests/test_vendor_sync.lua` passes against v1.139.0); `ka0s-bounded luacheck .` 0 / 0 in 175 files; `tests/perf.lua` exit 0 under both profiles; `python3 -m pytest -q tools/seeds` 34 passed; no authored file over 1500 lines (largest `settings/Category.lua`, 1471).

@@ -169,9 +169,12 @@ end)
 test("Skin: every library factory that takes an owner is handed this addon's", function(t)
     local sites = {
         { "modules/MacroBar.lua", "Widgets.DragHandle(frame, {", 1 },
-        { "settings/Category.lua", "W.ReorderList({", 1 },
-        { "settings/CategoryComposite.lua", "W.ReorderList({", 1 },
-        { "settings/MacroBarSlots.lua", "W.ReorderList({", 1 },
+        -- The Macros page's every list is settings/CategoryPools.lua's one call (FU-CM-LISTS).
+        { "settings/CategoryPools.lua", "W.ReorderPool(parent, {", 1 },
+        { "settings/Category.lua", "W.ReorderList(", 0 },
+        { "settings/CategoryComposite.lua", "W.ReorderList(", 0 },
+        { "settings/CategoryPoison.lua", "W.ReorderList(", 0 },
+        { "settings/MacroBarSlots.lua", "W.ReorderPool(parent, {", 1 },
         { "settings/StatPriority.lua", "W.ReorderPool(parent, {", 1 },
     }
     for _, site in ipairs(sites) do
@@ -183,7 +186,7 @@ test("Skin: every library factory that takes an owner is handed this addon's", f
             if not s then break end
             calls = calls + 1
             local body = src:sub(e, (src:find("\n%s*}%)", e) or #src))
-            -- A settings page's list takes the owner plainly: ReorderList is panel-scoped by
+            -- A settings page's list takes the owner plainly: a reorder list is panel-scoped by
             -- default (WidgetsReorder minor 3), so it draws minor 1's colors while the Scope
             -- ignores the settings panel.
             if body:find("owner%s*=%s*addonName") then

@@ -58,7 +58,7 @@ are **frozen history** — never treat them as a live requirement, and never "re
 
 ## Vendored payload — the LibKa0s provenance line
 
-Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.138.0 (MIT).
+Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.139.1 (MIT).
 LibKa0s icons: chevron-down, chevron-up, clear, close, confirm, copy, expand, eye, info, minimise, move, ph:question, reset, search, segment, settings, star, volume-high.
 LibKa0s forever: no.
 
@@ -82,14 +82,14 @@ ladders and the secret guard behind `KCM.Compat`, the stand-down record behind t
 write seam every schema row is written through, and the skins every surface wears (the skin owner, the Skin tab
 and the first-run picker behind `core/SkinSetup.lua`), and the fade behind the macro bar's show and hide and the
 General page's Window tab (WidgetsFade and `O.FadeRows` since v1.134.0, FF-2: `core/ConsumableMaster.lua` registers
-the config, `modules/MacroBar.lua` routes the bar, and the library's own windows fade by it), and the stepped build behind a long Macros tab's list (`settings/Category.lua`; `core/LifecycleSetup.lua` cancels it at the stand-down). **Eighteen**
+the config, `modules/MacroBar.lua` routes the bar, and the library's own windows fade by it), and the stepped first build behind a long Macros tab's list (the pooled list's `step` option, asked for by `settings/Category.lua` since FU-CM-LISTS; `core/LifecycleSetup.lua` cancels it at the stand-down). **Eighteen**
 of its majors are consumed — `Widgets` joined them when the priority rows took the library's drag handle
 (`settings/Category.lua`, `settings/StatPriority.lua`), `Launcher` joined at v1.39.0 with the
 launcher adoption, `Lifecycle` at v1.41.0 with the stand-down
 ([ARCHITECTURE.md](./docs/ARCHITECTURE.md#the-disabled-state-is-total)), and `Compat` and `Bus` at
 v1.55.0, and `Schema` at v1.56.0 with the write seam
 ([#39](https://github.com/tusharsaxena/ConsumableMaster/issues/39)), and `Skin` at v1.80.0 with the skinning rollout
-([skins.md](./docs/skins.md)), and `Tooltip` at the v1.105.0 adoption with the macro bar's tooltip placement (AD-92-CM, LibKa0s#92; `core/MacroDisplay.lua`, `modules/MacroBar.lua`), and `Role` with the WoW Forever talent-tree stat priority (CM-51, issue #51; `Groups()`, `core/SpecHelper.lua`), and `Stepper` with the 2026-12-19 perf run's stepped Macros list (`settings/Category.lua`, [performance.md](./docs/performance.md)); `IconBrowser` is reached only through `Options`' icon chooser, the Macros page's Empty macro icon row (IC-CM, v1.124.0), and never called directly; `Pool`, `Glow`, `Sim`, `Toast`, `Charts`, `Callout`, `WaypointArrow`, `TooltipBlock`, `Verdict`, `Feed` and `Export` ship in the payload unused, and `ForeverDB` and `Recipes` do not ship at all: `LibKa0s forever: no.` prunes `LibKa0sForever.xml` and the six files it lists (`library-stack-§7`, *The Forever data opt-in*). It is vendored whole-folder,
+([skins.md](./docs/skins.md)), and `Tooltip` at the v1.105.0 adoption with the macro bar's tooltip placement (AD-92-CM, LibKa0s#92; `core/MacroDisplay.lua`, `modules/MacroBar.lua`), and `Role` with the WoW Forever talent-tree stat priority (CM-51, issue #51; `Groups()`, `core/SpecHelper.lua`), and `Stepper` with the 2026-12-19 perf run's stepped Macros list (`settings/Category.lua`, through `ReorderPool`'s stepped first build since FU-CM-LISTS, and the Options idle slot; [performance.md](./docs/performance.md)); `IconBrowser` is reached only through `Options`' icon chooser, the Macros page's Empty macro icon row (IC-CM, v1.124.0), and never called directly; `Pool`, `Glow`, `Sim`, `Toast`, `Charts`, `Callout`, `WaypointArrow`, `TooltipBlock`, `Verdict`, `Feed` and `Export` ship in the payload unused, and `ForeverDB` and `Recipes` do not ship at all: `LibKa0s forever: no.` prunes `LibKa0sForever.xml` and the six files it lists (`library-stack-§7`, *The Forever data opt-in*). It is vendored whole-folder,
 except `media/icons/`, which ships only the declared marks (`tools/prune-icons.lua`; `library-stack-§7`),
 and never patched in place — a fix goes upstream and re-vendors ([docs/testing.md](./docs/testing.md#verifying-the-vendored-libka0s-copies)).
 

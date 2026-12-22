@@ -228,6 +228,7 @@ local PURE_LAYER_OMITS = {
     ["settings/MacroBarSlots.lua"] = true,
     ["settings/StatPriority.lua"] = true,
     ["settings/Category.lua"]    = true,
+    ["settings/CategoryPools.lua"] = true,
     ["settings/CategoryAddByID.lua"] = true,
     ["settings/CategoryComposite.lua"] = true,
     ["settings/CategoryPoison.lua"] = true,

@@ -17,25 +17,30 @@ local test = h.test
 
 local function shipped(KCM) return KCM.dbDefaults.profile.macroBar.order end
 
---- Every ReorderList the page builds, with the spec of every row it registered and
---- whether it was canceled. The library is rebuilt per case, so the wrap dies with it.
+--- Every pooled list the page builds (FU-CM-LISTS, the owner's C6: the Buttons tab moved from
+--- ReorderList onto the library's ReorderPool), with the spec every data row's `bind` answered (by
+--- data index, the latest bind's) and how often it was parked. The library is rebuilt per case, so
+--- the wrap dies with it.
 local function captureLists()
     local W = LibStub("LibKa0s-Widgets-1.0")
-    local real = W.ReorderList
+    local real = W.ReorderPool
     local lists = {}
-    W.ReorderList = function(opts)
-        local list = real(opts)
-        local rec = { opts = opts, specs = {} }
+    W.ReorderPool = function(parent, opts)
+        local rec = { opts = opts, specs = {}, parked = 0 }
         lists[#lists + 1] = rec
-        local add, cancel = list.AddRow, list.Cancel
-        list.AddRow = function(self, frame, spec)
-            rec.specs[#rec.specs + 1] = spec
-            return add(self, frame, spec)
+        local bind = opts.bind
+        opts.bind = function(row, index, rl)
+            local spec = bind(row, index, rl)
+            rec.specs[row.dataIndex or index] = spec
+            return spec
         end
-        list.Cancel = function(self, ...)
-            rec.canceled = true
-            if rec.onCancel then rec.onCancel() end
-            return cancel(self, ...)
+        local list = real(parent, opts)
+        rec.list = list
+        local park = list.Park
+        list.Park = function(self, ...)
+            rec.parked = rec.parked + 1
+            if rec.onPark then rec.onPark() end
+            return park(self, ...)
         end
         return list
     end
@@ -108,7 +113,7 @@ test("Buttons: shown slots first in order, then hidden ones dimmed and handle-le
             "fourteen shown slots in the bar's order, then the two hidden in theirs")
         local rec = lists[#lists]
         t.truthy(rec, "the tab drew a reorder list")
-        t.eq(rec.opts.boundary, 14, "the boundary is the shown count, so a drag cannot cross it")
+        t.eq(rec.list.boundary, 14, "the boundary is the shown count, so a drag cannot cross it")
         t.eq(rec.opts.handleSize, nil, "the handle gutter is the library's (options-ui-§18)")
         t.eq(#rec.specs, 16, "every slot is a row of the list, hidden ones included")
         for i, spec in ipairs(rec.specs) do
@@ -197,12 +202,13 @@ test("Buttons: every slot can be hidden, as the checkboxes allowed", function(t)
     t.eq(#h.loader.mock.output, said, "with nothing refused on the way")
 end)
 
--- options-ui-§18: the controller is canceled at the TOP of the render, before the
--- scroll hands its containers back to AceGUI's pool with live handles on them.
+-- The pooled list is built ONCE and kept on the page's ctx (FU-CM-LISTS): every render parks it
+-- off the AceGUI holder BEFORE H.ResetScroll hands that holder back to AceGUI's pool, then places it
+-- on the new render's holder and binds the same rows again.
 --
--- red under: a render that clears the scroll first, or never cancels the last
--- render's controller.
-test("Buttons: the last render's controller is canceled before the scroll is cleared", function(t)
+-- red under: a render that clears the scroll first, one that builds a second list, or one that
+-- leaves the list on a holder it no longer owns when the tab changes.
+test("Buttons: one list for the page, parked before the scroll is cleared and placed again", function(t)
     local KCM = h.loader.loadFullAddon()
     local lists = captureLists()
     local ctx = openButtons(KCM)
@@ -210,20 +216,22 @@ test("Buttons: the last render's controller is canceled before the scroll is cle
 
     local seq = {}
     local first = lists[#lists]
-    first.onCancel = function() seq[#seq + 1] = "cancel" end
+    local built = first.list:Stats().built
+    first.onPark = function() seq[#seq + 1] = "park" end
     local realReset = H.ResetScroll
     H.ResetScroll = function(...) seq[#seq + 1] = "reset"; return realReset(...) end
     H.RefreshAllPanels()
     H.ResetScroll = realReset
 
-    t.truthy(first.canceled, "a repaint cancels the previous controller")
-    t.eq(seq[1], "cancel", "and does it before the scroll is cleared")
-    t.truthy(lists[#lists] ~= first, "the repaint built a controller of its own")
+    t.eq(seq[1], "park", "a repaint parks the list before the scroll is cleared")
+    t.eq(#lists, 1, "and builds no second list")
+    t.eq(ctx.kcmReorder, first.list, "the page keeps the one list")
+    t.eq(first.list:Stats().built, built, "and the repaint made no row")
 
-    local second = lists[#lists]
+    local parked = first.parked
     ctx.activeTab = "General"
     H.RefreshAllPanels()
-    t.truthy(second.canceled, "leaving the tab cancels it too")
+    t.truthy(first.parked > parked, "leaving the tab parks it too")
 end)
 
 -- MB.SwapSlots' rule and MultiMeters' commit(): a refused write repaints nothing,
@@ -321,38 +329,15 @@ end)
 -- (GI-CM-02, WowAddonStandards#6). Each case is green before and after.
 -- ---------------------------------------------------------------------------
 
---- Draw the Buttons tab with every AceGUI widget tagged by its type, and answer
---- the types the slot rows' container received, in order: "S" for a slot row's
---- SimpleGroup (a stride, 32px, tall), "H" for a Heading. The page's 8px spacer
---- above the list is a SimpleGroup too, and is not a slot.
+--- Draw the Buttons tab and answer the kinds of the list's rows, top to bottom: "S" for a slot,
+--- "H" for the rule (a fixed row of the list since FU-CM-LISTS: no handle, no box, a section split).
 local function slotSequence(KCM)
-    local AceGUI = LibStub("AceGUI-3.0")
-    local realCreate = AceGUI.Create
-    local adds = {}
-    AceGUI.Create = function(self, wtype, ...)
-        local w = realCreate(self, wtype, ...)
-        rawset(w, "kcmType", wtype)
-        rawset(w, "SetHeight", function(widget, v) rawset(widget, "kcmHeight", v); return widget end)
-        rawset(w, "AddChild", function(parent, child)
-            adds[#adds + 1] = { parent = parent, child = child }
-            return parent
-        end)
-        return w
-    end
-    local ok, ctx = pcall(openButtons, KCM)
-    AceGUI.Create = realCreate
-    assert(ok, ctx)
-    local host
-    for _, a in ipairs(adds) do
-        if a.child.kcmType == "SimpleGroup" and a.child.kcmHeight == 32 then host = a.parent end
-    end
-    local seq = {}
-    for _, a in ipairs(adds) do
-        if a.parent == host then
-            local ty = a.child.kcmType
-            if ty == "SimpleGroup" and a.child.kcmHeight == 32 then seq[#seq + 1] = "S"
-            elseif ty == "Heading" then seq[#seq + 1] = "H" end
-        end
+    local ctx = openButtons(KCM)
+    local list = ctx.kcmReorder
+    local seq, i = {}, 1
+    while list and list:RowFor(i) do
+        seq[#seq + 1] = (list:RowFor(i).kind == "rule") and "H" or "S"
+        i = i + 1
     end
     return table.concat(seq), ctx
 end
@@ -372,7 +357,30 @@ test("Buttons: the rule sits between the groups, and only when both have a slot"
     t.eq(slotSequence(KCM), ("S"):rep(16), "every slot hidden: no rule")
 end)
 
-test("Buttons: the list's options -- stride, boundary, handle icon and tooltip, move, no debug sink", function(t)
+-- The rows look as they did on ReorderList (the owner's C6: "nothing visible changes"): a slot every
+-- 32 px (a 28 px box and a 4 px gap), the 12 px rule straight under the last shown slot's gap, the
+-- hidden slots straight under the rule, and the list with its trailing gap as tall as the old
+-- column of 32 px slots and the rule. The rule draws no handle and no box, and a drag stays above it.
+--
+-- red under: a rule row that takes the list's gap (the hidden group 4 px lower), a boxed or handled
+-- rule, a holder that drops the trailing gap, or a drag that can land among the hidden slots.
+test("Buttons: the pooled rows keep the old pitch, and the rule is inert", function(t)
+    local KCM = h.loader.loadFullAddon()
+    KCM.db.profile.macroBar.shown = { DRINK = false, HS = false }
+    local ctx = openButtons(KCM)
+    local list = ctx.kcmReorder
+    t.eq(list:Height(), 14 * 32 + 12 + 32 + 28, "14 shown, the rule, then 2 hidden")
+    t.eq(list:Height() + 4, 16 * 32 + 12, "plus the trailing gap the holder takes: the old column's height")
+    local rule = list:RowFor(15)
+    t.eq(rule.kind, "rule", "the rule is the 15th row")
+    t.eq(rule.handle, nil, "it has no handle")
+    t.eq(rule.box, nil, "and no box")
+    t.truthy(rule.kcmRule, "it holds the page's Heading, as the old rule was")
+    t.eq(list.__clamp(1, 17), 14, "a drag from the shown group stops at its last slot")
+    t.eq(list:DataIndex(16), 15, "the first hidden slot is the 15th data row")
+end)
+
+test("Buttons: the list's options -- stride, boundary, handle icon and tooltip, move, a quiet sink", function(t)
     local KCM = h.loader.loadFullAddon()
     local lists = captureLists()
     KCM.State.debug = false
@@ -380,12 +388,15 @@ test("Buttons: the list's options -- stride, boundary, handle icon and tooltip, 
     local ctx = openButtons(KCM)
     local opts = lists[#lists].opts
     t.eq(opts.stride, 32, "the stride is the row height plus its 4px gap")
-    t.eq(opts.boundary, 15, "the boundary is the shown count")
     t.eq(opts.handleIcon, KCM.Icon("segment"), "the handle is the shared segment glyph")
     t.eq(opts.handleTooltip, KCM.L["Drag to reorder"], "and says what it does")
     t.eq(type(opts.onMove), "function", "a drop is handed to the page")
-    t.eq(opts.debug, nil, "with logging off the list is given no sink")
-    t.eq(#(ctx.kcmReorder or {}), 1, "the controller is remembered for the next render's cancel")
+    t.eq(lists[#lists].list.boundary, 15, "the boundary is the shown count")
+    t.eq(type(opts.debug), "function", "the sink is a call-time forwarder, the list being built once")
+    KCM.DebugLog.instance:Clear()
+    opts.debug("probe %d", 7)
+    t.eq(#KCM.DebugLog.instance.buffer, 0, "and with logging off it writes nothing")
+    t.eq(ctx.kcmReorder, lists[#lists].list, "the list is kept on the page's ctx")
 end)
 
 test("Buttons: with logging on the list's sink writes [Bar] lines", function(t)
@@ -416,16 +427,16 @@ test("Buttons: with no icon helper the handle carries no icon", function(t)
     t.eq(lists[#lists].opts.handleIcon, nil, "the library's default handle")
 end)
 
-test("Buttons: without the library's reorder list the rows still draw, with no controller", function(t)
+test("Buttons: without the library's pooled list the rows still draw, with no list", function(t)
     local KCM = h.loader.loadFullAddon()
     local W = LibStub("LibKa0s-Widgets-1.0")
-    local real = W.ReorderList
-    W.ReorderList = nil
+    local real = W.ReorderPool
+    W.ReorderPool = nil
     local ok, ctx = pcall(openButtons, KCM)
-    W.ReorderList = real
+    W.ReorderPool = real
     t.truthy(ok, tostring(ctx))
     t.eqList(rowKeys(ctx), shipped(KCM), "every slot drawn, in the bar's order")
-    t.eq(ctx.kcmReorder, nil, "no controller to cancel")
+    t.eq(ctx.kcmReorder, nil, "no list to park")
 end)
 
 test("Buttons: with no bar config the list draws nothing", function(t)

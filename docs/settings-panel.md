@@ -557,8 +557,8 @@ its stored order, so neither row changes shape.
 
 Every button may be hidden, as the checkboxes this list replaced allowed. Both acts are refused in
 combat, like the bar's own swap, and a refused act writes and repaints nothing. Dropping one button
-onto another on the bar itself still swaps the two. The rows are pooled raw frames, released with
-the controller at the top of every render (`options-ui-§18`).
+onto another on the bar itself still swaps the two. The list is a pooled `ReorderPool`, built once
+and parked at the top of every render (`options-ui-§18`, [Reorder lists](#reorder-lists)).
 
 Three tabs have been renamed. *Labels* became **Text** in the settings rework of 2026-12-09 (above).
 Two were renamed in the earlier redesign. *Bar* became **General**: on a page called Macro Bar
@@ -702,46 +702,51 @@ existing profile, once ([schema.md](./schema.md#migrations)).
 
 ## Reorder lists
 
-Three draggable lists, all through `LibKa0s-Widgets-1.0`'s `ReorderList` (`options-ui-§18`). The
-handle, the gutter it sits in, the bounded row box, the carried copy, the insertion line and the
-index arithmetic are all the widget's; the row **contents** are ours. The gutter's width is
-`lib.ROW_BOX.HANDLE_W` (30 for this pass, up from 24), **read** at each call site and never restated:
-no list here passes `handleSize`, so nothing but the library decides how wide a Ka0s drag handle is.
-The three `slot:SetWidth(handleGutter())` calls take the same constant, so the cell Flow reserves and
-the handle drawn into it cannot disagree.
+Every draggable list is `LibKa0s-Widgets-1.0`'s pooled `ReorderPool` (`options-ui-§18`; minor 2,
+LibKa0s v1.139.0). No list is on `ReorderList` any more: the Stat Priority list moved at the v1.138.0
+re-vendor (LibKa0s#161, IR-R-ConsumableMaster) and the rest in FU-CM-LISTS (the owner's C6 of the
+2026-12-22 IR follow-ups). [ARCHITECTURE.md → Reorder lists](./ARCHITECTURE.md#reorder-lists) has the
+table of sites. The handle, the gutter it sits in, the bounded row box, the carried copy, the
+insertion line and the index arithmetic are all the widget's; the row **contents** are ours. A list
+is built once, kept on its page's ctx and bound again on every render, so a repaint makes no row.
+The gutter's width is `lib.ROW_BOX.HANDLE_W`, **read** at each call site and never restated: no list
+here passes `handleSize`, so nothing but the library decides how wide a Ka0s drag handle is.
+`settings/CategoryPools.lua`'s and `settings/MacroBarSlots.lua`'s `handleGutter()` read that
+constant, so the cell the row reserves and the handle drawn into it cannot disagree.
 
-| List | Controllers | Boundary | Move |
+| List | Lists | Boundary | Move |
 |---|---|---|---|
-| Macros → a single category's **Priority list** | 1, flat | none | `Selector.MoveTo` |
-| Macros → a composite's **In combat** / **Out of combat** | **2**, one per section | none on either | `Selector.MoveCompositeRef` |
+| Macros → a single category's **Priority list** | 1 a tab (`prio:<KEY>`) | none | `Selector.MoveTo` |
+| Macros → a composite's **In combat** / **Out of combat** | **2**, one a section (`aio:<orderField>`) | none on either | `Selector.MoveCompositeRef` |
+| Macros → Retail **Poison**'s two spell sections | **2**, one a section (`poison:<orderField>`) | none on either | `Selector.MoveCompositeRef` |
+| Macro Bar → the **Buttons** tab | 1, with a `slot` kind and a fixed `rule` kind | `#shown` | splice + `macroBar.order` |
 | Stat Priority → the **secondary stats** | 1 | `#included` | splice + `writeStatPriority` |
 
-Since LibKa0s v1.138.0 (LibKa0s#161, IR-R-ConsumableMaster) the Stat Priority list is the library's
-pooled `ReorderPool`, not `ReorderList`: its rows are the library's own frames, built once on the
-page's ctx and bound again on every render, so a repaint makes no frame. Its box, handle and ghost
-are the same widget's. The Macros page's lists and the Macro Bar page's Buttons tab stay on
-`ReorderList`; [ARCHITECTURE.md → Reorder lists](./ARCHITECTURE.md#reorder-lists) says why for each.
+The Macros page's rows keep the AceGUI widgets they had (the gutter slot, KCMItemRow, the score and
+Remove buttons or the In macro check box), made once in each pooled row's Flow "hold" and re-dressed
+on each bind. A single tab's list builds 8 rows in the click's frame and 3 a frame after, through the
+pool's stepped first build. The Buttons tab's rule is a row of its own: it carries the page's 12 px
+Heading, has no handle and no box, and is never a drop target.
 
-**All three draw the same row**, which is the point of the shared widget (`options-ui-§8`): the
+**Every list draws the same row**, which is the point of the shared widget (`options-ui-§8`): the
 library's fill and 1px edge behind the WHOLE row, and a stride wider than the box so consecutive rows
-do not touch. All three got that wrong the same way — `spec.parent` named the handle's 30px SLOT, so
-the box was painted around the gutter and the row itself had no background at all, which is exactly
-what made these lists look unlike MultiMeters' column list next to them. `parent` defaults to the
-frame the row was registered with; the fix in each case was to stop overriding it. The gap is a
-spacer drawn after each row rather than extra height on the row, because the box fills the frame it
-is parented to — a taller row is a taller box, not a space between two of them.
+do not touch. The earlier controllers all got that wrong the same way (`spec.parent` named the
+handle's 30px SLOT, so the box was painted around the gutter and the row itself had no background),
+and the pooled lists keep the fix: the box is the pooled row's own. Each list's holder is its
+`Height()` plus one gap tall, so the content below sits where the stacked rows put it.
 
-The composite sections are **two separate stored arrays** and a sub-category is locked to its section,
-so they are two flat controllers rather than one with a boundary — a drag cannot cross between them
-because there is no array for it to cross into. The secondary-stat list is the other shape: one array
-with a divide, so one controller with a `boundary`.
+The composite and Poison sections are **separate stored arrays** and a sub-category is locked to its
+section, so each section is its own flat list rather than one with a boundary: a drag cannot cross
+between them because there is no array for it to cross into. The secondary-stat list and the Buttons
+list are the other shape: one array with a divide, so one list with a `boundary`.
 
-**Every controller is canceled at the TOP of the render, before the first widget is created** —
-`settings/Category.lua`'s `cancelReorder`, `settings/MacroBarSlots.lua`'s and `settings/StatPriority.lua`'s
-(which parks its pooled list's frame in the attic rather than canceling and rebuilding it). Handles and boxes are
-pooled, and a controller released late leaves them attached to recycled widgets belonging to something
-else. The Category seam holds a **list** of controllers for exactly this reason: a composite page
-builds two, and a seam that held one would have leaked the first section's chrome.
+**Every list is parked at the TOP of the render, before the scroll is cleared**:
+`settings/Category.lua`'s `cancelReorder` (which calls `settings/CategoryPools.lua`'s `ParkPools`),
+`settings/MacroBarSlots.lua`'s `Cancel` and `settings/StatPriority.lua`'s render. A list's frame sits
+on an AceGUI holder, and clearing the scroll hands that holder back to AceGUI's process-wide pool;
+parked, the list keeps every row it built, ends a drag in flight and stops a stepped build, which
+its next render takes up again. The stand-down (`O.CancelListBuild`) cancels a build in flight. The
+Macros page keeps its lists by name (`ctx.kcmPools`) because a composite page draws two.
 
 **Paired up/down arrows are gone** from both the priority rows and the composite sections
 (anti-patterns #75). Without the library there is no handle and no box and the list is not

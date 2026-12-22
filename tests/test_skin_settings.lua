@@ -132,8 +132,12 @@ test("Skin settings: every AceGUI widget a settings file acquires goes through K
     -- SimpleGroup has no painter to route through. Twenty since the 2026-12-19 perf run: the Macros
     -- list's stepped group (settings/Category.lua's newListGroup, PL-R-ConsumableMaster item 7).
     -- Twenty-one since LibKa0s#161 (IR-R-ConsumableMaster): the Stat Priority pooled list's holder
-    -- beside the degraded arm's per-row slot.
-    t.eq(routed, 21, "the twenty-one acquisitions are routed")
+    -- beside the degraded arm's per-row slot. Twenty-four since FU-CM-LISTS, when every Macros list
+    -- moved onto the pool: settings/Category.lua lost its stepped group and its gutter slot (-2),
+    -- settings/CategoryPools.lua makes the list's holder, a pooled row's hold group and its gutter
+    -- slot (+3), and settings/MacroBarSlots.lua the Buttons list's holder and the degraded arm's
+    -- own rule Heading beside the rule row's (+2).
+    t.eq(routed, 24, "the twenty-four acquisitions are routed")
 end)
 
 -- red under: KCM.SkinAcquire losing its KCM.SkinPaintAce (the raw handle paints nothing itself).

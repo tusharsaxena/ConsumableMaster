@@ -554,7 +554,7 @@ end)
 -- SkinPanelEscape (core/SkinSetup.lua): while the panel is ignored they draw the game's own look,
 -- the template face and the stock color, under every skin. The strings go through the library's
 -- panel scope (S.Text's `panel`, SkinPaintExtras minor 6), the raw colors gate on Skin:GetIgnore,
--- and the reorder lists take this owner plainly (ReorderList is panel-scoped by default).
+-- and the reorder lists take this owner plainly (ReorderPool is panel-scoped by default).
 
 --- Run `fn` with the panel ignored under `skin`, and put both back after.
 local function withPanelIgnored(skin, fn)
