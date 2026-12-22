@@ -154,6 +154,9 @@ local BUDGET_CLIENT = KCM.SEED_CLIENT or "retail"
 -- library's ReorderPool, which builds each row's frame, handle and box once on the first open
 -- (statPriorityFirstOpen frames +4 Retail, +12 Forever, bytes +2.5%) and binds the same rows on every
 -- repaint (statPrioritySpecSwitch bytes -16% Retail, -36% Forever, widgets 16 -> 13 and 27 -> 11).
+-- And for LibKa0s#154: `/cm diagnostics` is stepped now (DebugLogDiagnostics minor 19 honors the
+-- console's stepReports), so reportDiagnostics writes 4 lines in the verb's frame, not 279 / 292,
+-- and gains a reportDiagnosticsStep row (50 lines a step).
 local BUDGET_CEIL = {
     retail = {
         macroBarFirstBuild              = { bytes = 371000, api = 994, rows = 0, frames = 8, widgets = 0 },
@@ -208,7 +211,8 @@ local BUDGET_CEIL = {
         reportPriorityList              = { bytes = 48200, api = 248, rows = 0, frames = 0, widgets = 0, lines = 33, chat = 2 },
         reportAIOList                   = { bytes = 5600, api = 0, rows = 0, frames = 0, widgets = 0, lines = 8, chat = 2 },
         reportList                      = { bytes = 72800, api = 0, rows = 0, frames = 0, widgets = 0, lines = 0, chat = 113 },
-        reportDiagnostics               = { bytes = 434800, api = 383, rows = 0, frames = 0, widgets = 0, lines = 279, chat = 3 },
+        reportDiagnostics               = { bytes = 348200, api = 383, rows = 0, frames = 0, widgets = 0, lines = 5, chat = 3 },
+        reportDiagnosticsStep           = { bytes = 21300, api = 2, rows = 0, frames = 0, widgets = 0, lines = 51, chat = 0 },
     },
     forever = {
         macroBarFirstBuild              = { bytes = 481900, api = 1330, rows = 0, frames = 8, widgets = 0 },
@@ -267,7 +271,8 @@ local BUDGET_CEIL = {
         reportPriorityList              = { bytes = 87500, api = 503, rows = 0, frames = 0, widgets = 0, lines = 44, chat = 2 },
         reportAIOList                   = { bytes = 5600, api = 0, rows = 0, frames = 0, widgets = 0, lines = 8, chat = 2 },
         reportList                      = { bytes = 71200, api = 0, rows = 0, frames = 0, widgets = 0, lines = 0, chat = 111 },
-        reportDiagnostics               = { bytes = 544800, api = 1032, rows = 0, frames = 0, widgets = 0, lines = 292, chat = 3 },
+        reportDiagnostics               = { bytes = 454700, api = 1032, rows = 0, frames = 0, widgets = 0, lines = 5, chat = 3 },
+        reportDiagnosticsStep           = { bytes = 20900, api = 2, rows = 0, frames = 0, widgets = 0, lines = 51, chat = 0 },
     },
 }
 local function ceil(name) return BUDGET_CEIL[BUDGET_CLIENT][name] end

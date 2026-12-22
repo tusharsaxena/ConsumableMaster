@@ -443,6 +443,25 @@ test("DebugLog: RunDiagnostics forwards to the library instance and answers its 
     KCM.State.debug = false
 end)
 
+-- red under: /cm diagnostics writing its whole report in the verb's frame again, the
+-- docs/performance.md deviation LibKa0s#154 retired (DebugLogDiagnostics minor 19 steps it through
+-- the console's stepReports, which this addon's descriptor sets).
+test("DebugLog: /cm diagnostics writes its head in the verb's frame and the rest a step a frame", function(t)
+    local KCM, DL = load()
+    KCM.State.debug = true
+    DL.RunDiagnostics()
+    if DL.instance.__flushReport then DL.instance.__flushReport() end
+    local before = DL.instance:BufferSize()
+    local n = DL.RunDiagnostics()
+    local head = DL.instance:BufferSize() - before
+    t.truthy(n > 100, "a report past the sync threshold (" .. n .. " lines)")
+    t.truthy(head < n and head <= 100, "the verb's frame wrote only the head (" .. head .. " of " .. n .. ")")
+    t.eq(type(DL.instance.__flushReport), "function", "the rest waits in the console's steps")
+    DL.instance.__flushReport()
+    t.eq(DL.instance:BufferSize(), before + n, "and the steps finish it")
+    KCM.State.debug = false
+end)
+
 -- ── the descriptor field the title bar's art hangs on ─────────────────────────
 --
 -- TEST THE ARGUMENT, NOT THE APPEARANCE. LibKa0s-DebugLog draws the catalog's

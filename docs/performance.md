@@ -290,6 +290,15 @@ first open and bound again on every repaint ([ARCHITECTURE.md → Reorder lists]
 rows were re-pinned at the figures plus 2 %. The other four reorder lists stay on `ReorderList`, for
 the reasons that section records.
 
+**`/cm diagnostics` is stepped (IR-R-ConsumableMaster, LibKa0s#154).** The deviation recorded here
+at the 2026-12-19 run ("`/cm diagnostics` is not stepped") is retired: from LibKa0s v1.138.0 the
+library's `RunDiagnostics` writes through the console's `stepReports`, which this addon's
+descriptor already sets. The verb's frame writes the head (4 lines, 341331 B Retail, 445709 B
+Forever, from 279 and 292 lines) and the rest lands 50 lines a frame (`reportDiagnosticsStep`, about
+20.8 KB and under 1 ms a step); chat reads "Diagnostics: N lines written, M to come" while it
+fills. `reportDiagnostics` was re-pinned down and `reportDiagnosticsStep` given ceilings, both at
+the figures plus 2 %.
+
 **Not taken, with reasons (deviations):**
 
 * **Item 2, `W.VirtualList` for the priority list.** The rows are a `ReorderList` (drag to reorder),
@@ -304,9 +313,6 @@ the reasons that section records.
   never open; the stepped build already holds the click's frame under budget.
 * **`W.LoadingState` for the stepped list.** The steps finish in about 14 frames (about a quarter
   second), all below the fold; a loading row would flash for less time than it takes to read.
-* **`/cm diagnostics` is not stepped.** It is the library's `RunDiagnostics`, which writes its
-  sections in one frame (about 260 lines, 8 ms offline) and does not honor `stepReports`; a
-  library follow-up, not an addon change.
 
 **No login timer walks SavedVariables.** The addon's login-time timers are the PEW work above (now a
 frame later) and the skin picker's two-second offer, which reads one flag.
