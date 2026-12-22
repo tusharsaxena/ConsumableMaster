@@ -218,7 +218,7 @@ Total.
 - Debug: the sink publishes no Toggle of its own
 - Debug: no call site formats through a numeric placeholder
 
-### test_debuglog.lua (22)
+### test_debuglog.lua (23)
 
 - DebugLog: FormatPlain renders the plain line shape with no color codes
 - DebugLog: FormatColored colors timestamp/tag and handles nil tag/msg
@@ -239,6 +239,7 @@ Total.
 - DebugLog: with the library absent the console degrades and chat still answers
 - DebugLog: with the library absent RunDiagnostics says one line and floods nothing
 - DebugLog: RunDiagnostics forwards to the library instance and answers its count
+- DebugLog: /cm diagnostics writes its head in the verb's frame and the rest a step a frame
 - DebugLogSetup: the descriptor passes addonName BESIDE name, not instead of it
 - DebugLogSetup: the folder name the descriptor carries names art that exists
 - DebugLogSetup: the console's font comes out of the payload, with a real client fallback
@@ -665,12 +666,13 @@ Total.
 - macrobar: dragging one slot onto another stores the swapped order
 - Named state: modules/MacroBar.lua is the only runtime writer of the bar's geometry
 
-### test_macrobar_chrome.lua (43)
+### test_macrobar_chrome.lua (44)
 
 - macrobar button: ApplyStyle sizes the slot and paints the border child
 - macrobar button: ApplyStyle hides the border child when the border is off
 - macrobar button: ApplyStyle floors the edge thickness at one pixel
-- macrobar button: ApplyStyle clamps the icon zoom to 0..40 percent
+- macrobar button: ApplyStyle clamps the icon zoom to the 8% floor..40 percent
+- macrobar button: a stored icon zoom below 8% draws at the floor, one above it stands
 - macrobar button: ApplyStyle fills the backdrop and follows its toggle
 - macrobar flyout: Apply tears the strip down when the feature is off
 - macrobar flyout: Apply binds an owned item entry with its chrome
@@ -1326,13 +1328,14 @@ Total.
 - Skin surfaces: the icon and score buttons stay stock while the panel is ignored
 - Skin surfaces: the settings surfaces read the skin only through the panel helpers
 
-### test_icon_rule.lua (5)
+### test_icon_rule.lua (6)
 
-- Icon rule: a settings page's item and macro icons are cropped by 0.07, skinned or not
+- Icon rule: a settings page's item and macro icons are cropped by the library's 0.08, skinned or not
 - Icon rule: with the panel skinned the icon wears the window outline, on a frame of its own
 - Icon rule: with the panel ignored the edge is hidden and the crop stays
 - Icon rule: a pooled widget's edge leaves the skin's record at release
-- Icon rule: the Stat Priority spec label's icon markup is cropped to 5..59 of 64
+- Icon rule: the Stat Priority spec label's icon markup is cropped to 8..92 of 100
+- Icon rule: the addon draws game icon crops through the library's calls, never a number of its own
 
 ### test_skin_hud.lua (20)
 
@@ -1766,7 +1769,7 @@ Total.
 - Slash: an unknown sub-verb still names itself in lowercase
 - Slash: the sub-command vocabulary IS the library's, published at the seam
 
-### test_statpriority.lua (37)
+### test_statpriority.lua (39)
 
 - Forever: the stat model is one ranked list over Forever's stats
 - Retail: the stat model is the primary and the four secondaries, unchanged
@@ -1805,6 +1808,8 @@ Total.
 - Picker: choosing another spec unticks Follow; choosing the current spec leaves Follow as it was
 - Follow checkbox: ticking with no current spec keeps the viewed spec
 - Follow checkbox: the Stat Priority banner draws the Follow act on Forever
+- Retail: dragging a secondary stat writes the spliced order
+- Retail: a repaint binds the same pooled rows and makes no frame
 
 ### test_spechelper.lua (16)
 
@@ -2071,7 +2076,7 @@ Total.
 | test_coresetup.lua | 12 |
 | test_database.lua | 29 |
 | test_debug.lua | 14 |
-| test_debuglog.lua | 22 |
+| test_debuglog.lua | 23 |
 | test_debugcoverage.lua | 20 |
 | test_docmap.lua | 1 |
 | test_defaults.lua | 28 |
@@ -2094,7 +2099,7 @@ Total.
 | test_load.lua | 1 |
 | test_locale.lua | 11 |
 | test_macrobar.lua | 38 |
-| test_macrobar_chrome.lua | 43 |
+| test_macrobar_chrome.lua | 44 |
 | test_macrobar_buttons.lua | 14 |
 | test_macrobar_layout.lua | 39 |
 | test_macrobar_display.lua | 34 |
@@ -2121,7 +2126,7 @@ Total.
 | test_seedprobe.lua | 30 |
 | test_skin.lua | 10 |
 | test_skin_surfaces.lua | 23 |
-| test_icon_rule.lua | 5 |
+| test_icon_rule.lua | 6 |
 | test_skin_hud.lua | 20 |
 | test_skin_flip.lua | 28 |
 | test_skin_outline.lua | 10 |
@@ -2140,7 +2145,7 @@ Total.
 | test_slash_report.lua | 13 |
 | test_slash_store.lua | 26 |
 | test_slashsetup.lua | 26 |
-| test_statpriority.lua | 37 |
+| test_statpriority.lua | 39 |
 | test_spechelper.lua | 16 |
 | test_spectrees.lua | 21 |
 | test_surface_parity.lua | 8 |
@@ -2159,4 +2164,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1753** |
+| **Total** | **1758** |

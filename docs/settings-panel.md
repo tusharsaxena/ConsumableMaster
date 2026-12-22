@@ -716,6 +716,12 @@ the handle drawn into it cannot disagree.
 | Macros → a composite's **In combat** / **Out of combat** | **2**, one per section | none on either | `Selector.MoveCompositeRef` |
 | Stat Priority → the **secondary stats** | 1 | `#included` | splice + `writeStatPriority` |
 
+Since LibKa0s v1.138.0 (LibKa0s#161, IR-R-ConsumableMaster) the Stat Priority list is the library's
+pooled `ReorderPool`, not `ReorderList`: its rows are the library's own frames, built once on the
+page's ctx and bound again on every render, so a repaint makes no frame. Its box, handle and ghost
+are the same widget's. The Macros page's lists and the Macro Bar page's Buttons tab stay on
+`ReorderList`; [ARCHITECTURE.md → Reorder lists](./ARCHITECTURE.md#reorder-lists) says why for each.
+
 **All three draw the same row**, which is the point of the shared widget (`options-ui-§8`): the
 library's fill and 1px edge behind the WHOLE row, and a stride wider than the box so consecutive rows
 do not touch. All three got that wrong the same way — `spec.parent` named the handle's 30px SLOT, so
@@ -731,7 +737,8 @@ because there is no array for it to cross into. The secondary-stat list is the o
 with a divide, so one controller with a `boundary`.
 
 **Every controller is canceled at the TOP of the render, before the first widget is created** —
-`settings/Category.lua`'s `cancelReorder`, `settings/MacroBarSlots.lua`'s and `settings/StatPriority.lua`'s. Handles and boxes are
+`settings/Category.lua`'s `cancelReorder`, `settings/MacroBarSlots.lua`'s and `settings/StatPriority.lua`'s
+(which parks its pooled list's frame in the attic rather than canceling and rebuilding it). Handles and boxes are
 pooled, and a controller released late leaves them attached to recycled widgets belonging to something
 else. The Category seam holds a **list** of controllers for exactly this reason: a composite page
 builds two, and a seam that held one would have leaked the first section's chrome.
