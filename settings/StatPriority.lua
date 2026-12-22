@@ -794,7 +794,10 @@ local function renderSecondaries(ctx, scroll, specKey, cur)
     holder:SetFullWidth(true)
     scroll:AddChild(holder)
     local list = statList(ctx, W, holder.content or holder.frame)
-    holder:SetHeight(list:Height())
+    -- One stride per stat, as the stacked slots were: Height() stops at the last row's box, so
+    -- without the trailing gap the Reset button below sits 4 px (stride - row) closer.
+    holder:SetHeight(list:Height() + (ROW_STRIDE - ROW_H))
+    ctx.kcmStatHolder = holder
     -- The pool's rows, not this page's: releaseRows leaves them to the pool (`kcmPooled`).
     for i = 1, #stats do ctx.kcmStatRows[i] = list:RowFor(i) end
     ctx.kcmStatRows.kcmPooled = true

@@ -717,3 +717,25 @@ test("Retail: a repaint binds the same pooled rows and makes no frame", asRetail
     t.eq(ctx.kcmStatRows[1], rl:RowFor(1), "the rows the page reads are the pool's")
     t.truthy(rl.frame:IsShown(), "the list is shown on the page")
 end))
+
+-- red under: the holder sized to the pooled list's own Height(), (n-1)*stride + row, which is a
+-- gap (stride - row = 4 px) shorter than the n slots one stride tall each that master stacked, so
+-- the Reset button below crept 4 px up toward the last row.
+test("Retail: the pooled list's holder keeps the one-stride-per-stat footprint", asRetail(function(t)
+    local KCM = h.loader.loadFullAddon()
+    KCM.db.profile.statPriority = { ["8_262"] = { primary = "AGI", secondary = { "HASTE", "CRIT" } } }
+    local AceGUI = LibStub("AceGUI-3.0")
+    local realCreate = AceGUI.Create
+    AceGUI.Create = function(self, wtype, ...)
+        local w = realCreate(self, wtype, ...)
+        rawset(w, "SetHeight", function(widget, v) rawset(widget, "kcmHeight", v); return widget end)
+        return w
+    end
+    local ok, ctx = pcall(openPage, KCM, "8_262")
+    AceGUI.Create = realCreate
+    assert(ok, ctx)
+    local rl = ctx.kcmReorder
+    local holder = ctx.kcmStatHolder
+    t.truthy(holder, "the page parks the list's holder")
+    t.eq(holder.kcmHeight, 4 * rl.stride, "four stats, one stride each, as master stacked them")
+end))
