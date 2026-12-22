@@ -66,7 +66,7 @@ Each slot draws, from the bottom up:
 | Layer | What | Frame level |
 |-------|------|-------------|
 | `backdropTex` | flat fill behind the icon (`buttonBackdrop*`) | button |
-| `icon` | the pick's texture, cropped by `iconZoom` via `SetTexCoord` | button |
+| `icon` | the pick's texture, cropped by `iconZoom` (floored at the library's 8% icon crop, `KCM.IconFloor`) through `KCM.CropIcon` | button |
 | `cooldown` | `CooldownFrameTemplate` swipe | + `FILL` (1) |
 | `indicator` | the flyout's shaded band and arrow ([below](#the-indicator-band)) | + `INDICATOR` (2) |
 | `border` | `BackdropTemplate` child, `edgeFile` = an LSM border | + `BORDER` (3) |

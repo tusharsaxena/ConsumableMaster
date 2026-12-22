@@ -273,6 +273,32 @@ report rows were re-measured, two runs a profile with identical counts. Retail's
 `macroBarPageTabText` ceiling (655200 B) is the mock's `AceGUI.__created` log doubling its array in
 that check, not the page: which check the spike lands in moves with the widget count.
 
+**Re-pinned at the LibKa0s v1.138.0 re-vendor (IR-RV-ConsumableMaster).** The library moved, not
+this addon: a schema tab now draws through the flow cursor (OptionsTabbed 5, the stepped first
+visit) and the console's report writer carries the per-line-tag fill (DebugLogDiagnostics 19). Four
+byte ceilings went over by 0.4 to 2 %, identical on two runs a profile: `generalTabMastercontrols`
+62871 B (61600 -> 63500, both profiles), `macroBarPageTabGeneral` 56325 B (56100 -> 56900, both),
+Retail `macroBarPageTabBarappearance` 96317 B (95600 -> 97300) and `reportDumpBags` 3824 B (3800 ->
+3900, both). Widget, API and frame counts did not move.
+
+**Re-pinned for the pooled Stat Priority list (IR-R-ConsumableMaster, LibKa0s#161).** The Stat
+Priority list is the library's `ReorderPool`: its rows, handles and boxes are built once on the
+first open and bound again on every repaint ([ARCHITECTURE.md → Reorder lists](./ARCHITECTURE.md#reorder-lists)).
+`statPriorityFirstOpen` makes more frames (19 Retail, 71 Forever, from 15 and 59; bytes 92887 and
+237529), and the banner's spec switch, a repaint, got cheaper: `statPrioritySpecSwitch` 45882 B and
+12 widgets on Retail, 73734 B and 10 widgets on Forever, under ceilings of 55000 and 115300 B. Both
+rows were re-pinned at the figures plus 2 %. The other four reorder lists stay on `ReorderList`, for
+the reasons that section records.
+
+**`/cm diagnostics` is stepped (IR-R-ConsumableMaster, LibKa0s#154).** The deviation recorded here
+at the 2026-12-19 run ("`/cm diagnostics` is not stepped") is retired: from LibKa0s v1.138.0 the
+library's `RunDiagnostics` writes through the console's `stepReports`, which this addon's
+descriptor already sets. The verb's frame writes the head (4 lines, 341331 B Retail, 445709 B
+Forever, from 279 and 292 lines) and the rest lands 50 lines a frame (`reportDiagnosticsStep`, about
+20.8 KB and under 1 ms a step); chat reads "Diagnostics: N lines written, M to come" while it
+fills. `reportDiagnostics` was re-pinned down and `reportDiagnosticsStep` given ceilings, both at
+the figures plus 2 %.
+
 **Not taken, with reasons (deviations):**
 
 * **Item 2, `W.VirtualList` for the priority list.** The rows are a `ReorderList` (drag to reorder),
@@ -287,9 +313,6 @@ that check, not the page: which check the spike lands in moves with the widget c
   never open; the stepped build already holds the click's frame under budget.
 * **`W.LoadingState` for the stepped list.** The steps finish in about 14 frames (about a quarter
   second), all below the fold; a loading row would flash for less time than it takes to read.
-* **`/cm diagnostics` is not stepped.** It is the library's `RunDiagnostics`, which writes its
-  sections in one frame (about 260 lines, 8 ms offline) and does not honor `stepReports`; a
-  library follow-up, not an addon change.
 
 **No login timer walks SavedVariables.** The addon's login-time timers are the PEW work above (now a
 frame later) and the skin picker's two-second offer, which reads one flag.

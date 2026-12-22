@@ -126,7 +126,7 @@ test("macrobar button: ApplyStyle floors the edge thickness at one pixel", funct
     t.eq(firstCall(btn.border, "SetBackdrop")[2].edgeSize, 1, "0 clamps to 1")
 end)
 
-test("macrobar button: ApplyStyle clamps the icon zoom to 0..40 percent", function(t)
+test("macrobar button: ApplyStyle clamps the icon zoom to the 8% floor..40 percent", function(t)
     local KCM = h.loader.loadFullAddon()
 
     local hi = styleButton()
@@ -138,8 +138,22 @@ test("macrobar button: ApplyStyle clamps the icon zoom to 0..40 percent", functi
     local lo = styleButton()
     KCM.MacroBarButton.ApplyStyle(lo, { buttonSize = 36, iconZoom = -10 })
     local d = firstCall(lo.icon, "SetTexCoord")
-    t.eq(d[2], 0, "negative zoom clamped to 0")
-    t.eq(d[3], 1, "so the icon is uncropped")
+    t.truthy(math.abs(d[2] - 0.08) < 1e-9, "negative zoom floored at the library's 0.08 crop")
+    t.truthy(math.abs(d[3] - 0.92) < 1e-9, "so the icon's bevel never shows")
+end)
+
+-- red under: a stored zoom below the crop (0, or the old 0..7) drawing the bevel; R11 of
+-- Ka0sAddonsCommonTasks docs/2026-12-21-IS_REDESIGN_LK140 floors it at draw time, unrewritten.
+test("macrobar button: a stored icon zoom below 8% draws at the floor, one above it stands", function(t)
+    local KCM = h.loader.loadFullAddon()
+    for _, case in ipairs({ { 0, 0.08 }, { 5, 0.08 }, { 8, 0.08 }, { 10, 0.10 } }) do
+        local b = styleButton()
+        local cfg = { buttonSize = 36, iconZoom = case[1] }
+        KCM.MacroBarButton.ApplyStyle(b, cfg)
+        local c = firstCall(b.icon, "SetTexCoord")
+        t.truthy(math.abs(c[2] - case[2]) < 1e-9, ("zoom %d draws at %.2f, got %s"):format(case[1], case[2], tostring(c[2])))
+        t.eq(cfg.iconZoom, case[1], "the stored value is not rewritten")
+    end
 end)
 
 test("macrobar button: ApplyStyle fills the backdrop and follows its toggle", function(t)

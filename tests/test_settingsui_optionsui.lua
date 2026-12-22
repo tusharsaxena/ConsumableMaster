@@ -212,8 +212,25 @@ local function recordControllers(fn)
         made[#made + 1] = list
         return list
     end
+    -- The pooled list (LibKa0s#161, the Stat Priority page): its specs are what `bind` answers,
+    -- one per data row, the latest bind's.
+    local realPool = W.ReorderPool
+    W.ReorderPool = function(parent, opts)
+        local specs = {}
+        local bind = opts.bind
+        opts.bind = function(row, index, rl)
+            local spec = bind(row, index, rl)
+            specs[index] = spec or {}
+            return spec
+        end
+        local list = realPool(parent, opts)
+        list.__specs = specs
+        list.__pooled = true
+        made[#made + 1] = list
+        return list
+    end
     local ok, err = pcall(fn)
-    W.ReorderList = realReorder
+    W.ReorderList, W.ReorderPool = realReorder, realPool
     if not ok then error(err, 0) end
     return made
 end
@@ -319,10 +336,14 @@ test("Settings: every reorder list takes the library's handle gutter", function(
     local W   = LibStub("LibKa0s-Widgets-1.0")
 
     local seen = {}
-    local realReorder = W.ReorderList
+    local realReorder, realPool = W.ReorderList, W.ReorderPool
     W.ReorderList = function(opts)
         seen[#seen + 1] = opts
         return realReorder(opts)
+    end
+    W.ReorderPool = function(parent, opts)
+        seen[#seen + 1] = opts
+        return realPool(parent, opts)
     end
 
     local ok, err = pcall(function()
@@ -339,7 +360,7 @@ test("Settings: every reorder list takes the library's handle gutter", function(
         bar.activeTab = "Buttons"
         KCM.Settings.Helpers.RefreshAllPanels()
     end)
-    W.ReorderList = realReorder
+    W.ReorderList, W.ReorderPool = realReorder, realPool
     if not ok then error(err, 0) end
 
     t.eq(W.ROW_BOX.HANDLE_W, 30, "the collection's gutter, read from the library")
@@ -370,10 +391,13 @@ h.retailTest("Settings: the Stat Priority secondaries are one bounded reorder li
         KCM.Settings.Helpers.RefreshAllPanels()
     end)
 
-    t.eq(#made, 1, "one controller over the four secondary stats")
+    t.eq(#made, 1, "one pooled list over the four secondary stats")
+    t.truthy(made[1].__pooled, "the library's pooled list (LibKa0s#161)")
     t.eq(made[1].boundary, 2,
         "the boundary is the number INCLUDED, so a drag cannot reach the excluded tail")
     t.eq(#made[1].rows, 4, "all four stats are rows; two of them are inert")
+    t.eq(made[1].__specs[3].draggable, false, "an excluded stat does not drag")
+    t.eq(made[1].__specs[3].dimmed, true, "and wears the muted box")
 end)
 
 -- The secondary rows are MultiMeters-shaped (options-ui-§8, options-ui-§18): a bounded box
@@ -406,15 +430,16 @@ h.retailTest("Settings: a secondary stat row is boxed full-width and spaced from
 
         local list = made[1]
         t.truthy(list, "the page built its controller")
-        t.eq(#list.__specs, 4, "one registered row per secondary stat")
-        for i, spec in ipairs(list.__specs) do
-            t.eq(spec.parent, nil,
-                "row " .. i .. " must let the box default to the ROW frame; naming the " ..
-                "handle's slot draws the box around the gutter and leaves the row bare")
-            t.truthy(spec.height and list.stride > spec.height,
-                "row " .. i .. ": the stride must exceed the row height, or rows touch (" ..
-                tostring(list.stride) .. " vs " .. tostring(spec.height) .. ")")
+        t.eq(#list.__specs, 4, "one bound row per secondary stat")
+        -- The pool boxes each row frame whole (WidgetsReorderPool: the box is the row's own), so
+        -- the gutter-only box this case was written against has no route back; the gap does.
+        for i = 1, 4 do
+            local row = list:RowFor(i)
+            t.truthy(row and row.box, "row " .. i .. " is boxed on the row frame itself")
         end
+        t.truthy(list.rowHeight and list.stride > list.rowHeight,
+            "the stride must exceed the row height, or rows touch (" ..
+            tostring(list.stride) .. " vs " .. tostring(list.rowHeight) .. ")")
     end)
 
 -- The SAME row shape on the Macros page, both flavors of it: the per-category

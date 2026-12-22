@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1753%2F1753_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1759%2F1759_passing-green)
 
 ![Consumable Master: The best consumable in your bags, one macro each](https://media.forgecdn.net/attachments/2383/841/consumablemaster-showcase-gif.gif)
 

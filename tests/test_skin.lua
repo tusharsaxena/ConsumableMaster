@@ -172,7 +172,7 @@ test("Skin: every library factory that takes an owner is handed this addon's", f
         { "settings/Category.lua", "W.ReorderList({", 1 },
         { "settings/CategoryComposite.lua", "W.ReorderList({", 1 },
         { "settings/MacroBarSlots.lua", "W.ReorderList({", 1 },
-        { "settings/StatPriority.lua", "W.ReorderList({", 1 },
+        { "settings/StatPriority.lua", "W.ReorderPool(parent, {", 1 },
     }
     for _, site in ipairs(sites) do
         local src = readFile(ROOT .. "/" .. site[1]) or ""

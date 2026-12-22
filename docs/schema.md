@@ -180,7 +180,7 @@ db.profile
     ├── useClassColorBarBackdrop │ useClassColorBarBorder
     │   │ useClassColorButtonBackdrop │ useClassColorButtonBorder   boolean
     │                                        -- the options-ui-§17 companions
-    ├── iconZoom                    number   -- % cropped off each icon edge
+    ├── iconZoom                    number   -- % cropped off each icon edge (8..40; drawn at least 8)
     ├── showCount │ tooltips        boolean
     ├── flyout                      boolean  -- per-slot hover flyout (default on)
     ├── flyoutPoint                 "TOP" │ "BOTTOM" │ "LEFT" │ "RIGHT"

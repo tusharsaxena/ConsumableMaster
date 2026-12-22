@@ -149,6 +149,14 @@ local BUDGET_CLIENT = KCM.SEED_CLIENT or "retail"
 -- entry a widget, never trimmed) doubling its array inside that check. Which check it lands in
 -- moves with the number of widgets made before it, so a change that moves that count re-pins the
 -- row the doubling moved to.
+--
+-- Re-pinned 2026-12-22 for LibKa0s#161 (IR-R-ConsumableMaster): the Stat Priority list is the
+-- library's ReorderPool, which builds each row's frame, handle and box once on the first open
+-- (statPriorityFirstOpen frames +4 Retail, +12 Forever, bytes +2.5%) and binds the same rows on every
+-- repaint (statPrioritySpecSwitch bytes -16% Retail, -36% Forever, widgets 16 -> 13 and 27 -> 11).
+-- And for LibKa0s#154: `/cm diagnostics` is stepped now (DebugLogDiagnostics minor 19 honors the
+-- console's stepReports), so reportDiagnostics writes 4 lines in the verb's frame, not 279 / 292,
+-- and gains a reportDiagnosticsStep row (50 lines a step).
 local BUDGET_CEIL = {
     retail = {
         macroBarFirstBuild              = { bytes = 371000, api = 994, rows = 0, frames = 8, widgets = 0 },
@@ -176,17 +184,17 @@ local BUDGET_CEIL = {
         macrosRepaint                   = { bytes = 249200, api = 66, rows = 9, frames = 0, widgets = 79 },
         macrosScalars                   = { bytes = 0, api = 0, rows = 0, frames = 0, widgets = 0 },
         macrosRepaintPipeline           = { bytes = 21500, api = 73, rows = 0, frames = 0, widgets = 0 },
-        statPriorityFirstOpen           = { bytes = 87500, api = 47, rows = 0, frames = 15, widgets = 18 },
-        statPrioritySpecSwitch          = { bytes = 55000, api = 30, rows = 0, frames = 2, widgets = 16 },
+        statPriorityFirstOpen           = { bytes = 94800, api = 53, rows = 0, frames = 20, widgets = 15 },
+        statPrioritySpecSwitch          = { bytes = 46800, api = 30, rows = 0, frames = 2, widgets = 13 },
         generalFirstOpen                = { bytes = 81700, api = 8, rows = 0, frames = 6, widgets = 22 },
-        generalTabMastercontrols        = { bytes = 61600, api = 2, rows = 0, frames = 0, widgets = 20 },
+        generalTabMastercontrols        = { bytes = 63500, api = 2, rows = 0, frames = 0, widgets = 20 },
         generalTabWindow                = { bytes = 36300, api = 2, rows = 0, frames = 0, widgets = 8 },
         generalTabMaintenance           = { bytes = 24800, api = 2, rows = 0, frames = 0, widgets = 6 },
         generalTabSkin                  = { bytes = 152900, api = 2, rows = 0, frames = 0, widgets = 49 },
         macroBarPageFirstOpen           = { bytes = 83900, api = 11, rows = 0, frames = 9, widgets = 20 },
-        macroBarPageTabGeneral          = { bytes = 56100, api = 2, rows = 0, frames = 0, widgets = 18 },
+        macroBarPageTabGeneral          = { bytes = 56900, api = 2, rows = 0, frames = 0, widgets = 18 },
         macroBarPageTabLayout           = { bytes = 70100, api = 2, rows = 0, frames = 0, widgets = 23 },
-        macroBarPageTabBarappearance    = { bytes = 95600, api = 16, rows = 0, frames = 0, widgets = 32 },
+        macroBarPageTabBarappearance    = { bytes = 97300, api = 16, rows = 0, frames = 0, widgets = 32 },
         macroBarPageTabButtonappearance = { bytes = 125900, api = 6, rows = 0, frames = 0, widgets = 45 },
         macroBarPageTabText             = { bytes = 655200, api = 6, rows = 0, frames = 0, widgets = 41 },
         macroBarPageTabFlyout           = { bytes = 146900, api = 2, rows = 0, frames = 0, widgets = 54 },
@@ -197,13 +205,14 @@ local BUDGET_CEIL = {
         reportDumpCategories            = { bytes = 165200, api = 59, rows = 0, frames = 18, widgets = 0, lines = 2, chat = 2 },
         reportDumpCategoriesStep        = { bytes = 18700, api = 2, rows = 0, frames = 0, widgets = 0, lines = 51, chat = 0 },
         reportDumpStatPriority          = { bytes = 10700, api = 4, rows = 0, frames = 0, widgets = 0, lines = 10, chat = 2 },
-        reportDumpBags                  = { bytes = 3800, api = 7, rows = 0, frames = 0, widgets = 0, lines = 3, chat = 2 },
+        reportDumpBags                  = { bytes = 3900, api = 7, rows = 0, frames = 0, widgets = 0, lines = 3, chat = 2 },
         reportDumpPick                  = { bytes = 57700, api = 328, rows = 0, frames = 0, widgets = 0, lines = 36, chat = 2 },
         reportDumpEvents                = { bytes = 15900, api = 2, rows = 0, frames = 0, widgets = 0, lines = 18, chat = 2 },
         reportPriorityList              = { bytes = 48200, api = 248, rows = 0, frames = 0, widgets = 0, lines = 33, chat = 2 },
         reportAIOList                   = { bytes = 5600, api = 0, rows = 0, frames = 0, widgets = 0, lines = 8, chat = 2 },
         reportList                      = { bytes = 72800, api = 0, rows = 0, frames = 0, widgets = 0, lines = 0, chat = 113 },
-        reportDiagnostics               = { bytes = 434800, api = 383, rows = 0, frames = 0, widgets = 0, lines = 279, chat = 3 },
+        reportDiagnostics               = { bytes = 348200, api = 383, rows = 0, frames = 0, widgets = 0, lines = 5, chat = 3 },
+        reportDiagnosticsStep           = { bytes = 21300, api = 2, rows = 0, frames = 0, widgets = 0, lines = 51, chat = 0 },
     },
     forever = {
         macroBarFirstBuild              = { bytes = 481900, api = 1330, rows = 0, frames = 8, widgets = 0 },
@@ -235,15 +244,15 @@ local BUDGET_CEIL = {
         macrosRepaint                   = { bytes = 210600, api = 50, rows = 7, frames = 0, widgets = 66 },
         macrosScalars                   = { bytes = 0, api = 0, rows = 0, frames = 0, widgets = 0 },
         macrosRepaintPipeline           = { bytes = 15700, api = 55, rows = 0, frames = 0, widgets = 0 },
-        statPriorityFirstOpen           = { bytes = 236400, api = 98, rows = 0, frames = 59, widgets = 29 },
-        statPrioritySpecSwitch          = { bytes = 115300, api = 4, rows = 0, frames = 2, widgets = 27 },
+        statPriorityFirstOpen           = { bytes = 242300, api = 113, rows = 0, frames = 73, widgets = 13 },
+        statPrioritySpecSwitch          = { bytes = 75300, api = 4, rows = 0, frames = 2, widgets = 11 },
         generalFirstOpen                = { bytes = 81700, api = 8, rows = 0, frames = 6, widgets = 22 },
-        generalTabMastercontrols        = { bytes = 61600, api = 2, rows = 0, frames = 0, widgets = 20 },
+        generalTabMastercontrols        = { bytes = 63500, api = 2, rows = 0, frames = 0, widgets = 20 },
         generalTabWindow                = { bytes = 36300, api = 2, rows = 0, frames = 0, widgets = 8 },
         generalTabMaintenance           = { bytes = 24800, api = 2, rows = 0, frames = 0, widgets = 6 },
         generalTabSkin                  = { bytes = 153000, api = 2, rows = 0, frames = 0, widgets = 49 },
         macroBarPageFirstOpen           = { bytes = 83900, api = 11, rows = 0, frames = 9, widgets = 20 },
-        macroBarPageTabGeneral          = { bytes = 56100, api = 2, rows = 0, frames = 0, widgets = 18 },
+        macroBarPageTabGeneral          = { bytes = 56900, api = 2, rows = 0, frames = 0, widgets = 18 },
         macroBarPageTabLayout           = { bytes = 70100, api = 2, rows = 0, frames = 0, widgets = 23 },
         macroBarPageTabBarappearance    = { bytes = 259100, api = 16, rows = 0, frames = 0, widgets = 32 },
         macroBarPageTabButtonappearance = { bytes = 125900, api = 6, rows = 0, frames = 0, widgets = 45 },
@@ -256,13 +265,14 @@ local BUDGET_CEIL = {
         reportDumpCategories            = { bytes = 164500, api = 55, rows = 0, frames = 18, widgets = 0, lines = 2, chat = 2 },
         reportDumpCategoriesStep        = { bytes = 18700, api = 2, rows = 0, frames = 0, widgets = 0, lines = 51, chat = 0 },
         reportDumpStatPriority          = { bytes = 20500, api = 2, rows = 0, frames = 0, widgets = 0, lines = 19, chat = 2 },
-        reportDumpBags                  = { bytes = 3800, api = 7, rows = 0, frames = 0, widgets = 0, lines = 3, chat = 2 },
+        reportDumpBags                  = { bytes = 3900, api = 7, rows = 0, frames = 0, widgets = 0, lines = 3, chat = 2 },
         reportDumpPick                  = { bytes = 99600, api = 593, rows = 0, frames = 0, widgets = 0, lines = 47, chat = 2 },
         reportDumpEvents                = { bytes = 18300, api = 0, rows = 0, frames = 0, widgets = 0, lines = 20, chat = 2 },
         reportPriorityList              = { bytes = 87500, api = 503, rows = 0, frames = 0, widgets = 0, lines = 44, chat = 2 },
         reportAIOList                   = { bytes = 5600, api = 0, rows = 0, frames = 0, widgets = 0, lines = 8, chat = 2 },
         reportList                      = { bytes = 71200, api = 0, rows = 0, frames = 0, widgets = 0, lines = 0, chat = 111 },
-        reportDiagnostics               = { bytes = 544800, api = 1032, rows = 0, frames = 0, widgets = 0, lines = 292, chat = 3 },
+        reportDiagnostics               = { bytes = 454700, api = 1032, rows = 0, frames = 0, widgets = 0, lines = 5, chat = 3 },
+        reportDiagnosticsStep           = { bytes = 20900, api = 2, rows = 0, frames = 0, widgets = 0, lines = 51, chat = 0 },
     },
 }
 local function ceil(name) return BUDGET_CEIL[BUDGET_CLIENT][name] end

@@ -645,20 +645,39 @@ test("Settings UI: Helpers reads the library's members off the instance, not off
 local function renderPageTab(KCM, page, tab)
     local UI = KCM.Settings.Helpers.instance
     local strip, rendered = nil, {}
-    local realStrip, realRows = UI.TabStrip, UI.RenderRows
+    local realStrip, realRows, realCursor = UI.TabStrip, UI.RenderRows, UI.__FlowCursor
     UI.TabStrip = function(ctx, spec) strip = spec; return realStrip(ctx, spec) end
     local depth = 0
-    UI.RenderRows = function(ctx, rows, afterGroup, ...)
+    local function record(rows, afterGroup)
         -- The outermost call only: the engine re-enters itself for a nested block.
-        if depth == 0 then
-            local paths = {}
-            for i, row in ipairs(rows) do paths[i] = row.path end
-            rendered[#rendered + 1] = { paths = paths, afterGroup = afterGroup }
-        end
+        if depth ~= 0 then return end
+        local paths = {}
+        for i, row in ipairs(rows) do paths[i] = row.path end
+        rendered[#rendered + 1] = { paths = paths, afterGroup = afterGroup }
+    end
+    UI.RenderRows = function(ctx, rows, afterGroup, ...)
+        record(rows, afterGroup)
         depth = depth + 1
         local ok, err = pcall(realRows, ctx, rows, afterGroup, ...)
         depth = depth - 1
         if not ok then error(err, 0) end
+    end
+    -- From OptionsTabbed 5 (LibKa0s v1.138.0) a schema tab draws through the flow's
+    -- cursor, which a first visit can run in steps, rather than through RenderRows:
+    -- the same rows and hooks, entered one call earlier.
+    if realCursor then
+        UI.__FlowCursor = function(ctx, rows, afterGroup, ...)
+            record(rows, afterGroup)
+            local cur = realCursor(ctx, rows, afterGroup, ...)
+            if not cur then return cur end
+            return { run = function(stop)
+                depth = depth + 1
+                local ok, done = pcall(cur.run, stop)
+                depth = depth - 1
+                if not ok then error(done, 0) end
+                return done
+            end }
+        end
     end
     -- Built once per load; off screen again afterwards, or the next call's refresh
     -- re-renders this page too and records it under the next tab.
@@ -668,7 +687,7 @@ local function renderPageTab(KCM, page, tab)
     ctx.activeTab = tab
     local ok, err = pcall(KCM.Settings.Helpers.RefreshAllPanels)
     ctx.panel.IsShown = function() return false end
-    UI.TabStrip, UI.RenderRows = realStrip, realRows
+    UI.TabStrip, UI.RenderRows, UI.__FlowCursor = realStrip, realRows, realCursor
     if not ok then error(err, 0) end
     local keys = {}
     for i, entry in ipairs(strip and strip.tabs or {}) do keys[i] = entry.key end

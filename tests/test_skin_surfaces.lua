@@ -367,7 +367,7 @@ end
 --- Every row spec the reorder lists are handed, by the frame registered.
 local function spyAddRow()
     local W = LibStub("LibKa0s-Widgets-1.0")
-    local real, specs = W.ReorderList, {}
+    local real, realPool, specs = W.ReorderList, W.ReorderPool, {}
     W.ReorderList = function(opts)
         local list = real(opts)
         local add = list.AddRow
@@ -377,7 +377,17 @@ local function spyAddRow()
         end
         return list
     end
-    return specs, function() W.ReorderList = real end
+    -- The pooled list (LibKa0s#161): a row's spec is what its bind answers, the latest per row.
+    W.ReorderPool = function(parent, opts)
+        local bind = opts.bind
+        opts.bind = function(row, index, rl)
+            local spec = bind(row, index, rl)
+            specs[row] = spec
+            return spec
+        end
+        return realPool(parent, opts)
+    end
+    return specs, function() W.ReorderList, W.ReorderPool = real, realPool end
 end
 
 local function openPage(KCM, id, tab)

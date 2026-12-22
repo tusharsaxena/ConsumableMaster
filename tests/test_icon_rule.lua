@@ -2,13 +2,15 @@
 -- docs/2026-11-03-SMOKE_ROUND5, the lead's call 9; the rule is LibKa0s docs/api/README.md's
 -- "Icon art: the rule").
 --
--- WHAT IT PROVES. Every Blizzard icon art on a settings page is cropped by at least 0.07 a side and,
+-- WHAT IT PROVES. Every Blizzard icon art on a settings page is cropped exactly the library's
+-- ICON_CROP (0.08 a side, the owner's R10 of Ka0sAddonsCommonTasks docs/2026-12-21-IS_REDESIGN_LK140,
+-- through Core's CropIcon and Widgets' IconText, never a constant of this addon's) and,
 -- while the settings panel is skinned, edged 1 px in `icon.outline`, the window outline, never the
 -- HUD's `icon.border`. The edge is a plain frame the widget owns, laid over the icon, never a record
 -- on the art itself, so a pooled widget hands it back at release. The two framed icons are an item
 -- row's item or spell icon (modules/KCMItemRow.lua) and the Macros page's drag icon
 -- (modules/KCMMacroDragIcon.lua). The Stat Priority spec label's inline icon is markup, so it is
--- cropped to 5..59 of 64 and takes no edge. The icon buttons and the score button draw an atlas and
+-- cropped to 8..92 of 100 and takes no edge. The icon buttons and the score button draw an atlas and
 -- a Ka0s catalog mark, which the rule exempts; the macro bar and its flyout are HUD, cropped by the
 -- player's icon zoom and edged by the bar's own border.
 
@@ -28,11 +30,12 @@ local function scope(skin, panelIgnored)
     return Skin
 end
 
---- The 0.07 crop on all four sides, with float slack.
+--- The library's crop (0.08) on all four sides, exactly, with float slack.
 local function cropped(t, tex, what)
+    local z = LibStub("LibKa0s-Core-1.0").ICON_CROP
     local l, top, _, _, _, _, r, b = tex:GetTexCoord()
-    t.truthy(l >= 0.07 - 1e-6 and top >= 0.07 - 1e-6, what .. ": cropped from the top left, got " .. l .. "," .. top)
-    t.truthy(r <= 0.93 + 1e-6 and b <= 0.93 + 1e-6, what .. ": cropped from the bottom right, got " .. r .. "," .. b)
+    t.truthy(math.abs(l - z) < 1e-6 and math.abs(top - z) < 1e-6, what .. ": cropped from the top left, got " .. l .. "," .. top)
+    t.truthy(math.abs(r - (1 - z)) < 1e-6 and math.abs(b - (1 - z)) < 1e-6, what .. ": cropped from the bottom right, got " .. r .. "," .. b)
 end
 
 --- The color S.IconBorder drew on `frame`'s top edge, or nil when nothing edged it.
@@ -62,8 +65,9 @@ local WIDGETS = {
       fill = function(w) w:SetCustomData({ macroName = "KCM_FLASK" }) end },
 }
 
--- red under: an item row's or the drag icon's art drawn whole, with Blizzard's bevelled corners.
-test("Icon rule: a settings page's item and macro icons are cropped by 0.07, skinned or not", function(t)
+-- red under: an item row's or the drag icon's art drawn whole, with Blizzard's bevelled corners, or
+-- at the old private 0.07.
+test("Icon rule: a settings page's item and macro icons are cropped by the library's 0.08, skinned or not", function(t)
     local KCM = h.loader.loadPure()
     for _, c in ipairs(WIDGETS) do
         local w, _, cleanup = buildWidget(KCM, c.file, c.type)
@@ -150,7 +154,7 @@ test("Icon rule: a pooled widget's edge leaves the skin's record at release", fu
 end)
 
 -- red under: the spec label's inline icon drawn whole (`|T<icon>:16|t`).
-test("Icon rule: the Stat Priority spec label's icon markup is cropped to 5..59 of 64", function(t)
+test("Icon rule: the Stat Priority spec label's icon markup is cropped to 8..92 of 100", function(t)
     local KCM = h.loader.loadFullAddon()
     local C = KCM.Compat
     local savedN, savedInfo = C.GetNumSpecializationsForClassID, C.GetSpecializationInfoForClassID
@@ -158,8 +162,25 @@ test("Icon rule: the Stat Priority spec label's icon markup is cropped to 5..59 
     C.GetSpecializationInfoForClassID = function() return 262, "Elemental", nil, 136048 end
     local ok, err = pcall(function()
         local label = KCM.Options.FormatSpec("7_262")
-        t.truthy(label:find("|T136048:16:16:0:0:64:64:5:59:5:59|t", 1, true), "cropped markup: " .. label)
+        t.truthy(label:find("|T136048:16:16:0:0:100:100:8:92:8:92|t", 1, true), "cropped markup: " .. label)
     end)
     C.GetNumSpecializationsForClassID, C.GetSpecializationInfoForClassID = savedN, savedInfo
     t.truthy(ok, tostring(err))
+end)
+
+-- red under: a private crop constant left in this addon, which drifts from the library's on its next move.
+test("Icon rule: the addon draws game icon crops through the library's calls, never a number of its own", function(t)
+    local KCM = h.loader.loadFullAddon()
+    local Core = LibStub("LibKa0s-Core-1.0")
+    t.eq(KCM.ICON_CROP, Core.ICON_CROP, "KCM.ICON_CROP is the library's")
+    t.eq(KCM.CropIcon, Core.CropIcon, "KCM.CropIcon is the library's")
+    t.eq(KCM.IconFloor, Core.IconFloor, "KCM.IconFloor is the library's")
+    t.eq(KCM.IconText, LibStub("LibKa0s-Widgets-1.0").IconText, "KCM.IconText is the library's")
+    for _, file in ipairs({ "core/SkinSetup.lua", "settings/StatPriority.lua", "modules/MacroBarButton.lua" }) do
+        local f = assert(io.open(ROOT .. "/" .. file, "rb"))
+        local body = f:read("*a")
+        f:close()
+        t.falsy(body:find("local ICON_CROP%s*="), file .. ": no private ICON_CROP")
+        t.falsy(body:find(":64:64:5:59", 1, true), file .. ": no hand-written markup crop")
+    end
 end)

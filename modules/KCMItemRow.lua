@@ -225,7 +225,7 @@ local function refreshIcon(self, spellID)
     else
         self.itemTex:SetTexture(iconForItem(self.itemID))
     end
-    -- The icon rule (R5-ICON): cropped 0.07, and edged in the window outline while the panel is skinned.
+    -- The icon rule (skinning-§11): cropped the library's 0.08, and edged in the window outline while the panel is skinned.
     KCM.SkinPanelIcon(self.itemTex, self.itemEdge)
 end
 
