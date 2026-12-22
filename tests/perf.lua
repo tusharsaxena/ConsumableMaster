@@ -95,20 +95,28 @@ end
 --            counted, as performance-§9 has it). A file that captured a global in a load-time local
 --            is not counted; the count is a regression line, not a census.
 --   frames   CreateFrame calls (counted before the API wrap, so the API count includes them too).
---   widgets  AceGUI widgets acquired: the kit mock logs every Create in __created.
+--   widgets  AceGUI widgets acquired, counted by the Create wrapper below (the mock log is popped).
 --   rows     Macros priority rows built: KCMItemRow acquisitions, one a candidate row.
 -- None allocates per call. (Retail's recompute reads 145041.3 bytes/iter with them, 11 less than
 -- before: the first-build check's full collection leaves a different heap, not a cheaper pass.)
 local PB     = dofile("tests/_kit/perf_budget.lua")
 local AceGUI = LibStub("AceGUI-3.0")
-local framesMade, itemRows = 0, 0
+local framesMade, itemRows, widgetsMade = 0, 0, 0
 do
     local realCreateFrame = _G.CreateFrame
     _G.CreateFrame = function(...) framesMade = framesMade + 1; return realCreateFrame(...) end
+    -- The widgets counter is ours, and the mock's creation log (`__created`) is popped again after
+    -- every Create. Left to grow, that log doubled its array inside whichever check crossed the next
+    -- power of two, and that check's byte ceiling had to absorb a 128-512 KB rehash that was not the
+    -- page's (FU-CM-REV). Nothing in this script reads the log.
     local realCreate = AceGUI.Create
     AceGUI.Create = function(self, wtype, ...)
         if wtype == "KCMItemRow" then itemRows = itemRows + 1 end
-        return realCreate(self, wtype, ...)
+        local w = realCreate(self, wtype, ...)
+        local log = self.__created
+        if log[#log] == w then log[#log] = nil end
+        widgetsMade = widgetsMade + 1
+        return w
     end
 end
 local apiCalls
@@ -130,7 +138,7 @@ end
 local B = PB.new{ print = realprint, counters = {
     api     = apiCalls.count,
     frames  = function() return framesMade end,
-    widgets = function() return #AceGUI.__created end,
+    widgets = function() return widgetsMade end,
     rows    = function() return itemRows end,
 } }
 local BUDGET_CLIENT = KCM.SEED_CLIENT or "retail"
@@ -145,10 +153,9 @@ local BUDGET_CLIENT = KCM.SEED_CLIENT or "retail"
 -- statPriorityFirstOpen (the drag handles the Macros tabs used to leave in the library's handle pool
 -- are fewer now, so the Stat Priority page makes its own: frames +2 Retail, +9 Forever) and
 -- macroBarPageTabText. A bytes figure near 256, 512 or 640 KB above its neighbors (Retail's
--- macroBarPageTabText) is not the page: it is the kit mock's AceGUI creation log (`__created`, one
--- entry a widget, never trimmed) doubling its array inside that check. Which check it lands in
--- moves with the number of widgets made before it, so a change that moves that count re-pins the
--- row the doubling moved to.
+-- macroBarPageTabText) was not the page: it was the kit mock's AceGUI creation log (`__created`, one
+-- entry a widget, never trimmed) doubling its array inside that check. FU-CM-REV retired that: the
+-- Create wrapper above pops the log, so no check carries the doubling any more.
 --
 -- Re-pinned 2026-12-22 for LibKa0s#161 (IR-R-ConsumableMaster): the Stat Priority list is the
 -- library's ReorderPool, which builds each row's frame, handle and box once on the first open
@@ -165,8 +172,17 @@ local BUDGET_CLIENT = KCM.SEED_CLIENT or "retail"
 -- one AceGUI widget fewer a row (the stepped group and the per-row slot are gone: widgets -1 to
 -- -10). A tab the page has built already makes no row (macrosTabFOOD, macrosTabDRINK,
 -- macrosTabMPAIO, macrosRepaint: rows 9 -> 0, widgets 79 -> 30, bytes about -50%). The Buttons
--- tab's two lists are one pool with a rule row, and generalTabMastercontrols (Forever) is where the
--- `__created` doubling landed this time (bytes 63500 -> 231300).
+-- tab's two lists are one pool with a rule row.
+--
+-- Re-pinned 2026-12-22 for FU-CM-REV: the Create wrapper pops the mock's `__created` log and counts
+-- widgets itself, so the log no longer doubles its array inside one check. The three rows that had
+-- absorbed a doubling come back to the page's own figure plus about 2%: Forever
+-- generalTabMastercontrols 231300 -> 63500 and macroBarPageTabBarappearance 259100 -> 97300 (now
+-- both profiles' figure), Retail macroBarPageTabText 655200 -> 127000. With the log gone a few
+-- rows' heaps settle differently: macrosTabHPPOT rose about 4 KB on both profiles (213409 Retail,
+-- 259258 Forever, under ceilings of 213500 and 260300) and was re-pinned (217700, 264500); Forever
+-- macrosTabDRINK fell 132365 -> 116176 and was lowered (135100 -> 118500). Five runs a profile;
+-- bytes vary by up to about 1 KB between runs, so each pin is over the highest.
 local BUDGET_CEIL = {
     retail = {
         macroBarFirstBuild              = { bytes = 371000, api = 994, rows = 0, frames = 8, widgets = 0 },
@@ -174,7 +190,7 @@ local BUDGET_CEIL = {
         macrosTabFOOD                   = { bytes = 132500, api = 66, rows = 0, frames = 0, widgets = 30 },
         macrosStepFOOD                  = { bytes = 23200, api = 9, rows = 2, frames = 4, widgets = 6 },
         macrosTabDRINK                  = { bytes = 116600, api = 42, rows = 0, frames = 0, widgets = 30 },
-        macrosTabHPPOT                  = { bytes = 213500, api = 60, rows = 5, frames = 14, widgets = 50 },
+        macrosTabHPPOT                  = { bytes = 217700, api = 60, rows = 5, frames = 14, widgets = 50 },
         macrosTabMPPOT                  = { bytes = 188800, api = 45, rows = 4, frames = 11, widgets = 45 },
         macrosTabHS                     = { bytes = 164500, api = 25, rows = 3, frames = 8, widgets = 40 },
         macrosTabHPAIO                  = { bytes = 169100, api = 61, rows = 4, frames = 12, widgets = 39 },
@@ -206,7 +222,7 @@ local BUDGET_CEIL = {
         macroBarPageTabLayout           = { bytes = 70100, api = 2, rows = 0, frames = 0, widgets = 23 },
         macroBarPageTabBarappearance    = { bytes = 97300, api = 16, rows = 0, frames = 0, widgets = 32 },
         macroBarPageTabButtonappearance = { bytes = 125900, api = 6, rows = 0, frames = 0, widgets = 45 },
-        macroBarPageTabText             = { bytes = 655200, api = 6, rows = 0, frames = 0, widgets = 41 },
+        macroBarPageTabText             = { bytes = 127000, api = 6, rows = 0, frames = 0, widgets = 41 },
         macroBarPageTabFlyout           = { bytes = 146900, api = 2, rows = 0, frames = 0, widgets = 54 },
         macroBarPageTabButtons          = { bytes = 219300, api = 67, rows = 0, frames = 66, widgets = 22 },
         macroBarUpdate                  = { bytes = 91000, api = 946, rows = 0, frames = 0, widgets = 0 },
@@ -228,8 +244,8 @@ local BUDGET_CEIL = {
         macroBarFirstBuild              = { bytes = 481900, api = 1330, rows = 0, frames = 8, widgets = 0 },
         macrosFirstOpen                 = { bytes = 312100, api = 91, rows = 7, frames = 40, widgets = 63 },
         macrosTabFOOD                   = { bytes = 125500, api = 50, rows = 0, frames = 0, widgets = 30 },
-        macrosTabDRINK                  = { bytes = 135100, api = 50, rows = 0, frames = 0, widgets = 30 },
-        macrosTabHPPOT                  = { bytes = 260300, api = 88, rows = 7, frames = 20, widgets = 61 },
+        macrosTabDRINK                  = { bytes = 118500, api = 50, rows = 0, frames = 0, widgets = 30 },
+        macrosTabHPPOT                  = { bytes = 264500, api = 88, rows = 7, frames = 20, widgets = 61 },
         macrosTabMPPOT                  = { bytes = 258400, api = 88, rows = 7, frames = 20, widgets = 61 },
         macrosTabHS                     = { bytes = 308800, api = 128, rows = 9, frames = 26, widgets = 71 },
         macrosStepHS                    = { bytes = 66800, api = 21, rows = 4, frames = 10, widgets = 16 },
@@ -257,14 +273,14 @@ local BUDGET_CEIL = {
         statPriorityFirstOpen           = { bytes = 242300, api = 113, rows = 0, frames = 73, widgets = 13 },
         statPrioritySpecSwitch          = { bytes = 75300, api = 4, rows = 0, frames = 2, widgets = 11 },
         generalFirstOpen                = { bytes = 81700, api = 8, rows = 0, frames = 6, widgets = 22 },
-        generalTabMastercontrols        = { bytes = 231300, api = 2, rows = 0, frames = 0, widgets = 20 },
+        generalTabMastercontrols        = { bytes = 63500, api = 2, rows = 0, frames = 0, widgets = 20 },
         generalTabWindow                = { bytes = 36300, api = 2, rows = 0, frames = 0, widgets = 8 },
         generalTabMaintenance           = { bytes = 24800, api = 2, rows = 0, frames = 0, widgets = 6 },
         generalTabSkin                  = { bytes = 153000, api = 2, rows = 0, frames = 0, widgets = 49 },
         macroBarPageFirstOpen           = { bytes = 83900, api = 11, rows = 0, frames = 9, widgets = 20 },
         macroBarPageTabGeneral          = { bytes = 56900, api = 2, rows = 0, frames = 0, widgets = 18 },
         macroBarPageTabLayout           = { bytes = 70100, api = 2, rows = 0, frames = 0, widgets = 23 },
-        macroBarPageTabBarappearance    = { bytes = 259100, api = 16, rows = 0, frames = 0, widgets = 32 },
+        macroBarPageTabBarappearance    = { bytes = 97300, api = 16, rows = 0, frames = 0, widgets = 32 },
         macroBarPageTabButtonappearance = { bytes = 125900, api = 6, rows = 0, frames = 0, widgets = 45 },
         macroBarPageTabText             = { bytes = 125400, api = 6, rows = 0, frames = 0, widgets = 41 },
         macroBarPageTabFlyout           = { bytes = 146900, api = 2, rows = 0, frames = 0, widgets = 54 },

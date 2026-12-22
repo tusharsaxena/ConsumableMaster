@@ -260,7 +260,7 @@ frame the action lands in; the commit bodies carry each one.
 | 3, in-place repaint | The pipeline's refresh (`PANEL_REFRESH` after loot, a recompute or an item-info burst) of an unchanged Macros list re-dresses the drawn rows (owned marks, scores, picks) through `KCMItemRow:SetCustomData` and stops: no release, no rebuild, the scroll stays. A changed list (`listSignature`: tab, spec, hands, the ids in order) rebuilds as before. | Retail Food: 261879 B / 82 widgets / 4.5 ms -> 21012 B / 0 widgets / 0.3 ms. Forever: 208599 B / 64 widgets -> 15332 B / 0 |
 | 4, one rebuild a mutation | `afterMutation` paints once, structurally, then asks for the recompute, whose refresh lands on the in-place path. | Two structural paints a Remove, Pin or drag -> one, plus the re-dress |
 | 6, shared handlers | Every row's Remove button and the icon buttons share one click handler each, reading their row from the widget's user data, in place of a closure a row. | 480 B a row a repaint: Retail 261879 -> 257559, Forever 208599 -> 205719 |
-| 7, stepped list | A list longer than 8 rows builds 8 in the click's frame, in a nested group (since FU-CM-LISTS: the pooled list's stepped first build, no group), then 3 a frame through `LibKa0s-Stepper-1.0` (`macros-list`, `[TIMING]` line in the debug console). A rebuild, a tab switch or the stand-down cancels a build in flight; the last step restores the scroll. | Forever Elixir, 48 rows: 317 widgets / 1152871 B / 25.3 ms -> 78 widgets / 298407 B / 4.8 ms, then 14 steps of 18 widgets / about 52 KB / 1.8 ms. Forever Stat Food 16.9 -> 4.7 ms, Scroll 10.5 -> 5.4, Poison 10.1 -> 4.9, Combat Potion 9.0 -> 4.3. Retail Stat Food 11.5 -> 3.6 ms (steps 2.3 ms) |
+| 7, stepped list | A list longer than 8 rows builds 8 in the click's frame, in a nested group (since FU-CM-LISTS: the pooled list's stepped first build, no group), then 3 a frame through `LibKa0s-Stepper-1.0` (`macros-list`, `[TIMING]` line in the debug console). A rebuild or a tab switch parks a build in flight and the list's next render takes it up again rather than starting over (before FU-CM-LISTS it was canceled and started over); the stand-down cancels it; the last step restores the scroll. | Forever Elixir, 48 rows: 317 widgets / 1152871 B / 25.3 ms -> 78 widgets / 298407 B / 4.8 ms, then 14 steps of 18 widgets / about 52 KB / 1.8 ms. Forever Stat Food 16.9 -> 4.7 ms, Scroll 10.5 -> 5.4, Poison 10.1 -> 4.9, Combat Potion 9.0 -> 4.3. Retail Stat Food 11.5 -> 3.6 ms (steps 2.3 ms) |
 | perf-13, login and regen frames | `PLAYER_ENTERING_WORLD`'s bag sweep, recompute and the bar's first build, and `PLAYER_REGEN_ENABLED`'s held-work replay (macro flush, held tree event, recompute, bar flush), run one frame later through `KCM.After(0)`, so nothing unasked stacks on the client's own frame. | The PEW frame drops the sweep and the bar build (994 API calls on Retail, 1330 on Forever); the regen frame drops the flushes |
 | perf-13, stepped reports | The debug console's descriptor sets `stepReports = true`: a report past 100 lines writes its head in the verb's frame and the rest 50 lines a frame. The stand-down cancels a fill in flight. | `/cm dump categories`: 188 lines / 214985 B in one frame -> 1 line / 161957 B, then 50 lines a step (18324 B, about 1 ms) |
 | perf-13, idle slot | The Options descriptor sets `fontPreload = "idle"` and `skinPickerWarm = "idle"`: the LibSharedMedia font preload and the skin picker's face warm run on the stepper's idle queue a few seconds after login, out of combat, not in a settings page's or the picker's first show. | Not visible offline (the mock registers no faces); in game the first settings show no longer loads every face |
@@ -270,8 +270,9 @@ frame the action lands in; the commit bodies carry each one.
 long tab's click) and pools fewer drag handles, so `statPriorityFirstOpen`'s frames moved; the report
 checks moved with `stepReports` and the timing section. Every `macros*` row, those two and the
 report rows were re-measured, two runs a profile with identical counts. Retail's
-`macroBarPageTabText` ceiling (655200 B) is the mock's `AceGUI.__created` log doubling its array in
-that check, not the page: which check the spike lands in moves with the widget count.
+`macroBarPageTabText` ceiling (655200 B) was the mock's `AceGUI.__created` log doubling its array in
+that check, not the page: which check the spike lands in moved with the widget count (retired by
+FU-CM-REV, below).
 
 **Re-pinned at the LibKa0s v1.138.0 re-vendor (IR-RV-ConsumableMaster).** The library moved, not
 this addon: a schema tab now draws through the flow cursor (OptionsTabbed 5, the stepped first
@@ -301,8 +302,19 @@ later visit and every structural repaint binds the rows the tab already built an
 (Retail `macrosTabFOOD` 9 rows / 79 widgets / 255 KB ceiling -> 0 rows / 29 widgets / 130 KB,
 `macrosRepaint` 249 KB -> 122 KB; Forever `macrosRepaint` 211 KB -> 116 KB). A build a tab switch
 parks goes on at the tab's next render instead of starting over. Every `macros*` row on both
-profiles and Forever's `generalTabMastercontrols` (where the mock's `__created` doubling landed)
-were re-pinned at the figures plus 2 %.
+profiles was re-pinned at the figures plus 2 %, and Forever's `generalTabMastercontrols` was raised
+to 231300 B because the mock's `__created` doubling landed in it, not for a cost this change made
+(retired by FU-CM-REV, below).
+
+**The mock's creation log no longer lands in a ceiling (FU-CM-REV).** `tests/perf.lua`'s `Create`
+wrapper counts widgets itself and pops each widget off the kit mock's `AceGUI.__created` log, so
+the log stops doubling its array inside whichever check crossed the next power of two. The three
+rows that had absorbed a doubling are back at the page's own figure plus about 2 %: Forever
+`generalTabMastercontrols` 231300 -> 63500 B and `macroBarPageTabBarappearance` 259100 -> 97300 B,
+Retail `macroBarPageTabText` 655200 -> 127000 B. With the log gone `macrosTabHPPOT` settles about
+4 KB higher on both profiles (213409 B Retail, 259258 B Forever; re-pinned 217700 and 264500) and
+Forever `macrosTabDRINK` about 16 KB lower (lowered 135100 -> 118500). Five runs a profile; bytes
+vary by up to about 1 KB between runs.
 
 **`/cm diagnostics` is stepped (IR-R-ConsumableMaster, LibKa0s#154).** The deviation recorded here
 at the 2026-12-19 run ("`/cm diagnostics` is not stepped") is retired: from LibKa0s v1.138.0 the
