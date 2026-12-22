@@ -386,7 +386,9 @@ block(H.BorderGroup{
     ["macroBar.buttonBorderSize"] = { min = 1, max = 16, step = 1 },
 })
 row{
-    path = "macroBar.iconZoom", type = "number", min = 0, max = 40, step = 1,
+    -- min 8: the library's icon crop (KCM.ICON_CROP, 0.08), the floor every bar icon draws at
+    -- (R11); a stored value below it still loads and draws at the floor.
+    path = "macroBar.iconZoom", type = "number", min = 8, max = 40, step = 1,
     group = "Button appearance", subgroup = L["Icon"], startsLine = true,
     label = L["Icon zoom (%)"],
     tooltip = L["Crops this percentage off each side of the icon. A little zoom trims the dark edge baked into most item icons so it doesn't read as a second border."],

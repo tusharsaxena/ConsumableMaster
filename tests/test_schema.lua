@@ -730,7 +730,8 @@ local STORED_GUARD = {
     "macroBar.flyoutSpacing | number | 2 | 0 | 16 | 1 | ",
     "macroBar.growthH | string | RIGHT | nil | nil | nil | RIGHT,LEFT",
     "macroBar.growthV | string | DOWN | nil | nil | nil | DOWN,UP",
-    "macroBar.iconZoom | number | 8 | 0 | 40 | 1 | ",
+    -- min 8 since IR-R-ConsumableMaster: the slider shows the library's 0.08 icon crop floor (R11).
+    "macroBar.iconZoom | number | 8 | 8 | 40 | 1 | ",
     "macroBar.labelColor | color | {1=1,2=0.82,3=0,4=1} | nil | nil | nil | ",
     -- From skin since LibKa0s v1.82.0 (compose minor 14, D-07).
     "macroBar.labelFlags | string | @skin | nil | nil | nil | ",

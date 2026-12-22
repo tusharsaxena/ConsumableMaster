@@ -548,12 +548,15 @@ end
 -- Icon zoom crops the texture symmetrically, which trims the dark edge
 -- baked into most item icons so it doesn't read as a second border. Anchoring
 -- the icon is the caller's business — the flyout's entries are anchored once at
--- creation and only ever re-cropped.
+-- creation and only ever re-cropped. Every bar and flyout icon is game icon art
+-- (an item, spell or macro icon), so the stored percentage is floored at the
+-- library's crop at draw time (KCM.IconFloor, 0.08; R11 of Ka0sAddonsCommonTasks
+-- docs/2026-12-21-IS_REDESIGN_LK140): a stored 0..7 draws at 8% and is never
+-- rewritten, and a tighter 10% stands. The ceiling stays 40%.
 function BB.ApplyIconZoom(icon, cfg)
     local zoom = tonumber(cfg.iconZoom) or 0
-    if zoom < 0 then zoom = 0 elseif zoom > 40 then zoom = 40 end
-    local z = zoom / 100
-    icon:SetTexCoord(z, 1 - z, z, 1 - z)
+    if zoom ~= zoom then zoom = 0 elseif zoom > 40 then zoom = 40 end
+    KCM.CropIcon(icon, KCM.IconFloor(zoom / 100))
 end
 
 function BB.ApplyBackdropTex(tex, cfg)

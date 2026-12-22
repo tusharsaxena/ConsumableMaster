@@ -79,7 +79,7 @@ local methods = {
     ["RefreshDisplay"] = function(self)
         local idx = macroIndex(self.macroName)
         self.icon:SetTexture(macroIcon(self.macroName))
-        -- The icon rule (R5-ICON): cropped 0.07, and edged in the window outline while the panel is skinned.
+        -- The icon rule (skinning-§11): cropped the library's 0.08, and edged in the window outline while the panel is skinned.
         KCM.SkinPanelIcon(self.icon, self.iconEdge)
         -- The two states' colors are the skin's (skinning-§1): a macro not made yet
         -- in the not-yet gray (`sem.unknown`), a draggable one in the accent gold, each

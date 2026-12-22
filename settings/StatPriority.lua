@@ -232,8 +232,9 @@ local function formatSpec(specKey)
     local specName, specIcon = specNameAndIcon(classID, specID)
 
     local label = ("%s — %s"):format(className, specName or tostring(specID))
-    -- Inline markup takes no edge, so the icon rule (R5-ICON) is the crop alone: 5..59 of 64 a side.
-    if specIcon then label = ("|T%s:16:16:0:0:64:64:5:59:5:59|t %s"):format(specIcon, label) end
+    -- Inline markup takes no edge, so the icon rule (skinning-§11) is the crop alone: the
+    -- library's ICON_CROP on a 100 grid, 8..92 a side (KCM.IconText, Widgets' IconText).
+    if specIcon then label = KCM.IconText(specIcon, 16) .. " " .. label end
     specLabelCache[specKey] = label
     return label
 end

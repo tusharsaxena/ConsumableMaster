@@ -63,6 +63,41 @@ end
 
 local lib = LibStub and LibStub("LibKa0s-Core-1.0", true)
 
+-- THE ICON CROP (skinning-§11; R10 and R11 of Ka0sAddonsCommonTasks
+-- docs/2026-12-21-IS_REDESIGN_LK140): every game icon this addon draws (an
+-- item, spell, spec or macro icon) is cropped the library's ICON_CROP, 0.08 a
+-- side, through Core's CropIcon and IconFloor and Widgets' IconText, never a
+-- number of this addon's own. Bound here, the first seam the TOC loads, so
+-- core/SkinSetup.lua, the macro bar and the Stat Priority label read them at
+-- call time. A degraded install gets the same three shapes with the same 0.08,
+-- so an icon still draws past its bevel without the library.
+local Widgets = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
+if lib and lib.CropIcon and lib.IconFloor then
+    KCM.ICON_CROP, KCM.CropIcon, KCM.IconFloor = lib.ICON_CROP, lib.CropIcon, lib.IconFloor
+else
+    KCM.ICON_CROP = 0.08
+    function KCM.CropIcon(tex, z)
+        if type(tex) ~= "table" or type(tex.SetTexCoord) ~= "function" then return false end
+        z = tonumber(z) or KCM.ICON_CROP
+        tex:SetTexCoord(z, 1 - z, z, 1 - z)
+        return true
+    end
+    function KCM.IconFloor(z)
+        z = tonumber(z)
+        if not z or z ~= z then return KCM.ICON_CROP end
+        return math.max(z, KCM.ICON_CROP)
+    end
+end
+if Widgets and Widgets.IconText then
+    KCM.IconText = Widgets.IconText
+else
+    function KCM.IconText(icon, size)
+        if icon == nil then return "" end
+        size = tonumber(size) or 0
+        return ("|T%s:%d:%d:0:0:100:100:8:92:8:92|t"):format(tostring(icon), size, size)
+    end
+end
+
 if not lib then
     -- A missing vendored lib must degrade, not error at load. Silence is not an
     -- option: 177 call sites reach KCM.Say and core/SlashCommands.lua captures
