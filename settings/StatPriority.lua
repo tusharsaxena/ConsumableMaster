@@ -146,14 +146,14 @@ local LABEL_INSET = 12
 
 -- The handle's GUTTER IS THE LIBRARY'S (options-ui-§18): lib.ROW_BOX.HANDLE_W is the fixed width
 -- every draggable list in the collection reads at, and it moved 24 -> 30 for this pass. Read, never
--- restated -- and `handleSize` is deliberately not passed to ReorderList, so the widget's own
+-- restated -- and `handleSize` is deliberately not passed to ReorderPool, so the widget's own
 -- default is the one thing that decides how wide the handle is. Same shape as
 -- settings/Category.lua's.
 local HANDLE_W_FALLBACK = 30
 
 local function reorderWidgets()
     local W = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
-    return (W and W.ReorderList) and W or nil
+    return (W and W.ReorderPool) and W or nil
 end
 
 local function handleGutter()
@@ -495,6 +495,11 @@ end
 -- neither of which Flow can express, and both of which MultiMeters' column blocks
 -- already draw exactly this way.
 --
+-- With the library the rows are its pooled reorder list's (LibKa0s#161, ReorderPool,
+-- renderSecondaries below), built once and bound again on every render; this file's
+-- glyph and label go on them through `create` (dressRow). Without it, this file
+-- draws the same rows itself, with no handle, and pools them as follows.
+--
 -- THE ROWS ARE POOLED HERE, and the reason is a bug MultiMeters paid for first
 -- (settings/ColumnBlocks.lua): H.ResetScroll hands every AceGUI container on the
 -- page back to AceGUI's PROCESS-WIDE pool, keyed only by widget type. A raw frame
@@ -522,6 +527,7 @@ end
 local function releaseRows(ctx)
     local live = ctx and ctx.kcmStatRows
     if not live then return 0 end
+    if live.kcmPooled then ctx.kcmStatRows = nil; return 0 end
     local n = #live
     for i = n, 1, -1 do
         local row = live[i]
@@ -535,6 +541,8 @@ local function releaseRows(ctx)
     end
     return n
 end
+
+local dressRow
 
 --- One row frame, from the free list or newly built, filling `parent` horizontally.
 local function acquireRow(parent)
@@ -551,7 +559,12 @@ local function acquireRow(parent)
     row:SetPoint("TOPLEFT",  parent, "TOPLEFT",  0, 0)
     row:SetPoint("TOPRIGHT", parent, "TOPRIGHT", 0, 0)
     row:SetHeight(ROW_H)
+    return dressRow(row)
+end
 
+--- The glyph and the label on a row frame, once: the degraded arm's own frames (acquireRow) and
+--- the pooled list's rows (its `create`) wear the same two.
+function dressRow(row)
     -- The include toggle. A BUTTON with two textures rather than a checkbox with
     -- the word "Include" beside it: the tick already says it, and the word was
     -- spending a third of the row repeating the glyph.
@@ -607,27 +620,29 @@ local function applyRow(row, stat, included, onToggle)
     row:Show()
 end
 
--- Stop the previous render's drag and give its handles and row boxes back.
+-- Park the previous render's list and give the degraded arm's rows back.
 --
 -- CALLED AT THE TOP OF THE RENDER, BEFORE THE FIRST WIDGET IS CREATED, and that
--- order is the whole of it. Releasing a handle is what takes it off the AceGUI
--- container it was parented to, and ResetScroll hands every container on this
--- page back to AceGUI's process-wide pool -- where the next thing to ask for a
--- SimpleGroup gets one with a live handle still sitting on it.
+-- order is the whole of it: ResetScroll hands every container on this page back to
+-- AceGUI's process-wide pool, and a raw frame still parented to one rides it into
+-- whatever asks for a SimpleGroup next.
 --
--- ONE controller, not a list: this page draws a single reorder list, where
--- settings/CategoryComposite.lua's page draws two and settings/Category.lua's
--- shared seam holds both.
---
--- The ROW FRAMES go back on the same seam and for the same reason -- they are raw
--- frames parented to AceGUI containers ResetScroll is about to pool, so a row not
--- released here reappears on whatever asks for a SimpleGroup next.
+-- ONE list, built once (LibKa0s#161's ReorderPool): its frame, rows, handles and
+-- boxes are the library's own, so it is parked rather than canceled and rebuilt.
+-- The degraded arm's ROW FRAMES go back to this file's free list on the same seam.
 local function cancelReorder(ctx)
     releaseRows(ctx)
     local list = ctx and ctx.kcmReorder
     if not list then return end
-    list:Cancel()
-    ctx.kcmReorder = nil
+    -- The pooled list's frame leaves the AceGUI holder ResetScroll is about to pool: hidden (its
+    -- OnHide ends a drag in flight), unanchored and parked in the attic, rows and all, for the
+    -- next render to place again. Nothing is released; the pool keeps every row it built.
+    local f = list.frame
+    if f then
+        f:Hide()
+        f:ClearAllPoints()
+        f:SetParent(attic())
+    end
 end
 
 -- ---------------------------------------------------------------------
@@ -655,19 +670,10 @@ local function toggleSecondary(specKey, stat)
     end
 end
 
---- One stat's row: the handle's gutter, the include glyph, and the stat's name
---- against the right edge.
----
---- `included` is the glyph's state and `draggable` is whether the drag applies;
---- they agree today and are passed separately because they answer different
---- questions -- one is the stored fact, the other is what this row offers.
----
---- The SLOT is an AceGUI SimpleGroup a stride tall; the row frame inside it is
---- ROW_H tall and anchored to its top, and the difference is the gap between two
---- rows. Going through AceGUI for the LAYOUT and no further is what keeps the rows
---- flowing with the rest of the page without asking AceGUI for a widget it does
---- not have.
-local function renderSecondaryRow(ctx, scroll, specKey, stat, included, list, draggable)
+--- One stat's row without the library (the degraded arm): the include glyph and the stat's name,
+--- no handle. The SLOT is an AceGUI SimpleGroup a stride tall; the row frame inside it is ROW_H
+--- tall and anchored to its top, and the difference is the gap between two rows.
+local function renderPlainRow(ctx, scroll, specKey, stat, included)
     local slot = KCM.SkinAcquire(AceGUI, "SimpleGroup")
     slot:SetLayout(nil)
     slot:SetFullWidth(true)
@@ -679,80 +685,119 @@ local function renderSecondaryRow(ctx, scroll, specKey, stat, included, list, dr
         toggleSecondary(specKey, which)
     end)
     ctx.kcmStatRows[#ctx.kcmStatRows + 1] = row
+end
 
-    if list then
-        local ghostIcon, ghostIconColor = KCM.SkinPanelGhost(row.kcmGlyphTexture,
-            included and "confirm" or "close", included and "sem.good" or "sem.bad")
-        -- NO `parent`: the box and the handle both default to the frame registered
-        -- here, which is the whole row. Naming the handle's slot -- which this used
-        -- to do -- drew the library's fill and 1px edge around the 30px gutter and
-        -- left the row itself bare, so this list looked unlike every other
-        -- draggable list in the collection.
-        list:AddRow(row, {
-            ghostText      = LIST_OPTIONS[stat] or stat,
-            ghostIcon      = ghostIcon,
-            ghostIconColor = ghostIconColor,
-            ghostTextColor = { KCM.SkinPanelColor(included and "text.accent" or "text.disabled") },
-            height         = ROW_H,
-            draggable      = draggable,
-            -- An excluded stat is present but inert, so its box takes the muted
-            -- variant -- the library's, never a second one drawn here.
-            dimmed         = not draggable,
-        })
+--- Bind pooled row `index` to the stat it serves this render, and answer its spec: the carried
+--- copy's text, glyph and colors, and whether it drags. `included` is the glyph's state and
+--- `draggable` whether the drag applies; they agree today. An excluded stat is present but inert,
+--- so its box takes the library's muted variant, never a second one drawn here. The box and the
+--- handle are the whole row's (the pool's own), never the handle's 30px gutter alone.
+local function bindStatRow(ctx, row, index)
+    local d = ctx.kcmStatData
+    local stat = d and d.stats[index]
+    if not stat then return nil end
+    local included = index <= d.included
+    applyRow(row, stat, included, d.toggle)
+    local ghostIcon, ghostIconColor = KCM.SkinPanelGhost(row.kcmGlyphTexture,
+        included and "confirm" or "close", included and "sem.good" or "sem.bad")
+    return {
+        ghostText      = LIST_OPTIONS[stat] or stat,
+        ghostIcon      = ghostIcon,
+        ghostIconColor = ghostIconColor,
+        ghostTextColor = { KCM.SkinPanelColor(included and "text.accent" or "text.disabled") },
+        draggable      = included,
+        dimmed         = not included,
+    }
+end
+
+--- The drag's move: a SPLICE TO INDEX, one write and one re-render. Saying a four-place move as a
+--- run of adjacent swaps would leave the rows it passed in an order nobody asked for and recompute
+--- the ranking once per step. Read off the ctx at fire time, never a render's upvalue.
+local function moveStat(ctx, from, to)
+    local d = ctx.kcmStatData
+    if not d then return end
+    local included = {}
+    for i = 1, d.included do included[i] = d.stats[i] end
+    local moved = table.remove(included, from)
+    if not moved then return end
+    table.insert(included, to, moved)
+    if writeSecondaryOrder(d.specKey, included) then
+        afterMutation("options_stat_reorder")
     end
 end
 
--- The secondary list proper. ONE controller, over the four stats: the included
--- ones first and draggable, the excluded ones after and not. `boundary` is what
--- stops a drag crossing between the two, and it is the widget's rule rather than
--- a hope -- the excluded stats' order is not stored anywhere, so a drag that
--- could reach them would be a gesture with nothing to save.
+--- The page's one pooled reorder list (LibKa0s#161), built on the first render and kept on the
+--- ctx: every later render places its frame on this render's holder and binds the rows again,
+--- making no frame. Count and boundary are functions, read on every Refresh.
+local function statList(ctx, W, parent)
+    local list = ctx.kcmReorder
+    if list then
+        local f = list.frame
+        f:SetParent(parent)
+        f:ClearAllPoints()
+        f:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, 0)
+        f:SetPoint("TOPRIGHT", parent, "TOPRIGHT", 0, 0)
+        f:Show()
+        list:Refresh()
+        return list
+    end
+    list = W.ReorderPool(parent, {
+        -- The STRIDE, not the row height: the library's drop arithmetic is top-of-row to
+        -- top-of-row, so a stride equal to the box would put every drop one gap short.
+        stride    = ROW_STRIDE,
+        rowHeight = ROW_H,
+        count     = function() return ctx.kcmStatData and #ctx.kcmStatData.stats or 0 end,
+        -- The included stats first and draggable, the excluded after and not: the boundary is
+        -- the widget's rule rather than a hope, since an excluded stat's order is not stored.
+        boundary  = function() return ctx.kcmStatData and ctx.kcmStatData.included or 0 end,
+        -- The skin owner (skinning-§1): this addon's folder, so the list's boxes, drop line, ghost
+        -- and handle tints come from the skin it wears, re-read on every Refresh.
+        owner     = addonName,
+
+        handleIcon    = KCM.Icon and KCM.Icon(HANDLE_ICON) or nil,
+        handleTooltip = L["Drag to reorder"],
+        create    = function(row) dressRow(row) end,
+        bind      = function(row, index) return bindStatRow(ctx, row, index) end,
+        onMove    = function(from, to) moveStat(ctx, from, to) end,
+        debug     = function(fmt, ...)
+            if KCM.State and KCM.State.debug and KCM.Debug then KCM.Debug("Prio", fmt, ...) end
+        end,
+    })
+    ctx.kcmReorder = list
+    return list
+end
+
+-- The secondary list proper: ONE pooled list over the stats, the included ones first. Without
+-- the library the same rows draw as plain frames, with no handle and no drag.
 local function renderSecondaries(ctx, scroll, specKey, cur)
     local included, excluded = splitSecondaries(cur[LIST_FIELD])
+    local stats = {}
+    for _, stat in ipairs(included) do stats[#stats + 1] = stat end
+    for _, stat in ipairs(excluded) do stats[#stats + 1] = stat end
 
     -- Parked on the ctx so the NEXT render can hand them back, and so a case can
     -- reach a row on a page whose ctx the toolkit otherwise keeps private.
     ctx.kcmStatRows = {}
 
     local W = reorderWidgets()
-    local list = W and W.ReorderList({
-        -- The STRIDE, not the row height: the library's drop arithmetic is
-        -- top-of-row to top-of-row, so a stride equal to the box would put every
-        -- drop one gap short by the bottom of the list.
-        stride   = ROW_STRIDE,
-        boundary = #included,
-        -- The skin owner (skinning-§1): this addon's folder, so the list's boxes, drop line, ghost
-        -- and handle tints come from the skin it wears (WidgetsReorder minor 2), and its
-        -- minor-1 colors while the Scope ignores the settings panel (panel-scoped by default, minor 3).
-        owner    = addonName,
-
-        handleIcon    = KCM.Icon and KCM.Icon(HANDLE_ICON) or nil,
-        handleTooltip = L["Drag to reorder"],
-        onMove   = function(from, to)
-            -- A SPLICE TO INDEX, one write and one re-render. Saying a four-place
-            -- move as a run of adjacent swaps would leave the rows it passed in an
-            -- order nobody asked for and recompute the ranking once per step.
-            local moved = table.remove(included, from)
-            if not moved then return end
-            table.insert(included, to, moved)
-            if writeSecondaryOrder(specKey, included) then
-                afterMutation("options_stat_reorder")
-            end
-        end,
-        debug = (KCM.State and KCM.State.debug and KCM.Debug)
-            and function(fmt, ...) KCM.Debug("Prio", fmt, ...) end or nil,
-    })
-    ctx.kcmReorder = list
-
-    for _, stat in ipairs(included) do
-        renderSecondaryRow(ctx, scroll, specKey, stat, true, list, true)
-    end
-    for _, stat in ipairs(excluded) do
-        renderSecondaryRow(ctx, scroll, specKey, stat, false, list, false)
+    if not W then
+        for i, stat in ipairs(stats) do renderPlainRow(ctx, scroll, specKey, stat, i <= #included) end
+        return
     end
 
-    -- The insertion line lives on what every row shares as an ancestor.
-    if list then list:Finish(scroll.content or scroll.frame) end
+    ctx.kcmStatData = {
+        specKey = specKey, stats = stats, included = #included,
+        toggle = function(which) toggleSecondary(specKey, which) end,
+    }
+    local holder = KCM.SkinAcquire(AceGUI, "SimpleGroup")
+    holder:SetLayout(nil)
+    holder:SetFullWidth(true)
+    scroll:AddChild(holder)
+    local list = statList(ctx, W, holder.content or holder.frame)
+    holder:SetHeight(list:Height())
+    -- The pool's rows, not this page's: releaseRows leaves them to the pool (`kcmPooled`).
+    for i = 1, #stats do ctx.kcmStatRows[i] = list:RowFor(i) end
+    ctx.kcmStatRows.kcmPooled = true
 end
 
 -- ---------------------------------------------------------------------

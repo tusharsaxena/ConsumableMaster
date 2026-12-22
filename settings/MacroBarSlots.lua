@@ -375,6 +375,12 @@ end
 
 --- The reorder controller for `shownCount` draggable slots, or nil with
 --- LibKa0s-Widgets absent (the rows then draw without handles).
+---
+--- STAYS ON ReorderList, not LibKa0s#161's ReorderPool (IR-R-ConsumableMaster;
+--- docs/ARCHITECTURE.md's *Reorder lists*): the rows are not one contiguous stack.
+--- The rule between the shown and hidden groups is an AceGUI Heading 12px tall in
+--- the page's flow, and a pool lays every row a uniform stride apart in one frame,
+--- so the move would drop the rule or move every hidden row's drop arithmetic.
 local function newSlotList(shownCount)
     local W = reorderWidgets()
     if not W then return nil end

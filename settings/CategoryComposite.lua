@@ -140,6 +140,9 @@ local AIO_SECTIONS = {
 -- therefore cannot cross between In Combat and Out of Combat, which is exactly right -- a
 -- sub-category is locked to its section and a gesture that appeared to move one across would be a
 -- gesture with nothing to save.
+-- STAYS ON ReorderList, not LibKa0s#161's ReorderPool (IR-R-ConsumableMaster; docs/ARCHITECTURE.md's
+-- *Reorder lists*): each row is AceGUI widgets the Flow layout measures -- KCMItemRow, the In macro checkbox --
+-- which a pool's library-owned row frames cannot hold, so the migration would not keep the row.
 local function renderCompositeSection(ctx, catKey, scroll, cfg, section)
     H.Section(ctx, section.label)
     local orderArr = cfg[section.orderField] or {}

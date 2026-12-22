@@ -281,6 +281,15 @@ byte ceilings went over by 0.4 to 2 %, identical on two runs a profile: `general
 Retail `macroBarPageTabBarappearance` 96317 B (95600 -> 97300) and `reportDumpBags` 3824 B (3800 ->
 3900, both). Widget, API and frame counts did not move.
 
+**Re-pinned for the pooled Stat Priority list (IR-R-ConsumableMaster, LibKa0s#161).** The Stat
+Priority list is the library's `ReorderPool`: its rows, handles and boxes are built once on the
+first open and bound again on every repaint ([ARCHITECTURE.md → Reorder lists](./ARCHITECTURE.md#reorder-lists)).
+`statPriorityFirstOpen` makes more frames (19 Retail, 71 Forever, from 15 and 59; bytes 92887 and
+237529), and the banner's spec switch, a repaint, got cheaper: `statPrioritySpecSwitch` 45882 B and
+12 widgets on Retail, 73734 B and 10 widgets on Forever, under ceilings of 55000 and 115300 B. Both
+rows were re-pinned at the figures plus 2 %. The other four reorder lists stay on `ReorderList`, for
+the reasons that section records.
+
 **Not taken, with reasons (deviations):**
 
 * **Item 2, `W.VirtualList` for the priority list.** The rows are a `ReorderList` (drag to reorder),

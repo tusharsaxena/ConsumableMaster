@@ -679,3 +679,41 @@ test("Follow checkbox: the Stat Priority banner draws the Follow act on Forever"
     t.truthy(act, "the act is drawn on Forever")
     t.truthy(act and act.get(), "ticked while following")
 end))
+
+-- ---------------------------------------------------------------------------
+-- The pooled reorder list (LibKa0s#161, IR-R-ConsumableMaster): the rows are the library's
+-- ReorderPool, built once and bound again on every repaint.
+-- ---------------------------------------------------------------------------
+
+-- red under: a drag that writes nothing, or lands the stat anywhere but the drop.
+test("Retail: dragging a secondary stat writes the spliced order", asRetail(function(t)
+    local KCM = h.loader.loadFullAddon()
+    KCM.db.profile.statPriority = { ["8_262"] = { primary = "AGI", secondary = { "HASTE", "CRIT", "MASTERY" } } }
+    local ctx = openPage(KCM, "8_262")
+    local rl = ctx.kcmReorder
+    t.truthy(rl and type(rl.IsDragging) == "function", "the page holds a reorder list")
+    t.falsy(rl:IsDragging(), "no drag in flight at rest")
+    rl.onMove(3, 1)
+    t.eqList(KCM.db.profile.statPriority["8_262"].secondary, { "MASTERY", "HASTE", "CRIT" },
+        "MASTERY moved to the top in one splice")
+    t.eq(ctx.kcmStatRows[1].kcmStat, "MASTERY", "and the repaint shows it first")
+end))
+
+-- red under: a list rebuilt on every repaint (a new controller, new row frames), which is what
+-- ReorderList cost before #161.
+test("Retail: a repaint binds the same pooled rows and makes no frame", asRetail(function(t)
+    local KCM = h.loader.loadFullAddon()
+    KCM.db.profile.statPriority = { ["8_262"] = { primary = "AGI", secondary = { "HASTE", "CRIT" } } }
+    local ctx = openPage(KCM, "8_262")
+    local rl = ctx.kcmReorder
+    local W = LibStub("LibKa0s-Widgets-1.0")
+    t.truthy(W.ReorderPool, "the library ships the pooled list")
+    local built = rl:Stats().built
+    t.eq(built, 4, "one pooled row per secondary stat")
+    t.eq(rl.boundary, 2, "the boundary is the included count")
+    KCM.Settings.Helpers.RefreshAllPanels()
+    t.eq(ctx.kcmReorder, rl, "the same list across the repaint")
+    t.eq(rl:Stats().built, built, "no row frame made by the repaint")
+    t.eq(ctx.kcmStatRows[1], rl:RowFor(1), "the rows the page reads are the pool's")
+    t.truthy(rl.frame:IsShown(), "the list is shown on the page")
+end))

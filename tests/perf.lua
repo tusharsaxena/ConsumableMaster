@@ -149,6 +149,11 @@ local BUDGET_CLIENT = KCM.SEED_CLIENT or "retail"
 -- entry a widget, never trimmed) doubling its array inside that check. Which check it lands in
 -- moves with the number of widgets made before it, so a change that moves that count re-pins the
 -- row the doubling moved to.
+--
+-- Re-pinned 2026-12-22 for LibKa0s#161 (IR-R-ConsumableMaster): the Stat Priority list is the
+-- library's ReorderPool, which builds each row's frame, handle and box once on the first open
+-- (statPriorityFirstOpen frames +4 Retail, +12 Forever, bytes +2.5%) and binds the same rows on every
+-- repaint (statPrioritySpecSwitch bytes -16% Retail, -36% Forever, widgets 16 -> 13 and 27 -> 11).
 local BUDGET_CEIL = {
     retail = {
         macroBarFirstBuild              = { bytes = 371000, api = 994, rows = 0, frames = 8, widgets = 0 },
@@ -176,8 +181,8 @@ local BUDGET_CEIL = {
         macrosRepaint                   = { bytes = 249200, api = 66, rows = 9, frames = 0, widgets = 79 },
         macrosScalars                   = { bytes = 0, api = 0, rows = 0, frames = 0, widgets = 0 },
         macrosRepaintPipeline           = { bytes = 21500, api = 73, rows = 0, frames = 0, widgets = 0 },
-        statPriorityFirstOpen           = { bytes = 87500, api = 47, rows = 0, frames = 15, widgets = 18 },
-        statPrioritySpecSwitch          = { bytes = 55000, api = 30, rows = 0, frames = 2, widgets = 16 },
+        statPriorityFirstOpen           = { bytes = 94800, api = 53, rows = 0, frames = 20, widgets = 15 },
+        statPrioritySpecSwitch          = { bytes = 46800, api = 30, rows = 0, frames = 2, widgets = 13 },
         generalFirstOpen                = { bytes = 81700, api = 8, rows = 0, frames = 6, widgets = 22 },
         generalTabMastercontrols        = { bytes = 63500, api = 2, rows = 0, frames = 0, widgets = 20 },
         generalTabWindow                = { bytes = 36300, api = 2, rows = 0, frames = 0, widgets = 8 },
@@ -235,8 +240,8 @@ local BUDGET_CEIL = {
         macrosRepaint                   = { bytes = 210600, api = 50, rows = 7, frames = 0, widgets = 66 },
         macrosScalars                   = { bytes = 0, api = 0, rows = 0, frames = 0, widgets = 0 },
         macrosRepaintPipeline           = { bytes = 15700, api = 55, rows = 0, frames = 0, widgets = 0 },
-        statPriorityFirstOpen           = { bytes = 236400, api = 98, rows = 0, frames = 59, widgets = 29 },
-        statPrioritySpecSwitch          = { bytes = 115300, api = 4, rows = 0, frames = 2, widgets = 27 },
+        statPriorityFirstOpen           = { bytes = 242300, api = 113, rows = 0, frames = 73, widgets = 13 },
+        statPrioritySpecSwitch          = { bytes = 75300, api = 4, rows = 0, frames = 2, widgets = 11 },
         generalFirstOpen                = { bytes = 81700, api = 8, rows = 0, frames = 6, widgets = 22 },
         generalTabMastercontrols        = { bytes = 63500, api = 2, rows = 0, frames = 0, widgets = 20 },
         generalTabWindow                = { bytes = 36300, api = 2, rows = 0, frames = 0, widgets = 8 },

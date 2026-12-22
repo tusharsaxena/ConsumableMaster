@@ -207,6 +207,9 @@ local function renderSpellRow(scroll, cfg, token, list)
     H.AddSpacer(scroll, ROW_GAP)
 end
 
+-- STAYS ON ReorderList, not LibKa0s#161's ReorderPool (IR-R-ConsumableMaster; docs/ARCHITECTURE.md's
+-- *Reorder lists*): each row is AceGUI widgets the Flow layout measures -- KCMItemRow, the In macro checkbox --
+-- which a pool's library-owned row frames cannot hold, so the migration would not keep the row.
 local function renderSpellSection(ctx, scroll, cfg, section)
     H.Section(ctx, section.label)
     local orderArr = cfg[section.orderField] or section.members

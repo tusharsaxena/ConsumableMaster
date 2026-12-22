@@ -131,7 +131,9 @@ test("Skin settings: every AceGUI widget a settings file acquires goes through K
     -- the settings rework of 2026-12-09, is O.PageHeader{ layout }'s own (OptionsHeader minor 2), and a
     -- SimpleGroup has no painter to route through. Twenty since the 2026-12-19 perf run: the Macros
     -- list's stepped group (settings/Category.lua's newListGroup, PL-R-ConsumableMaster item 7).
-    t.eq(routed, 20, "the twenty acquisitions are routed")
+    -- Twenty-one since LibKa0s#161 (IR-R-ConsumableMaster): the Stat Priority pooled list's holder
+    -- beside the degraded arm's per-row slot.
+    t.eq(routed, 21, "the twenty-one acquisitions are routed")
 end)
 
 -- red under: KCM.SkinAcquire losing its KCM.SkinPaintAce (the raw handle paints nothing itself).

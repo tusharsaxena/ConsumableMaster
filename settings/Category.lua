@@ -891,6 +891,9 @@ end
 -- ONE CONTROLLER PER RENDER, built here so the drawing function below reads as the
 -- draw. The one before it was canceled at the top of the dispatch, before
 -- ResetScroll -- see cancelReorder for why it cannot be done here instead.
+-- STAYS ON ReorderList, not LibKa0s#161's ReorderPool (IR-R-ConsumableMaster; docs/ARCHITECTURE.md's
+-- *Reorder lists*): each row is AceGUI widgets the Flow layout measures -- KCMItemRow, the score button and the remove button --
+-- which a pool's library-owned row frames cannot hold, so the migration would not keep the row.
 local function makePriorityList(ctx, cat, specKey, priority)
     local W = reorderWidgets()
     if not W then return nil end

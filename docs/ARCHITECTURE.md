@@ -278,6 +278,23 @@ rules and the declined surfaces are [module-map.md → LibKa0s adoption](./modul
 
 The libraries are listed directly in `ConsumableMaster.toc` under `# Libraries` (LibStub first, then CallbackHandler, LibSharedMedia, the Ace3 sub-libraries in dependency order, the two broker libraries, and LibKa0s last) — no `embeds.xml` wrapper (per the standard, toc-file-§4). The TOC's `## Interface:` line is `120107, 16001` (Retail, then WoW Forever).
 
+### Reorder lists
+
+LibKa0s#161 (v1.138.0, IR-R-ConsumableMaster) added `ReorderPool`, a pooled, data-driven reorder list
+built once and bound again on every repaint, beside `ReorderList`, and asked every consumer to move
+each `ReorderList` site to it unless the move cannot keep the site's behavior. Nothing here reads
+`.dragging`; a drag in flight is read with `IsDragging()`.
+
+| Site | List | Why |
+|---|---|---|
+| `settings/StatPriority.lua` `renderSecondaries` (the secondary or ranked stats) | `ReorderPool` | Plain row frames, one height, one stack: built once on the page's ctx (`ctx.kcmReorder`), parked in the attic at the top of each render and placed on that render's holder `SimpleGroup`, then `Refresh`ed. Count and boundary are read off `ctx.kcmStatData`. |
+| `settings/Category.lua` `makePriorityList` (a category's priority rows) | `ReorderList` | Each row is AceGUI widgets the Flow layout measures (KCMItemRow, the score button, the remove button); a pool's rows are the library's own frames. |
+| `settings/CategoryComposite.lua` `renderCompositeSection` (a composite's two combat sections) | `ReorderList` | The same: KCMItemRow and the In macro checkbox in a Flow row. |
+| `settings/CategoryPoison.lua` `renderSpellSection` (the poison spells) | `ReorderList` | The same: KCMItemRow and the In macro checkbox in a Flow row. |
+| `settings/MacroBarSlots.lua` `newSlotList` (the Macro Bar's Buttons tab) | `ReorderList` | The rows are not one contiguous stack: a 12px AceGUI Heading rule sits between the shown and hidden groups, and a pool lays every row a uniform stride apart in one frame. |
+
+Each stay is recorded beside its call site as well.
+
 ## Load order
 
 `ConsumableMaster.toc` is the source of truth. Order is dependency, not alphabetical:
