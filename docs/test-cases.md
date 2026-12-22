@@ -1769,7 +1769,7 @@ Total.
 - Slash: an unknown sub-verb still names itself in lowercase
 - Slash: the sub-command vocabulary IS the library's, published at the seam
 
-### test_statpriority.lua (39)
+### test_statpriority.lua (40)
 
 - Forever: the stat model is one ranked list over Forever's stats
 - Retail: the stat model is the primary and the four secondaries, unchanged
@@ -1810,6 +1810,7 @@ Total.
 - Follow checkbox: the Stat Priority banner draws the Follow act on Forever
 - Retail: dragging a secondary stat writes the spliced order
 - Retail: a repaint binds the same pooled rows and makes no frame
+- Retail: the pooled list's holder keeps the one-stride-per-stat footprint
 
 ### test_spechelper.lua (16)
 
@@ -2145,7 +2146,7 @@ Total.
 | test_slash_report.lua | 13 |
 | test_slash_store.lua | 26 |
 | test_slashsetup.lua | 26 |
-| test_statpriority.lua | 39 |
+| test_statpriority.lua | 40 |
 | test_spechelper.lua | 16 |
 | test_spectrees.lua | 21 |
 | test_surface_parity.lua | 8 |
@@ -2164,4 +2165,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1758** |
+| **Total** | **1759** |
