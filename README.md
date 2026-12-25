@@ -103,7 +103,7 @@ The first time you log in on a profile, a small window asks you to choose a skin
 
 The macro bar fades in when it appears, and the debug console and the addon's other windows fade in and out. General → **Window** turns the fade off or sets how long it takes each way, from 0 (no fade) to a second. The bar still disappears at once when you hide it, because it holds the secure buttons your clicks go through.
 
-Everything else is on the addon's page under Settings → AddOns, and `/cm` opens it. `/cm help` (or `/consumablemaster help`) lists every command.
+Everything else is on the addon's page under Settings → AddOns, which `/cm` (or `/cm config`) opens. `/cm help` (or `/consumablemaster help`) lists every command.
 
 ## How picking & ranking works
 
