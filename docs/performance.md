@@ -152,7 +152,7 @@ picker are LibKa0s's; Profiles is AceConfigDialog's), so the checks cover what i
 | `generalFirstOpen`, `generalTab<Label>` | the General page and each of its tabs |
 | `macroBarPageFirstOpen`, `macroBarPageTab<Label>` | the Macro Bar page and each tab, the host-built Buttons list among them |
 | `report<Verb>` | `/cm dump categories / statpriority / bags / pick stat_food / events`, `/cm priority stat_food list`, `/cm aio hp_aio list`, `/cm list`, `/cm diagnostics`: the verb's frame |
-| `reportDumpCategoriesStep` | one later step of a report past the console's 100-line head (`stepReports`, 50 lines a frame) |
+| `reportDumpCategoriesStep`, `reportDiagnosticsStep` | one later step of a report past the console's 100-line head (`stepReports`, 50 lines a frame) |
 
 Every Macros tab is covered on both clients since the 2026-12-19 perf run's fixes (the tabs its audit
 measured over budget arrived with their stepped build; [Frame-budget fixes](#frame-budget-fixes-2026-12-19-perf-run-pl-r-consumablemaster)).

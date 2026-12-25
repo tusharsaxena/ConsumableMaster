@@ -645,7 +645,7 @@ called with no `perRow` in `cfg` at all. Two are derived from
 `#KCM.Categories.LIST` now: the default, since the WoW Forever port moved
 `defaults/Profile.lua` to load right after `defaults/Categories.lua` (it builds
 the buckets and the slot order from `BY_KEY` too), and the slider `max`, because
-`settings/` loads after `defaults/`. The layout fallback stays a literal (15) on
+`settings/` loads after `defaults/`. The layout fallback stays a literal (16) on
 purpose, since `normalize()` is a hot pure-math path and the fallback only
 ever fires when a caller omits `perRow` entirely. All three are pinned
 together by "macrobar defaults: perRow tracks the number of managed

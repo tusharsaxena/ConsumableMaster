@@ -243,8 +243,9 @@ empty CSV branch in `/cm stat secondary` — but the suppression reached all 99 
 dead argument written into `core/BagScanner.lua` would have landed green under a 0/0 badge. That is
 what `lint.md` means by a suppression that reads as coverage and provides none.
 
-What replaced it is at the foot of `.luacheckrc`: eleven `files[...]` stanzas, each naming one file
-and one argument name (`212/self`, `212/ctx`, `212/catKey`, `212/%.%.%.`), plus a single
+What replaced it is at the foot of `.luacheckrc`: twelve `files[...]` stanzas, each naming one file
+and the argument names it may leave unused (`212/self`, `212/event`, `212/reason`, `212/ctx`, `212/catKey`,
+`212/%.%.%.`, and `432/self` on the menu fake), plus a single
 `-- luacheck: ignore 542` on the line in `core/SlashCommands.lua` that needs it. The narrowing is
 real and not cosmetic — add a fifth parameter named anything else to a `modules/Ranker.lua` scorer
 and luacheck reports it, which the blanket did not.
@@ -367,7 +368,7 @@ skipped because the addon ships no `tests/perf.lua`, stated out loud in the rele
 `cooldownRefresh`, the `probeOverheadOff` / `probeOverheadOn` pair that is `performance-§9`'s
 zero-overhead evidence, and `refreshBurst`, which drives the settings panel's 150-call first-open
 refresh storm and asserts on the number of timers the debounce arms for it. Since 2026-12-20 it
-also runs 53 frame-budget checks on Retail (57 on Forever) through the kit's `tests/_kit/perf_budget.lua`:
+also runs 54 frame-budget checks on Retail (58 on Forever) through the kit's `tests/_kit/perf_budget.lua`:
 the macro bar, the four settings pages the addon draws, their tab switches (every Macros tab, with one
 step of each stepped list), the report verbs and a stepped report's step (list in
 [performance.md](./performance.md#frame-budgets)). The behavior behind the stepped list and the
