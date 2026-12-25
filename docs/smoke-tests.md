@@ -961,7 +961,7 @@ Amended by the owner on 2026-11-23 (Ka0sAddonsCommonTasks `docs/2026-11-23-R2_RE
 
 On 2026-11-24 the owner reported that every check owed from the LibKa0s v1.108.0 run (Ka0sAddonsCommonTasks `docs/2026-11-20-LIBKA0S_94_97_99_100/`, run SKIN 11-20 of the owner's smoke sheet, a copy of `Ka0sPendingSmoke-2026-11-23.csv`) passed, recorded on the owner's word. Passed, recorded on each `Result:` line as `Passed (owner, 2026-11-24)`: BAR-45, SKIN-48, SKIN-49 and SKIN-31. R2P-CM-1, the owner's 2026-11-23 amendment of SKIN-49, passed the same day and is recorded in `docs/2026-11-23-R2_RESTORE_AND_PROBE_FIXES/`.
 
-On 2026-11-27 the owner marked every check in this file as passed, recorded on each `Result:` line as `Passed (owner, 2026-11-27)`: every check still owed above, including the issue batch's STATE-10, STATP-1 to STATP-9, POISON-1 to POISON-14 and FOREVER-23 to FOREVER-26, the checks the poison category re-opened, and GLYPH-1. None is owed.
+On 2026-11-27 the owner marked every check in this file as passed, recorded on each `Result:` line as `Passed (owner, 2026-11-27)`: every check still owed at the time, including the issue batch's STATE-10, STATP-1 to STATP-9, POISON-1 to POISON-14 and FOREVER-23 to FOREVER-26, the checks the poison category re-opened, and GLYPH-1. None is owed.
 
 Owed from the LibKa0s v1.124.0 re-vendor's clear-win adoptions (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-CM, Tooltip minor 2): the new BAR-47 (a late-filling bar or flyout tooltip placed again as it grows) and BAR-48 (an `OnLeave` hides only its own element's tooltip).
 
