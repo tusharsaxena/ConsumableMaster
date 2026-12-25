@@ -952,60 +952,14 @@ On 2026-10-31 the owner reported that every check of the 2026-10-30 skin fonts a
 INSTALL-5, BAR-13, SKIN-1, SKIN-3, SKIN-4, SKIN-9, SKIN-10 and SKIN-24 to SKIN-30, each recorded on
 its `Result:` line.
 
-Owed from the 2026-10-31 findings remediation (Ka0sAddonsCommonTasks
-`docs/2026-10-31-FINDINGS_REMEDIATION/`, FX-CM-SIZE): PANEL-34, PRIO-33 and BAR-37, the moved code
-behind the About page and the row rules, the composite tabs and the Buttons tab's list. Also owed
-from its LibKa0s v1.84.0 adoption (XX-ADOPT): BAR-38, the handle's fit after a layout change. Also owed from
-the re-cut v1.84.0 (M3-MEDIA): BAR-39, the font and border rows on the Ka0s pickers.
-
-Owed from the 2026-11-01 full skinning run (Ka0sAddonsCommonTasks `docs/2026-11-01-FULL_SKINNING/`, FS-CM-FLIP and
-FS-CM-FIX, LibKa0s v1.85.0): the new SKIN-31 to SKIN-36, and re-opened because their expected result changed:
-INSTALL-5, BAR-2, BAR-4, BAR-12, BAR-13, BAR-29, BAR-30, SKIN-1, SKIN-2, SKIN-4, SKIN-6, SKIN-23 and SKIN-25.
-From its re-cut v1.85.0 (FS-CM-GATE): the new SKIN-37 and SKIN-38, and PROFILE-2 and PROFILE-5, whose schema text was stale.
-
-Owed from the owner's third smoke round (Ka0sAddonsCommonTasks `docs/2026-11-02-SMOKE_ROUND3/`, R3-FRIZ): the new
-SKIN-41; SKIN-4 now names Ka0s Ubuntu as WoW Default's face, and PROFILE-2 and PROFILE-5 read v7, all still not run.
-
 On 2026-11-02 the owner reported that every check on the smoke lists of the full skinning run and its smoke feedback batch (Ka0sAddonsCommonTasks `docs/2026-11-01-FULL_SKINNING/` and `docs/2026-11-01-SMOKE_FEEDBACK/`) passed, apart from DpsRace's clock font, the skinned look of the AceGUI Dropdown and the Ka0sMedia_Font and Ka0sMedia_Statusbar pickers, FadeNineSlice and IconBorder (`docs/2026-11-02-SMOKE_ROUND3/`, R3-SMOKE). Passed, recorded on each `Result:` line as `Passed (owner, 2026-11-02)`: BAR-2, BAR-4, BAR-12, BAR-13, BAR-29, BAR-30, INSTALL-5, SKIN-1, SKIN-2, SKIN-6, SKIN-23, SKIN-25, SKIN-31, SKIN-32, SKIN-33, SKIN-34, SKIN-35, SKIN-36, SKIN-37, SKIN-38, SKIN-39 and SKIN-40. Still owed: PROFILE-2, PROFILE-5 and SKIN-4, whose expected result the third smoke round itself changed after the owner's run.
 
-Owed from the owner's fourth smoke round (Ka0sAddonsCommonTasks `docs/2026-11-03-SMOKE_ROUND4/`, R4-SEP, LibKa0s v1.85.0 second re-cut): the new DIAG-43, and DIAG-9, whose expected result moved (no gray divider under the console's title bar) and whose owner pass is withdrawn.
-
-Owed from the owner's fifth smoke round (Ka0sAddonsCommonTasks `docs/2026-11-03-SMOKE_ROUND5/`, R5-RV, LibKa0s v1.85.0 round 5 re-cut, and R5-ICON): the new DIAG-44, SKIN-43 and SKIN-44.
-
-Owed from the owner's sixth smoke round (Ka0sAddonsCommonTasks `docs/2026-11-03-SMOKE_ROUND6/`, R6-RV, LibKa0s v1.85.0 round 6 re-cut): the new SKIN-45. From R6-PV: the new SKIN-46, and SKIN-17, which now expects the eye. From R6-RV2 (LibKa0s v1.85.0 sim checkbox re-cut): the new PANEL-35.
-
-Owed from the owner's first smoke feedback on the LibKa0s v1.89.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-11-06-REVENDOR_LIBKA0S_V1_89/SF1_SMOKE_FEEDBACK.md`, SF1-CM): the new SKIN-47, and SKIN-1 and SKIN-31, whose expected button edge moved from white to the skin's dark icon edge.
-
-Owed from the WoW Forever port, step 1 (`docs/superpowers/specs/2026-11-08-forever-port-design.md`, CM-F1 to CM-F6, LibKa0s v1.94.0): FOREVER-1 to FOREVER-18.
-
-Owed from the seed probe (`docs/superpowers/specs/2026-11-08-seed-probe-design.md`): PROBE-1 to PROBE-9 on both clients, and SLASH-12, whose event count moved from ten to fourteen.
-
-Owed from the seed probe follow-ups of 2026-11-08 (the `auction` and `purge` renames, the pending fix, Forever's subclass-8 stones and oils, the weapon chain): the new PROBE-10, FOREVER-20 and FOREVER-21, and PROBE-2, PROBE-4, PROBE-5, PROBE-7, PROBE-8 and FOREVER-10, whose commands or expected results moved.
-
 On 2026-11-08 the owner reported that every check of the WoW Forever port and the seed probe passed (Ka0sAddonsCommonTasks wave notes; this repo's `docs/superpowers/specs/2026-11-08-forever-port-design.md` and `2026-11-08-seed-probe-design.md`): FOREVER-1 to FOREVER-21, PROBE-1 to PROBE-10 on Retail and Forever, SLASH-12 and SLASH-17, each recorded on its `Result:` line.
-
-Owed from the first wago.tools seed validation (issue #49, `docs/seed-research/2026-11-15-retail/`): the new DISC-9, the four Retail seed ids it added and the two comments it corrected.
-
-Owed from the LibKa0s v1.105.0 adoption, tooltip placement (Ka0sAddonsCommonTasks `docs/2026-11-17-LIBKA0S_V1_105_ADOPTION/`, AD-92-CM, LibKa0s#92): the new BAR-41 and BAR-42, and re-opened because where the tooltip opens moved: BAR-9, BAR-10 and BAR-40 (the drag strip's tooltips, now above the strip).
-
-Owed from the adoption feedback run (Ka0sAddonsCommonTasks `docs/2026-11-19-ADOPTION_FEEDBACK/`, AF-RV-CM, LibKa0s v1.107.0): the new BAR-43, and BAR-10 and BAR-40, whose mark order moved (? · settings · close); from AF-STRIP-CM, the new BAR-44, and BAR-40 again, whose gear now opens the Macro Bar page.
-
-Owed from the LibKa0s v1.108.0 run (Ka0sAddonsCommonTasks `docs/2026-11-20-LIBKA0S_94_97_99_100/`, SD-RV-CM): the new BAR-45 (the composers' companions, Font shadow grayed while its companion is on). From SD-SK-CM: the new SKIN-48 (settings descriptions on the skin's face) and SKIN-49 (the bar's and the flyout's edge on the skin's `bar.border`, U-16), and SKIN-31, whose Ka0s Default edge moved from dark gray to black.
 
 Amended by the owner on 2026-11-23 (Ka0sAddonsCommonTasks `docs/2026-11-23-R2_RESTORE_AND_PROBE_FIXES/`, R2P-CM): SKIN-49's edge is still the skin's black while
 *Use the skin's color* is on. The swatch under it defaults to 0.25 gray again, so a picked color keeps its channels.
 
-Owed from the strip right-click run (Ka0sAddonsCommonTasks `docs/2026-11-23-STRIP_RIGHT_CLICK/`, SRC-CM-01, LibKa0s v1.111.0, standard v2.118.0): the new BAR-46, a right-click anywhere on the macro bar's strip opening the Macro Bar page, as its gear does.
-
-Owed from the feedback batch of 2026-11-24 (Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BATCH/`, FB-CM-01, LibKa0s v1.112.0, standard v2.119.0): the new DIAG-45, the library's copy window carrying its close alone as a companion while the console, the perf panel and the skin picker keep their gear, and SKIN-50, High Contrast's HUD shadow at 1 px on the macro bar. Consumable Master draws no titled window of its own, so the companion rule moves nothing in its code, and its color ladders already put a class color first (the macro bar resolves the player's class, which always resolves).
-
 On 2026-11-24 the owner reported that every check owed from the LibKa0s v1.108.0 run (Ka0sAddonsCommonTasks `docs/2026-11-20-LIBKA0S_94_97_99_100/`, run SKIN 11-20 of the owner's smoke sheet, a copy of `Ka0sPendingSmoke-2026-11-23.csv`) passed, recorded on the owner's word. Passed, recorded on each `Result:` line as `Passed (owner, 2026-11-24)`: BAR-45, SKIN-48, SKIN-49 and SKIN-31. R2P-CM-1, the owner's 2026-11-23 amendment of SKIN-49, passed the same day and is recorded in `docs/2026-11-23-R2_RESTORE_AND_PROBE_FIXES/`.
-
-Owed from the issue batch of 2026-11-27 (`docs/superpowers/plans/2026-11-27-issue-batch-40-46-47-48.md`, HYD-01, #40): the new STATE-10, a panel opened while disabled hydrating its own `[Loading]` rows, on both clients.
-
-Owed from the rogue poison category (issue #47, 2026-11-27): the new POISON-1 to POISON-13 on the clients each names, and re-opened because their expected result moved: FOREVER-2 and FOREVER-3 (sixteen macros, a Poison tab and button), FOREVER-20 (a poison now classifies as POISON) and SLASH-12 (the event count is sixteen on Retail, fourteen on WoW Forever). The review pass (POISON-RV) re-opened the checks that count the macros, tabs or bar slots, each now sixteen on either client: INSTALL-1 (and `KCM_POISON` in its list), INSTALL-2, PANEL-24 (a Poison tab after Weapon Enchant), BAR-2, BAR-18, BAR-24, PROFILE-9, FOREVER-14, FOREVER-17 and FOREVER-18; and added POISON-14, `/cm priority poison` on each client.
-
-Owed from the offline seed lists of issue #46 (`docs/seed-research/2026-11-27-forever/`, `docs/seed-research/2026-11-27-retail/`): the new FOREVER-23 to FOREVER-26, Forever's first seed ids and its per-client healthstone whitelist. The Retail re-validation added no id, so it owes no DISC check.
 
 On 2026-11-27 the owner marked every check in this file as passed, recorded on each `Result:` line as `Passed (owner, 2026-11-27)`: every check still owed above, including the issue batch's STATE-10, STATP-1 to STATP-9, POISON-1 to POISON-14 and FOREVER-23 to FOREVER-26, the checks the poison category re-opened, and GLYPH-1. None is owed.
 
@@ -1017,15 +971,7 @@ Owed from the LibKa0s v1.124.0 re-vendor's icon chooser adoption (Ka0sAddonsComm
 
 Owed from the 2026-12-08 collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, CM-6, review F-001): the new POISON-15, `UNIT_AURA` on a player-only unit filter for Retail rogues alone, and SLASH-12, whose event list moved (fifteen on Retail, the unit-filter row on a rogue). From ISS-CM13 (issue #13): the new PANEL-36, the Stat Priority banner's Follow my current spec box. From ISS-CM15 (issue #15): the new SLASH-20, `/cm gc`.
 
-Owed from the settings rework of 2026-12-09 (`docs/settings-rework/2026-12-09/`): the new PANEL-37 (every Defaults button's tooltip) and BAR-50 (the flyout's reach, the dependent-row tails and the location strings), the signed-off PANEL-33, BAR-36 and PRIO-32, whose quoted tooltips the rework changed (each carries an amendment note giving today's wording and pointing to BAR-50), and the rewritten PANEL-24 and MACRO-24 (Empty macro icon in the Macros band), PRIO-16 (the Macros page's Defaults resets every tab, behind a popup), BAR-1, BAR-3 and BAR-13 (Show tooltips under *Visibility*, the Text tab and its *Content* heading, *Background color*, the canonical *Font size*). BAR-2, BAR-19, BAR-45, BAR-48, SKIN-10, SKIN-25, SKIN-28, SKIN-30, SKIN-33, SKIN-34, SKIN-35, SKIN-41, BAR-39, SKIN-2 and INSTALL-5 keep their sign-off with updated step paths (*Labels* reads *Text*), and BAR-29 keeps its sign-off with the swatches' current names in an amendment note.
-
-Owed from the test and sim mode re-look of 2026-12-09 (`docs/test-sim/2026-12-09/`): the new BAR-51 (the unlocked bar shows over a visibility that hides it, and the skin picker's eye with it), BAR-52 (Show GCD swipe and the completion sparkle), BAR-53 (a four-digit stack count at Button size 16) and FOREVER-27 (the unlock preview and the picker's eye on WoW Forever). PANEL-8 and COMBAT-12 keep their sign-off with an amendment note: their hiding expectations now hold on a locked bar.
-
-Owed from the LibKa0s v1.130.0 re-vendor (`docs/revendor/2026-12-09-v1.130.0/`, B1): the new PRIO-35 (the settings confirmations refuse in combat through the library) and PRIO-16, whose in-combat Yes now shows the library's gray notice (B1), BAR-50, whose Flyout and Text steps gained the composed rows' *Needs* tails (B2), and PANEL-24, whose band is now the library's group (B3).
-
 Owed from the LibKa0s v1.131.0 re-vendor (`docs/revendor/2026-12-10-v1.131.0/`, PF-RV-CM of Ka0sAddonsCommonTasks `docs/2026-12-10-PERF_FINDINGS_REMEDIATION/`): the new SKIN-51 (a first-run skin picker closed with no choice leaves the client's default skin).
-
-Owed from the test and sim mode re-look of 2026-12-16 (`docs/test-sim/2026-12-16/`): the new FADE-12 (the unlock preview fades in under Only in combat and under General Never, and a re-lock hides at once, on both clients). FADE-2 and BAR-51 keep their sign-off: their steps and expectations are unchanged.
 
 ## Help glyph (2026-11-27)
 
