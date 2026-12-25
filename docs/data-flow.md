@@ -202,7 +202,7 @@ Per-recompute cost:
 2. **Score cache** — on a full 16-category recompute covering ~50 total candidates, TooltipCache + scorer work is incurred once per `(catKey, id)`. Estimated 3–5× reduction vs no-cache on warm cache, 8–10× on cold cache.
 3. **`BagScanner.HasItem`** — single `C_Item.GetItemCount` call. `GET_ITEM_INFO_RECEIVED` bursts during first panel open are near-free.
 4. **`MacroManager.SetMacro`** — early-returns "unchanged" when body matches; M-5 dedupe also clears redundant queued pending writes.
-5. **Pipeline `pcall` guard** — 15 per recompute. Negligible.
+5. **Pipeline `pcall` guard** — 16 per recompute. Negligible.
 
 Per-render cost on the Options panel: each item row's crafting-quality glyph is memoized per item ID for the session (`modules/KCMItemRow.lua`, #12), so a `PANEL_REFRESH` repaint asks `C_TradeSkillUI` once per item rather than once per render. A not-yet-loaded link and a client with no `C_TradeSkillUI` are not memoized; `/cm resync` and the Force resync button drop the memo (`KCM.ResetQualityAtlasMemo`) beside `TooltipCache.InvalidateAll()`.
 

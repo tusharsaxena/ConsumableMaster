@@ -462,15 +462,15 @@ emptied look identical on the page and are not the same claim. Rows alongside th
 too. The section itself stays whether or not there is a breach — it is where the rule is written
 down, and it is what an audit reads before re-filing `layout-§1` against anything here.
 
-**The 1000–1500 band is on notice, not in breach** (measured 2026-12-09):
-`tests/test_macrobar_chrome.lua` (1180, crossed 1000 with the v1.124.0 DragHandle place-spec
+**The 1000–1500 band is on notice, not in breach** (measured 2026-12-25):
+`tests/test_macrobar_chrome.lua` (1194, crossed 1000 with the v1.124.0 DragHandle place-spec
 adoption, PS-CM), `settings/Category.lua` (1468 on 2026-12-20, grown by the Empty macro icon row, IC-CM, then by the Macros band
 and the page-wide Defaults of the 2026-12-09 settings rework, then by the 2026-12-19 perf run's in-place repaint and stepped
 list, PL-R-ConsumableMaster; 1323 on 2026-12-22, when FU-CM-LISTS moved the list onto the library's pool and its shared
-row helpers into `settings/CategoryPools.lua`), `tests/test_settingsui.lua` (1130), `tests/wow_mock.lua` (1038,
-crossed 1000 with the `/cm profile` fakes), `tests/test_disabled.lua` (1022), and three that crossed 1000 in the #40/#46/#47/#48 batch:
-`core/SlashCommands.lua` (1056), `core/ConsumableMaster.lua` (1047) and `tests/test_slash.lua`
-(1059). The three test suites that
+row helpers into `settings/CategoryPools.lua`), `tests/test_settingsui.lua` (1152), `tests/wow_mock.lua` (1055,
+crossed 1000 with the `/cm profile` fakes), `tests/test_disabled.lua` (1028), and three that crossed 1000 in the #40/#46/#47/#48 batch:
+`core/SlashCommands.lua` (1106), `core/ConsumableMaster.lua` (1193) and `tests/test_slash.lua`
+(1071). The three test suites that
 led it — `tests/test_slash.lua` (1426), `tests/test_macrobar.lua` (1425) and
 `tests/test_settingsui.lua` (1440) — were peeled below 1000 on 2026-09-26 (see
 [module-map.md → Peel history](./module-map.md#peel-history)). They are named here so a later

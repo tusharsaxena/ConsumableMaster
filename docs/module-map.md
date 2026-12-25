@@ -279,7 +279,7 @@ settings/         Settings UI framework + one module per page.
 │                        (options-ui-§14), then a ONE-TAB strip over the primary
 │                        stat and the four secondaries as a draggable list
 │                        (Retail), or one ranked list over Forever's stats.
-├── Category.lua         The Macros page: a 15-tab strip GENERATED from
+├── Category.lua         The Macros page: a 16-tab strip GENERATED from
 │                        Categories.LIST in KCM.Settings.macroOrder, one tab per
 │                        category. Dispatches to single (Add-by-ID + Priority
 │                        list) rendering, or to CategoryComposite.lua. It was

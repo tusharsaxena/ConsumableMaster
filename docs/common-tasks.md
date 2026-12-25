@@ -7,9 +7,10 @@ Recipes for the routine modifications. For deeper context on any module, see [mo
 1. Append a row to `KCM.Categories.LIST` in `defaults/Categories.lua`:
    ```lua
    { key="NEW", macroName="KCM_NEW", displayName="New Thing",
-     specAware=false, rankerKey="new", classifier="new",
-     emptyText="/run print('|cff00ffff[CM]|r no new thing in bags')" },
+     specAware=false, rankerKey="NEW", classifier="NEW",
+     emptyText=emptyMacro("no new thing in bags") },
    ```
+   `emptyMacro` (top of the file) builds the body from `KCM.PREFIX`, so the row carries no chat-tag literal.
    Set `specAware=true` if the category needs per-spec buckets. A category one client cannot have
    declares it: `clients = { "retail" }` or `{ "forever" }` (clients-§4); the row is then dropped from
    `LIST` and `BY_KEY` on the other client at load, and every step below follows from that.
@@ -46,7 +47,7 @@ Composites compose other categories' picks via `[combat]` / `[nocombat]` macro c
    { key="NEW_AIO", macroName="KCM_NEW_AIO", displayName="AIO New",
      composite=true,
      components={ inCombat={"REF1","REF2"}, outOfCombat={"REF3"} },
-     emptyText="/run print('|cff00ffff[CM]|r no AIO new option available')" },
+     emptyText=emptyMacro("no AIO new option available") },
    ```
    `inCombat` / `outOfCombat` ref keys must be existing single-category keys (e.g. `"HS"`, `"HP_POT"`, `"FOOD"`).
 2. Add a bucket to `CATEGORY_BUCKETS` in `defaults/Profile.lua`:

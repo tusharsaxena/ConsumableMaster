@@ -16,7 +16,7 @@ These are the in-client checks the headless suite cannot make: event-driven beha
 | PRIO-1 – PRIO-35 | Priority editors | The Macros page category tabs (Add by ID or name, suggestions, drag reorder, composite sections) and the Stat Priority page. Run for `settings/Category.lua`, `settings/CategoryAddByID.lua`, `settings/CategoryComposite.lua`, `settings/CategoryPools.lua`, `settings/CategoryPoison.lua`, `settings/StatPriority.lua`, Selector mutators, and a LibKa0s re-vendor that moves `LibKa0s-Widgets-1.0`'s `WidgetsReorderPool` (every list is a `ReorderPool` since FU-CM-LISTS). |
 | BAR-1 – BAR-53 | Macro bar | The bar and its settings page: layout, appearance, labels, the Buttons tab, flyout, fade, slash parity, page Defaults, media dropdowns, the stored color codec. Run for `modules/MacroBar*.lua`, `core/MacroBar*.lua`, `core/MacroDisplay.lua`, `settings/MacroBar.lua`, `settings/MacroBarSlots.lua`, a new `macroBar.*` row or `shortName`, a LibKa0s re-vendor that moves `OptionsMedia`, `KCM.ColorDecode`. |
 | LAUNCH-1 – LAUNCH-9 | Launcher | The minimap button and broker plugin: clicks, menu, position, visibility, tooltip. Run for `core/LauncherSetup.lua`. |
-| COMBAT-1 – COMBAT-17 | Combat | Macro-write deferral, the settings category's combat park, secure bar and flyout under lockdown, restricted cooldowns, the mid-key restriction lift. Run for MacroManager's queue, `registerPanel`, anything protected-frame or secure-template shaped, `KCM:OnRestrictionChanged`. |
+| COMBAT-1 – COMBAT-18 | Combat | Macro-write deferral, the settings category's combat park, secure bar and flyout under lockdown, restricted cooldowns, the mid-key restriction lift, an in-combat recompute held for regen. Run for MacroManager's queue, `registerPanel`, anything protected-frame or secure-template shaped, `KCM:OnRestrictionChanged`. |
 | DIAG-1 – DIAG-46 | Diagnostics | Debug console, the diagnostics report, the console's Diagnostics link, what the log carries and holds back, the lines the library writes into it, the shared window chrome and marks, the perf harness, resizing the console, its copy window and the perf panel, no line under any window title, the library windows' header band. Run for `core/DebugLogSetup.lua`, `core/Diagnostics.lua`, `core/PerfSetup.lua`. |
 | SKIN-1 – SKIN-51 | Skins | The one-time HUD reset's visible change under Ka0s Default and that it runs once, the media pickers' previews, the Font outline, the labels' From skin flags, `/cm skin`, width parity and the HUD size scale, the Skin tab, every skin live on the bar and in combat, the settings pages and the Profiles tree, the addon's own rows and tooltip lines, the tool windows, fonts and overrides, what stays unskinned, EllesmereUI on and off, the copy, profiles, the CLI, the first-run picker (login, preview, Apply, close, the gear, profiles, the stand-down, across Ka0s addons), the skin list's outside press, the settings icons' crop and outline, the picker's unlock preview, a degraded install. Run for `core/SkinSetup.lua`, a `skin.*` row, the macro bar's style appliers, the `KCM*` widgets and the raw reorder rows, `settings/Profiles.lua`, the picker wiring in `core/ConsumableMaster.lua`, and a LibKa0s re-vendor that moves a `Skin*` or `OptionsAppearance` / `OptionsSkinPicker` minor. |
 | DEGRADED-1 – DEGRADED-8 | Degraded install | The build with `libs/LibKa0s` missing. Run for any library-absent fallback. |
@@ -25,13 +25,16 @@ These are the in-client checks the headless suite cannot make: event-driven beha
 | POISON-1 – POISON-15 | Rogue poison | The POISON category (issue #47) on both clients: the macro for a non-rogue, Forever's family dropdowns and per-hand picks, discovery of a poison rank, Retail's Lethal and Non-lethal lists, the next-missing-poison cast, Dragon-Tempered Blades, the combat hold and the regen catch-up, the tab and the `/cm` rows. Run for `modules/Poison.lua`, `settings/CategoryPoison.lua`, `defaults/Defaults_Poison.lua`, the POISON row and bucket, `isVanillaPoison` in `core/TooltipCache.lua`, `OnUnitAura` and its unit-filter frame (`KCM.AuraFilterUp`), `OnTalentsChanged` and the poison hook in `OnRegenEnabled`. |
 | PROBE-1 – PROBE-11 | Seed probe | `/cm probe seed`: mouseover in the bags, at a vendor and in the auction house, the vendor read, the auction-house scan (`auction`) armed then opened, the throttle, status, purge, the disabled refusal, the store and its move under `db.global.probe`, and a no-effect item that completes instead of staying pending. Both clients. Run for `core/SeedProbe.lua` and `core/SeedProbeStore.lua`. |
 | LOC-1 | Non-English client | Classification on a localized client. |
+| GLYPH-1 | Help glyph | The macro bar drag handle's **?** help mark drawn as Phosphor's filled `ph:question`. Run for a re-vendor that moves the declared icons. |
 | RVCM-1 – RVCM-2 | LibKa0s v1.132.0 re-vendor | The combat refusal lines that no longer promise a run at regen (LibKa0s#135 RV130-1), and the re-vendored library loading clean. Run after a re-vendor of `libs/LibKa0s/`. |
 | RV133CM-1 | LibKa0s v1.133.0 re-vendor | The debug console's minimize mark (LK-139): its art draws after the prune, it folds to the title bar and expands back, nothing saved. Run after a re-vendor of `libs/LibKa0s/`. |
+| IRRVCM-1 – IRRVCM-5 | LibKa0s v1.138.0 re-vendor | The load without the Forever data, the stepped diagnostics report, the settings tabs drawing whole, header titles clear of their buttons, and the 0.08 crop in the library's own icon draws. Run after a re-vendor of `libs/LibKa0s/`. |
 | FADE-1 – FADE-12 | Fade | The General page's Window tab (LibKa0s#98, options-ui-§24) and what it governs: the macro bar fading in on every show and hiding at once (secure), a double toggle, 0 s and Fade off, the bar's resting opacity, the debug console's fade both ways, the library's other windows, combat, and WoW Forever. Run for `modules/MacroBar.lua`'s show and hide, the `general.fade*` rows, the `RegisterFade` call in `core/ConsumableMaster.lua` and a LibKa0s re-vendor that moves `WidgetsFade` or a routed library window. |
 | CM51-1 – CM51-9 | Stat priority by talent tree | Issue #51: WoW Forever keys the stat priority by the talent tree with the most points (General for none or a tie), the Druid's rows, the v8 migration of old overrides, `/cm stat` tree keys, the talent-event re-resolve and its combat hold, and Retail unchanged. Run for `core/SpecHelper.lua`, `core/Database.lua` v8, `defaults/Defaults_StatPriority.lua` and the tree handler in `core/ConsumableMaster.lua`. |
 | PLR-1 – PLR-12 | Frame budgets (2026-12-19 perf run) | The Macros page's in-place repaint (and its review fixes: a cut-short build, the drag ghost, the drag icon), one rebuild a change, the stepped long list and its `[TIMING]` lines, the login and regen work a frame later, stepped console reports and the idle font warm. Run for `settings/Category.lua`, `settings/OptionsShim.lua`, `core/ConsumableMaster.lua`'s PEW and regen handlers, or the debug console descriptor. |
-| IRRCM-1 – IRRCM-5 | Icon crop and adoptions (2026-12-22) | The 0.08 icon crop on the settings icons and the Stat Priority spec label, the macro bar's icon zoom floored at 8%, the Stat Priority list on LibKa0s's pooled `ReorderPool` (#161) and the other reorder lists unchanged. Run for `core/CoreSetup.lua`'s icon bindings, `KCM.SkinPanelIcon`, `modules/MacroBarButton.lua`'s `ApplyIconZoom`, `settings/StatPriority.lua` and a LibKa0s re-vendor that moves `CoreIcon` or `WidgetsReorderPool`. |
+| IRRCM-1 – IRRCM-6 | Icon crop and adoptions (2026-12-22) | The 0.08 icon crop on the settings icons and the Stat Priority spec label, the macro bar's icon zoom floored at 8%, the Stat Priority list on LibKa0s's pooled `ReorderPool` (#161) and its spacing below, and the other reorder lists unchanged. Run for `core/CoreSetup.lua`'s icon bindings, `KCM.SkinPanelIcon`, `modules/MacroBarButton.lua`'s `ApplyIconZoom`, `settings/StatPriority.lua` and a LibKa0s re-vendor that moves `CoreIcon` or `WidgetsReorderPool`. |
 | FUCML-1 – FUCML-9 | Pooled Macros lists (2026-12-22) | The Macros page's priority lists, composite and Retail Poison sections and the Macro Bar's Buttons list on LibKa0s's pooled `ReorderPool` (minor 2): the same look, drag and drop, the stepped first build of a long tab, a tab switch and the stand-down mid-build, a skin switch with the page open, the Buttons tab's rule row, and the no-library rows. Run for `settings/Category.lua`, `settings/CategoryPools.lua`, `settings/CategoryComposite.lua`, `settings/CategoryPoison.lua` and `settings/MacroBarSlots.lua`. |
+| REL-LOAD-1 | Release load check | The release build loads clean on each client, at login and after a `/reload` (`releasing-§2.B7`). Run before every release. |
 
 Anything under `libs/LibKa0s/` or a seam file (`core/CoreSetup.lua`, `core/SkinSetup.lua`, `core/DebugLogSetup.lua`, `core/EnvSetup.lua`, `settings/OptionsSetup.lua`, `settings/Panel.lua`, `settings/Slash.lua`, `core/PerfSetup.lua`): run INSTALL-6, SLASH-1, SLASH-2, PANEL, PROFILE-1, PROFILE-15 – PROFILE-21, DIAG, BAR-6, BAR-12, BAR-26 – BAR-30, SKIN-1, SKIN-4 and SKIN-6. The swap is meant to be pixel-identical, so anything that looks different is the finding. A change to `.luacheckrc`, a headless-only gate or a doc needs no smoke run.
 
@@ -949,62 +952,16 @@ On 2026-10-31 the owner reported that every check of the 2026-10-30 skin fonts a
 INSTALL-5, BAR-13, SKIN-1, SKIN-3, SKIN-4, SKIN-9, SKIN-10 and SKIN-24 to SKIN-30, each recorded on
 its `Result:` line.
 
-Owed from the 2026-10-31 findings remediation (Ka0sAddonsCommonTasks
-`docs/2026-10-31-FINDINGS_REMEDIATION/`, FX-CM-SIZE): PANEL-34, PRIO-33 and BAR-37, the moved code
-behind the About page and the row rules, the composite tabs and the Buttons tab's list. Also owed
-from its LibKa0s v1.84.0 adoption (XX-ADOPT): BAR-38, the handle's fit after a layout change. Also owed from
-the re-cut v1.84.0 (M3-MEDIA): BAR-39, the font and border rows on the Ka0s pickers.
-
-Owed from the 2026-11-01 full skinning run (Ka0sAddonsCommonTasks `docs/2026-11-01-FULL_SKINNING/`, FS-CM-FLIP and
-FS-CM-FIX, LibKa0s v1.85.0): the new SKIN-31 to SKIN-36, and re-opened because their expected result changed:
-INSTALL-5, BAR-2, BAR-4, BAR-12, BAR-13, BAR-29, BAR-30, SKIN-1, SKIN-2, SKIN-4, SKIN-6, SKIN-23 and SKIN-25.
-From its re-cut v1.85.0 (FS-CM-GATE): the new SKIN-37 and SKIN-38, and PROFILE-2 and PROFILE-5, whose schema text was stale.
-
-Owed from the owner's third smoke round (Ka0sAddonsCommonTasks `docs/2026-11-02-SMOKE_ROUND3/`, R3-FRIZ): the new
-SKIN-41; SKIN-4 now names Ka0s Ubuntu as WoW Default's face, and PROFILE-2 and PROFILE-5 read v7, all still not run.
-
 On 2026-11-02 the owner reported that every check on the smoke lists of the full skinning run and its smoke feedback batch (Ka0sAddonsCommonTasks `docs/2026-11-01-FULL_SKINNING/` and `docs/2026-11-01-SMOKE_FEEDBACK/`) passed, apart from DpsRace's clock font, the skinned look of the AceGUI Dropdown and the Ka0sMedia_Font and Ka0sMedia_Statusbar pickers, FadeNineSlice and IconBorder (`docs/2026-11-02-SMOKE_ROUND3/`, R3-SMOKE). Passed, recorded on each `Result:` line as `Passed (owner, 2026-11-02)`: BAR-2, BAR-4, BAR-12, BAR-13, BAR-29, BAR-30, INSTALL-5, SKIN-1, SKIN-2, SKIN-6, SKIN-23, SKIN-25, SKIN-31, SKIN-32, SKIN-33, SKIN-34, SKIN-35, SKIN-36, SKIN-37, SKIN-38, SKIN-39 and SKIN-40. Still owed: PROFILE-2, PROFILE-5 and SKIN-4, whose expected result the third smoke round itself changed after the owner's run.
 
-Owed from the owner's fourth smoke round (Ka0sAddonsCommonTasks `docs/2026-11-03-SMOKE_ROUND4/`, R4-SEP, LibKa0s v1.85.0 second re-cut): the new DIAG-43, and DIAG-9, whose expected result moved (no gray divider under the console's title bar) and whose owner pass is withdrawn.
-
-Owed from the owner's fifth smoke round (Ka0sAddonsCommonTasks `docs/2026-11-03-SMOKE_ROUND5/`, R5-RV, LibKa0s v1.85.0 round 5 re-cut, and R5-ICON): the new DIAG-44, SKIN-43 and SKIN-44.
-
-Owed from the owner's sixth smoke round (Ka0sAddonsCommonTasks `docs/2026-11-03-SMOKE_ROUND6/`, R6-RV, LibKa0s v1.85.0 round 6 re-cut): the new SKIN-45. From R6-PV: the new SKIN-46, and SKIN-17, which now expects the eye. From R6-RV2 (LibKa0s v1.85.0 sim checkbox re-cut): the new PANEL-35.
-
-Owed from the owner's first smoke feedback on the LibKa0s v1.89.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-11-06-REVENDOR_LIBKA0S_V1_89/SF1_SMOKE_FEEDBACK.md`, SF1-CM): the new SKIN-47, and SKIN-1 and SKIN-31, whose expected button edge moved from white to the skin's dark icon edge.
-
-Owed from the WoW Forever port, step 1 (`docs/superpowers/specs/2026-11-08-forever-port-design.md`, CM-F1 to CM-F6, LibKa0s v1.94.0): FOREVER-1 to FOREVER-18.
-
-Owed from the seed probe (`docs/superpowers/specs/2026-11-08-seed-probe-design.md`): PROBE-1 to PROBE-9 on both clients, and SLASH-12, whose event count moved from ten to fourteen.
-
-Owed from the seed probe follow-ups of 2026-11-08 (the `auction` and `purge` renames, the pending fix, Forever's subclass-8 stones and oils, the weapon chain): the new PROBE-10, FOREVER-20 and FOREVER-21, and PROBE-2, PROBE-4, PROBE-5, PROBE-7, PROBE-8 and FOREVER-10, whose commands or expected results moved.
-
 On 2026-11-08 the owner reported that every check of the WoW Forever port and the seed probe passed (Ka0sAddonsCommonTasks wave notes; this repo's `docs/superpowers/specs/2026-11-08-forever-port-design.md` and `2026-11-08-seed-probe-design.md`): FOREVER-1 to FOREVER-21, PROBE-1 to PROBE-10 on Retail and Forever, SLASH-12 and SLASH-17, each recorded on its `Result:` line.
-
-Owed from the first wago.tools seed validation (issue #49, `docs/seed-research/2026-11-15-retail/`): the new DISC-9, the four Retail seed ids it added and the two comments it corrected.
-
-Owed from the LibKa0s v1.105.0 adoption, tooltip placement (Ka0sAddonsCommonTasks `docs/2026-11-17-LIBKA0S_V1_105_ADOPTION/`, AD-92-CM, LibKa0s#92): the new BAR-41 and BAR-42, and re-opened because where the tooltip opens moved: BAR-9, BAR-10 and BAR-40 (the drag strip's tooltips, now above the strip).
-
-Owed from the adoption feedback run (Ka0sAddonsCommonTasks `docs/2026-11-19-ADOPTION_FEEDBACK/`, AF-RV-CM, LibKa0s v1.107.0): the new BAR-43, and BAR-10 and BAR-40, whose mark order moved (? · settings · close); from AF-STRIP-CM, the new BAR-44, and BAR-40 again, whose gear now opens the Macro Bar page.
-
-Owed from the LibKa0s v1.108.0 run (Ka0sAddonsCommonTasks `docs/2026-11-20-LIBKA0S_94_97_99_100/`, SD-RV-CM): the new BAR-45 (the composers' companions, Font shadow grayed while its companion is on). From SD-SK-CM: the new SKIN-48 (settings descriptions on the skin's face) and SKIN-49 (the bar's and the flyout's edge on the skin's `bar.border`, U-16), and SKIN-31, whose Ka0s Default edge moved from dark gray to black.
 
 Amended by the owner on 2026-11-23 (Ka0sAddonsCommonTasks `docs/2026-11-23-R2_RESTORE_AND_PROBE_FIXES/`, R2P-CM): SKIN-49's edge is still the skin's black while
 *Use the skin's color* is on. The swatch under it defaults to 0.25 gray again, so a picked color keeps its channels.
 
-Owed from the strip right-click run (Ka0sAddonsCommonTasks `docs/2026-11-23-STRIP_RIGHT_CLICK/`, SRC-CM-01, LibKa0s v1.111.0, standard v2.118.0): the new BAR-46, a right-click anywhere on the macro bar's strip opening the Macro Bar page, as its gear does.
-
-Owed from the feedback batch of 2026-11-24 (Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BATCH/`, FB-CM-01, LibKa0s v1.112.0, standard v2.119.0): the new DIAG-45, the library's copy window carrying its close alone as a companion while the console, the perf panel and the skin picker keep their gear, and SKIN-50, High Contrast's HUD shadow at 1 px on the macro bar. Consumable Master draws no titled window of its own, so the companion rule moves nothing in its code, and its color ladders already put a class color first (the macro bar resolves the player's class, which always resolves).
-
 On 2026-11-24 the owner reported that every check owed from the LibKa0s v1.108.0 run (Ka0sAddonsCommonTasks `docs/2026-11-20-LIBKA0S_94_97_99_100/`, run SKIN 11-20 of the owner's smoke sheet, a copy of `Ka0sPendingSmoke-2026-11-23.csv`) passed, recorded on the owner's word. Passed, recorded on each `Result:` line as `Passed (owner, 2026-11-24)`: BAR-45, SKIN-48, SKIN-49 and SKIN-31. R2P-CM-1, the owner's 2026-11-23 amendment of SKIN-49, passed the same day and is recorded in `docs/2026-11-23-R2_RESTORE_AND_PROBE_FIXES/`.
 
-Owed from the issue batch of 2026-11-27 (`docs/superpowers/plans/2026-11-27-issue-batch-40-46-47-48.md`, HYD-01, #40): the new STATE-10, a panel opened while disabled hydrating its own `[Loading]` rows, on both clients.
-
-Owed from the rogue poison category (issue #47, 2026-11-27): the new POISON-1 to POISON-13 on the clients each names, and re-opened because their expected result moved: FOREVER-2 and FOREVER-3 (sixteen macros, a Poison tab and button), FOREVER-20 (a poison now classifies as POISON) and SLASH-12 (the event count is sixteen on Retail, fourteen on WoW Forever). The review pass (POISON-RV) re-opened the checks that count the macros, tabs or bar slots, each now sixteen on either client: INSTALL-1 (and `KCM_POISON` in its list), INSTALL-2, PANEL-24 (a Poison tab after Weapon Enchant), BAR-2, BAR-18, BAR-24, PROFILE-9, FOREVER-14, FOREVER-17 and FOREVER-18; and added POISON-14, `/cm priority poison` on each client.
-
-Owed from the offline seed lists of issue #46 (`docs/seed-research/2026-11-27-forever/`, `docs/seed-research/2026-11-27-retail/`): the new FOREVER-23 to FOREVER-26, Forever's first seed ids and its per-client healthstone whitelist. The Retail re-validation added no id, so it owes no DISC check.
-
-On 2026-11-27 the owner marked every check in this file as passed, recorded on each `Result:` line as `Passed (owner, 2026-11-27)`: every check still owed above, including the issue batch's STATE-10, STATP-1 to STATP-9, POISON-1 to POISON-14 and FOREVER-23 to FOREVER-26, the checks the poison category re-opened, and GLYPH-1. None is owed.
+On 2026-11-27 the owner marked every check in this file as passed, recorded on each `Result:` line as `Passed (owner, 2026-11-27)`: every check still owed at the time, including the issue batch's STATE-10, STATP-1 to STATP-9, POISON-1 to POISON-14 and FOREVER-23 to FOREVER-26, the checks the poison category re-opened, and GLYPH-1. None is owed.
 
 Owed from the LibKa0s v1.124.0 re-vendor's clear-win adoptions (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-CM, Tooltip minor 2): the new BAR-47 (a late-filling bar or flyout tooltip placed again as it grows) and BAR-48 (an `OnLeave` hides only its own element's tooltip).
 
@@ -1014,15 +971,7 @@ Owed from the LibKa0s v1.124.0 re-vendor's icon chooser adoption (Ka0sAddonsComm
 
 Owed from the 2026-12-08 collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, CM-6, review F-001): the new POISON-15, `UNIT_AURA` on a player-only unit filter for Retail rogues alone, and SLASH-12, whose event list moved (fifteen on Retail, the unit-filter row on a rogue). From ISS-CM13 (issue #13): the new PANEL-36, the Stat Priority banner's Follow my current spec box. From ISS-CM15 (issue #15): the new SLASH-20, `/cm gc`.
 
-Owed from the settings rework of 2026-12-09 (`docs/settings-rework/2026-12-09/`): the new PANEL-37 (every Defaults button's tooltip) and BAR-50 (the flyout's reach, the dependent-row tails and the location strings), the signed-off PANEL-33, BAR-36 and PRIO-32, whose quoted tooltips the rework changed (each carries an amendment note giving today's wording and pointing to BAR-50), and the rewritten PANEL-24 and MACRO-24 (Empty macro icon in the Macros band), PRIO-16 (the Macros page's Defaults resets every tab, behind a popup), BAR-1, BAR-3 and BAR-13 (Show tooltips under *Visibility*, the Text tab and its *Content* heading, *Background color*, the canonical *Font size*). BAR-2, BAR-19, BAR-45, BAR-48, SKIN-10, SKIN-25, SKIN-28, SKIN-30, SKIN-33, SKIN-34, SKIN-35, SKIN-41, BAR-39, SKIN-2 and INSTALL-5 keep their sign-off with updated step paths (*Labels* reads *Text*), and BAR-29 keeps its sign-off with the swatches' current names in an amendment note.
-
-Owed from the test and sim mode re-look of 2026-12-09 (`docs/test-sim/2026-12-09/`): the new BAR-51 (the unlocked bar shows over a visibility that hides it, and the skin picker's eye with it), BAR-52 (Show GCD swipe and the completion sparkle), BAR-53 (a four-digit stack count at Button size 16) and FOREVER-27 (the unlock preview and the picker's eye on WoW Forever). PANEL-8 and COMBAT-12 keep their sign-off with an amendment note: their hiding expectations now hold on a locked bar.
-
-Owed from the LibKa0s v1.130.0 re-vendor (`docs/revendor/2026-12-09-v1.130.0/`, B1): the new PRIO-35 (the settings confirmations refuse in combat through the library) and PRIO-16, whose in-combat Yes now shows the library's gray notice (B1), BAR-50, whose Flyout and Text steps gained the composed rows' *Needs* tails (B2), and PANEL-24, whose band is now the library's group (B3).
-
 Owed from the LibKa0s v1.131.0 re-vendor (`docs/revendor/2026-12-10-v1.131.0/`, PF-RV-CM of Ka0sAddonsCommonTasks `docs/2026-12-10-PERF_FINDINGS_REMEDIATION/`): the new SKIN-51 (a first-run skin picker closed with no choice leaves the client's default skin).
-
-Owed from the test and sim mode re-look of 2026-12-16 (`docs/test-sim/2026-12-16/`): the new FADE-12 (the unlock preview fades in under Only in combat and under General Never, and a re-lock hides at once, on both clients). FADE-2 and BAR-51 keep their sign-off: their steps and expectations are unchanged.
 
 ## Help glyph (2026-11-27)
 
@@ -1050,7 +999,7 @@ Passed (owner, 2026-11-27). Each check names its client.
 
 ## LibKa0s v1.132.0 re-vendor (2026-12-13, RV-CM)
 
-Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, item RV-CM. Not yet run. Each check runs on both clients.
+Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, item RV-CM. Each check runs on both clients.
 
 | ID | Check | Result |
 |---|---|---|
@@ -1059,7 +1008,7 @@ Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, item RV-CM. Not yet run. E
 
 ## LibKa0s v1.133.0 re-vendor (2026-12-14, RV133-CM)
 
-Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`, item RV133-CM. Not yet run. Each check runs on both clients.
+Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`, item RV133-CM. Each check runs on both clients.
 
 | ID | Check | Result |
 |---|---|---|
@@ -1067,7 +1016,7 @@ Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`, item
 
 ## LibKa0s v1.138.0 re-vendor (2026-12-22, IR-RV-ConsumableMaster)
 
-Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`, item IR-RV-ConsumableMaster. Not yet run. Each check runs on both clients.
+Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`, item IR-RV-ConsumableMaster. Each check runs on both clients.
 
 | ID | Check | Result |
 |---|---|---|
@@ -1079,7 +1028,7 @@ Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`, item IR-RV-Consumabl
 
 ## Icon crop and adoptions (2026-12-22, IR-R-ConsumableMaster)
 
-Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`, item IR-R-ConsumableMaster, on LibKa0s v1.138.0 (rulings R10, R11, R17; [skins.md](./skins.md), [ARCHITECTURE.md → Reorder lists](./ARCHITECTURE.md#reorder-lists), [performance.md](./performance.md)). Not yet run. Each check runs on both clients unless it names one. The library's own surfaces (#140 title bounding, #160 kept bodies, the stepped diagnostics report) are IRRVCM-2 to IRRVCM-5 above.
+Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`, item IR-R-ConsumableMaster, on LibKa0s v1.138.0 (rulings R10, R11, R17; [skins.md](./skins.md), [ARCHITECTURE.md → Reorder lists](./ARCHITECTURE.md#reorder-lists), [performance.md](./performance.md)). Each check runs on both clients unless it names one. The library's own surfaces (#140 title bounding, #160 kept bodies, the stepped diagnostics report) are IRRVCM-2 to IRRVCM-5 above.
 
 | ID | Check | Result |
 |---|---|---|
@@ -1092,7 +1041,7 @@ Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`, item IR-R-Consumable
 
 ## Pooled Macros lists (2026-12-22, FU-CM-LISTS)
 
-Ka0sAddonsCommonTasks `docs/2026-12-22-IR_FOLLOWUPS/`, item FU-CM-LISTS (the owner's C6), on LibKa0s v1.139.0's `ReorderPool` minor 2 ([ARCHITECTURE.md → Reorder lists](./ARCHITECTURE.md#reorder-lists), [performance.md](./performance.md)). Every list on the Macros page and the Macro Bar's Buttons list is now the library's pooled list holding the page's own widgets. Not yet run. Each check runs on both clients unless it names one. Take a screenshot of each list before updating if you can: the rows must match it pixel for pixel. PRIO (drag reorder and composite sections), BAR (the Buttons tab), POISON (Retail's two lists) and PLR-1, PLR-2, PLR-4, PLR-10 and PLR-11 are worth a re-run with these.
+Ka0sAddonsCommonTasks `docs/2026-12-22-IR_FOLLOWUPS/`, item FU-CM-LISTS (the owner's C6), on LibKa0s v1.139.0's `ReorderPool` minor 2 ([ARCHITECTURE.md → Reorder lists](./ARCHITECTURE.md#reorder-lists), [performance.md](./performance.md)). Every list on the Macros page and the Macro Bar's Buttons list is now the library's pooled list holding the page's own widgets. Each check runs on both clients unless it names one. Take a screenshot of each list before updating if you can: the rows must match it pixel for pixel. PRIO (drag reorder and composite sections), BAR (the Buttons tab), POISON (Retail's two lists) and PLR-1, PLR-2, PLR-4, PLR-10 and PLR-11 are worth a re-run with these.
 
 | ID | Check | Result |
 |---|---|---|
@@ -1108,7 +1057,7 @@ Ka0sAddonsCommonTasks `docs/2026-12-22-IR_FOLLOWUPS/`, item FU-CM-LISTS (the own
 
 ## Spec-aware stat priorities on WoW Forever (2026-12-13, CM-51, issue #51)
 
-Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, item CM-51. Not yet run. Each check names its client.
+Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, item CM-51. Each check names its client.
 
 | ID | Check | Result |
 |---|---|---|
@@ -1124,7 +1073,7 @@ Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, item CM-51. Not yet run. E
 
 ## Fade (2026-12-15, FF-2, LibKa0s#98)
 
-Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`, item FF-2, on LibKa0s v1.134.0. Not yet run. Each check runs on **Retail** unless it names its client. The macro bar is the addon's one HUD display and parents secure buttons, so it fades **in** only and hides at once (plan call C4); its flyouts are secure popups and do not fade.
+Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`, item FF-2, on LibKa0s v1.134.0. Each check runs on **Retail** unless it names its client. The macro bar is the addon's one HUD display and parents secure buttons, so it fades **in** only and hides at once (plan call C4); its flyouts are secure popups and do not fade.
 
 | ID | Check | Result |
 |---|---|---|
@@ -1143,7 +1092,7 @@ Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`, item FF-2, on L
 
 ## Frame budgets (2026-12-19 perf run, PL-R-ConsumableMaster)
 
-Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`, item PL-R-ConsumableMaster, on LibKa0s v1.137.0 ([performance.md](./performance.md#frame-budget-fixes-2026-12-19-perf-run-pl-r-consumablemaster)). Not yet run. Each check runs on both clients unless it names one.
+Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`, item PL-R-ConsumableMaster, on LibKa0s v1.137.0 ([performance.md](./performance.md#frame-budget-fixes-2026-12-19-perf-run-pl-r-consumablemaster)). Each check runs on both clients unless it names one.
 
 | ID | Check | Result |
 |---|---|---|

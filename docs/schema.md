@@ -71,7 +71,7 @@ The Macro Bar page's **Defaults** button (`doResetPage`, `settings/MacroBar.lua`
 
 ```
 db.global
-├── schemaVersion        7          -- migration marker; default 0, walked to 7 by
+├── schemaVersion        8          -- migration marker; default 0, walked to 8 by
 │                                   -- RunMigrations (core/Database.lua)
 ├── probe                           -- the seed probe's store (core/SeedProbeStore.lua,
 │                                   -- seed-probe.md): schemaVersion, items,
@@ -94,7 +94,7 @@ db.global
                                     -- it (architecture-§5).
 
 db.profile
-├── schemaVersion        7          -- THIS profile's migration marker; gates every
+├── schemaVersion        8          -- THIS profile's migration marker; gates every
 │                                   -- step that writes the profile scope. Not a
 │                                   -- default: RunMigrations writes it on arrival.
 ├── enabled              boolean    -- master enable. It drives the LATCH

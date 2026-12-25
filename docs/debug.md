@@ -151,6 +151,7 @@ A trace says what the addon did; the report says what it was working with. `debu
 | `macro bar` | `Bar` | Why the bar is hidden when it is (stood down, or `macroBar.enabled` off); the saved and live anchor; shown, visible, scale and alpha; whether a combat-deferred apply is pending; the visibility settings; the slot order and the shown slots. |
 | `bags` | `Bags` | Distinct items and the total count from `BagScanner.Scan()`. |
 | `events` | `Events` | The `/cm dump events` rows, built by the same `KCM.SlashDump.EventStates()`. |
+| `timing` | `TIMING` | The library's timed opens and transitions (`DebugLogTiming`, `performance-§13`), through the console's `TimingSection`: one line a timed label with its count and its first, last and largest time, the Macros page's renders among them, or `no timed opens this session`. |
 
 Every section runs under its own `pcall`, and so does each category's block, so a raise costs one line (`section <name> failed: <err>`) and the report carries on. Stored configuration prints the same whether or not the addon is stood down. What the stand-down released says so: the `state` line reads `stood down=yes`, and the bar section reads `bar hidden: the addon is stood down`.
 

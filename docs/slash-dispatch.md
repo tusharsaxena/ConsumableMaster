@@ -369,8 +369,9 @@ One row in `COMMANDS`. If it needs a body of any size, the body goes in `core/Sl
 is published on `KCM.SlashCommands.Verbs`; `settings/Slash.lua` stays "how `/cm` is parsed" and never
 grows a second opinion about it. If it is library-backed, add its name to `LIB_BACKED_VERBS` so the
 degraded notice stays true. It is **gated by default**: a new verb refuses while the addon is
-disabled unless its name goes in `ALWAYS_LIVE` too, which is the safe direction for an omission and
-is why the gate wraps the table rather than living in each body.
+disabled unless its name goes in `LIVE_VERBS` (`settings/Slash.lua`, handed to the library as
+`liveVerbs`) too, which is the safe direction for an omission and is why the gate is the library
+dispatcher's rather than living in each body.
 
 ## See also
 
