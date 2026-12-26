@@ -80,6 +80,15 @@ end
 -- touch protected frames in combat and parks itself on `pendingUpdate`, and the
 -- one registration a disabled addon is permitted to keep is the
 -- PLAYER_REGEN_ENABLED that finishes the job (slash-commands-§7).
+-- The debug console's stepped report fill and the Macros list's stepped build, the two
+-- LibKa0s-Stepper-1.0 runs this addon starts (the 2026-12-19 perf run): canceled, not left
+-- armed (Stepper's *The stand-down*). A report says how many lines it did not write.
+local function cancelSteppedRuns()
+    local console = KCM.DebugLog and KCM.DebugLog.instance
+    if console and console.CancelReport then console:CancelReport() end
+    if KCM.Options and KCM.Options.CancelListBuild then KCM.Options.CancelListBuild() end
+end
+
 local function standDown()
     -- The first-run skin picker is a frame this addon shows; it goes down unmarked, so it comes
     -- back on the next login the addon stands up for (core/SkinSetup.lua). First, so a held
@@ -97,12 +106,8 @@ local function standDown()
     -- still a survivor (slash-commands-§7, "whatever its body checks"). Each
     -- site's own cancel hook clears its "armed" flag, so it arms afresh later.
     if KCM.CancelTimers then KCM.CancelTimers() end
-    -- And the debug console's stepped report fill and the Macros list's stepped build, the two
-    -- LibKa0s-Stepper-1.0 runs this addon starts (the 2026-12-19 perf run): canceled, not left
-    -- armed (Stepper's *The stand-down*). A report says how many lines it did not write.
-    local console = KCM.DebugLog and KCM.DebugLog.instance
-    if console and console.CancelReport then console:CancelReport() end
-    if KCM.Options and KCM.Options.CancelListBuild then KCM.Options.CancelListBuild() end
+    -- And the two stepped runs (cancelSteppedRuns, above).
+    cancelSteppedRuns()
     KCM._recomputePending = false
     KCM._recomputeReason  = nil
 

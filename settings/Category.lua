@@ -963,18 +963,36 @@ local function resyncMacroIcon(ctx, cat)
     end
 end
 
+-- The drawn plain single tab's record and category, or nil when the in-place path cannot serve it.
+local function inPlaceTarget(ctx)
+    local drawn = ctx.__prio
+    if not (O._refreshInPlace and drawn and drawn.tab == ctx.activeTab and drawn.list) then return nil end
+    local cat = KCM.Categories.Get(ctx.activeTab)
+    if not cat or cat.composite or cat.poison then return nil end
+    return drawn, cat
+end
+
+-- The viewed spec (spec-aware tabs only) and the tab's effective priority under it.
+local function viewedPriority(cat)
+    local specKey = cat.specAware and (O.ResolveViewedSpec and O.ResolveViewedSpec()) or nil
+    local priority = (KCM.Selector and KCM.Selector.GetEffectivePriority
+        and KCM.Selector.GetEffectivePriority(cat.key, specKey)) or {}
+    return specKey, priority
+end
+
+-- The page's own in-place refreshers (the band's icon preview), as RefreshScalars would.
+local function runRefreshers(ctx)
+    for _, fn in ipairs(type(ctx.refreshers) == "table" and ctx.refreshers or {}) do pcall(fn) end
+end
+
 --- Re-dress the drawn list in place when the pipeline's refresh finds it unchanged: one Refresh of
 --- the tab's list, which binds its rows again and makes none (a build in flight binds the rows built
 --- and goes on). Answers true when it did, false when the caller must rebuild. Plain single tabs
 --- only: a composite's two sections and the poison tabs (their hand families) draw more than rows.
 local function repaintInPlace(ctx)
-    local drawn = ctx.__prio
-    if not (O._refreshInPlace and drawn and drawn.tab == ctx.activeTab and drawn.list) then return false end
-    local cat = KCM.Categories.Get(ctx.activeTab)
-    if not cat or cat.composite or cat.poison then return false end
-    local specKey = cat.specAware and (O.ResolveViewedSpec and O.ResolveViewedSpec()) or nil
-    local priority = (KCM.Selector and KCM.Selector.GetEffectivePriority
-        and KCM.Selector.GetEffectivePriority(cat.key, specKey)) or {}
+    local drawn, cat = inPlaceTarget(ctx)
+    if not drawn then return false end
+    local specKey, priority = viewedPriority(cat)
     local mh, oh, mhAff, ohAff = computePerHand(cat)
     if listSignature(cat, specKey, priority, mhAff, ohAff) ~= drawn.sig then return false end
     -- A drag in flight keeps its rows (a Refresh would drop it): the drop repaints them anyway.
@@ -984,8 +1002,7 @@ local function repaintInPlace(ctx)
         drawn.list:Refresh()
     end
     resyncMacroIcon(ctx, cat)
-    -- The page's own in-place refreshers too (the band's icon preview), as RefreshScalars would.
-    for _, fn in ipairs(type(ctx.refreshers) == "table" and ctx.refreshers or {}) do pcall(fn) end
+    runRefreshers(ctx)
     return true
 end
 

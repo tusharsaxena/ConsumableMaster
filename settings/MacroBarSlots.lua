@@ -454,6 +454,22 @@ local function slotList(ctx, W, parent)
     return list
 end
 
+-- Without the library: the same rows as plain frames, shown ones, the rule, then hidden ones.
+local function renderPlainSlots(ctx, scroll, on, off)
+    for _, key in ipairs(on) do renderPlainSlot(ctx, scroll, key, true) end
+    if #on > 0 and #off > 0 then addBoundaryRule(scroll) end
+    for _, key in ipairs(off) do renderPlainSlot(ctx, scroll, key, false) end
+end
+
+-- The pool's rows, not this page's: releaseSlotRows leaves them to the pool (`kcmPooled`).
+local function collectPooledRows(ctx, list)
+    for i = 1, ctx.kcmSlotData.count do
+        local slotRow = list:RowFor(i)
+        if slotRow and slotRow.dataIndex then ctx.kcmSlotRows[#ctx.kcmSlotRows + 1] = slotRow end
+    end
+    ctx.kcmSlotRows.kcmPooled = true
+end
+
 local function renderSlotList(ctx, scroll)
     local order, shown = slotState()
     if not order then return end
@@ -464,12 +480,7 @@ local function renderSlotList(ctx, scroll)
     ctx.kcmSlotRows = {}
 
     local W = reorderWidgets()
-    if not W then
-        for _, key in ipairs(on) do renderPlainSlot(ctx, scroll, key, true) end
-        if #on > 0 and #off > 0 then addBoundaryRule(scroll) end
-        for _, key in ipairs(off) do renderPlainSlot(ctx, scroll, key, false) end
-        return
-    end
+    if not W then return renderPlainSlots(ctx, scroll, on, off) end
 
     local ruleAt = (#on > 0 and #off > 0) and (#on + 1) or nil
     ctx.kcmSlotData = { on = on, off = off, ruleAt = ruleAt, count = #on + #off + (ruleAt and 1 or 0) }
@@ -482,12 +493,7 @@ local function renderSlotList(ctx, scroll)
     -- last 32 px slot put it.
     holder:SetHeight(list:Height() + (SLOT_ROW_STRIDE - SLOT_ROW_H))
     ctx.kcmSlotHolder = holder
-    -- The pool's rows, not this page's: releaseSlotRows leaves them to the pool (`kcmPooled`).
-    for i = 1, ctx.kcmSlotData.count do
-        local slotRow = list:RowFor(i)
-        if slotRow and slotRow.dataIndex then ctx.kcmSlotRows[#ctx.kcmSlotRows + 1] = slotRow end
-    end
-    ctx.kcmSlotRows.kcmPooled = true
+    collectPooledRows(ctx, list)
 end
 
 -- The page's two reaches, at render time: draw the list on the Buttons tab, and
