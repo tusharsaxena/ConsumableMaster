@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/ConsumableMaster",
   "addon": "ConsumableMaster",
-  "head": "521f0693c5b52a11d00efa00b575d7426f1bc80d",
+  "head": "a87b3181d96c81a516ae997141a5b0bdc19f8238",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -24,7 +24,7 @@
     "date": "2026-12-17",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 49,
+  "commits_since_tag": 51,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 470,
@@ -595,9 +595,9 @@
     "note": "whether each number is the current Live one is judged by the command (wow-bump-interface, clients-§1)"
   },
   "version": {
-    "toc": "2.1.1",
+    "toc": "2.2.0",
     "at_tag": "2.1.0",
-    "readme_top": "2.1.1",
+    "readme_top": "2.2.0",
     "readme_top_date": "2026-12-26"
   },
   "proposal": {
@@ -613,6 +613,18 @@
       }
     ],
     "commits": [
+      {
+        "sha": "a87b3181d9",
+        "subject": "Release 2.2.0",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "c0be73ba72",
+        "subject": "REL: pre-release record after the bump and the CurseForge sync",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "521f0693c5",
         "subject": "Release 2.1.1",
@@ -1485,6 +1497,11 @@
   "screenshots": {
     "last_commit_date": "2026-12-12",
     "visual_candidates": [
+      {
+        "sha": "a87b3181d9",
+        "date": "2026-12-26",
+        "subject": "Release 2.2.0"
+      },
       {
         "sha": "521f0693c5",
         "date": "2026-12-26",

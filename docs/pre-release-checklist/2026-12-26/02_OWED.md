@@ -8,7 +8,7 @@ No blocker is left; every blocker is pass, n/a or owner-waived (B11).
 
 ## The owner, a decision
 
-- The version: 2.1.1 (patch), already written by the bump (521f069); see `03_VERSION.md`.
+- The version: 2.2.0 (minor), the owner's ruling for every addon, already written by the bump (a87b318); releasing-§3 alone would give 2.1.1; see `03_VERSION.md`.
 - W1: 13 older blank smoke rows (listed in `01_CHECKLIST.md`).
 - W2: enhancements #11, #9, #8, #7, #4, #3.
 - W3: screenshots predate the icon crop, the ReorderPool lists and the v1.138.0/v1.142.0 looks: `/dev-copilot:wow-screenshot-showcase`.
@@ -16,4 +16,4 @@ No blocker is left; every blocker is pass, n/a or owner-waived (B11).
 ## The release steps left (releasing-§4)
 
 - Step 7: push this record commit on master, on the owner's ask.
-- Step 8: the `2.1.1-release` tag on master's head, on the owner's ask; step 9, pushing it, also on the owner's ask.
+- Step 8: the `2.2.0-release` tag on master's head, on the owner's ask; step 9, pushing it, also on the owner's ask.
