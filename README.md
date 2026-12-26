@@ -8,7 +8,7 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-1762%2F1762_passing-green)
 
-![Consumable Master: The best consumable in your bags, one macro each](https://media.forgecdn.net/attachments/2383/841/consumablemaster-showcase-gif.gif)
+![Consumable Master: The best consumable in your bags, one macro each](https://media.forgecdn.net/attachments/2505/170/consumablemaster-showcase-webp.webp)
 
 Consumable Master keeps a fixed set of account-wide macros pointed at the best consumable in your bags: fourteen categories, plus two combo macros that switch depending on whether you're fighting. Put your food, flask and potion macros on your bars once and you never have to rebuild them.
 
@@ -43,23 +43,23 @@ Supports Retail and WoW Forever.
 
 **_The right item, every time_**
 
-![The right item, every time](https://media.forgecdn.net/attachments/2383/842/consumablemaster-showcase-01-jpg.jpg)
+![The right item, every time](https://media.forgecdn.net/attachments/2505/171/consumablemaster-showcase-01-jpg.jpg)
 
 **_Every macro, one bar_**
 
-![Every macro, one bar](https://media.forgecdn.net/attachments/2383/843/consumablemaster-showcase-02-jpg.jpg)
+![Every macro, one bar](https://media.forgecdn.net/attachments/2505/172/consumablemaster-showcase-02-jpg.jpg)
 
 **_See why it picked that_**
 
-![See why it picked that](https://media.forgecdn.net/attachments/2383/844/consumablemaster-showcase-03-jpg.jpg)
+![See why it picked that](https://media.forgecdn.net/attachments/2505/173/consumablemaster-showcase-03-jpg.jpg)
 
 **_Ranked by your stats_**
 
-![Ranked by your stats](https://media.forgecdn.net/attachments/2383/845/consumablemaster-showcase-04-jpg.jpg)
+![Ranked by your stats](https://media.forgecdn.net/attachments/2505/174/consumablemaster-showcase-04-jpg.jpg)
 
 **_Nine skins, one click_**
 
-![Nine skins, one click](https://media.forgecdn.net/attachments/2383/846/consumablemaster-showcase-05-jpg.jpg)
+![Nine skins, one click](https://media.forgecdn.net/attachments/2505/175/consumablemaster-showcase-05-jpg.jpg)
 
 ## Usage
 

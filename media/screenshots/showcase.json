@@ -283,43 +283,43 @@
   "published": {
     "curseforge": {
       "projectId": 1522944,
-      "date": "2026-12-12",
+      "date": "2026-12-27",
       "images": [
         {
-          "id": 2383841,
-          "file": "showcase.gif",
+          "id": 2505170,
+          "file": "showcase.webp",
           "title": "Consumable Master: The best consumable in your bags, one macro each",
-          "url": "https://media.forgecdn.net/attachments/2383/841/consumablemaster-showcase-gif.gif"
+          "url": "https://media.forgecdn.net/attachments/2505/170/consumablemaster-showcase-webp.webp"
         },
         {
-          "id": 2383842,
+          "id": 2505171,
           "file": "01-hero.jpg",
           "title": "The right item, every time",
-          "url": "https://media.forgecdn.net/attachments/2383/842/consumablemaster-showcase-01-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/171/consumablemaster-showcase-01-jpg.jpg"
         },
         {
-          "id": 2383843,
+          "id": 2505172,
           "file": "02-bar.jpg",
           "title": "Every macro, one bar",
-          "url": "https://media.forgecdn.net/attachments/2383/843/consumablemaster-showcase-02-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/172/consumablemaster-showcase-02-jpg.jpg"
         },
         {
-          "id": 2383844,
+          "id": 2505173,
           "file": "03-macros.jpg",
           "title": "See why it picked that",
-          "url": "https://media.forgecdn.net/attachments/2383/844/consumablemaster-showcase-03-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/173/consumablemaster-showcase-03-jpg.jpg"
         },
         {
-          "id": 2383845,
+          "id": 2505174,
           "file": "04-statpriority.jpg",
           "title": "Ranked by your stats",
-          "url": "https://media.forgecdn.net/attachments/2383/845/consumablemaster-showcase-04-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/174/consumablemaster-showcase-04-jpg.jpg"
         },
         {
-          "id": 2383846,
+          "id": 2505175,
           "file": "05-skins.jpg",
           "title": "Nine skins, one click",
-          "url": "https://media.forgecdn.net/attachments/2383/846/consumablemaster-showcase-05-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/175/consumablemaster-showcase-05-jpg.jpg"
         }
       ]
     }
