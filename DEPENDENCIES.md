@@ -88,7 +88,7 @@ system-managed user site directory, which is the situation PEP 668 exists to pre
 
 ### Seed validation — Python 3 and network access (optional)
 
-Only for re-validating the seed lists against the game's data (`/dev-copilot:validate-seeds`, the
+Only for re-validating the seed lists against the game's data (`/dev-copilot:wow-validate-seeds`, the
 contract in [`docs/validate-seeds.md`](./docs/validate-seeds.md), issue #49). Nothing in the addon,
 its headless suite or its lint needs either. The one exception is Python 3 alone: the commit gate in
 `CLAUDE.md` runs the validator's offline tests (`python3 -m pytest -q tools/seeds`, since SF-GATE-01),

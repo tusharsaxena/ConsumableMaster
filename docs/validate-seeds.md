@@ -1,6 +1,6 @@
 # Seed validation — Consumable Master
 
-The seed-validation contract `/dev-copilot:validate-seeds ConsumableMaster <flavor>` runs. The
+The seed-validation contract `/dev-copilot:wow-validate-seeds ConsumableMaster <flavor>` runs. The
 command supplies the loop (clean tree, one date, status, derive, rule, apply, gate, hand-back) and its
 standing rules. This file supplies Consumable Master's procedure: the tool, the files it writes, the
 precedent a ruling follows and the nuances of each client. The headings below are the interface the
