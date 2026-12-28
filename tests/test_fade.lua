@@ -2,7 +2,7 @@
 -- options-ui-§24), FF-2 of Ka0sAddonsCommonTasks docs/2026-12-15-FADE_AND_FOLDED_MARKER.
 --
 -- Three things are this addon's: the General page's Window tab (the library's O.FadeRows at
--- `general.fade|fadeIn|fadeOut`), the config registered for the addon's folder in OnInitialize
+-- `general.fade|fadeIn|fadeOut|toolScale`), the config registered for the addon's folder in OnInitialize
 -- (core/ConsumableMaster.lua), and the macro bar, its one HUD display, routed through the
 -- fader (modules/MacroBar.lua). The library's own windows fade with that config; the debug
 -- console stands for them here. The flyouts are popups the secure environment opens and are
@@ -61,7 +61,7 @@ end
 -- ---------------------------------------------------------------------------
 
 -- red under: 91e4a92 (no Window rows on the General page, no `general` defaults)
-test("fade: the Window tab is the library's three rows, per profile, at its defaults", function(t)
+test("fade: the Window tab is the library's rows, per profile, at its defaults", function(t)
     local KCM = loader.loadFullAddon()
     local H = KCM.Settings.Helpers
     local w = W()
@@ -74,8 +74,8 @@ test("fade: the Window tab is the library's three rows, per profile, at its defa
     for _, row in ipairs(KCM.Settings.Schema) do
         if row.panel == "general" and row.group == "Window" then onTab[#onTab + 1] = row.path end
     end
-    t.eqList(onTab, { "general.fade", "general.fadeIn", "general.fadeOut" },
-        "the Window group holds the three rows, in the library's order")
+    t.eqList(onTab, { "general.fade", "general.fadeIn", "general.fadeOut", "general.toolScale" },
+        "the Window group holds the four rows, in the library's order")
     for _, r in ipairs(want) do
         local def = H.FindSchema(r[1])
         t.eq(def and def.type, r[2], r[1] .. " is a " .. r[2] .. " row")
@@ -88,6 +88,43 @@ test("fade: the Window tab is the library's three rows, per profile, at its defa
     t.eq(slider and slider.max, w.FADE.MAX, "and end at 1 s")
     t.eq(slider and slider.step, w.FADE.STEP, "in 0.05 s steps")
     t.eq(slider and slider.label, "Fade-in duration (s)", "the library's words, not reworded")
+end)
+
+-- LK-167 (LibKa0s#167, v1.148.0): FadeRows' opt-in fourth row, the size of the library's own windows.
+test("window tab: Tool window scale is the fourth row, 0.5 to 2, default 1", function(t)
+    -- red under: FadeRows without `toolScale = true` (three rows), or a profile default without the key
+    local KCM = loader.loadFullAddon()
+    local H, w = KCM.Settings.Helpers, W()
+    local rows = {}
+    for _, r in ipairs(KCM.Settings.Schema) do
+        if r.panel == "general" and r.group == "Window" then rows[#rows + 1] = r end
+    end
+    t.eq(#rows, 4, "the Window tab holds four rows")
+    local row = rows[4]
+    t.eq(row.path, "general.toolScale"); t.eq(row.type, "number")
+    t.eq(row.label, "Tool window scale")
+    t.eq(row.default, 1); t.eq(row.min, 0.5); t.eq(row.max, 2); t.eq(row.step, 0.05)
+    t.eq(row.disabledIf, nil, "the fade switch does not dim it")
+    t.eq(KCM.db.profile.general.toolScale, 1, "stored in the profile")
+    t.eq(w.ToolScale(OWNER), 1, "the fade source answers it")
+    H.SetAndRefresh("general.toolScale", 1.5)
+    t.eq(w.ToolScale(OWNER), 1.5, "a write reaches the library")
+end)
+
+test("window tab: a new Tool window scale reaches the open debug console at once", function(t)
+    -- red under: a host onChange in place of the library's (the console keeps its size until reopened)
+    local KCM = loader.loadFullAddon()
+    local H = KCM.Settings.Helpers
+    KCM.DebugLog.Show()
+    local f = KCM.DebugLog.instance and KCM.DebugLog.instance._frameForTest
+    t.truthy(f ~= nil and f:IsShown(), "the console is open")
+    local got = {}
+    f.SetScale = function(_, s) got[#got + 1] = s end
+    f.GetScale = function() return got[#got] or 1 end
+    H.SetAndRefresh("general.toolScale", 1.5)
+    t.eq(#got, 1, "resized while open"); t.eq(got[1], 1.5, "the new scale")
+    H.SetAndRefresh("general.toolScale", 1)
+    t.eq(#got, 2, "and back"); t.eq(got[2], 1, "the default")
 end)
 
 -- red under: 91e4a92 (nothing registered: FadeConfig answers the library defaults whatever the
@@ -121,11 +158,12 @@ test("fade: the General page's Defaults puts the Window tab back", function(t)
     KCM.Settings.builders["general"]({})
     local reset = H.instance.__panelFor("general").panel.defaultsOnClick
     local g = KCM.db.profile.general
-    g.fade, g.fadeIn, g.fadeOut = false, 0.75, 0
+    g.fade, g.fadeIn, g.fadeOut, g.toolScale = false, 0.75, 0, 1.5
     reset()
     t.eq(g.fade, true, "fade back on")
     near(t, g.fadeIn, 0.2, "fade-in back to 0.2 s")
     near(t, g.fadeOut, 0.2, "fade-out back to 0.2 s")
+    t.eq(g.toolScale, 1, "Tool window scale back to 1")
 end)
 
 -- ---------------------------------------------------------------------------

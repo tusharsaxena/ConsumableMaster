@@ -953,3 +953,45 @@ test("Settings: the font preload and the skin picker's warm wait for the idle qu
     t.truthy(S.IdleState("LibKa0s-Options.fonts"), "the font preload is queued (or ran) idle")
     t.truthy(S.IdleState("LibKa0s-Options.skinPicker"), "and so is the skin picker's warm")
 end)
+
+-- LibKa0s#168 (v1.148.0): a composed row's tooltip says its default, worked out at the hover. The
+-- library adds nothing to words that already hold "Default: ", so this addon's own must not.
+test("Settings: a composed row's tooltip says its default once", function(t)
+    -- red under: a default typed into a composed row's words, or a schema that rebuilds rows without defaultAfter
+    local KCM = loader.loadFullAddon()
+    local H = KCM.Settings.Helpers
+    local UI, enter = H.instance, nil
+    local realAceGUI = UI.AceGUI
+    UI.AceGUI = setmetatable({
+        Create = function()
+            local w = loader.mock.makeAceWidget()
+            w.SetCallback = function(self, event, fn)
+                if event == "OnEnter" then enter = fn end
+                return self
+            end
+            return w
+        end,
+    }, { __index = realAceGUI })
+    local page = UI.CreatePanel("KCMDefaultLinePanel", "Default line", {})
+    local function hover(path)
+        local w = UI.RenderField(page, H.FindSchema(path), UI.AceGUI:Create("SimpleGroup"), 0.5)
+        local tip, said = _G.GameTooltip, nil
+        local saved = rawget(tip, "AddLine")
+        rawset(tip, "AddLine", function(_, text) said = said or text end)
+        enter(w)
+        rawset(tip, "AddLine", saved)
+        return tostring(said)
+    end
+    for path, want in pairs({
+        ["scale"] = "Default: 1.",
+        ["macroBar.barBorderSize"] = "Default: 4 px.",
+        ["general.fadeIn"] = "Default: 0.2 seconds.",
+        ["general.toolScale"] = "Default: 1.",
+    }) do
+        local said = hover(path)
+        local _, n = said:gsub("Default: ", "")
+        t.eq(n, 1, path .. ": " .. said)
+        t.truthy(said:find(want, 1, true) ~= nil, path .. ": " .. said)
+    end
+    UI.AceGUI = realAceGUI
+end)

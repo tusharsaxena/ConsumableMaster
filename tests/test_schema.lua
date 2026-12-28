@@ -547,11 +547,11 @@ h.retailTest("schema: stat priority, the composite sections, slot order and visi
             t.eq(ser(def and def.default), ser(defaultAt(KCM, want[1])),
                 want[1] .. "'s default is the shipped one")
         end
-        t.eq(#KCM.Settings.Schema, 105,
+        t.eq(#KCM.Settings.Schema, 106,
             "the 68 rows there were, plus these ten, plus the Minimap button row, plus the Skin tab's eight, "
             .. "plus the macro bar's three HUD style companions, plus its eight color and shadow ones, "
             .. "plus Retail's three poison rows, plus the Empty macro icon (IC-CM), "
-            .. "plus the Window tab's three fade rows (FF-2)")
+            .. "plus the Window tab's three fade rows (FF-2) and Tool window scale (LibKa0s#167)")
     end)
 
 test("schema: an order row normalizes to its member set and never stores the caller's table", function(t)
@@ -690,6 +690,7 @@ local STORED_GUARD = {
     "general.fade | bool | true | nil | nil | nil | ",
     "general.fadeIn | number | 0.2 | 0 | 1 | 0.05 | ",
     "general.fadeOut | number | 0.2 | 0 | 1 | 0.05 | ",
+    "general.toolScale | number | 1 | 0.5 | 2 | 0.05 | ",
     "global.minimap.shown | bool | true | nil | nil | nil | ",
     "macroBar.alpha | number | 1 | 0.1 | 1 | 0.05 | ",
     "macroBar.barBackdrop | bool | true | nil | nil | nil | ",

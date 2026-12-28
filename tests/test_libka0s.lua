@@ -112,12 +112,15 @@ local MAJORS = {
         -- OptionsCompose, paired the same way.
         -- OptionsIconChooser joined at LibKa0s v1.123.0 (O.IconChooser, LibKa0s#123), paired the same
         -- way; it sits after OptionsMedia, as in LibKa0s.xml.
+        -- LibKa0s v1.148.0 added OptionsDefaultLine (a composed row's default sentence, LibKa0s#168)
+        -- and peeled OptionsWindowTab (the fade rows and Tool window scale, LibKa0s#167) out of
+        -- OptionsAppearance, paired the same way.
         files = { "Options", "OptionsWidgets", "OptionsTabs", "OptionsScroll", "OptionsCompose", "OptionsNav",
                   "OptionsRegistry", "OptionsIds", "OptionsIdList", "OptionsCombat", "OptionsDrawer",
                   "OptionsKeybinds", "OptionsAppearance", "OptionsSkinPicker", "OptionsSwitch",
                   "OptionsMedia", "OptionsIconChooser", "OptionsFlow", "OptionsTabbed", "OptionsIdSuggest",
                   "OptionsSkinPickerRows", "OptionsHeader", "OptionsSkinPickerQueue",
-                  "OptionsComposeMaster" },
+                  "OptionsComposeMaster", "OptionsDefaultLine", "OptionsWindowTab" },
         primary = "Options",
         paired = {
             { file = "OptionsWidgets", minor = "__widgetsMinor", shell = "__widgetsShellMinor" },
@@ -143,6 +146,8 @@ local MAJORS = {
             { file = "OptionsHeader",     minor = "__headerMinor",     shell = "__headerShellMinor" },
             { file = "OptionsSkinPickerQueue", minor = "__pickerQueueMinor", shell = "__pickerQueueShellMinor" },
             { file = "OptionsComposeMaster", minor = "__masterMinor", shell = "__masterShellMinor" },
+            { file = "OptionsDefaultLine", minor = "__defaultLineMinor", shell = "__defaultLineShellMinor" },
+            { file = "OptionsWindowTab",  minor = "__windowTabMinor",  shell = "__windowTabShellMinor" },
         },
     },
     {
