@@ -226,7 +226,7 @@ Four of the rows are **new** and three moved:
 ### The General page's Window tab
 
 The fade (LibKa0s#98; `options-ui-§24`, standalone-windows *Fading in and out*), since the LibKa0s
-v1.134.0 re-vendor (FF-2). Four rows the library composes (`H.FadeRows{ base = "general", toolScale = true }`, the
+v1.134.0 re-vendor (FF-2). Four rows the library composes (`H.FadeRows{ base = "general", toolScale = TOOL_SCALE }`, the
 library's `O.FadeRows`), so the words are the library's and no host string is involved:
 
 | Row | Path | Default |
@@ -243,7 +243,9 @@ rows' `owner`, the descriptor's `addonName`). What they govern: the macro bar (i
 show and hides at once, because it parents secure buttons) and the library's windows (the debug
 console and its copy window and the perf panel fade both ways; the icon browser and the skin picker
 fade in). Tool window scale sizes those library windows, separate from Master scale: a write resizes the
-open ones at once, each around its own center, and the fade switch does not gray it. The tab is a schema group declared after Master controls, so it sits second, ahead of the
+open ones at once, each around its own center, and the fade switch does not gray it. Its tooltip is composed
+from the windows `settings/General.lua`'s `TOOL_SCALE` names (LibKa0s#179): "Scales this addon's debug console, copy,
+performance, icon and skin picker windows. Separate from Master scale." The tab is a schema group declared after Master controls, so it sits second, ahead of the
 Maintenance and Skin host tabs. The page's Defaults button walks its four rows. With LibKa0s absent
 `H.FadeRows` is the stub's empty list and the tab does not exist.
 
