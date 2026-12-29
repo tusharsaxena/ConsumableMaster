@@ -183,6 +183,13 @@ local BUDGET_CLIENT = KCM.SEED_CLIENT or "retail"
 -- 259258 Forever, under ceilings of 213500 and 260300) and was re-pinned (217700, 264500); Forever
 -- macrosTabDRINK fell 132365 -> 116176 and was lowered (135100 -> 118500). Five runs a profile;
 -- bytes vary by up to about 1 KB between runs, so each pin is over the highest.
+--
+-- LibKa0s v1.148.0 (2026-12-28, RV-CM): each composed row's tooltip works out its default at the
+-- hover, about 160 bytes a row a page draws, which moved the tabs of composed rows by 1.3 to 2.6 KB
+-- (generalFirstOpen, generalTabMastercontrols, macroBarPageTabBarappearance,
+-- macroBarPageTabButtonappearance and, on Forever, macroBarPageTabText); a run without the new row reads
+-- them the same. generalTabWindow draws its fourth row, Tool window scale (32734 -> 36670). The figures
+-- plus 2%. No widget, frame or API ceiling moved.
 local BUDGET_CEIL = {
     retail = {
         macroBarFirstBuild              = { bytes = 371000, api = 994, rows = 0, frames = 8, widgets = 0 },
@@ -212,16 +219,16 @@ local BUDGET_CEIL = {
         macrosRepaintPipeline           = { bytes = 22900, api = 73, rows = 0, frames = 0, widgets = 0 },
         statPriorityFirstOpen           = { bytes = 94800, api = 53, rows = 0, frames = 20, widgets = 15 },
         statPrioritySpecSwitch          = { bytes = 46800, api = 30, rows = 0, frames = 2, widgets = 13 },
-        generalFirstOpen                = { bytes = 81700, api = 8, rows = 0, frames = 6, widgets = 22 },
-        generalTabMastercontrols        = { bytes = 63500, api = 2, rows = 0, frames = 0, widgets = 20 },
-        generalTabWindow                = { bytes = 36300, api = 2, rows = 0, frames = 0, widgets = 8 },
+        generalFirstOpen                = { bytes = 84900, api = 8, rows = 0, frames = 6, widgets = 22 },
+        generalTabMastercontrols        = { bytes = 65900, api = 2, rows = 0, frames = 0, widgets = 20 },
+        generalTabWindow                = { bytes = 37500, api = 2, rows = 0, frames = 0, widgets = 8 },
         generalTabMaintenance           = { bytes = 24800, api = 2, rows = 0, frames = 0, widgets = 6 },
         generalTabSkin                  = { bytes = 152900, api = 2, rows = 0, frames = 0, widgets = 49 },
         macroBarPageFirstOpen           = { bytes = 83900, api = 11, rows = 0, frames = 9, widgets = 20 },
         macroBarPageTabGeneral          = { bytes = 56900, api = 2, rows = 0, frames = 0, widgets = 18 },
         macroBarPageTabLayout           = { bytes = 70100, api = 2, rows = 0, frames = 0, widgets = 23 },
-        macroBarPageTabBarappearance    = { bytes = 97300, api = 16, rows = 0, frames = 0, widgets = 32 },
-        macroBarPageTabButtonappearance = { bytes = 125900, api = 6, rows = 0, frames = 0, widgets = 45 },
+        macroBarPageTabBarappearance    = { bytes = 100300, api = 16, rows = 0, frames = 0, widgets = 32 },
+        macroBarPageTabButtonappearance = { bytes = 129200, api = 6, rows = 0, frames = 0, widgets = 45 },
         macroBarPageTabText             = { bytes = 127000, api = 6, rows = 0, frames = 0, widgets = 41 },
         macroBarPageTabFlyout           = { bytes = 146900, api = 2, rows = 0, frames = 0, widgets = 54 },
         macroBarPageTabButtons          = { bytes = 219300, api = 67, rows = 0, frames = 66, widgets = 22 },
@@ -272,17 +279,17 @@ local BUDGET_CEIL = {
         macrosRepaintPipeline           = { bytes = 16600, api = 55, rows = 0, frames = 0, widgets = 0 },
         statPriorityFirstOpen           = { bytes = 242300, api = 113, rows = 0, frames = 73, widgets = 13 },
         statPrioritySpecSwitch          = { bytes = 75300, api = 4, rows = 0, frames = 2, widgets = 11 },
-        generalFirstOpen                = { bytes = 81700, api = 8, rows = 0, frames = 6, widgets = 22 },
-        generalTabMastercontrols        = { bytes = 63500, api = 2, rows = 0, frames = 0, widgets = 20 },
-        generalTabWindow                = { bytes = 36300, api = 2, rows = 0, frames = 0, widgets = 8 },
+        generalFirstOpen                = { bytes = 84900, api = 8, rows = 0, frames = 6, widgets = 22 },
+        generalTabMastercontrols        = { bytes = 65900, api = 2, rows = 0, frames = 0, widgets = 20 },
+        generalTabWindow                = { bytes = 37500, api = 2, rows = 0, frames = 0, widgets = 8 },
         generalTabMaintenance           = { bytes = 24800, api = 2, rows = 0, frames = 0, widgets = 6 },
         generalTabSkin                  = { bytes = 153000, api = 2, rows = 0, frames = 0, widgets = 49 },
         macroBarPageFirstOpen           = { bytes = 83900, api = 11, rows = 0, frames = 9, widgets = 20 },
         macroBarPageTabGeneral          = { bytes = 56900, api = 2, rows = 0, frames = 0, widgets = 18 },
         macroBarPageTabLayout           = { bytes = 70100, api = 2, rows = 0, frames = 0, widgets = 23 },
-        macroBarPageTabBarappearance    = { bytes = 97300, api = 16, rows = 0, frames = 0, widgets = 32 },
-        macroBarPageTabButtonappearance = { bytes = 125900, api = 6, rows = 0, frames = 0, widgets = 45 },
-        macroBarPageTabText             = { bytes = 125400, api = 6, rows = 0, frames = 0, widgets = 41 },
+        macroBarPageTabBarappearance    = { bytes = 100300, api = 16, rows = 0, frames = 0, widgets = 32 },
+        macroBarPageTabButtonappearance = { bytes = 128600, api = 6, rows = 0, frames = 0, widgets = 45 },
+        macroBarPageTabText             = { bytes = 128500, api = 6, rows = 0, frames = 0, widgets = 41 },
         macroBarPageTabFlyout           = { bytes = 146900, api = 2, rows = 0, frames = 0, widgets = 54 },
         macroBarPageTabButtons          = { bytes = 220600, api = 67, rows = 0, frames = 66, widgets = 22 },
         macroBarUpdate                  = { bytes = 172600, api = 1284, rows = 0, frames = 0, widgets = 0 },

@@ -222,6 +222,8 @@ KCM.dbDefaults = {
             fade    = true,
             fadeIn  = 0.2,
             fadeOut = 0.2,
+            -- The scale of the library's own windows (Tool window scale, LibKa0s#167).
+            toolScale = 1,
         },
         -- The CM-only macro bar (modules/MacroBar.lua). On and UNLOCKED out of
         -- the box so the feature is discoverable — a bar the user never sees is

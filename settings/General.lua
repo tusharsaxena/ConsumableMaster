@@ -370,11 +370,12 @@ local pageRows = {}
 -- ---------------------------------------------------------------------
 --
 -- The fade: how the macro bar and the library's windows fade in on show and out
--- on hide. Three rows COMPOSED by the library (O.FadeRows, OptionsAppearance
+-- on hide, and the size of the library's windows. Four rows COMPOSED by the library (O.FadeRows, OptionsAppearance
 -- minor 9), never typed out, so the words are the library's: *Fade windows and
 -- displays*, *Fade-in duration (s)*, *Fade-out duration (s)* (on, 0.2, 0.2;
--- sliders 0 to 1 in 0.05 steps, 0 = no fade). Stored per profile at
--- `general.fade|fadeIn|fadeOut` (defaults/Profile.lua's `general` block), read
+-- sliders 0 to 1 in 0.05 steps, 0 = no fade) and *Tool window scale* (LibKa0s#167;
+-- 1, 0.5 to 2), whose own onChange resizes the library's open windows. Stored per
+-- profile at `general.fade|fadeIn|fadeOut|toolScale` (defaults/Profile.lua's `general` block), read
 -- by the fader through the config core/ConsumableMaster.lua registers, so no
 -- row needs an apply: the next show or hide reads the value. The rows' `owner`
 -- is the descriptor's addonName (this folder), which grays the two sliders while
@@ -383,8 +384,8 @@ local pageRows = {}
 -- Maintenance (a host tab placed before Skin) third (options-ui-§24's SHOULD:
 -- after the schema-drawn tabs, before the host tabs and Skin). The page's
 -- Defaults button walks them (pageRows).
-local WINDOW_ROWS = H.RegisterRows(H.FadeRows and H.FadeRows({ base = "general", page = "general" }) or {},
-    "general", "general")
+local WINDOW_ROWS = H.RegisterRows(H.FadeRows
+    and H.FadeRows({ base = "general", page = "general", toolScale = true }) or {}, "general", "general")
 for _, row in ipairs(WINDOW_ROWS) do pageRows[#pageRows + 1] = row end
 
 local function doResetGeneralPage()
