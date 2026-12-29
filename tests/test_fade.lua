@@ -111,6 +111,22 @@ test("window tab: Tool window scale is the fourth row, 0.5 to 2, default 1", fun
     t.eq(w.ToolScale(OWNER), 1.5, "a write reaches the library")
 end)
 
+-- LK-179 (LibKa0s#179, v1.149.0): the tooltip is composed from the windows settings/General.lua names. This addon
+-- opens five of the library's seven, and its Master controls hold a Master scale row.
+test("window tab: Tool window scale's tooltip names this addon's own tool windows and Master scale", function(t)
+    -- red under: `toolScale = true` (no window named), a window this addon cannot open named, one it opens
+    -- left out, or masterScale left out
+    local H = loader.loadFullAddon().Settings.Helpers
+    local tip = H.FindSchema("general.toolScale").desc
+    for word, here in pairs({ ["debug console"] = true, copy = true, performance = true, icon = true,
+        ["skin picker"] = true, export = false, simulator = false }) do
+        t.eq(tip:find(word, 1, true) ~= nil, here, word .. ": " .. tip)
+    end
+    t.eq(H.FindSchema("scale").label, "Master scale", "the row the last sentence speaks of")
+    t.eq(tip, "Scales this addon's debug console, copy, performance, icon and skin picker windows. "
+        .. "Separate from Master scale.")
+end)
+
 test("window tab: a new Tool window scale reaches the open debug console at once", function(t)
     -- red under: a host onChange in place of the library's (the console keeps its size until reopened)
     local KCM = loader.loadFullAddon()

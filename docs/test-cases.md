@@ -502,10 +502,11 @@ Total.
 - PLAYER_ENTERING_WORLD scans the bags and builds the bar a frame later, not in its own frame
 - PLAYER_REGEN_ENABLED replays the fight's held work a frame later
 
-### test_fade.lua (13)
+### test_fade.lua (14)
 
 - fade: the Window tab is the library's rows, per profile, at its defaults
 - window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
+- window tab: Tool window scale's tooltip names this addon's own tool windows and Master scale
 - window tab: a new Tool window scale reaches the open debug console at once
 - fade: the config is registered for the addon's folder and follows the profile
 - fade: the General page's Defaults puts the Window tab back
@@ -2096,7 +2097,7 @@ Total.
 | test_itemsetup.lua | 11 |
 | test_itemrow_quality.lua | 8 |
 | test_events.lua | 33 |
-| test_fade.lua | 13 |
+| test_fade.lua | 14 |
 | test_harness.lua | 11 |
 | test_id.lua | 8 |
 | test_libka0s.lua | 8 |
@@ -2172,4 +2173,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1766** |
+| **Total** | **1767** |

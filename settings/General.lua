@@ -384,8 +384,17 @@ local pageRows = {}
 -- Maintenance (a host tab placed before Skin) third (options-ui-§24's SHOULD:
 -- after the schema-drawn tabs, before the host tabs and Skin). The page's
 -- Defaults button walks them (pageRows).
+--
+-- The scale row's tooltip names what TOOL_SCALE lists (LibKa0s#179): the library windows this addon
+-- opens and no others, the icon browser among them through the Macros page's Empty macro icon row. An
+-- export window or a simulator added here one day joins the list. masterScale because Master controls
+-- hold a Master scale row.
+local TOOL_SCALE = {
+    windows = { "debugConsole", "copy", "performance", "icon", "skinPicker" },
+    masterScale = true,
+}
 local WINDOW_ROWS = H.RegisterRows(H.FadeRows
-    and H.FadeRows({ base = "general", page = "general", toolScale = true }) or {}, "general", "general")
+    and H.FadeRows({ base = "general", page = "general", toolScale = TOOL_SCALE }) or {}, "general", "general")
 for _, row in ipairs(WINDOW_ROWS) do pageRows[#pageRows + 1] = row end
 
 local function doResetGeneralPage()

@@ -290,8 +290,8 @@ that records a frame's `Show` and `Hide` chains to the stub's own pair so `IsSho
 "instant"`, so every fade completes inside its show or hide and an end-state assertion needs nothing.
 `tests/test_fade.lua` switches the fader to `"live"` (`W.FadeMode("live")`), steps it with
 `W.FadeStep(seconds)` or `W.FadeFinish()`, reads the bar's alpha off its fader (`W.FaderOf(bar):Alpha()`;
-the stub's `SetAlpha` stores nothing), and restores with an explicit `W.FadeMode(nil)`: the Window tab
-and its registered config, the macro bar's fade-in, its resting alpha, its secure hide and a double
+the stub's `SetAlpha` stores nothing), and restores with an explicit `W.FadeMode(nil)`: the Window tab,
+the windows Tool window scale's tooltip names (LibKa0s#179) and its registered config, the macro bar's fade-in, its resting alpha, its secure hide and a double
 toggle, 0 s and Fade off, the hover poll leaving a fade-in alone, the lock as a routed toggle
 (unlocking under General *Never* fades in while the driver keeps the in-combat half; unlocking a bar
 *Only in combat* hid fades in and re-locking hides it at once with no ramp left running;
