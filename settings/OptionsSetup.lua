@@ -378,6 +378,9 @@ else
     -- line (core/SkinSetup.lua's KCM.RunSkinVerb).
     Helpers.SkinVerb       = function() return nil, "absent" end
     Helpers.SkinNotice = function() return nil, "unavailable" end
+    -- The profile handler's call (LibKa0s v1.151.0, OptionsSaveBox minor 1; core/ConsumableMaster.lua).
+    -- No page is drawn here, so there is no unsaved text to forget.
+    Helpers.DropSaveDrafts = function() end
 end
 
 -- nil on a degraded load, which is exactly what settings/Panel.lua derives its

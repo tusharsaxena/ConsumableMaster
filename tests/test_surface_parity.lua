@@ -283,7 +283,7 @@ local OPTIONS_SEAM = {
     "BUTTON_PAIR_REL", "BorderGroup",
     "BuildAboutContent", "BuildLandingPage", "Bulk", "Button", "ButtonPair", "CLASS_COLOR_NOTE",
     "ColorDecode", "ColorPair",
-    "CreatePanel", "CustomCheckbox", "EnsureScroll", "EnumValues", "FindSchema",
+    "CreatePanel", "CustomCheckbox", "DropSaveDrafts", "EnsureScroll", "EnumValues", "FindSchema",
     "FontGroup", "Get", "Grid", "HideSkinPicker", "Label", "MasterControls", "MuteSetLog",
     "PageBanner", "PositionBlock", "RefreshAllPanels", "RefreshScalars", "RefuseInCombat", "RegisterRows",
     "RenderField", "RenderRows", "ResetScroll", "SECTION_HEADING_H",

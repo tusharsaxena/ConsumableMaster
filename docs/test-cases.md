@@ -1025,7 +1025,7 @@ Total.
 - a recompute out of combat is not deferred
 - a regen while stood down drops the deferred pass
 
-### test_profiles.lua (22)
+### test_profiles.lua (23)
 
 - Profiles: the page is the last in the sidebar and its file loads last
 - Profiles: the page hosts AceDBOptions' own table and carries no Defaults button
@@ -1042,6 +1042,7 @@ Total.
 - Profiles: a switch or copy rewrites a macro whose incoming fingerprint matches a body no longer live
 - Profiles: each profile act logs its one handler line, a switch included
 - Profiles: the open settings pages rebuild on the switch itself, not after the debounce
+- Profiles: a switch, a copy and a reset each forget unsaved text, after the migrations
 - AceDB fake: a profile switch strips at-default values from the outgoing profile
 - AceDB fake: the shipped default table survives a switch
 - AceDB fake: CopyProfile onto the active profile raises AceDB's own message
@@ -2120,7 +2121,7 @@ Total.
 | test_mediasetup.lua | 13 |
 | test_perfsetup.lua | 11 |
 | test_pipeline.lua | 36 |
-| test_profiles.lua | 22 |
+| test_profiles.lua | 23 |
 | test_ranker.lua | 30 |
 | test_register.lua | 1 |
 | test_refuse_in_combat.lua | 5 |
@@ -2173,4 +2174,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1767** |
+| **Total** | **1768** |
