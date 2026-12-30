@@ -106,6 +106,10 @@ local shownState = {}
 --- Every frame build() recorded, mapped to its parent (or `true`). Rebuilt per build().
 local madeFrames = {}
 
+--- Every Show call on a frame build() recorded, since build() last zeroed it: steps 6 and 8
+--- count it, so a flyout or a button that shows is caught as surely as the bar itself.
+local showCalls = 0
+
 --- Is `f` VISIBLE, in the client's sense: shown, and so is every recorded ancestor? A child
 --- of a hidden bar is not on screen whatever its own last call was, which is what IsVisible
 --- answers in game. A parent build() did not record (UIParent) counts as visible.
@@ -167,6 +171,7 @@ end
 local function build()
     shownState = setmetatable({}, { __mode = "k" })
     madeFrames = setmetatable({}, { __mode = "k" })
+    showCalls = 0
     local KCM = loader.loadFullAddon()
     local H = KCM.Settings.Helpers
 
@@ -187,7 +192,11 @@ local function build()
             madeFrames[f] = parent or true
             -- Chained to the stub's own pair so IsShown follows (the fader reads it, FF-2).
             local show, hide = f.Show, f.Hide
-            f.Show = function(self) shownState[self] = true; return show(self) end
+            f.Show = function(self)
+                shownState[self] = true
+                showCalls = showCalls + 1
+                return show(self)
+            end
             f.Hide = function(self) shownState[self] = false; return hide(self) end
         end
         return f
@@ -496,24 +505,33 @@ test("Disabled 6: firing every event it used to watch reaches nothing", function
     t.eq(printed(), "", "nothing was said to the player")
     t.eq(seen.shows, 0, "and nothing was shown")
 
-    -- PER EVENT, the fire WOULD have reached a handler. Zero writes after zero dispatches
-    -- proves nothing (testing-§12), and a summed total hides an event that reached nothing
-    -- behind one that reached two, so every event in R_on is fired UNCONDITIONALLY at the
-    -- target that registered it and must answer at least 1. After the three zeros above,
-    -- because this half runs the handlers on purpose.
+    -- THE STEP ITSELF. Every event in R_on is fired UNCONDITIONALLY at the target that
+    -- registered it, so the addon's own handler really runs while the addon is stood down,
+    -- and the three zeros are asserted after EACH one. The zeros above cannot go red on
+    -- their own: they follow a dispatch that reached nothing, and zero writes after zero
+    -- dispatches proves nothing (testing-§12). The count is per event for the same reason,
+    -- since a summed total hides an event that reached nothing behind one that reached two.
     --
-    -- red under: a harness whose unconditional dispatch reaches nothing (stub
-    -- `mock.base.__fireUnconditional` to return 0), or an event registered under a handler
-    -- name KCM does not define, which no fire could ever reach.
+    -- red under: a handler that acts while stood down. `KCM.db.global.x = 1`, a KCM.Say or a
+    -- bar:Show() at the top of KCM:OnBagUpdateDelayed each fails its own line below (the
+    -- falsification run of CM-104). Also a harness whose unconditional dispatch reaches
+    -- nothing, or an event registered under a handler name KCM does not define.
     local fired = 0
+    showCalls = 0
     for _, r in ipairs(R_on) do
         if r.kind ~= "message" then
             fired = fired + 1
+            local what = r.kind .. ":" .. r.event
             local n = mock.base.__fireUnconditional(r.target, r.event) or 0
-            t.truthy(n >= 1, r.kind .. ":" .. r.event .. " reached a handler (got " .. n .. ")")
+            -- What a handler deferred is part of what the event caused.
+            mock.base.__fireTimers()
+            t.truthy(n >= 1, what .. " reached a handler (got " .. n .. ")")
+            t.eq(storedState(KCM), before, what .. ": its handler wrote no SavedVariables")
+            t.eq(printed(), "", what .. ": its handler said nothing")
+            t.eq(showCalls, 0, what .. ": its handler showed no frame")
         end
     end
-    t.eq(fired, #events, "every event in R_on was fired for reach")
+    t.eq(fired, #events, "every event in R_on was fired")
 end)
 
 test("Disabled 6b: the harness WOULD have caught a survivor", function(t)
@@ -819,6 +837,7 @@ test("Disabled 8: left-click opens the panel; the menu grays Locked and writes n
         local object = KCM.Launcher:Object()
         local before = storedState(KCM)
         resetPrinted()
+        showCalls = 0
         object.OnClick(object, "LeftButton")
 
         -- launcher-§2 as of v2.67.0 (LibKa0s-Launcher-1.0 minor 4): the left
@@ -827,6 +846,8 @@ test("Disabled 8: left-click opens the panel; the menu grays Locked and writes n
         t.eq(opened, 1, "left-click opened the settings panel")
         t.eq(printed(), "", "and printed no refusal")
         t.eq(storedState(KCM), before, "the click wrote no SavedVariables")
+        -- red under: a bar:Show() in either click handler (core/LauncherSetup.lua).
+        t.eq(showCalls, 0, "and showed no frame of the addon's")
 
         -- The right button's menu: the macro bar's lock drives what this addon
         -- draws, a feature, so its entry is grayed and a click forced through
@@ -841,6 +862,7 @@ test("Disabled 8: left-click opens the panel; the menu grays Locked and writes n
             m:ForceClick("Locked")
             t.eq(storedState(KCM), before, "the grayed entry wrote no SavedVariables")
             t.eq(printed(), "", "and said nothing")
+            t.eq(showCalls, 0, "and neither the menu nor the entry showed a frame")
         end)
         menu.remove()
         if not ok then error(err, 0) end
