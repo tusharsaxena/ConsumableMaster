@@ -78,3 +78,4 @@ One commit per item, named by its subject.
 | D-6 | `SET-D6` | `tests/test_settings_layout.lua`, `tests/test_schema_tabs.lua`, `tests/test_skin_flip.lua` | BAR-59 |
 | D-7 | `SET-D7` | `tests/test_settings_layout.lua` | BAR-60 |
 | D-8 | `SET-D8` | `tests/test_settings_layout.lua`, `tests/test_settingsui.lua`, `tests/test_skin_flip.lua`, `tests/test_skin_hud.lua` | BAR-61 |
+| D-9 | `SET-D9` | `tests/test_settings_layout.lua`, `tests/test_settingsui.lua` | BAR-62 |

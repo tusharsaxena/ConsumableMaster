@@ -838,11 +838,11 @@ local MACROBAR_LAYOUT = {
     },
     Flyout = {
         { "macroBar.flyout",          "Behavior",  "Enable flyout",                    true  },
-        { "macroBar.flyoutAutoClose", "Behavior",  "Auto-close after (seconds)",       false },
+        { "macroBar.flyoutAutoClose", "Behavior",  "Auto-close delay (seconds, 0 = off)", false },
         { "macroBar.flyoutMax",       "Behavior",  "Maximum flyout entries",           true  },
         { "macroBar.flyoutInvert",    "Behavior",  "Reverse flyout order",             false },
         { "macroBar.flyoutPoint",     "Placement", "Flyout side",                      true  },
-        { "macroBar.flyoutGap",       "Placement", "Gap from button (px)",             false },
+        { "macroBar.flyoutGap",       "Placement", "Spacing from button (px)",         false },
         { "macroBar.flyoutScale",     "Placement", "Flyout button size (% of button)", true  },
         { "macroBar.flyoutSpacing",   "Placement", "Flyout spacing (px)",              false },
         { "macroBar.flyoutPadding",   "Placement", "Flyout padding (px)",              true  },

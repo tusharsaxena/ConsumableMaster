@@ -173,6 +173,9 @@ end)
 -- written twice (`needs` plus a hand-typed copy).
 local DEPENDENT_TAILS = {
     [" Needs Enable flyout."] = {
+        "macroBar.flyoutAutoClose", "macroBar.flyoutMax", "macroBar.flyoutInvert", "macroBar.flyoutPoint",
+        "macroBar.flyoutGap", "macroBar.flyoutScale", "macroBar.flyoutSpacing", "macroBar.flyoutPadding",
+        "macroBar.flyoutBackdrop", "macroBar.flyoutIndicatorScale", "macroBar.flyoutArrowScale",
         "macroBar.flyoutShadeColor", "macroBar.useClassColorFlyoutShade", "macroBar.flyoutShadeColorFromSkin",
     },
     [" Needs Show border."] = { "macroBar.buttonBorderOffset" },
@@ -210,7 +213,7 @@ end)
 -- ── Macro Bar page: the words of the 2026-12-30 settings review (D-4 to D-9) ─────────────────
 
 -- The tabs the review has reworded, one per commit of its build.
-local REWORDED = { "General", "Layout", "Bar appearance", "Button appearance", "Text" }
+local REWORDED = { "General", "Layout", "Bar appearance", "Button appearance", "Text", "Flyout" }
 
 -- The library's sentence for `row`'s default, with the percent sign its labels' "(%)" units carry
 -- (the library reads a percent only from `isPercent`).
@@ -244,6 +247,15 @@ end)
 
 -- Every row that does nothing while a switch is off, by that switch.
 local GRAYED = {
+    ["macroBar.flyout"]          = {
+        "flyoutAutoClose", "flyoutMax", "flyoutInvert", "flyoutPoint", "flyoutGap", "flyoutScale",
+        "flyoutSpacing", "flyoutPadding", "flyoutBackdrop", "flyoutBackdropColor",
+        "useClassColorFlyoutBackdrop", "flyoutBackdropColorFromSkin", "flyoutIndicatorScale",
+        "flyoutArrowScale", "flyoutShadeColor", "useClassColorFlyoutShade", "flyoutShadeColorFromSkin",
+    },
+    ["macroBar.flyoutBackdrop"]  = {
+        "flyoutBackdropColor", "useClassColorFlyoutBackdrop", "flyoutBackdropColorFromSkin",
+    },
     ["macroBar.buttonLabel"]     = {
         "labelText", "labelPoint", "labelPlacement", "labelOffsetX", "labelOffsetY", "labelFont",
         "labelFontFromSkin", "labelScale", "labelColor", "useClassColorLabel", "labelFlags", "labelShadow",

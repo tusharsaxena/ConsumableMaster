@@ -613,61 +613,70 @@ row{
     path = "macroBar.flyout", type = "bool",
     group = "Flyout", subgroup = L["Behavior"], startsLine = true,
     label = L["Enable flyout"],
-    tooltip = L["Put a small arrow on each button; hovering it opens a strip holding every item or spell in that category you can actually use right now. Only the macro bar has flyouts — a KCM macro dragged onto a Blizzard action bar stays an ordinary macro. Flyout entries look like the bar's buttons: everything on Macro Bar > Button appearance applies to them. The flyout panel's border is Macro Bar > Bar appearance > Border."],
+    tooltip = L["Turn the flyout on: a small arrow on each button that opens every item or spell in that category you can use now. While it is off, the buttons have no arrow. Entries look like the bar's buttons (Macro Bar > Button appearance), and the panel's border is Macro Bar > Bar appearance > Border. Default: on."],
 }
 row{
     path = "macroBar.flyoutAutoClose", type = "number", min = 0, max = 30, step = 0.5,
     group = "Flyout", subgroup = L["Behavior"],
-    label = L["Auto-close after (seconds)"],
-    tooltip = L["Close an open flyout after this many seconds without interaction. 0 keeps it open until you move the mouse away or click something. Moving the mouse off it, and clicking either the macro or a flyout entry, always close it immediately. Needs Enable flyout."],
+    label = L["Auto-close delay (seconds, 0 = off)"],
+    tooltip = L["How long to wait before closing an open flyout you are not using. Moving the mouse away or clicking always closes it at once. Default: 1 second. Needs Enable flyout."],
+    disabledIf = offIf("macroBar.flyout"),
 }
 row{
     path = "macroBar.flyoutMax", type = "number", min = 1, max = 16, step = 1,
     group = "Flyout", subgroup = L["Behavior"], startsLine = true,
     label = L["Maximum flyout entries"],
-    tooltip = L["Longest flyout to build. Categories with more available items than this show the top-ranked ones. The cap exists because flyout buttons can only be created out of combat. Needs Enable flyout."],
+    tooltip = L["The most entries a flyout shows. With more to offer, it shows the top-ranked ones. Default: 12. Needs Enable flyout."],
+    disabledIf = offIf("macroBar.flyout"),
 }
 row{
     path = "macroBar.flyoutInvert", type = "bool", group = "Flyout", subgroup = L["Behavior"],
     label = L["Reverse flyout order"],
-    tooltip = L["By default the highest-ranked item sits closest to the button. Turn this on to put it furthest away. Needs Enable flyout."],
+    tooltip = L["By default the highest-ranked item sits closest to the button. Turn this on to put it furthest away. Default: off. Needs Enable flyout."],
+    disabledIf = offIf("macroBar.flyout"),
 }
 row{
     path = "macroBar.flyoutPoint", type = "string",
     group = "Flyout", subgroup = L["Placement"], startsLine = true,
     values = enum("TOP", L["Top"], "BOTTOM", L["Bottom"], "LEFT", L["Left"], "RIGHT", L["Right"]),
     label = L["Flyout side"],
-    tooltip = L["Which edge the arrow sits on, and the direction the flyout grows from there. Needs Enable flyout."],
+    tooltip = L["Which edge the arrow sits on, and the direction the flyout grows from there. Default: Top. Needs Enable flyout."],
+    disabledIf = offIf("macroBar.flyout"),
 }
 row{
     path = "macroBar.flyoutGap", type = "number", min = 0, max = 20, step = 1,
     group = "Flyout", subgroup = L["Placement"],
-    label = L["Gap from button (px)"],
-    tooltip = L["Gap between the macro button and the first flyout entry. Raise it if a thick or offset button border overlaps the flyout. Hovering still works across the gap. Needs Enable flyout."],
+    label = L["Spacing from button (px)"],
+    tooltip = L["Gap between the button and the first flyout entry, in pixels. Raise it if a thick border overlaps the flyout. Default: 4 px. Needs Enable flyout."],
+    disabledIf = offIf("macroBar.flyout"),
 }
 row{
     path = "macroBar.flyoutScale", type = "number", min = 40, max = 150, step = 5,
     group = "Flyout", subgroup = L["Placement"], startsLine = true,
     label = L["Flyout button size (% of button)"],
-    tooltip = L["Flyout entry size as a percentage of the main button size. Needs Enable flyout."],
+    tooltip = L["Flyout entry size as a percentage of the main button size. Default: 100%. Needs Enable flyout."],
+    disabledIf = offIf("macroBar.flyout"),
 }
 row{
     path = "macroBar.flyoutSpacing", type = "number", min = 0, max = 16, step = 1,
     group = "Flyout", subgroup = L["Placement"],
     label = L["Flyout spacing (px)"],
-    tooltip = L["Gap between flyout entries, in pixels. Needs Enable flyout."],
+    tooltip = L["Gap between flyout entries, in pixels. Default: 2 px. Needs Enable flyout."],
+    disabledIf = offIf("macroBar.flyout"),
 }
 row{
     path = "macroBar.flyoutPadding", type = "number", min = 0, max = 16, step = 1,
     group = "Flyout", subgroup = L["Placement"], startsLine = true,
     label = L["Flyout padding (px)"],
-    tooltip = L["Inset between the flyout's entries and the edge of its panel, in pixels. Needs Enable flyout."],
+    tooltip = L["Inset between the flyout's entries and the edge of its panel, in pixels. Default: 3 px. Needs Enable flyout."],
+    disabledIf = offIf("macroBar.flyout"),
 }
 row{
     path = "macroBar.flyoutBackdrop", type = "bool",
     group = "Flyout", subgroup = L["Background"], startsLine = true,
     label = L["Show background"],
-    tooltip = L["Draw a panel behind the flyout. Worth keeping on: without it, a flyout opening over a second row of bar buttons looks just like more bar. Its border is Macro Bar > Bar appearance > Border. Needs Enable flyout."],
+    tooltip = L["Draw a panel behind the flyout. Worth keeping on: without it, a flyout opening over a second row of bar buttons looks just like more bar. Its border is Macro Bar > Bar appearance > Border. Default: on. Needs Enable flyout."],
+    disabledIf = offIf("macroBar.flyout"),
 }
 block(H.ColorPair{
     page = "macrobar", group = "Flyout", subgroup = L["Background"],
@@ -683,19 +692,21 @@ block(H.ColorPair{
     -- (OptionsCompose minor 22's `needs`, G-29).
     needs = L["Show background"],
     extra = { skinRow("flyoutBackdropColorFromSkin", L["Use the skin's color"],
-        L["Fill the flyout's panel with the skin's color. Background color is not read while this is on. Needs Show background."]) },
-})
+        L["Fill the flyout's panel with the skin's color. Background color is not read while this is on. Default: on. Needs Show background."]) },
+}, nil, eitherOff(offIf("macroBar.flyout"), offIf("macroBar.flyoutBackdrop")))
 row{
     path = "macroBar.flyoutIndicatorScale", type = "number", min = 5, max = 50, step = 1,
     group = "Flyout", subgroup = L["Indicator"], startsLine = true,
     label = L["Shaded band thickness (% of icon)"],
-    tooltip = L["How deep the shaded strip across the icon is, as a percentage of the button — so it keeps its proportions when you resize the bar. Raise it for an easier hover target; it is capped at half the button, and the button label automatically moves clear when the two share an edge. Needs Enable flyout."],
+    tooltip = L["How deep the shaded strip across the icon is, as a percentage of the button — so it keeps its proportions when you resize the bar. Raise it for an easier hover target; it is capped at half the button, and the button label automatically moves clear when the two share an edge. Default: 33%. Needs Enable flyout."],
+    disabledIf = offIf("macroBar.flyout"),
 }
 row{
     path = "macroBar.flyoutArrowScale", type = "number", min = 25, max = 250, step = 5,
     group = "Flyout", subgroup = L["Indicator"],
     label = L["Arrow size (% of band)"],
-    tooltip = L["Arrow size as a percentage of the shaded band's thickness. Over 100% the arrow deliberately overflows the band onto the icon, which keeps it readable on small buttons. Needs Enable flyout."],
+    tooltip = L["Arrow size as a percentage of the shaded band's thickness. Over 100% the arrow deliberately overflows the band onto the icon, which keeps it readable on small buttons. Default: 100%. Needs Enable flyout."],
+    disabledIf = offIf("macroBar.flyout"),
 }
 block(H.ColorPair{
     page = "macrobar", group = "Flyout", subgroup = L["Indicator"],
@@ -711,8 +722,8 @@ block(H.ColorPair{
     -- the composer (OptionsCompose minor 22, G-29), never through `tooltips`.
     needs = L["Enable flyout"],
     extra = { skinRow("flyoutShadeColorFromSkin", L["Use the skin's color"],
-        L["Draw the shaded band in the skin's color. Shaded band color is not read while this is on. Needs Enable flyout."]) },
-})
+        L["Draw the shaded band in the skin's color. Shaded band color is not read while this is on. Default: on. Needs Enable flyout."]) },
+}, nil, offIf("macroBar.flyout"))
 
 -- ── Buttons ────────────────────────────────────────────────────────────────
 --
