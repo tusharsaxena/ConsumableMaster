@@ -182,3 +182,78 @@ test("macrobar count: /cm set keeps the four settings inside their bounds", func
     KCM:OnSlashCommand("set macroBar.countPoint SIDEWAYS")
     t.eq(bar.countPoint, "TOP_LEFT", "an unknown one is refused")
 end)
+
+-- ---------------------------------------------------------------------------
+-- D-2: a button whose macro has nothing to use
+-- ---------------------------------------------------------------------------
+
+local function iconAlpha(btn)
+    local c = lastCall(btn.icon, "SetAlpha")
+    return c and c[2] or 1
+end
+
+-- red under: a fade reaching a full button, one that stays after the item is back, or one that
+-- touches the secure button itself, which combat forbids.
+test("macrobar empty button: the icon fades while the macro has no pick, and comes back with one", function(t)
+    local KCM = h.loader.loadFullAddon()
+    local mock = h.loader.mock
+    mock.setItem(1234, { name = "Bread", subType = "Food & Drink" })
+    mock.setBag(1234, 7)
+    local state = KCM.db.profile.macroState
+    KCM.db.profile.macroBar.emptyAlpha = 0.4
+    state.KCM_FOOD, state.KCM_DRINK = nil, { lastItemID = 1234 }
+    local empty, full = slot("FOOD"), slot("DRINK")
+    KCM.MacroBarButton.RefreshIcon(empty)
+    KCM.MacroBarButton.RefreshIcon(full)
+    t.eq(iconAlpha(empty), 0.4, "nothing to eat: the icon draws at 40%")
+    t.eq(iconAlpha(full), 1, "a button with a pick is never faded")
+    t.eq(lastCall(empty, "SetAlpha"), nil, "the secure button's own opacity is not touched")
+    state.KCM_FOOD = { lastItemID = 1234 }
+    KCM.MacroBarButton.RefreshIcon(empty)
+    t.eq(iconAlpha(empty), 1, "food in the bags again: full opacity")
+end)
+
+test("macrobar empty button: at 100%, the default, no icon's opacity is ever set", function(t)
+    local KCM = h.loader.loadFullAddon()
+    t.eq(KCM.db.profile.macroBar.emptyAlpha, 1, "the shipped default")
+    KCM.db.profile.macroState.KCM_FOOD = nil
+    local btn = slot("FOOD")
+    KCM.MacroBarButton.RefreshIcon(btn)
+    t.eq(lastCall(btn.icon, "SetAlpha"), nil, "today's drawing, call for call")
+end)
+
+-- red under: an AIO macro read by its own pick, which it never stores, so it would always look empty.
+test("macrobar empty button: an AIO macro is empty when the current half has nothing", function(t)
+    local KCM = h.loader.loadFullAddon()
+    local MD = KCM.MacroDisplay
+    local state = KCM.db.profile.macroState
+    for name in pairs(state) do state[name] = nil end
+    t.truthy(MD.IsEmpty("KCM_HP_AIO", false), "no health item at all")
+    t.truthy(MD.IsEmpty("KCM_HP_AIO", true), "in combat too")
+    h.loader.mock.setItem(5512, { name = "Healthstone", subType = "Potions" })
+    state.KCM_HS = { lastItemID = 5512 }
+    t.falsy(MD.IsEmpty("KCM_HP_AIO", true), "a Healthstone fills the in-combat half")
+    t.truthy(MD.IsEmpty("KCM_HP_AIO", false), "and not the out-of-combat one")
+    t.falsy(MD.IsEmpty("KCM_HS"), "the plain macro reads its own pick")
+end)
+
+-- red under: no repaint at the edge, which leaves an AIO button showing the other half's answer
+-- until the next bag change.
+test("macrobar empty button: entering and leaving combat asks again", function(t)
+    local KCM = h.loader.loadFullAddon()
+    local asked = {}
+    KCM.MacroBar.RefreshEmpty = function(inCombat) asked[#asked + 1] = tostring(inCombat) end
+    KCM:OnRegenDisabled("PLAYER_REGEN_DISABLED")
+    t.eqList(asked, { "true" }, "entering combat: lockdown is not up yet, so the handler says so")
+    KCM.After = function(_, fn) fn() end
+    KCM:OnRegenEnabled("PLAYER_REGEN_ENABLED")
+    t.eqList(asked, { "true", "false" }, "and leaving it")
+end)
+
+test("macrobar empty button: /cm set keeps the opacity between 10% and 100%", function(t)
+    local KCM = h.loader.loadFullAddon()
+    KCM:OnSlashCommand("set macroBar.emptyAlpha 0")
+    t.eq(KCM.db.profile.macroBar.emptyAlpha, 0.1, "never invisible: an empty button can still be clicked")
+    KCM:OnSlashCommand("set macroBar.emptyAlpha 3")
+    t.eq(KCM.db.profile.macroBar.emptyAlpha, 1, "nor over full")
+end)

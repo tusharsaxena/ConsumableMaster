@@ -327,6 +327,9 @@ KCM.dbDefaults = {
             countPoint          = "BOTTOM_RIGHT",   -- 9-way grid; see MacroBarLayout.LABEL_POINTS
             countOffsetX        = -2,
             countOffsetY        = 2,
+            -- The icon of a button whose macro has nothing to use (the same review, D-2). 1 draws
+            -- it as any other. The icon texture alone fades, never the secure button.
+            emptyAlpha          = 1.0,
             tooltips            = true,
             -- OFF suppresses the ~1.5s global-cooldown swipe on every button
             -- (default OFF, i.e. suppression is ON out of the box). A REAL

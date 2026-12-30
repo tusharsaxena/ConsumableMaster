@@ -929,6 +929,13 @@ local treeEventHeld
 -- What a fight held, replayed after it (KCM:OnRegenEnabled, below; assigned after it).
 local replayHeldWork
 
+-- A fight began. An AIO macro has a half for each side of it, so its button may be empty on the one
+-- being entered (*Empty button opacity*). Lockdown is not up in this event's own frame
+-- (events-frames-taint-§2), so the side is passed. Only an icon texture's opacity is written.
+function KCM:OnRegenDisabled()
+    if KCM.MacroBar and KCM.MacroBar.RefreshEmpty then KCM.MacroBar.RefreshEmpty(true) end
+end
+
 function KCM:OnRegenEnabled(event)
     -- THE PENDING STAND-DOWN, FINISHED AND RELEASED (slash-commands-§7).
     -- A disable that landed mid-fight could not touch the bar's state driver or
@@ -960,6 +967,7 @@ replayHeldWork = function(self, event)
     -- was deferred because it anchors protected frames. Apply it now.
     if KCM.MacroBar and KCM.MacroBar.FlushPending then
         KCM.MacroBar.FlushPending()
+        KCM.MacroBar.RefreshEmpty(false)
     end
     -- No settings replay here: a category registration refused under lockdown
     -- is parked by LibKa0s-Options-1.0 and replayed on its own frame, whatever
@@ -1135,6 +1143,7 @@ KCM.EVENTS = {
     { "BAG_UPDATE_DELAYED",            "OnBagUpdateDelayed" },
     { "PLAYER_SPECIALIZATION_CHANGED", "OnSpecChanged" },
     { "PLAYER_REGEN_ENABLED",          "OnRegenEnabled" },
+    { "PLAYER_REGEN_DISABLED",         "OnRegenDisabled" },
     { "GET_ITEM_INFO_RECEIVED",        "OnItemInfoReceived" },
     { "LEARNED_SPELL_IN_SKILL_LINE",   "OnLearnedSpell" },
     { "PLAYER_EQUIPMENT_CHANGED",      "OnEquipmentChanged" },

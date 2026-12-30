@@ -41,6 +41,7 @@ test("OnEnable registers every client event the addon reacts to", function(t)
         BAG_UPDATE_DELAYED            = "OnBagUpdateDelayed",
         PLAYER_SPECIALIZATION_CHANGED = "OnSpecChanged",
         PLAYER_REGEN_ENABLED          = "OnRegenEnabled",
+        PLAYER_REGEN_DISABLED         = "OnRegenDisabled",
         GET_ITEM_INFO_RECEIVED        = "OnItemInfoReceived",
         LEARNED_SPELL_IN_SKILL_LINE   = "OnLearnedSpell",
         PLAYER_EQUIPMENT_CHANGED      = "OnEquipmentChanged",
@@ -103,16 +104,16 @@ local function assertOthersBound(t, KCM, mock, ok, err, label)
     t.eqList(KCM.RejectedEvents or {}, { RETIRED }, label .. ": the retired name is recorded once")
 end
 
-test("a retired event name leaves the other thirteen bound", function(t)
+test("a retired event name leaves every other one bound", function(t)
     local KCM, mock, ok, err = enableWithRetired(false)
-    t.eq(#(KCM.EVENTS or {}), 18, "KCM.EVENTS holds the eighteen pairs")
-    t.eq(#KCM.ClientEvents(), KCM.SEED_CLIENT == "retail" and 15 or 17,
-        "Retail registers fifteen; WoW Forever swaps the Retail-only talent event for its three tree events")
+    t.eq(#(KCM.EVENTS or {}), 19, "KCM.EVENTS holds the nineteen pairs")
+    t.eq(#KCM.ClientEvents(), KCM.SEED_CLIENT == "retail" and 16 or 18,
+        "Retail registers sixteen; WoW Forever swaps the Retail-only talent event for its three tree events")
     assertOthersBound(t, KCM, mock, ok, err, "IsEventValid present")
     t.falsy(registeredOn(mock, KCM)[RETIRED], "the retired name is not registered")
 end)
 
-test("a retired event name leaves the other thirteen bound on a client with no C_EventUtils", function(t)
+test("a retired event name leaves every other one bound on a client with no C_EventUtils", function(t)
     local KCM, mock, ok, err = enableWithRetired(true)
     assertOthersBound(t, KCM, mock, ok, err, "C_EventUtils nil")
 end)

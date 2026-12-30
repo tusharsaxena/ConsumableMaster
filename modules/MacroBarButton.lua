@@ -337,6 +337,21 @@ end
 -- Display refresh
 -- ---------------------------------------------------------------------------
 
+-- The buttons whose icon is faded now, and to what. Weak-keyed: the buttons are the bar's.
+local fadedIcon = setmetatable({}, { __mode = "k" })
+
+--- Fade `btn`'s icon to *Empty button opacity* while its macro has nothing to use (settings review
+--- 2026-12-30, D-2). The icon texture alone, never the secure button, so it is safe in combat and
+--- leaves the bar's own opacity and fade alone. At 100%, the default, nothing is asked and nothing
+--- is set. `inCombat` is MD.IsEmpty's.
+function BB.FadeEmpty(btn, cfg, inCombat)
+    local alpha = cfg and tonumber(cfg.emptyAlpha) or 1
+    if alpha < 1 and not KCM.MacroDisplay.IsEmpty(macroName(btn.catKey), inCombat) then alpha = 1 end
+    if (fadedIcon[btn] or 1) == alpha then return end
+    fadedIcon[btn] = alpha
+    btn.icon:SetAlpha(alpha)
+end
+
 function BB.RefreshIcon(btn)
     if not (btn and btn.catKey) then return end
     local MD = KCM.MacroDisplay
@@ -348,6 +363,7 @@ function BB.RefreshIcon(btn)
     -- left" is the case a user most wants to see. Spell picks and empty-state
     -- macros report no count at all.
     local cfg = KCM.MacroBarModel and KCM.MacroBarModel.Config()
+    BB.FadeEmpty(btn, cfg)
     local count = MD.Count(name)
     if count and count > 0 and not (cfg and cfg.showCount == false) then
         btn.count:SetText(count)

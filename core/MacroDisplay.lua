@@ -297,18 +297,36 @@ end
 -- A composite (AIO) macro stores no pick, so ask MacroManager which step its
 -- `#showtooltip` is showing. Resolved at hover time only: it ranks the
 -- sub-categories, which is fine once per hover but not on every refresh tick,
--- so Count and Cooldown deliberately do not route through here.
-local function compositePickFor(macroName)
+-- so Count and Cooldown deliberately do not route through here. MD.IsEmpty does run on a
+-- refresh, and passes a `pickFor` that ranks nothing. `inCombat` picks the half; nil reads lockdown.
+local function compositePickFor(macroName, inCombat, pickFor)
     local MM, cats = KCM.MacroManager, KCM.Categories
     if not (MM and MM.CompositeDisplayPick and cats and cats.LIST) then return nil end
     for _, cat in ipairs(cats.LIST) do
         if cat.macroName == macroName then
             if not cat.composite then return nil end
-            local inCombat = InCombatLockdown and InCombatLockdown() or false
-            return MM.CompositeDisplayPick(cat, inCombat)
+            if inCombat == nil then inCombat = InCombatLockdown and InCombatLockdown() or false end
+            return MM.CompositeDisplayPick(cat, inCombat, pickFor)
         end
     end
     return nil
+end
+
+-- The pick a sub-category's own macro already stores, so asking an AIO macro costs no ranking.
+local function storedPick(refKey)
+    local cat = KCM.Categories and KCM.Categories.Get and KCM.Categories.Get(refKey)
+    return cat and MD.PickID(cat.macroName) or nil
+end
+
+--- Whether a macro has nothing to use, for the bar's *Empty button opacity* (settings review
+--- 2026-12-30, D-2): no stored pick, and for an AIO macro no step in its current half either.
+--- `inCombat` names the half for a caller at the combat edge, where lockdown does not answer yet.
+--- @param macroName string
+--- @param inCombat boolean|nil
+--- @return boolean
+function MD.IsEmpty(macroName, inCombat)
+    if MD.PickID(macroName) then return false end
+    return compositePickFor(macroName, inCombat, storedPick) == nil
 end
 
 -- Point GameTooltip at whatever the macro currently resolves to. Item and spell

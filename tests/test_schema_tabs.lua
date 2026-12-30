@@ -123,8 +123,8 @@ test("schema: the Macro Bar page partitions into its designed tabs", function(t)
         -- appearance +2, Labels +2, Flyout +2.
         { "Bar appearance",    11 },
         -- The settings review of 2026-12-30 (D-1) gave the stack count a section of its own, led by
-        -- Show stack count, with four new rows: 15 -> 19.
-        { "Button appearance", 19 },
+        -- Show stack count, with four new rows, and Icon the Empty button opacity (D-2): 15 -> 20.
+        { "Button appearance", 20 },
         -- The settings rework of 2026-12-09 renamed Labels to Text (options-ui-§16, U-10d)
         -- and moved Show tooltips within General: no count moved.
         { "Text",              15 },

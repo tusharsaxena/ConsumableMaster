@@ -56,6 +56,10 @@ Pages, tabs and their order do not change. Only Macro Bar > Button appearance ga
 - Taste notes and side findings are recorded and not asked.
 - A picked *Count size* is drawn as picked. The skin's HUD size scales only the game's own size (0), so the number on
   the slider is the number on screen.
+- "Nothing to use" for *Empty button opacity* is a macro with no stored pick, so a potion used up in combat keeps its
+  button at full until combat ends, as it keeps its icon. The two AIO macros read their sub-categories' stored picks and
+  rank nothing. They are asked again when a fight starts and ends, which added one event, `PLAYER_REGEN_DISABLED`.
+- Retail's poison macro counts as empty while both poisons are already on, because it has nothing to cast then.
 
 ## Ledger
 
@@ -64,3 +68,4 @@ One commit per item, named by its subject.
 | Item | Commit | Test | Smoke |
 |---|---|---|---|
 | D-1 | `SET-D1` | `tests/test_macrobar_count.lua` | BAR-55 |
+| D-2 | `SET-D2` | `tests/test_macrobar_count.lua`, `tests/test_events.lua` | BAR-56 |

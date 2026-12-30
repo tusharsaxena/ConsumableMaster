@@ -126,6 +126,15 @@ font object's own size, and 1 to 7 draw as 8. `MacroBarLayout.CountAnchor` turns
 the shipped bottom-right corner. The last place of each count is kept, so a bag change that moves
 nothing re-anchors nothing. Like every layout setting, a change made in combat lands after it.
 
+A slot whose macro has nothing to use draws its icon at `emptyAlpha` (*Empty button opacity*), 1 by
+default. `MacroDisplay.IsEmpty` answers it from the picks already stored: a plain macro with no
+`lastItemID`, and an AIO macro with no step in its current half, read off its sub-categories' own
+macros so nothing is ranked. `BB.FadeEmpty` sets the icon texture's opacity and never the secure
+button's, so it runs in combat and the bar's own opacity and fade are untouched. It is asked on every
+`RefreshIcon` and again at both edges of a fight (`MB.RefreshEmpty`). A pick used up in combat keeps
+its icon and its opacity until combat ends, because its macro is not rewritten before then. The
+button is never hidden: that would move the others, which combat forbids (#9).
+
 ## The flyout
 
 A shaded band across one edge of each icon carries a small arrow. Hovering
@@ -715,8 +724,9 @@ Tracked as GitHub issues rather than half-implemented:
 * [#7](https://github.com/tusharsaxena/ConsumableMaster/issues/7) — per-slot keybindings,
 * [#8](https://github.com/tusharsaxena/ConsumableMaster/issues/8) — configurable cooldown numbers and desaturation (currently stock Blizzard;
   the stack count's size and place are settings since the 2026-12-30 settings review, D-1),
-* [#9](https://github.com/tusharsaxena/ConsumableMaster/issues/9) — styling for a slot whose category has no current pick (currently the
-  macro's own fallback icon shows, undimmed).
+* [#9](https://github.com/tusharsaxena/ConsumableMaster/issues/9) — hiding a slot whose category has no current pick. Fading its
+  icon is a setting (*Empty button opacity*, the 2026-12-30 settings review, D-2); hiding it changes the
+  bar's layout, which combat forbids.
 
 Flyout entries have no styling of their own beyond size, spacing and padding —
 everything else is inherited from the button-appearance block, deliberately, so

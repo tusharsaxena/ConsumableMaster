@@ -470,8 +470,8 @@ Total.
 
 - OnEnable registers every client event the addon reacts to
 - OnEnable registers no event without a matching handler method
-- a retired event name leaves the other thirteen bound
-- a retired event name leaves the other thirteen bound on a client with no C_EventUtils
+- a retired event name leaves every other one bound
+- a retired event name leaves every other one bound on a client with no C_EventUtils
 - IsEventValid answering false rejects without calling RegisterEvent
 - a stand-down and stand-up does not record a rejected name twice
 - the degraded Core stub's SafeRegisterEvent records a raising name
@@ -813,7 +813,7 @@ Total.
 - macrobar cooldowns: the inactive path still applies the correct bling state
 - macrobar cooldowns: a frame lacking SetDrawBling degrades without error
 
-### test_macrobar_count.lua (7)
+### test_macrobar_count.lua (12)
 
 - macrobar count: the defaults draw today's count, on a button and on a flyout entry
 - macrobar count: size, anchor point and offsets reach the button and the flyout entry
@@ -822,6 +822,11 @@ Total.
 - macrobar count: a size below 8 draws at 8, and the stored value stands
 - macrobar count: every anchor point resolves, and an unknown one is the shipped corner
 - macrobar count: /cm set keeps the four settings inside their bounds
+- macrobar empty button: the icon fades while the macro has no pick, and comes back with one
+- macrobar empty button: at 100%, the default, no icon's opacity is ever set
+- macrobar empty button: an AIO macro is empty when the current half has nothing
+- macrobar empty button: entering and leaving combat asks again
+- macrobar empty button: /cm set keeps the opacity between 10% and 100%
 
 ### test_macrobar_flyout.lua (22)
 
@@ -2121,7 +2126,7 @@ Total.
 | test_macrobar_buttons.lua | 15 |
 | test_macrobar_layout.lua | 39 |
 | test_macrobar_display.lua | 34 |
-| test_macrobar_count.lua | 7 |
+| test_macrobar_count.lua | 12 |
 | test_macrobar_flyout.lua | 22 |
 | test_macrobar_layers.lua | 9 |
 | test_macrobar_tooltips.lua | 22 |
@@ -2183,4 +2188,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1773** |
+| **Total** | **1778** |

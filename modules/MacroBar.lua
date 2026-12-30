@@ -600,6 +600,15 @@ function MB.Refresh()
     if combat and c.flyout then holdUpdate("flyout rebuild") end
 end
 
+--- Ask each button again whether it has nothing to use, at the edge of a fight: an AIO macro's two
+--- halves differ, and no macro is rewritten there to refresh the bar. `fighting` is the side being
+--- entered. Nothing at 100%, the default *Empty button opacity*.
+function MB.RefreshEmpty(fighting)
+    local c = bar and cfg()
+    if not c or (tonumber(c.emptyAlpha) or 1) >= 1 then return end
+    for _, btn in pairs(buttons) do KCM.MacroBarButton.FadeEmpty(btn, c, fighting) end
+end
+
 -- The one path that runs at near-frame frequency in combat: SPELL_UPDATE_COOLDOWN
 -- and BAG_UPDATE_COOLDOWN both land here, and each one walks every bar button
 -- plus every shown flyout row. That makes it the bucket worth attributing when a

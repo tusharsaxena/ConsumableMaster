@@ -426,6 +426,13 @@ row{
     label = L["Show GCD swipe"],
     tooltip = L["Off hides the global-cooldown swipe that flashes over every button whenever you cast. A real cooldown still shows, but its last second or so is hidden too."],
 }
+row{
+    -- Never 0: a button nobody can see could still be clicked.
+    path = "macroBar.emptyAlpha", type = "number", min = 0.1, max = 1.0, step = 0.05, isPercent = true,
+    group = "Button appearance", subgroup = L["Icon"], startsLine = true,
+    label = L["Empty button opacity"],
+    tooltip = L["Opacity of a button's icon while its macro has nothing to use. Clicking it still says why. Default: 100%."],
+}
 -- The stack count, a section of its own led by its switch (settings review 2026-12-30, D-1). Size
 -- and place only: font, color and outline are the skin's (options-ui-§25). Drawn by BB.ApplyCount
 -- on the bar's buttons and on the flyout's entries alike.
