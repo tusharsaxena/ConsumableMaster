@@ -914,3 +914,28 @@ not gaps:
   `/cm` verb list. Read that register before assuming a string here is translatable. The composers'
   labels are the library's own English literals, which is what makes them identical across the
   collection.
+
+## Fixed by design
+
+What the addon draws or does at a set value on purpose, with no setting for it. The owner ruled each row
+in the 2026-12-30 settings review ([settings/2026-12-30/](./settings/2026-12-30/), D-3). A review does not
+ask about one again unless its *Re-open when* has happened.
+
+| Element | Where | Fixed value | Why | Re-open when | Ruled |
+|---|---|---|---|---|---|
+| Layer the bar and its flyouts draw in | `core/Constants.lua` `LAYERS.STRATA` | bar MEDIUM, flyout DIALOG | A value a setting would break: the flyout has to open over the bar and over other bars. | A player asks for the bar above or below another addon's frame | 2026-12-31, settings/2026-12-30 |
+| Cooldown numbers on the buttons | `modules/MacroBarButton.lua` | follow the game | The game's own *Show numbers for cooldowns* option already turns them on and off for every action button. | A player asks for numbers on this bar only (#8 stays open for it) | 2026-12-31, settings/2026-12-30 |
+| How often a faded bar checks for the mouse | `modules/MacroBar.lua` `FADE_THROTTLE` | every 0.1 seconds | No player meaning: faster shows nothing new, slower feels late. | The fade moves to mouse events | 2026-12-31, settings/2026-12-30 |
+| Longest cooldown treated as the global cooldown | `core/Constants.lua` `GCD_UPPER` | 1.6 seconds | No player meaning: it only tells the global cooldown from a real one. *Show GCD swipe* is the player's control. | The client changes the length of the global cooldown | 2026-12-31, settings/2026-12-30 |
+| Smallest and largest label text | `core/MacroBarLayout.lua` `LabelFontSize` | 6 and 24 points | A value a setting would break: smaller is unreadable and larger does not fit the largest button. | The largest button size changes | 2026-12-31, settings/2026-12-30 |
+| When a heal-over-time potion beats an instant one | `modules/Ranker.lua` `HOT_OVER_IMMEDIATE_PCT` | when it restores over 20% more | No player reaches for the number: moving an item in the category's list overrides it. | A player asks for the choice, or potions change | 2026-12-31, settings/2026-12-30 |
+| What the ranking weighs besides stats | `modules/Ranker.lua` `CONJURED_BONUS`, `PCT_WEIGHT`, `QUALITY_WEIGHT` | conjured items first, then percent food, quality, item level | The weights only mean something together. The list order, blocking and *Stat Priority* are the player's controls, and *Rank score* explains each result. | #3 (stat weights) is taken up | 2026-12-31, settings/2026-12-30 |
+| Longest buff that still counts as a combat potion | `core/Classifier.lua` | 60 seconds | No player meaning: it sorts potions from flasks. | A combat potion ships with a longer buff | 2026-12-31, settings/2026-12-30 |
+| How long a discovered item is remembered | `modules/Selector.lua` `DISCOVERED_TTL_SEC` | 30 days after it was last in the bags | No player meaning: the item comes back the moment it is carried again, and added items are never dropped. | A player reports a list entry going missing | 2026-12-31, settings/2026-12-30 |
+| Macro names, and the limits on writing them | `defaults/Categories.lua`, `modules/MacroManager.lua` `MACRO_BODY_LIMIT`, `MAX_ACCOUNT_MACROS`, `MAX_FLUSH_ATTEMPTS` | `KCM_*`; 255 characters, 120 account macros, out of combat, 3 tries | Client limits, and action bars hold the macros by name. | The client lifts a limit | 2026-12-31, settings/2026-12-30 |
+| The chat line an empty macro prints | `defaults/Categories.lua` `emptyMacro` | one line per press | It says why nothing happened. | A player reports it as noise | 2026-12-31, settings/2026-12-30 |
+| How long an open page waits before it redraws | `settings/OptionsShim.lua` `REFRESH_DEBOUNCE_SEC`, `REFRESH_MAX_WAIT_SEC` | 1 second after the last bag change, 3 at most | No player meaning: it keeps the list still while looting. | A player reports a stale list | 2026-12-31, settings/2026-12-30 |
+| Rows a Macros list draws at once | `settings/Category.lua` `FIRST_ROWS`, `STEP_ROWS` | 8, then 3 at a time | A performance value held by the perf suite. | A budget moves | 2026-12-31, settings/2026-12-30 |
+| Row, icon and button sizes in the settings lists | `modules/KCMItemRow.lua`, `modules/KCMMacroDragIcon.lua`, `settings/Category.lua`, `settings/MacroBarSlots.lua`, `settings/StatPriority.lua` | rows 26 to 40 px, icons 18 to 36 px | Complex window geometry (`options-ui-§25`): the drag math is sized to it. | A player asks for denser rows | 2026-12-31, settings/2026-12-30 |
+| How faded an entry you cannot use looks in a list | `modules/KCMItemRow.lua` `NOT_APPLICABLE_ALPHA`, `modules/KCMIconButton.lua`, `modules/KCMScoreButton.lua` | 40%, and 50% for a disabled button | No player meaning beyond "not available". | The skins gain a value for it | 2026-12-31, settings/2026-12-30 |
+| Seed probe pacing and the skin picker's delay | `core/SeedProbe.lua` `FILL_BATCH`, `core/ConsumableMaster.lua` (`KCM:OnPlayerEnteringWorld`) | batches per frame; 2 seconds after login | A developer tool, and a window shown once. | LibKa0s changes when the picker opens | 2026-12-31, settings/2026-12-30 |

@@ -1,4 +1,4 @@
-Status: building
+Status: closed
 Lenses: coverage, layout, words
 
 # Settings review plan: Ka0s Consumable Master, 2026-12-30
@@ -73,6 +73,7 @@ One commit per item, named by its subject.
 |---|---|---|---|
 | D-1 | `SET-D1` | `tests/test_macrobar_count.lua` | BAR-55 |
 | D-2 | `SET-D2` | `tests/test_macrobar_count.lua`, `tests/test_events.lua` | BAR-56 |
+| D-3 | `SET-D3` | `docs/settings-panel.md`, *Fixed by design* | none |
 | D-4 | `SET-D4` | `tests/test_settings_layout.lua` | BAR-57 |
 | D-5 | `SET-D5` | `tests/test_settings_layout.lua`, `tests/test_settingsui.lua` | BAR-58 |
 | D-6 | `SET-D6` | `tests/test_settings_layout.lua`, `tests/test_schema_tabs.lua`, `tests/test_skin_flip.lua` | BAR-59 |
@@ -81,3 +82,6 @@ One commit per item, named by its subject.
 | D-9 | `SET-D9` | `tests/test_settings_layout.lua`, `tests/test_settingsui.lua` | BAR-62 |
 | D-10 | `SET-D10 + SET-D11` | `tests/test_settings_layout.lua` | PRIO-36 |
 | D-11 | `SET-D10 + SET-D11` | `tests/test_settings_layout.lua` | PRIO-36 |
+| D-12 | none here | the main session's report on LibKa0s | none |
+
+Every item is built. The smoke rows are the owner's to run.
