@@ -134,9 +134,12 @@ local HEALTHSTONE_IDS = KCM.PerClient({
 })
 
 -- Vantus runes share a generic subType, so match by itemID like healthstones.
--- One universal rune per raid tier; keep in sync with Defaults_Vantus.lua.
+-- Each raid tier's universal rune, in both crafting qualities; keep in sync with Defaults_Vantus.lua.
 local VANTUS_IDS = {
     [245880] = true,  -- Vantus Rune: Radiant
+    [245879] = true,  -- Vantus Rune: Radiant; added from the 2026-12-30 wago.tools validation (12.1.7.71586); Evidence: AH
+    [272194] = true,  -- Vantus Rune: Tides; added from the 2026-12-30 wago.tools validation (12.1.7.71586); Evidence: AH
+    [272195] = true,  -- Vantus Rune: Tides; added from the 2026-12-30 wago.tools validation (12.1.7.71586); Evidence: AH
 }
 
 -- Augment runes carry an "Augment Rune" tooltip marker (tt.isAugmentRune),

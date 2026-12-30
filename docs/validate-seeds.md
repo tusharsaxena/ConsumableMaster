@@ -63,13 +63,16 @@ Vantus Rune or Augment Rune category, so it reads `HEALTHSTONE_IDS` alone, and R
      - **CMBT_POT:** throughput potions with a short buff (60 s or less); no utility potion
        (invisibility, slow fall, swiftness, water breathing, free action) and no absorb potion.
      - **HP_POT / MP_POT:** a direct heal or a mana restore; no shield or absorb potion.
-     - **STAT_FOOD:** cooked stat meals, the base tier only; no feast (single-serve or raid-wide)
+     - **STAT_FOOD:** cooked stat meals, the base tier only, a "highest secondary stat" meal included
+       (owner ruling 2026-12-31); no feast (single-serve or raid-wide)
        and no Hearty variant.
      - **FOOD / DRINK:** the Silvermoon innkeeper's stock, plus the mage's Conjured Mana Bun.
      - **WPN_ENCH:** Enchanting oils and Blacksmithing whetstones and weightstones of the last two
        expansions.
      - **AUG_RUNE:** Legion on; the Warlords garrison runes stay out.
-     - **VANTUS:** one current rune per raid tier, added as the tier ships.
+     - **VANTUS:** the current rune of each raid tier, added as the tier ships, in **both** crafting
+       qualities, because the whitelist alone matches and the bags never supply the other one (owner
+       ruling 2026-12-31).
      - **HS:** a fixed two-entry whitelist on Retail; on Forever every vanilla rank and its Improved
        Healthstone variants, because HS matches on `HEALTHSTONE_IDS` alone (the VANTUS precedent).
      - **Forever's `ELIXIR`, `SCROLL`, `FLASK`, `CMBT_POT`:** no utility item (water breathing,
@@ -82,7 +85,7 @@ Vantus Rune or Augment Rune category, so it reads `HEALTHSTONE_IDS` alone, and R
      - **BLOODLUST / BATTLE_REZ:** seed plus user-added only, no Classifier matcher; the ids are
        pending in-game confirmation, and the older drums are added once confirmed with
        `/cm dump item`.
-     - **Every list:** one crafting-quality tier per item, and auto-discovery takes the other
+     - **Every list but VANTUS:** one crafting-quality tier per item, and auto-discovery takes the other
        tiers and the Fleeting (cauldron) copies (Procedure step 5).
 - **What "accept" means here.** Accept an id the build's own data shows fits its list's header, which
   the seed would carry if it were refreshed by hand today, and which is either new since the last

@@ -176,7 +176,9 @@ What it *does* assert is the deterministic half, which is machine-independent:
   re-pinned 2026-12-20 to 311200** (measured 305388.1, three runs, Retail unchanged): bisected to
   `e765709` (CM-51), where the mock's class began resolving its seeded `<classID>_t0` stat order
   instead of the one-stat fallback, mostly ten `SpecHelper.CleanRanked` copies a pass. The feature
-  working, so the ceiling moved; the suite had failed on Forever from CM-51 until then;
+  working, so the ceiling moved; the suite had failed on Forever from CM-51 until then. **Retail
+  re-pinned 2026-12-31 to 162900** (measured 159793.3, three runs, from 145052.4): the 2026-12-30 seed
+  validation added nine Retail ids, about 1640 bytes a pass each;
 * the dormant arm allocates no more than an **absolute ceiling** (128 bytes/iter, two empty
   tables, against a measured 0.0 on both profiles that repeats to the tenth of a byte because the
   walk is deterministic under the mock). The ceiling exists because the relation alone cannot go red
@@ -197,8 +199,8 @@ as absolute numbers to compare across machines.
 ### Byte figures read with the collector stopped
 
 `measure` stops the collector across the loop, so a byte column is what the loop allocated. A
-`recompute` pass allocates **145053.1 bytes** under the mock on the `retail` profile (305388.1 on
-`forever` since CM-51; 294028.9 before it), identical to the tenth from run to run.
+`recompute` pass allocates **159793.3 bytes** under the mock on the `retail` profile since the
+2026-12-30 seed validation (145053.1 before it; `forever` was 305388.1 at CM-51, 294028.9 before that), identical to the tenth from run to run.
 
 **ConsumableMaster#50 (2026-12-08): most of the old figures was the mock.** The frame stub in
 `tests/wow_mock.lua` built a fresh closure on every method lookup, and a vararg one, so each call
@@ -323,6 +325,14 @@ composed rows by 1.3 to 2.6 KB: on both profiles `generalFirstOpen` (81700 -> 84
 `macroBarPageTabButtonappearance` (125900 -> 129200 on Retail, 128600 on Forever); and, on Forever,
 `macroBarPageTabText` (125400 -> 128500). `generalTabWindow` draws a fourth row, *Tool window scale*
 (36300 -> 37500). No widget, frame or API ceiling moved.
+
+**Re-pinned for the 2026-12-30 seed validation (2026-12-31).** The seeds grew by owner ruling, so the lists
+rank, draw and report more rows; no code changed. On Retail (`STAT_FOOD` +5 ids, `VANTUS` +3, `WPN_ENCH`
++1) nine rows went over: `macrosTabVANTUS` most of all, one row to four (140700 -> 207000 B, frames 5 ->
+14, widgets 35 -> 50), then `macrosStepWPNENCH` (23900 -> 45800 B), `macrosTabSTATFOOD`, `macroBarFirstBuild`,
+`macroBarUpdate`, `macroBarRefresh`, `reportDumpPick`, `reportPriorityList` and `reportDiagnostics`. On
+Forever (`FLASK` +1), `macrosTabFLASK` alone (217800 -> 241600 B). Three identical runs a profile, pinned at
+the figures plus 2 %. No time budget moved.
 
 **`/cm diagnostics` is stepped (IR-R-ConsumableMaster, LibKa0s#154).** The deviation recorded here
 at the 2026-12-19 run ("`/cm diagnostics` is not stepped") is retired: from LibKa0s v1.138.0 the

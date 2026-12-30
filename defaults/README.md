@@ -50,7 +50,7 @@ Composite categories (`HP_AIO`, `MP_AIO`) have **no seed file** — they compose
 
 ## WoW Forever's lists
 
-Built on 2026-11-27 from offline stores, because no more in-game probe runs were possible then: Forever's own DB2 on wago.tools (product `wowf`, 1.60.1.71139), ForeverDB (the installed WoW Forever data addon, GPL-3.0, read as evidence of which items exist and where they come from; no row of it is copied into the repo), the owner's Auctionator auction-house data and the `/cm probe seed` store. The run is `docs/seed-research/2026-11-27-forever/`; each id's comment names its evidence (`Evidence: ForeverDB (vendor, drop), AH, probe (ah)`).
+Built on 2026-11-27 from offline stores, because no more in-game probe runs were possible then: Forever's own DB2 on wago.tools (product `wowf`, 1.60.1.71139), ForeverDB (the installed WoW Forever data addon, GPL-3.0, read as evidence of which items exist and where they come from; no row of it is copied into the repo), the owner's Auctionator auction-house data and the `/cm probe seed` store. The first run is `docs/seed-research/2026-11-27-forever/`, and later runs add to it (the newest bundle there is current); each id's comment names its evidence (`Evidence: ForeverDB (vendor, drop), AH, probe (ah)`).
 
 - **One item per ~10-level band** (by required level: 1-9, 10-19, ..., 50-60) per list. A bandage, gated by First Aid rather than level, bands by its required skill over five; a level-0 item by its item level less ten.
 - **Per stat** for `STAT_FOOD`, `ELIXIR`, `SCROLL`, `FLASK` and `CMBT_POT` (spec-aware like the other four), **per school** for `PROT_POT`, **per weapon kind** for `WPN_ENCH` (a stone for a blade, a weightstone for a mace, an oil for a caster, since the picker works per hand).

@@ -595,6 +595,22 @@
     "reason": "top tier of band 50-60, stat RESIST on WoW Forever (owner ruling 2026-11-27: top tier per band; Evidence: ForeverDB (recipe), AH, DB2 (crafted))",
     "ruling": "accept"
   },
+  "FLASK:274273": {
+    "reason": "owner ruling 2026-12-31: top of band 50-60, stat STA, on a tie of four broken by id; recipe and auction house evidence; the Stamina works everywhere, the hit chance only around Mount Hyjal",
+    "ruling": "accept"
+  },
+  "FLASK:274274": {
+    "reason": "owner ruling 2026-12-31: behind 274273 (Flask of Natural Accuracy) in band 50-60, stat STA, with the same Stamina: one per group, top tier per band",
+    "ruling": "reject"
+  },
+  "FLASK:274275": {
+    "reason": "owner ruling 2026-12-31: behind 274273 (Flask of Natural Accuracy) in band 50-60, stat STA, with the same Stamina: one per group, top tier per band",
+    "ruling": "reject"
+  },
+  "FLASK:274276": {
+    "reason": "owner ruling 2026-12-31: behind 274273 (Flask of Natural Accuracy) in band 50-60, stat STA, with the same Stamina: one per group, top tier per band",
+    "ruling": "reject"
+  },
   "FOOD:11109": {
     "reason": "behind 414 (Dalaran Sharp) in band 1-9: one per group, top tier per band (owner ruling 2026-11-27); auto-discovery takes it from the bags",
     "ruling": "reject"
@@ -793,6 +809,10 @@
   },
   "FOOD:248613": {
     "reason": "behind 422 (Dwarven Mild) in band 10-19: one per group, top tier per band (owner ruling 2026-11-27); auto-discovery takes it from the bags",
+    "ruling": "reject"
+  },
+  "FOOD:249796": {
+    "reason": "owner ruling 2026-12-31: 18 of 23 in band 40-49, behind 8932; that band already ships Enriched Manna Biscuit (13724): one per group, top tier per band",
     "ruling": "reject"
   },
   "FOOD:252022": {

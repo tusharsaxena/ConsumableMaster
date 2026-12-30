@@ -11,8 +11,9 @@
 --
 -- Source: Method.gg Midnight consumables list + Warcraft Wiki cooking
 -- recipes, 2026-04-22. See defaults/README.md to re-run.
--- Validated: 2026-11-15 against Retail 12.1.5.70783 on wago.tools (tools/seeds/seeds.py,
--- docs/seed-research/2026-11-15-retail/, issue #49).
+-- Last refresh: 2026-12-30 against Retail 12.1.7.71586 on wago.tools (tools/seeds/seeds.py,
+-- docs/seed-research/2026-12-30-retail/), which added the five "highest secondary stat" meals
+-- (owner ruling 2026-12-31).
 -- WoW Forever Source: wago.tools DB2 (wowf), ForeverDB (evidence only, no rows copied), the owner's
 -- Auctionator and /cm probe seed stores (issue #46, which lifted the 2026-11-08 "empty by decision"
 -- ruling). Last refresh: 2026-11-27 against WoW Forever 1.60.1.71139 (tools/seeds/seeds.py,
@@ -63,6 +64,11 @@ KCM.SEED.STAT_FOOD = KCM.PerClient({
         242308,  -- Portable Snack                 (CRIT + HASTE)
         242309,  -- Farstrider Rations             (MASTERY + HASTE)
         242287,  -- Arcano Cutlets; added from the 2026-11-15 wago.tools validation (12.1.5.70783)
+        242274,  -- Champion's Bento; added from the 2026-12-30 wago.tools validation (12.1.7.71586); Evidence: AH
+        255848,  -- Flora Frenzy; added from the 2026-12-30 wago.tools validation (12.1.7.71586); Evidence: AH
+        275258,  -- Venom-Spiced Cutlets; added from the 2026-12-30 wago.tools validation (12.1.7.71586); Evidence: AH
+        275260,  -- Puffer Plate; added from the 2026-12-30 wago.tools validation (12.1.7.71586); Evidence: AH
+        275261,  -- Sweet-And-Sour Skewers; added from the 2026-12-30 wago.tools validation (12.1.7.71586); Evidence: AH
     },
     -- WoW Forever: the top tier per ~10-level band (per stat, for a stat-keyed list), built from
     -- offline stores on 2026-11-27 (issue #46; the owner lifted the 2026-11-08 "empty by decision"
