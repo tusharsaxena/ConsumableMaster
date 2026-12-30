@@ -880,6 +880,22 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "SIM:2026-12-09:TS-2",
+      "asked_by": "sim",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Show sample stack counts, cooldown swipes and flyout entries on the unlocked macro bar when the player's bags do not produce them (P2)?",
+      "evidence": "docs/test-sim/2026-12-30/03_FIX_LIST.md:12",
+      "before": "Unlocking the bar shows the player's own live buttons. With empty bags every slot shows its empty icon, with no count, swipe or flyout.",
+      "after": "The unlocked bar would also show sample counts, swipes and flyout entries, drawn on a separate set of sample buttons.",
+      "recommendation": "No, leave it as it is. The real buttons are secure, so a sample icon on one would show one item and use another, and a separate sample bar is a second drawing path to maintain.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
