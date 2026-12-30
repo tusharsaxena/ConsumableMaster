@@ -8,11 +8,7 @@
 # separate from the AceDB tree on purpose: LibKa0s-Perf writes the global
 # directly, so folding it into ConsumableMasterDB would stamp its keys onto
 # AceDB's root and trip AceDB's own discard branch on the next load.
-# ConsumableMasterProbeDB is where the seed probe's store lived before it moved
-# under db.global.probe (CM-8). Declared for ONE release so the one-time move in
-# core/SeedProbeStore.lua can read an upgrading client's file, then dropped
-# (docs/ARCHITECTURE.md, Documented deviations).
-## SavedVariables: ConsumableMasterDB, ConsumableMasterPerfDB, ConsumableMasterProbeDB
+## SavedVariables: ConsumableMasterDB, ConsumableMasterPerfDB
 ## OptionalDeps: Ace3, LibStub, CallbackHandler-1.0, LibSharedMedia-3.0, LibDataBroker-1.1, LibDBIcon-1.0, EllesmereUI
 ## DefaultState: enabled
 ## Category-enUS: Combat

@@ -15,7 +15,6 @@ local TOUCHED = {
     "C_Timer", "GameTooltip", "C_TooltipInfo", "C_AuctionHouse", "C_MerchantFrame", "C_Map",
     "GetMerchantNumItems", "GetMerchantItemID", "GetMerchantItemLink", "GetMerchantItemCostInfo",
     "GetMerchantItemCostItem", "GetRealZoneText", "UnitGUID", "UnitName", "issecretvalue",
-    "ConsumableMasterProbeDB",
 }
 
 -- ---------------------------------------------------------------------------
@@ -195,14 +194,10 @@ end
 
 -- One case: a fresh addon, enabled, with the world laid over it; the touched
 -- globals are restored afterwards whatever happened.
--- `preload`, when given, runs after the old global is cleared and before the load,
--- so a case can seed what an upgrading client's SavedVariables file would hold.
-local function case(name, fn, preload)
+local function case(name, fn)
     test(name, function(t)
         local saved = {}
         for _, g in ipairs(TOUCHED) do saved[g] = { v = _G[g] } end
-        _G.ConsumableMasterProbeDB = nil
-        if preload then preload() end
         local ok, err = pcall(function()
             local KCM = h.loader.loadFullAddon()
             local mock = h.loader.mock
@@ -234,66 +229,10 @@ case("Probe store: db.global.probe, built at initialize with schema 1, never a p
     t.eq(_G.ConsumableMasterProbeDB, nil, "and still not in a global")
 end)
 
--- THE ONE-TIME MIGRATION (CM-8): an upgrading client's file still holds the old global, and
--- the TOC still declares it for one release so this can read it.
--- red under: drop SP.MigrateLegacy from SP.InitStore (the old records are stranded).
-case("Probe store: an old ConsumableMasterProbeDB is moved under db.global.probe once, then cleared",
-    function(t, KCM, W)
-        local db = W.store()
-        t.truthy(db.items[171010], "the old record arrived")
-        t.eq(db.items[171010].name, "Old Draught", "whole")
-        t.eq(db.lastAuctionScan, 1234, "with the auction-scan stamp the throttle needs")
-        t.eq(_G.ConsumableMasterProbeDB, nil, "and the old global is cleared, so it is written as nil")
-        t.eq(KCM.SeedProbe.MigrateLegacy(), nil, "a second pass finds nothing to move")
-        t.eq(KCM.SeedProbe.Count(), 1, "and moves nothing twice")
-    end,
-    function()
-        _G.ConsumableMasterProbeDB = { schemaVersion = 1, lastAuctionScan = 1234,
-            items = { [171010] = { id = 171010, name = "Old Draught", sources = {} } } }
-    end)
-
-case("Probe store: with both stores, the old one fills only the ids db.global.probe lacks", function(t, KCM)
-    local g = KCM.db.global
-    g.probe = { schemaVersion = 1, lastAuctionScan = 500,
-        items = { [171011] = { id = 171011, name = "Kept" } } }
-    _G.ConsumableMasterProbeDB = { schemaVersion = 1, lastAuctionScan = 900, items = {
-        [171011] = { id = 171011, name = "Stale" },
-        [171012] = { id = 171012, name = "New" },
-    } }
-    t.eq(KCM.SeedProbe.MigrateLegacy(), 1, "one item moved")
-    t.eq(g.probe.items[171011].name, "Kept", "db.global.probe's own record wins")
-    t.eq(g.probe.items[171012].name, "New", "the missing id is filled in")
-    t.eq(g.probe.lastAuctionScan, 900, "and the later scan stamp is kept")
-    t.eq(_G.ConsumableMasterProbeDB, nil, "the old global is cleared")
-    _G.ConsumableMasterProbeDB = "oops"
-    t.eq(KCM.SeedProbe.MigrateLegacy(), nil, "a broken old global moves nothing")
-    t.eq(_G.ConsumableMasterProbeDB, nil, "and is cleared all the same")
-end)
-
--- An empty db.global.probe is adopted over whole, but its own later scan stamp survives the
--- adoption; an older one does not.
--- red under: the adopt path dropping db.global.probe's lastAuctionScan, or keeping the older one.
-case("Probe store: adopting the old store over an empty db.global.probe keeps the later scan stamp",
-    function(t, KCM)
-        local g = KCM.db.global
-        g.probe = { schemaVersion = 1, lastAuctionScan = 2000, items = {} }
-        _G.ConsumableMasterProbeDB = { schemaVersion = 1, lastAuctionScan = 900, items = {
-            [171013] = { id = 171013, name = "Adopted" },
-            [171014] = { id = 171014, name = "Adopted too" },
-        } }
-        t.eq(KCM.SeedProbe.MigrateLegacy(), 2, "both items moved")
-        t.eq(g.probe.items[171013].name, "Adopted", "the old store is adopted whole")
-        t.eq(g.probe.lastAuctionScan, 2000, "db.global.probe's later stamp survives")
-        g.probe = { schemaVersion = 1, lastAuctionScan = 100, items = {} }
-        _G.ConsumableMasterProbeDB = { schemaVersion = 1, lastAuctionScan = 900 }
-        t.eq(KCM.SeedProbe.MigrateLegacy(), 0, "an old store with no items moves nothing")
-        t.eq(g.probe.lastAuctionScan, 900, "and the older stamp yields to the old store's")
-        t.eq(type(g.probe.items), "table", "with an items table all the same")
-    end)
-
--- The old global stays declared for ONE release after CM-8, so the migration above can read an
--- upgrading client's file. The release after drops it, and this case with it.
-test("Probe store: the TOC still declares ConsumableMasterProbeDB third, for the migration", function(t)
+-- toc-file-§2: exactly two SavedVariables globals, the AceDB store and the perf harness's ring.
+-- red under: a third global on the TOC's line, which is how the probe's own store was declared
+-- until its one-release overlap ran out (CM-110).
+test("Probe store: the TOC declares the AceDB store and the perf ring, and no third global", function(t)
     local root = _G.KCM_TEST_ROOT or "."
     local f = assert(io.open(root .. "/ConsumableMaster.toc", "r"))
     local line
@@ -301,8 +240,7 @@ test("Probe store: the TOC still declares ConsumableMasterProbeDB third, for the
         if l:match("^## SavedVariables:") then line = l:gsub("\r$", "") end
     end
     f:close()
-    t.eq(line, "## SavedVariables: ConsumableMasterDB, ConsumableMasterPerfDB, ConsumableMasterProbeDB",
-        "the three globals, in order")
+    t.eq(line, "## SavedVariables: ConsumableMasterDB, ConsumableMasterPerfDB", "the two globals, in order")
 end)
 
 case("Probe store: a broken store is rebuilt, not raised on", function(t, KCM, W)

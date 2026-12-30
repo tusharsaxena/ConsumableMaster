@@ -45,9 +45,6 @@ globals = {
     -- not name reads as a typo the moment anything here touches it
     -- (performance-§5).
     "ConsumableMasterPerfDB",
-    -- The seed probe's store (core/SeedProbeStore.lua), the third SavedVariables
-    -- global: an accepted deviation recorded in docs/ARCHITECTURE.md.
-    "ConsumableMasterProbeDB",
     "StaticPopupDialogs",
     "UISpecialFrames",
 }
