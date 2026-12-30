@@ -193,7 +193,8 @@ BL.FLYOUT_POINTS = { "TOP", "BOTTOM", "LEFT", "RIGHT" }
 --   rotation                     -- arrow texture rotation, CCW radians
 --
 -- The rotations assume a source texture that points RIGHT in its natural
--- orientation (ChatFrameExpandArrow does). If the arrow texture is ever swapped
+-- orientation (the catalog's chevron-right does, and so does the client triangle
+-- behind it, modules/MacroBarFlyout.lua). If the arrow texture is ever swapped
 -- for one with a different rest orientation, THIS TABLE is the thing to fix —
 -- getting it wrong shows up as an up-arrow that points sideways.
 local FLYOUT_EDGES = {

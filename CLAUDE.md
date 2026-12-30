@@ -59,7 +59,7 @@ are **frozen history** — never treat them as a live requirement, and never "re
 ## Vendored payload — the LibKa0s provenance line
 
 Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.151.0 (MIT).
-LibKa0s icons: chevron-down, chevron-up, clear, close, confirm, copy, expand, eye, info, minimise, move, ph:question, reset, search, segment, settings, star, volume-high.
+LibKa0s icons: chevron-down, chevron-right, chevron-up, clear, close, confirm, copy, expand, eye, info, minimise, move, ph:question, reset, search, segment, settings, star, volume-high.
 LibKa0s forever: no.
 
 Those lines are the answer to "which LibKa0s does this build carry, which of its icons, and does it ship the WoW Forever data?",

@@ -813,7 +813,7 @@ Total.
 - macrobar cooldowns: the inactive path still applies the correct bling state
 - macrobar cooldowns: a frame lacking SetDrawBling degrades without error
 
-### test_macrobar_flyout.lua (21)
+### test_macrobar_flyout.lua (22)
 
 - macrobar flyout: candidates come back in rank order, best first
 - macrobar flyout: invert reverses the order without dropping anything
@@ -822,6 +822,7 @@ Total.
 - macrobar flyout: it ships on, opening upward, closing after 3s
 - macrobar flyout: auto-close is configurable and 0 means never
 - macrobar flyout: Create wires the secure frames without erroring
+- macrobar flyout: the arrow is the catalog's chevron-right, Blizzard's art only behind it
 - macrobar click: a bar slot fires on mouse-up even with ActionButtonUseKeyDown on
 - macrobar click: a flyout entry fires on mouse-up even with ActionButtonUseKeyDown on
 - macrobar flyout: ApplyBackdrop paints the panel child, not the container
@@ -2110,7 +2111,7 @@ Total.
 | test_macrobar_buttons.lua | 15 |
 | test_macrobar_layout.lua | 39 |
 | test_macrobar_display.lua | 34 |
-| test_macrobar_flyout.lua | 21 |
+| test_macrobar_flyout.lua | 22 |
 | test_macrobar_layers.lua | 9 |
 | test_macrobar_tooltips.lua | 22 |
 | test_macromanager.lua | 60 |
@@ -2171,4 +2172,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1765** |
+| **Total** | **1766** |

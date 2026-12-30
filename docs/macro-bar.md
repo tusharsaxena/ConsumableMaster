@@ -191,7 +191,10 @@ details that were bugs the first time round:
   deliberately overflows onto the icon, which is what keeps it readable on a
   small button. Stretching a texture across the band's full width is what made
   the first attempt look smeared.
-* **The arrow texture points RIGHT at rest.** `FLYOUT_EDGES.rotation` turns it to
+* **The arrow is the LibKa0s catalog's `chevron-right`** (`KCM.Icon`, `library-stack-§8`,
+  CM-112), white art that takes the skin's `icon.arrow` exactly. Blizzard's
+  `ChatFrameExpandArrow` triangle is the fallback when the library is missing.
+* **The arrow texture points RIGHT at rest**, the fallback too. `FLYOUT_EDGES.rotation` turns it to
   face away from the button, so TOP is a quarter turn, not zero. Swap the texture
   for one with a different rest orientation and that table is the thing to fix —
   getting it wrong renders an "up" arrow pointing sideways, which is exactly how
