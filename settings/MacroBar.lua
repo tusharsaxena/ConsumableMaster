@@ -156,11 +156,15 @@ end
 -- property of the icon (CON-L04), and a second unheaded setting row beside the
 -- master switch is what U-05b forbids (settings rework 2026-12-09, D-3). Every
 -- move is a declaration edit: no path, default or range moved.
+--
+-- THE WORDS on this page follow options-ui-§32 since the settings review of 2026-12-30: what the row
+-- does, "Default: ...", "Needs ..." and last "Multiplied by ...". A host row types its own default
+-- sentence, and tests/test_settings_layout.lua holds each one against the shipped default.
 
 row{
     path = "macroBar.enabled", type = "bool", group = "General",
     label = L["Enable macro bar"],
-    tooltip = L["Show a dedicated bar holding your ConsumableMaster macros. Only CM macros can occupy it. On by default; turning it off hides the bar and stops all its work until you turn it back on."],
+    tooltip = L["Turn the macro bar on. While it is off, the bar is hidden and does no work. Default: on."],
     -- Apply-only, and deliberately so (CM-R-05): the write has already landed
     -- by the time an apply runs. MB.ApplyEnabled re-reads the flag and
     -- reconciles the frames, and it owns the in-combat "will appear/hide when
@@ -185,31 +189,32 @@ row{
         "HIDE_IN_COMBAT",  L["Only out of combat"],
         "ONLY_IN_COMBAT",  L["Only in combat"]),
     label = L["Combat visibility"],
-    tooltip = L["Combat-based hiding is handed to Blizzard's secure visibility driver, so it takes effect the instant combat starts or ends, including mid-fight. Intersected with General visibility on the General page > Master controls: the bar shows only where both say show."],
+    tooltip = L["When the bar shows, in and out of combat. It changes the moment combat starts or ends. The bar also has to be allowed by General visibility on the General page > Master controls. Default: Always."],
 }
 row{
     path = "macroBar.fadeUnlessHover", type = "bool",
     group = "General", subgroup = L["Visibility"],
     label = L["Fade unless hovered"],
-    tooltip = L["Keep the bar faded until you move the mouse over it. Faded buttons still work — this only changes opacity."],
+    tooltip = L["Keep the bar faded until you move the mouse over it. Faded buttons still work; only their opacity changes. Default: off."],
 }
 row{
-    path = "macroBar.alpha", type = "number", min = 0.1, max = 1.0, step = 0.05,
+    path = "macroBar.alpha", type = "number", min = 0.1, max = 1.0, step = 0.05, isPercent = true,
     group = "General", subgroup = L["Visibility"], startsLine = true,
     label = L["Bar opacity"],
-    tooltip = L["Opacity of the whole bar when it is not faded out. Multiplied by Master opacity on the General page > Master controls."],
+    tooltip = L["Opacity of the whole bar when it is not faded out. Default: 100%. Multiplied by Master opacity on the General page > Master controls."],
 }
 row{
-    path = "macroBar.fadeAlpha", type = "number", min = 0.0, max = 1.0, step = 0.05,
+    path = "macroBar.fadeAlpha", type = "number", min = 0.0, max = 1.0, step = 0.05, isPercent = true,
     group = "General", subgroup = L["Visibility"],
     label = L["Faded opacity"],
-    tooltip = L["Opacity of the bar while faded out. 0 makes it invisible until hovered. Multiplied by Master opacity on the General page > Master controls. Needs Fade unless hovered."],
+    tooltip = L["Opacity of the bar while it is faded. 0% hides it until you move the mouse over it. Default: 15%. Needs Fade unless hovered. Multiplied by Master opacity on the General page > Master controls."],
+    disabledIf = offIf("macroBar.fadeUnlessHover"),
 }
 row{
     path = "macroBar.tooltips", type = "bool",
     group = "General", subgroup = L["Visibility"], startsLine = true,
     label = L["Show tooltips"],
-    tooltip = L["Show the picked item's or spell's tooltip when you hover a bar button or a flyout entry."],
+    tooltip = L["Show the picked item's or spell's tooltip when you hover a bar button or a flyout entry. Default: on."],
 }
 
 -- ── Layout ─────────────────────────────────────────────────────────────────
@@ -904,7 +909,7 @@ local function Build(mainCategory)
         panelKey        = "macrobar",
         defaultsAction  = doResetPage,
         -- What the button resets, said on the button (options-ui-§13).
-        defaultsTooltip = L["Restore every tab on this page to its defaults and move the bar back to its default position. Lock frame and the other Master controls (General page) are not changed."],
+        defaultsTooltip = L["Restore every Macro Bar setting on this profile to its default: every tab, and the bar's position. Lock frame and the other Master controls (General page) are not changed."],
     })
     H.SetRenderer(ctx, render)
     return Settings.RegisterCanvasLayoutSubcategory(mainCategory, ctx.panel, L["Macro Bar"])

@@ -584,7 +584,7 @@ test("Settings: every page's Defaults button says what it resets", function(t)
         general      = "every Master controls row except Minimap button",
         macros       = "Discovered items and stat priorities are kept.",
         statpriority = "Other specs are not changed.",
-        macrobar     = "move the bar back to its default position",
+        macrobar     = "every tab, and the bar's position",
     }
     for key, phrase in pairs(want) do
         KCM.Settings.builders[key]({})

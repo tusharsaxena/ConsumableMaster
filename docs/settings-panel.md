@@ -168,14 +168,15 @@ own UI and last in every Ka0s addon that ships one.
 
 **Every Defaults button says what it resets** (`options-ui-§13`; the settings rework of 2026-12-09,
 D-2). `Helpers.CreatePanel` forwards each page's `defaultsTooltip` to the library, which draws it as
-the button's tooltip body:
+the button's tooltip body. General, Macros and Macro Bar open it with the shared words (`options-ui-§33`): *Restore
+every <Page> setting on this profile to its default:*, then what the button covers and what it keeps.
 
 | Page | The Defaults button resets |
 |---|---|
 | General | every Master controls row except *Minimap button* (`neverReset`, `launcher-§3`), and the Skin tab. Macro lists, stat priorities and the Macro Bar page are not changed. No key-binding tail: the addon ships no bindings |
 | Macros | every tab, behind a confirmation popup (below) |
 | Stat Priority | the stat priority of the spec in the banner, back to the shipped ranking. Other specs are not changed |
-| Macro Bar | every tab, and the bar back to its default position. *Lock frame* and the other Master controls are not changed |
+| Macro Bar | every tab, and the bar's position. *Lock frame* and the other Master controls are not changed |
 
 ### The General page's Master controls tab
 
@@ -551,6 +552,12 @@ They reach the bar's buttons and the flyout's entries alike, their defaults draw
 always sat, and they are gray while *Show stack count* is off (`disabledIf`, through `offIf` in
 `settings/MacroBar.lua`). Its font, color and outline stay with the skin. *Empty button opacity* (D-2) joined *Icon*:
 it fades the icon of a button whose macro has nothing to use, from 10% to 100%, and 100% is the default.
+
+**The same review reworded the page (D-4 to D-9) and moved no stored value.** Every host row says its
+default after what it does, then *Needs …*, then *Multiplied by …* (`options-ui-§32`);
+`tests/test_settings_layout.lua` holds each typed default against the shipped one. A row that does
+nothing while a switch is off is gray until it is on again (`options-ui-§22`). *Bar opacity* and
+*Faded opacity* read as percents, over the same stored 0 to 1.
 
 `Lock position` and `Reset position` are **not** on this page any more — they moved to Master controls
 and were deleted here. Two controls over one setting is exactly what `options-ui-§15` removes.

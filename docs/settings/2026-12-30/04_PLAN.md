@@ -60,6 +60,10 @@ Pages, tabs and their order do not change. Only Macro Bar > Button appearance ga
   button at full until combat ends, as it keeps its icon. The two AIO macros read their sub-categories' stored picks and
   rank nothing. They are asked again when a fight starts and ends, which added one event, `PLAYER_REGEN_DISABLED`.
 - Retail's poison macro counts as empty while both poisons are already on, because it has nothing to cast then.
+- A host row types its default sentence. The library can add one only to a row it composes, and one test holds every
+  typed sentence against the shipped default. *Icon zoom (%)* and the "(% of ...)" sliders say the percent sign, which
+  the library's own sentence leaves out.
+- Older smoke rows that named a changed label or value were reworded and keep their results. Each says so.
 
 ## Ledger
 
@@ -69,3 +73,4 @@ One commit per item, named by its subject.
 |---|---|---|---|
 | D-1 | `SET-D1` | `tests/test_macrobar_count.lua` | BAR-55 |
 | D-2 | `SET-D2` | `tests/test_macrobar_count.lua`, `tests/test_events.lua` | BAR-56 |
+| D-4 | `SET-D4` | `tests/test_settings_layout.lua` | BAR-57 |
