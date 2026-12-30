@@ -279,7 +279,9 @@ local RESIDUE = {
 
     -- settings/Category.lua
     {"settings/Category.lua", "icon-button onClick failed: ", "DIAGNOSTIC"},
-    {"settings/Category.lua", "Macros page", "DEBUG SCOPE"},
+
+    -- settings/CategoryReset.lua
+    {"settings/CategoryReset.lua", "Macros page", "DEBUG SCOPE"},
 
     -- settings/Slash.lua — the twenty-three unrouted verb descriptions and their replies.
     {"settings/Slash.lua", "Show this help", "CLI SURFACE"},

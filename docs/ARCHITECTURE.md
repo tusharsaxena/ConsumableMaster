@@ -311,7 +311,7 @@ stand-down (`O.CancelListBuild`) cancels any build in flight.
 3. `# Core` — `Namespace.lua` (names `NS` and `KCM.VERSION`) → `LifecycleSetup.lua` (the `LibKa0s-Lifecycle-1.0` latch; **load-bearing position** — `PerfSetup.lua` takes the instance as `descriptor.lifecycle` at load) → `PerfSetup.lua` (`performance-§1`: ahead of every file taking `local Perf = NS.Perf` as a load-time upvalue) → `MediaSetup.lua` (the `LibKa0s-Media-1.0` seam; **load-bearing position** — `DebugLogSetup.lua` resolves the console font eagerly at load, so the seam has to be published first) → `ConsumableMaster.lua` (AceAddon promotion + DB + pipeline) → `Bus.lua` → `Constants.lua` → `CoreSetup.lua` → `SkinSetup.lua` (the `LibKa0s-Skin-1.0` seam; **load-bearing position** — it registers the skin owner at file load, so the EllesmereUI provider can offer it before EllesmereUI dispatches its skins, and every file that builds a frame, `settings/General.lua` among them, which reads the Skin tab's option lists at load, comes after it) → `Compat.lua` → `EnvSetup.lua` (the `LibKa0s-Env-1.0` seam; position conventional — nothing resolves at load and both callers are in `settings/`) → `ItemSetup.lua` (the `LibKa0s-Item-1.0` seam; anywhere after the libs block and before `settings/Category.lua`, its only caller) → `LauncherSetup.lua` (the `LibKa0s-Launcher-1.0` seam; position conventional — it resolves the library at load and nothing else, and `Register()` runs from `KCM:OnInitialize` once AceDB has built `db.global.minimap`) → `State.lua` → `DebugLogSetup.lua` (`debug-logging-§1`: the console seam, after the printer and the flag, before every sink caller) → `Database.lua` → `Debug.lua` → `SpecHelper` → `TooltipCache` → `WeaponSlots` → `BagScanner` → `Classifier` → `MacroDisplay` → `MacroBarModel` → `MacroBarLayout` → `SlashDump` → `SlashCommands` → `Diagnostics` (the diagnostics report's sections, asked for at run time) → `SeedProbeStore` → `SeedProbe` (the seed probe; after `CoreSetup.lua` because `SeedProbe.lua` takes the printer at load, and `SeedProbeStore.lua` first because it opens `KCM.SeedProbe`)
 4. `# Defaults` — `Categories.lua` (filtered to this client's rows), then `Profile.lua` (`KCM.dbDefaults`; **load-bearing position**, it builds the buckets, `perRow` and the slot order from `KCM.Categories.BY_KEY`), then `Defaults_*.lua`
 5. `# Modules` — `Ranker` → `Selector` → `Poison` → `MacroManager` → the macro bar (`MacroBarFlyout` → `MacroBarButton` → `MacroBar`, in that order: the container builds slots that own flyouts) → AceGUI widgets (`KCMIconButton` → `KCMScoreButton` → `KCMMacroDragIcon` → `KCMItemRow`)
-6. `# Settings` — `SchemaStub.lua` (the `LibKa0s-Schema-1.0` degradation stub, `KCM.SchemaStub`; it only has to precede `Panel.lua`, which takes it at file load when the library is absent) → `OptionsSetup.lua` (before `Panel.lua` — the `LibKa0s-Options-1.0` seam; creates `KCM.Settings.Helpers` and publishes `KCM.Settings.optionsUI`) → `Panel.lua` (the schema half, `RegisterTab`, the panel bootstrap and `KCM.Options.Register`) → `PanelRows.lua` (the type rules and `Helpers.AddRows`; after `Panel.lua`, whose write seam it reads at load, and before every page, which declares its rows at load) → `About.lua` → `OptionsShim.lua` (the run-time `KCM.Options` surface: `Refresh` / `RequestRefresh` / `Open`, the refresh debounce and the bus receivers; after `Panel.lua`, whose `Helpers`, `optionsUI` and panel-unavailable notice it takes as file-scope locals) → `General.lua` → `MacroBar.lua` → `MacroBarSlots.lua` → `StatPriority.lua` → `Category.lua` → `CategoryPools.lua` (the Macros page's pooled lists: the row hold, the list registry and the toggle rows, FU-CM-LISTS) → `CategoryAddByID.lua` (the Add-by-ID line) → `CategoryComposite.lua` (the composite tabs) → `CategoryPoison.lua` (the Poison tab's per-client half; all four after Category.lua, whose `KCM.Settings.MacrosPage` helpers they take as file-scope locals) → `Slash.lua` → `Profiles.lua` (last, as the Profiles page is last in the sidebar)
+6. `# Settings` — `SchemaStub.lua` (the `LibKa0s-Schema-1.0` degradation stub, `KCM.SchemaStub`; it only has to precede `Panel.lua`, which takes it at file load when the library is absent) → `OptionsSetup.lua` (before `Panel.lua` — the `LibKa0s-Options-1.0` seam; creates `KCM.Settings.Helpers` and publishes `KCM.Settings.optionsUI`) → `Panel.lua` (the schema half, `RegisterTab`, the panel bootstrap and `KCM.Options.Register`) → `PanelRows.lua` (the type rules and `Helpers.AddRows`; after `Panel.lua`, whose write seam it reads at load, and before every page, which declares its rows at load) → `About.lua` → `OptionsShim.lua` (the run-time `KCM.Options` surface: `Refresh` / `RequestRefresh` / `Open`, the refresh debounce and the bus receivers; after `Panel.lua`, whose `Helpers`, `optionsUI` and panel-unavailable notice it takes as file-scope locals) → `General.lua` → `MacroBar.lua` → `MacroBarSlots.lua` → `StatPriority.lua` → `Category.lua` → `CategoryReset.lua` (the page's two resets and their popups; before the composite and Poison tabs, which take its prompt at load) → `CategoryPools.lua` (the Macros page's pooled lists: the row hold, the list registry and the toggle rows, FU-CM-LISTS) → `CategoryAddByID.lua` (the Add-by-ID line) → `CategoryComposite.lua` (the composite tabs) → `CategoryPoison.lua` (the Poison tab's per-client half; all five after Category.lua, whose `KCM.Settings.MacrosPage` helpers they take as file-scope locals) → `Slash.lua` → `Profiles.lua` (last, as the Profiles page is last in the sidebar)
 
 Event handlers and `Pipeline` functions are *defined* while `core/ConsumableMaster.lua` loads but only *called* from `OnEnable` / Ace event dispatch, which runs after every file has loaded — so the bodies can freely reference modules that load later.
 
@@ -450,7 +450,7 @@ git ls-files '*.lua' | grep -v '^libs/' | grep -v '^tests/_kit/' | xargs wc -l |
 ```
 
 and re-measured 2026-09-26 by the kit's gate, `tests/_kit/test_layout_cap.lua`, green on its five
-`layoutcap:` cases; the largest authored file is `settings/Category.lua`, at 1340 lines (measured 2026-12-30).
+`layoutcap:` cases; the largest authored file is `tests/test_macrobar_chrome.lua`, at 1194 lines (measured 2026-12-31).
 
 | File | Lines | Disposition |
 |---|---|---|
@@ -463,21 +463,24 @@ emptied look identical on the page and are not the same claim. Rows alongside th
 too. The section itself stays whether or not there is a breach — it is where the rule is written
 down, and it is what an audit reads before re-filing `layout-§1` against anything here.
 
-**The 1000–1500 band is on notice, not in breach** (measured 2026-12-30):
+**The 1000–1500 band is on notice, not in breach** (measured 2026-12-31):
 `tests/test_macrobar_chrome.lua` (1194, crossed 1000 with the v1.124.0 DragHandle place-spec
 adoption, PS-CM), `settings/Category.lua` (1468 on 2026-12-20, grown by the Empty macro icon row, IC-CM, then by the Macros band
 and the page-wide Defaults of the 2026-12-09 settings rework, then by the 2026-12-19 perf run's in-place repaint and stepped
 list, PL-R-ConsumableMaster; 1323 on 2026-12-22, when FU-CM-LISTS moved the list onto the library's pool and its shared
-row helpers into `settings/CategoryPools.lua`; 1340 since the 2.1.1 release prep split `repaintInPlace` for the complexity gate),
+row helpers into `settings/CategoryPools.lua`; 1340 since the 2.1.1 release prep split `repaintInPlace` for the complexity gate;
+1183 on 2026-12-31, when CM-111 moved the resets and their popups into `settings/CategoryReset.lua`),
 `tests/test_settingsui.lua` (1152), `tests/wow_mock.lua` (1055,
-crossed 1000 with the `/cm profile` fakes), `tests/test_disabled.lua` (1028), and three that crossed 1000 in the #40/#46/#47/#48 batch:
-`core/SlashCommands.lua` (1106), `core/ConsumableMaster.lua` (1193) and `tests/test_slash.lua`
+crossed 1000 with the `/cm profile` fakes), `tests/test_disabled.lua` (1050), and three that crossed 1000 in the #40/#46/#47/#48 batch:
+`core/SlashCommands.lua` (1106), `core/ConsumableMaster.lua` (1198) and `tests/test_slash.lua`
 (1071). The three test suites that
 led it — `tests/test_slash.lua` (1426), `tests/test_macrobar.lua` (1425) and
 `tests/test_settingsui.lua` (1440) — were peeled below 1000 on 2026-09-26 (see
 [module-map.md → Peel history](./module-map.md#peel-history)). They are named here so a later
-reader can tell the band was looked at rather than missed; none needs a disposition until it
-crosses. The 2026-10-31 pass took `settings/Panel.lua`, `settings/MacroBar.lua`,
+reader can tell the band was looked at rather than missed; none needs a disposition here until it
+crosses. The five test files that three or more releases have accepted (`test_macrobar_chrome`,
+`test_settingsui`, `wow_mock`, `test_disabled`, `test_slash`) are tracked as `CM-111`
+(`docs/audits/2026-12-30/`); the re-check is one of them passing 1300. The 2026-10-31 pass took `settings/Panel.lua`, `settings/MacroBar.lua`,
 `tests/test_schema.lua` and `tests/test_selector.lua` out of the band and took
 `settings/Category.lua` from 1186 to 1034 with its filed peel
 ([#42](https://github.com/tusharsaxena/ConsumableMaster/issues/42),

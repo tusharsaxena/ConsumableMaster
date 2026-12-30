@@ -32,6 +32,8 @@ local function loadCategorySettings()
     for _, f in ipairs(loader.PURE_LAYER) do files[#files + 1] = f end
     for _, f in ipairs(loader.SETTINGS_SEAM) do files[#files + 1] = f end
     files[#files + 1] = "settings/Category.lua"
+    -- And the resets with their popups, which the composite tabs' button reaches (CM-111).
+    files[#files + 1] = "settings/CategoryReset.lua"
     -- And the pooled lists' helpers, which the composite tabs take as locals at load.
     files[#files + 1] = "settings/CategoryPools.lua"
     -- And the Add-by-ID line, which is settings/CategoryAddByID.lua's since the
@@ -429,6 +431,7 @@ local function categoryWithCheckboxSpy()
     end
     local root = _G.KCM_TEST_ROOT or "."
     assert(loadfile(root .. "/settings/Category.lua"))("ConsumableMaster", KCM)
+    assert(loadfile(root .. "/settings/CategoryReset.lua"))("ConsumableMaster", KCM)
     assert(loadfile(root .. "/settings/CategoryPools.lua"))("ConsumableMaster", KCM)
     -- And the composite tabs, which took the page's helpers as locals at load.
     assert(loadfile(root .. "/settings/CategoryComposite.lua"))("ConsumableMaster", KCM)
