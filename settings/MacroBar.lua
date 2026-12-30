@@ -228,7 +228,7 @@ row{
     group = "Layout", subgroup = L["Arrangement"], startsLine = true,
     values = enum("HORIZONTAL", L["Horizontal (fill rows)"], "VERTICAL", L["Vertical (fill columns)"]),
     label = L["Orientation"],
-    tooltip = L["Which axis the buttons fill first. Horizontal runs along a row then wraps to the next row; Vertical runs down a column then wraps to the next column."],
+    tooltip = L["Which axis the buttons fill first. Horizontal runs along a row then wraps to the next row; Vertical runs down a column then wraps to the next column. Default: Horizontal (fill rows)."],
 }
 -- `max` is derived rather than a literal: it's the slot count, and a
 -- hardcoded number is exactly what just went stale (13 -> 15 when this
@@ -239,37 +239,37 @@ row{
     max = KCM.Categories and KCM.Categories.LIST and #KCM.Categories.LIST or 13,
     step = 1, group = "Layout", subgroup = L["Arrangement"],
     label = L["Buttons per row"],
-    tooltip = L["How many buttons fit along the axis the bar fills first — a row when the orientation is Horizontal, a column when it is Vertical. The maximum puts every macro on one line."],
+    tooltip = L["How many buttons fit along the axis the bar fills first — a row when the orientation is Horizontal, a column when it is Vertical. The maximum puts every macro on one line. Default: 16."],
 }
 row{
     path = "macroBar.growthH", type = "string", group = "Layout", subgroup = L["Arrangement"],
     values = enum("RIGHT", L["Right"], "LEFT", L["Left"]),
-    label = L["Horizontal growth"],
-    tooltip = L["Whether the first button sits at the left or the right edge of the bar."],
+    label = L["Horizontal growth direction"],
+    tooltip = L["Which way new buttons are added across the bar. Default: Right."],
 }
 row{
     path = "macroBar.growthV", type = "string", group = "Layout", subgroup = L["Arrangement"],
     values = enum("DOWN", L["Down"], "UP", L["Up"]),
-    label = L["Vertical growth"],
-    tooltip = L["Whether the first row sits at the top or the bottom of the bar."],
+    label = L["Vertical growth direction"],
+    tooltip = L["Which way new buttons are added up and down the bar. Default: Down."],
 }
 row{
     path = "macroBar.buttonSize", type = "number", min = 16, max = 64, step = 1,
     group = "Layout", subgroup = L["Size and spacing"], startsLine = true,
     label = L["Button size (px)"],
-    tooltip = L["Width and height of each button, in pixels."],
+    tooltip = L["Width and height of each button, in pixels. Default: 36 px."],
 }
 row{
     path = "macroBar.spacing", type = "number", min = 0, max = 24, step = 1,
     group = "Layout", subgroup = L["Size and spacing"],
     label = L["Button spacing (px)"],
-    tooltip = L["Gap between adjacent buttons, in pixels."],
+    tooltip = L["Gap between adjacent buttons, in pixels. Default: 4 px."],
 }
 row{
     path = "macroBar.padding", type = "number", min = 0, max = 24, step = 1,
     group = "Layout", subgroup = L["Size and spacing"],
     label = L["Bar padding (px)"],
-    tooltip = L["Inset between the outer buttons and the edge of the bar's backdrop, in pixels."],
+    tooltip = L["Inset between the outer buttons and the edge of the bar's backdrop, in pixels. Default: 4 px."],
 }
 -- The BAR's own scale, not the addon's. The General page's Master scale is a
 -- separate, addon-wide setting and the two compose (options-ui-§15); neither is
@@ -278,7 +278,7 @@ row{
     path = "macroBar.scale", type = "number", min = 0.5, max = 2.0, step = 0.05,
     group = "Layout", subgroup = L["Size and spacing"],
     label = L["Bar scale"],
-    tooltip = L["Scales this bar, buttons and backdrop together. Multiplied by Master scale on the General page > Master controls."],
+    tooltip = L["Scales this bar, buttons and backdrop together. Default: 1. Multiplied by Master scale on the General page > Master controls."],
 }
 
 -- ── Bar appearance ─────────────────────────────────────────────────────────

@@ -345,7 +345,7 @@ local function buildBar()
         onDragStop = savePosition,
         -- The place spec (WidgetsDragHandle 18, LibKa0s#120; PS-CM). The library
         -- puts the strip centered on the edge the bar grows away from, `GAP` (2)
-        -- clear: under the bar while Vertical growth is Up (the first row is at
+        -- clear: under the bar while Vertical growth direction is Up (the first row is at
         -- the bottom then), on top otherwise, and on the other edge when that one
         -- would leave the screen. Its width is max(the bar's width, its own label
         -- and marks). `grow` is a getter, so a growth change is read on the next

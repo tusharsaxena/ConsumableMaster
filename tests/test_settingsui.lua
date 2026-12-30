@@ -829,8 +829,8 @@ local MACROBAR_LAYOUT = {
     Layout = {
         { "macroBar.orientation", "Arrangement",      "Orientation",         true  },
         { "macroBar.perRow",      "Arrangement",      "Buttons per row",     false },
-        { "macroBar.growthH",     "Arrangement",      "Horizontal growth",   false },
-        { "macroBar.growthV",     "Arrangement",      "Vertical growth",     false },
+        { "macroBar.growthH",     "Arrangement",      "Horizontal growth direction", false },
+        { "macroBar.growthV",     "Arrangement",      "Vertical growth direction",   false },
         { "macroBar.buttonSize",  "Size and spacing", "Button size (px)",    true  },
         { "macroBar.spacing",     "Size and spacing", "Button spacing (px)", false },
         { "macroBar.padding",     "Size and spacing", "Bar padding (px)",    false },

@@ -214,7 +214,7 @@ end)
 -- ── Macro Bar page: the words of the 2026-12-30 settings review (D-4 to D-9) ─────────────────
 
 -- The tabs the review has reworded, one per commit of its build.
-local REWORDED = { "General" }
+local REWORDED = { "General", "Layout" }
 
 -- The library's sentence for `row`'s default, with the percent sign its labels' "(%)" units carry
 -- (the library reads a percent only from `isPercent`).

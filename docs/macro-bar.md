@@ -424,7 +424,7 @@ minor 18 and WidgetsDragPlace minor 1, LibKa0s#120, adopted by PS-CM at the
 v1.124.0 re-vendor). `buildBar` hands the widget `place = { extent = bar, grow =
 <getter for macroBar.growthV> }`, and the library centers the strip on the edge
 the bar grows away from, `DRAG_HANDLE.GAP` (2 px) clear: on top while
-**Vertical growth** is Down, the default, and under the bar while it is Up,
+**Vertical growth direction** is Down, the default, and under the bar while it is Up,
 where the first row sits. When that edge would put the strip off screen it goes
 on the other edge instead. The spec carries no `onDrop` and no `snap`, so
 `savePosition` keeps saving the bar's own point and a saved position means what

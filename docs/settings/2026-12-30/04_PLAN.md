@@ -74,3 +74,4 @@ One commit per item, named by its subject.
 | D-1 | `SET-D1` | `tests/test_macrobar_count.lua` | BAR-55 |
 | D-2 | `SET-D2` | `tests/test_macrobar_count.lua`, `tests/test_events.lua` | BAR-56 |
 | D-4 | `SET-D4` | `tests/test_settings_layout.lua` | BAR-57 |
+| D-5 | `SET-D5` | `tests/test_settings_layout.lua`, `tests/test_settingsui.lua` | BAR-58 |

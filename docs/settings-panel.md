@@ -507,7 +507,7 @@ the rule allows, alone on its line.
 | # | Tab | Rows | Subsections |
 |---|---|---|---|
 | 1 | **General** | 6 | `[Enable macro bar]` unheaded · *Visibility*: `[Combat visibility] [Fade unless hovered]` / `[Bar opacity] [Faded opacity]` / `[Show tooltips]` |
-| 2 | **Layout** | 8 | *Arrangement*: `[Orientation] [Buttons per row]` / `[Horizontal growth] [Vertical growth]` · *Size and spacing*: `[Button size (px)] [Button spacing (px)]` / `[Bar padding (px)] [Bar scale]` |
+| 2 | **Layout** | 8 | *Arrangement*: `[Orientation] [Buttons per row]` / `[Horizontal growth direction] [Vertical growth direction]` · *Size and spacing*: `[Button size (px)] [Button spacing (px)]` / `[Bar padding (px)] [Bar scale]` |
 | 3 | **Bar appearance** | 11 | *Background* (Show background + swatch + companion, then *Use the skin's color*) · *Border* (the composed four, led by its Show border toggle, then *Use the skin's border* and *Use the skin's color*) |
 | 4 | **Button appearance** | 20 | *Background* (Show background + swatch + companion, then *Use the skin's color*) · *Border* (the Show border toggle, the composed four, *Use the skin's border*, border offset, and *Use the skin's color*) · *Icon*: `[Icon zoom (%)] [Show GCD swipe]` / `[Empty button opacity]` · *Stack count*: `[Show stack count]` / `[Count size (px, 0 = game)] [Count anchor point]` / `[X offset (px)] [Y offset (px)]` |
 | 5 | **Text** | 15 | *Content* (show, label text) · *Position* (anchor, placement, Label X offset (px), Label Y offset (px)) · *Font* (the composed six, then *Use the skin's font*, *Use the skin's color* and *Use the skin's shadow*) |
@@ -557,7 +557,8 @@ it fades the icon of a button whose macro has nothing to use, from 10% to 100%, 
 default after what it does, then *Needs …*, then *Multiplied by …* (`options-ui-§32`);
 `tests/test_settings_layout.lua` holds each typed default against the shipped one. A row that does
 nothing while a switch is off is gray until it is on again (`options-ui-§22`). *Bar opacity* and
-*Faded opacity* read as percents, over the same stored 0 to 1.
+*Faded opacity* read as percents, over the same stored 0 to 1. Layout's two growth rows are *Horizontal growth direction* and
+*Vertical growth direction*, and their tooltips name the direction (D-5).
 
 `Lock position` and `Reset position` are **not** on this page any more — they moved to Master controls
 and were deleted here. Two controls over one setting is exactly what `options-ui-§15` removes.
