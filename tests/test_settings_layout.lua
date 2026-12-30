@@ -295,10 +295,44 @@ end)
 test("Layout: the page Defaults tooltips open with the shared words", function(t)
     local KCM = loader.loadFullAddon()
     local UI = KCM.Settings.Helpers.instance
-    for key, name in pairs({ general = "General", macrobar = "Macro Bar" }) do
+    for key, name in pairs({ general = "General", macros = "Macros", macrobar = "Macro Bar" }) do
         KCM.Settings.builders[key]({})
         local tip = UI.__panelFor(key).panel.defaultsTooltip
         local want = ("Restore every %s setting on this profile to its default: "):format(name)
         t.eq(tip:sub(1, #want), want, key)
     end
+end)
+
+-- ── Macros and Stat Priority pages: the words of the same review (D-10, D-11) ─────────────────
+
+-- red under: a Macros row with no default sentence, or one that names another client's default.
+test("Layout: the Macros rows say their default, for this client", function(t)
+    for client, want in pairs({
+        retail  = { ["categories.BATTLE_REZ.mouseover"] = "Default: on.", emptyMacroIcon = "Default: a cooking pot." },
+        forever = { ["categories.POISON.mainHand"] = "Default: Instant.", ["categories.POISON.offHand"] = "Default: Deadly.",
+                    emptyMacroIcon = "Default: a note." },
+    }) do
+        loader.withClient(client, function()
+            local KCM = loader.loadFullAddon()
+            for path, sentence in pairs(want) do
+                local row = KCM.Settings.Helpers.FindSchema(path)
+                t.eq((row and row.tooltip or ""):sub(-#sentence), sentence, client .. " " .. path)
+            end
+        end)
+    end
+end)
+
+-- red under: "pin overrides", "seed something", or a Lua file's name on a button a player reads.
+test("Layout: the Macros and Stat Priority buttons speak the player's words", function(t)
+    local KCM = loader.loadFullAddon()
+    KCM.Options._viewedSpec, KCM.Options._viewedSpecAuto = "8_262", false
+    local food = buttonNamed(renderPage(KCM, "macros", "FOOD"), "Reset category…")
+    t.eq(food and food.tooltip,
+        "Clear this category's added, blocked and pinned items. Discovered items are kept.", "Food")
+    local flask = buttonNamed(renderPage(KCM, "macros", "FLASK"), "Reset category…")
+    t.eq(flask and flask.tooltip,
+        "Clear this category's added, blocked and pinned items (viewed spec only). Discovered items are kept.", "Flask")
+    local stats = buttonNamed(renderPage(KCM, "statpriority"), "Reset this spec's stat priority")
+    t.eq(stats and stats.tooltip,
+        "Put this spec's stats back in the shipped order. Other specs are not changed.", "Stat Priority")
 end)

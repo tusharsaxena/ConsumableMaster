@@ -854,7 +854,7 @@ local function renderPriority(ctx, scroll, specKey)
     H.AddSpacer(scroll, 12)
     H.Button(ctx, {
         text    = L["Reset this spec's stat priority"],
-        tooltip = L["Drop user override for this spec. The Ranker falls back to the seed default (Defaults_StatPriority.lua) or the class-primary fallback if no seed exists."],
+        tooltip = L["Put this spec's stats back in the shipped order. Other specs are not changed."],
         onClick = doResetStatPriority,
     })
 end

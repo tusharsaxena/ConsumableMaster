@@ -255,7 +255,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SETTINGS:words:Stat Priority/Priority",
@@ -271,7 +271,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SETTINGS:words:LibKa0s/border block",

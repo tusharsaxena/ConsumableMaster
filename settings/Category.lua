@@ -196,7 +196,7 @@ local CATEGORY_DEFAULTS = (KCM.dbDefaults and KCM.dbDefaults.profile
 
 local MOUSEOVER_LABEL   = L["Cast on mouseover"]
 local MOUSEOVER_TOOLTIP = L["Rez whoever you are hovering (raid frame or corpse), falling back to "
-    .. "your target. Turn off to act on your target only."]
+    .. "your target. Turn off to act on your target only. Default: on."]
 
 local function recomputeAfterRow()
     if KCM.Pipeline and KCM.Pipeline.RequestRecompute then
@@ -262,6 +262,8 @@ local PROFILE_DEFAULTS   = (KCM.dbDefaults and KCM.dbDefaults.profile) or {}
 local EMPTY_ICON_PATH    = "emptyMacroIcon"
 local EMPTY_ICON_LABEL   = L["Empty macro icon"]
 local EMPTY_ICON_TOOLTIP = L["The icon every macro shows while it has nothing to use. A macro with a pick always shows that pick's own icon. Shared by every macro on every tab."]
+    -- KCM.EMPTY_ICON in words: each client ships its own (core/Compat.lua).
+    .. (KCM.SEED_CLIENT == "forever" and L[" Default: a note."] or L[" Default: a cooking pot."])
 
 H.AddRow({
     path = EMPTY_ICON_PATH, type = "number",
@@ -919,9 +921,9 @@ local function renderSingle(ctx, cat)
     H.AddSpacer(scroll, 12)
     H.Button(ctx, {
         text    = L["Reset category…"],
-        tooltip = L["Clear added/blocked items and pin overrides for this category"]
+        tooltip = L["Clear this category's added, blocked and pinned items"]
                   .. (cat.specAware and L[" (viewed spec only)"] or "")
-                  .. L[". Discovered items (from bag scans) are preserved."],
+                  .. L[". Discovered items are kept."],
         onClick = function() Page.PromptResetCategory(cat) end,
     })
 
@@ -1171,7 +1173,7 @@ local function Build(mainCategory)
         defaultsAction = function()
             StaticPopup_Show("KCM_RESET_MACROS_PAGE")
         end,
-        defaultsTooltip = L["Restore every tab on this page to its defaults: every category's added, blocked and pinned items (all specs), and every choice its tabs offer (the AIO macros' choices and order, the Poison choices, Cast on mouseover where a tab has it, and Empty macro icon). Discovered items and stat priorities are kept. To reset one category, use Reset category… on its tab."],
+        defaultsTooltip = L["Restore every Macros setting on this profile to its default: every category's added, blocked and pinned items (all specs), and every choice its tabs offer (the AIO macros' choices and order, the Poison choices, Cast on mouseover where a tab has it, and Empty macro icon). Discovered items and stat priorities are kept. To reset one category, use Reset category… on its tab."],
     })
     O._macrosCtx = ctx
     H.SetRenderer(ctx, renderMacros)
