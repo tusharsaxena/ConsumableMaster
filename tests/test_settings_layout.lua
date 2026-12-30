@@ -175,7 +175,11 @@ local DEPENDENT_TAILS = {
     [" Needs Enable flyout."] = {
         "macroBar.flyoutShadeColor", "macroBar.useClassColorFlyoutShade", "macroBar.flyoutShadeColorFromSkin",
     },
+    [" Needs Show border."] = { "macroBar.buttonBorderOffset" },
     [" Needs Show background."] = {
+        "macroBar.buttonBackdropColor", "macroBar.useClassColorButtonBackdrop",
+        "macroBar.buttonBackdropColorFromSkin",
+        "macroBar.barBackdropColor", "macroBar.useClassColorBarBackdrop", "macroBar.barBackdropColorFromSkin",
         "macroBar.flyoutBackdropColor", "macroBar.useClassColorFlyoutBackdrop",
         "macroBar.flyoutBackdropColorFromSkin",
     },
@@ -200,21 +204,11 @@ test("Layout: the composed Flyout and Text rows end with their Needs tail, once"
     end
 end)
 
--- The tail is wording only (options-ui-§21): no composed row gains a disabledIf from it.
-test("Layout: the Needs tail adds no disabledIf to a composed swatch", function(t)
-    local KCM = loader.loadFullAddon()
-    local F = KCM.Settings.Helpers.FindSchema
-    for _, path in ipairs({ "macroBar.flyoutShadeColor", "macroBar.flyoutBackdropColor", "macroBar.labelColor" }) do
-        local row = F(path)
-        t.truthy(row, path .. " is declared")
-        t.eq(row and row.disabledIf, nil, path .. " stays live: the tail grays nothing")
-    end
-end)
 
 -- ── Macro Bar page: the words of the 2026-12-30 settings review (D-4 to D-9) ─────────────────
 
 -- The tabs the review has reworded, one per commit of its build.
-local REWORDED = { "General", "Layout" }
+local REWORDED = { "General", "Layout", "Bar appearance", "Button appearance" }
 
 -- The library's sentence for `row`'s default, with the percent sign its labels' "(%)" units carry
 -- (the library reads a percent only from `isPercent`).
@@ -248,6 +242,11 @@ end)
 
 -- Every row that does nothing while a switch is off, by that switch.
 local GRAYED = {
+    ["macroBar.buttonBackdrop"]  = {
+        "buttonBackdropColor", "useClassColorButtonBackdrop", "buttonBackdropColorFromSkin",
+    },
+    ["macroBar.buttonBorder"]    = { "buttonBorderOffset" },
+    ["macroBar.barBackdrop"]     = { "barBackdropColor", "useClassColorBarBackdrop", "barBackdropColorFromSkin" },
     ["macroBar.fadeUnlessHover"] = { "fadeAlpha" },
     ["macroBar.showCount"]       = { "countSize", "countPoint", "countOffsetX", "countOffsetY" },
 }

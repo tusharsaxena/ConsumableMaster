@@ -55,8 +55,9 @@ end
 -- host row in the block's `extra`, written when no composer drew one for a swatch or a shadow.
 -- From OptionsCompose minor 20 (LibKa0s v1.108.0) the composers emit the same companion at the same
 -- path and skip one an `extra` row declares, so these rows, and their tooltips, stay the host's. Its
--- swatch stays live and keeps its value (options-ui-§17), so nothing here sets `disabledIf`; Font
--- shadow, a toggle, is grayed by the composer while its companion is on.
+-- swatch stays live and keeps its value (options-ui-§17), so no companion grays it; Font
+-- shadow, a toggle, is grayed by the composer while its companion is on. A swatch and its companions
+-- are grayed only together, by the switch of the section they sit in (`block`'s `off`).
 local function skinRow(key, label, tooltip)
     return { path = "macroBar." .. key, type = "bool", label = label, tooltip = tooltip,
              default = BAR_DEFAULTS[key] }
@@ -101,10 +102,22 @@ end
 -- composer's; where the canonical tooltip misdescribes this addon's wiring the
 -- block passes the composer's own `tooltips` field and says why beside it, and no
 -- label is replaced (options-ui-§16, anti-pattern #106; settings rework 2026-12-09, A-1).
-local function block(rows, decorate)
+-- `off` is the block's switch, an `offIf` predicate: while it is off every row of the block is gray.
+-- A row the composer already grays for its skin companion stays gray for either reason.
+local function eitherOff(off, own)
+    if own == nil then return off end
+    return function(r)
+        if off() then return true end
+        if type(own) == "function" then return own(r) end
+        return H.Get(own) == true
+    end
+end
+
+local function block(rows, decorate, off)
     H.RegisterRows(rows, "macrobar", "macrobar", decorate)
     for _, r in ipairs(rows) do
         r.apply = r.apply or applyBar
+        if off then r.disabledIf = eitherOff(off, r.disabledIf) end
         collect(r)
     end
     return rows
@@ -296,7 +309,7 @@ row{
     path = "macroBar.barBackdrop", type = "bool",
     group = "Bar appearance", subgroup = L["Background"], startsLine = true,
     label = L["Show background"],
-    tooltip = L["Draw a filled backdrop behind the buttons."],
+    tooltip = L["Draw a filled backdrop behind the buttons. Default: on."],
 }
 block(H.ColorPair{
     page = "macrobar", group = "Bar appearance", subgroup = L["Background"],
@@ -311,9 +324,10 @@ block(H.ColorPair{
     -- macros, and modules/MacroBar.lua's applyBackdrop resolves it with a nil unit
     -- through KCM.SwatchColor.
     classColor = { source = "player" },
+    needs = L["Show background"],
     extra = { skinRow("barBackdropColorFromSkin", L["Use the skin's color"],
-        L["Fill the bar's backdrop with the skin's color. Background color is not read while this is on."]) },
-})
+        L["Fill the bar's backdrop with the skin's color. Background color is not read while this is on. Default: on. Needs Show background."]) },
+}, nil, offIf("macroBar.barBackdrop"))
 block(H.BorderGroup{
     page = "macrobar", group = "Bar appearance", subgroup = L["Border"],
     show = true, prefix = "macroBar.",
@@ -351,7 +365,7 @@ block(H.BorderGroup{
         borderColor = L["Color and opacity of the bar's and the flyout panel's border."],
     },
     extra = { skinRow("barBorderColorFromSkin", L["Use the skin's color"],
-        L["Draw the bar's and the flyout's border in the skin's color. Border color is not read while this is on."]) },
+        L["Draw the bar's and the flyout's border in the skin's color. Border color is not read while this is on. Default: on."]) },
 }, {
     ["macroBar.barBorderSize"] = { min = 1, max = 16, step = 1 },
 })
@@ -362,7 +376,7 @@ row{
     path = "macroBar.buttonBackdrop", type = "bool",
     group = "Button appearance", subgroup = L["Background"], startsLine = true,
     label = L["Show background"],
-    tooltip = L["Fill each button behind its icon. Visible mainly while an icon is still loading."],
+    tooltip = L["Fill each button behind its icon. Visible mainly while an icon is still loading. Default: on."],
 }
 block(H.ColorPair{
     page = "macrobar", group = "Button appearance", subgroup = L["Background"],
@@ -374,9 +388,10 @@ block(H.ColorPair{
         useClassColorButtonBackdrop = BAR_DEFAULTS.useClassColorButtonBackdrop,
     },
     classColor = { source = "player" },
+    needs = L["Show background"],
     extra = { skinRow("buttonBackdropColorFromSkin", L["Use the skin's color"],
-        L["Fill each button with the skin's color. Background color is not read while this is on."]) },
-})
+        L["Fill each button with the skin's color. Background color is not read while this is on. Default: on. Needs Show background."]) },
+}, nil, offIf("macroBar.buttonBackdrop"))
 -- `buttonBorderOffset` is a legitimate extra of the same kind, so it goes in
 -- `extra` and is appended AFTER the mandated four — never interleaved with them
 -- (options-ui-§16).
@@ -408,11 +423,12 @@ block(H.BorderGroup{
             path = "macroBar.buttonBorderOffset", type = "number",
             min = 0, max = 16, step = 1,
             label = L["Border offset (px)"],
-            tooltip = L["Pushes the border outward, away from the icon. Raise this if a thick border is bleeding over the artwork; 0 draws it centered on the button's edge."],
+            tooltip = L["Pushes the border outward, away from the icon. Raise this if a thick border is bleeding over the artwork; 0 draws it centered on the button's edge. Default: 2 px. Needs Show border."],
+            disabledIf = offIf("macroBar.buttonBorder"),
             default = BAR_DEFAULTS.buttonBorderOffset,
         },
         skinRow("buttonBorderColorFromSkin", L["Use the skin's color"],
-            L["Draw each button's border in the skin's color. Border color is not read while this is on."]),
+            L["Draw each button's border in the skin's color. Border color is not read while this is on. Default: on."]),
     },
 }, {
     ["macroBar.buttonBorderSize"] = { min = 1, max = 16, step = 1 },
@@ -423,13 +439,13 @@ row{
     path = "macroBar.iconZoom", type = "number", min = 8, max = 40, step = 1,
     group = "Button appearance", subgroup = L["Icon"], startsLine = true,
     label = L["Icon zoom (%)"],
-    tooltip = L["Crops this percentage off each side of the icon. A little zoom trims the dark edge baked into most item icons so it doesn't read as a second border."],
+    tooltip = L["Crops this percentage off each side of the icon. A little zoom trims the dark edge baked into most item icons so it doesn't read as a second border. Default: 8%."],
 }
 row{
     path = "macroBar.showGCD", type = "bool",
     group = "Button appearance", subgroup = L["Icon"],
     label = L["Show GCD swipe"],
-    tooltip = L["Off hides the global-cooldown swipe that flashes over every button whenever you cast. A real cooldown still shows, but its last second or so is hidden too."],
+    tooltip = L["Show the short swipe every button makes after you use an ability. While it is off, the last second or so of a real cooldown is hidden too. Default: off."],
 }
 row{
     -- Never 0: a button nobody can see could still be clicked.

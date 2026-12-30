@@ -325,8 +325,8 @@ end)
 -- odd number of widgets above them splitting the pair across two; and no color
 -- row is ever disabled, because its ALPHA is still read under class color.
 --
--- red under: adding a color row without its companion, adding `disabledIf` to
--- one, dropping `startsLine` from a swatch, or declaring any of this addon's
+-- red under: adding a color row without its companion, graying one for its
+-- companion, dropping `startsLine` from a swatch, or declaring any of this addon's
 -- swatches `classColor = { source = "unit" }` — every one of them is chrome on a
 -- bar the player owns, and the row's declaration is what an audit reads.
 test("schema: every color row is followed by its class-color companion", function(t)
@@ -358,9 +358,15 @@ test("schema: every color row is followed by its class-color companion", functio
         -- A COLOR row only: anti-pattern #74 is the swatch's. A media picker the
         -- skin governs is disabled by its `<key>FromSkin` companion on purpose
         -- (OptionsCompose's `fromSkin`, CM-03): while it is on, the picker is not read.
-        if row.type == "color" then
-            t.eq(row.disabledIf, nil,
-                "color row '" .. tostring(row.path) .. "' carries no disabledIf (anti-patterns #74)")
+        -- A swatch may be gray while its section's own switch is off and none of it is read
+        -- (options-ui-§17, v2.122.0; the settings review of 2026-12-30), never for a companion.
+        if row.type == "color" and row.disabledIf ~= nil then
+            local companion = schema[i + 1]
+            local bar = KCM.db.profile.macroBar
+            bar[companion.path:match("([^.]+)$")] = true
+            t.eq(type(row.disabledIf), "function", tostring(row.path) .. " is gated by a switch, not by a path")
+            t.falsy(row.disabledIf(row),
+                "color row '" .. tostring(row.path) .. "' is live while its companions are on (anti-patterns #74)")
         end
     end
     t.truthy(colors >= 7, "the addon still declares its seven swatches (" .. colors .. ")")

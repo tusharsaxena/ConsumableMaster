@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-1781%2F1781_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-1780%2F1780_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Consumable Master: The best consumable in your bags, one macro each](https://media.forgecdn.net/attachments/2505/170/consumablemaster-showcase-webp.webp)
 

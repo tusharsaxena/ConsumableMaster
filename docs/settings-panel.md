@@ -558,7 +558,10 @@ default after what it does, then *Needs …*, then *Multiplied by …* (`options
 `tests/test_settings_layout.lua` holds each typed default against the shipped one. A row that does
 nothing while a switch is off is gray until it is on again (`options-ui-§22`). *Bar opacity* and
 *Faded opacity* read as percents, over the same stored 0 to 1. Layout's two growth rows are *Horizontal growth direction* and
-*Vertical growth direction*, and their tooltips name the direction (D-5).
+*Vertical growth direction*, and their tooltips name the direction (D-5). Bar appearance's *Background* rows are gray while *Show
+background* is off (D-6). Its *Border* rows still are not under *Show border*: they are the library's,
+so that is reported there (D-12). Button appearance's *Background* rows and *Border offset (px)* do
+the same (D-7).
 
 `Lock position` and `Reset position` are **not** on this page any more — they moved to Master controls
 and were deleted here. Two controls over one setting is exactly what `options-ui-§15` removes.
@@ -665,9 +668,10 @@ Every one is `classColorSource = "player"`: this addon paints one bar that belon
 tracks no unit, so there is no other class any of them could mean. The declaration is what an audit
 reads — the path prefix decides nothing.
 
-- **The swatch is never disabled.** Its **alpha** is still read under class color, so graying it
-  would tell the player something untrue. `disabledIf` on a color row is forbidden
-  (anti-patterns #74); the swatch's tooltip says it in words instead.
+- **No companion grays the swatch.** Its **alpha** is still read under class color, so graying it
+  for that would tell the player something untrue (anti-patterns #74); the swatch's tooltip says it in
+  words instead. It is gray only while the switch of its own section is off, with its companions,
+  because nothing reads any part of it then (`options-ui-§17`, v2.122.0; the settings review of 2026-12-30).
 - **One resolver.** `KCM.SwatchColor` (`core/CoreSetup.lua`) decodes the stored positional
   `{ r, g, b, a }` with that surface's own four-channel fallback and hands it to
   `LibKa0s-Core-1.0`'s `ResolveColor` with a `nil` unit. An unresolvable class falls through to the
@@ -713,7 +717,7 @@ companions at the same paths, and skip one an `extra` row already declares, so t
 this addon's tooltips) stand and nothing is drawn twice:
 `macroBar.barBackdropColorFromSkin`, `barBorderColorFromSkin`, `buttonBackdropColorFromSkin`,
 `buttonBorderColorFromSkin`, `labelColorFromSkin`, `labelShadowFromSkin`,
-`flyoutBackdropColorFromSkin` and `flyoutShadeColorFromSkin`. A swatch keeps no `disabledIf`
+`flyoutBackdropColorFromSkin` and `flyoutShadeColorFromSkin`. A companion puts no `disabledIf` on a swatch
 (options-ui-§17): it stays live and keeps its value, and the row's tooltip says it is not read.
 **Font shadow** is a toggle, not a swatch: from OptionsCompose minor 20 the composer grays it while
 *Use the skin's shadow* is ticked, and keeps its stored value. The
