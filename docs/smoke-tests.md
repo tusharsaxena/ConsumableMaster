@@ -973,8 +973,6 @@ Owed from the 2026-12-08 collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-0
 
 Owed from the LibKa0s v1.131.0 re-vendor (`docs/revendor/2026-12-10-v1.131.0/`, PF-RV-CM of Ka0sAddonsCommonTasks `docs/2026-12-10-PERF_FINDINGS_REMEDIATION/`): the new SKIN-51 (a first-run skin picker closed with no choice leaves the client's default skin).
 
-Owed from the LibKa0s v1.148.0 re-vendor (2026-12-28; `docs/revendor/2026-12-28-v1.148.0/`, RV-CM of Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`): the new FADE-13 (Tool window scale) and FADE-14 (the default a composed row's tooltip says).
-
 Owed from the LibKa0s v1.149.0 re-vendor (2026-12-29; `docs/revendor/2026-12-29-v1.149.0/`, R2-CM of Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`): the new FADE-15 (the windows Tool window scale's tooltip names).
 
 ## Help glyph (2026-11-27)

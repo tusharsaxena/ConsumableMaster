@@ -316,6 +316,14 @@ Retail `macroBarPageTabText` 655200 -> 127000 B. With the log gone `macrosTabHPP
 Forever `macrosTabDRINK` about 16 KB lower (lowered 135100 -> 118500). Five runs a profile; bytes
 vary by up to about 1 KB between runs.
 
+**Re-pinned at the LibKa0s v1.148.0 re-vendor (2026-12-28, RV-CM).** A composed row's tooltip now
+works out its default at the hover, about 160 bytes a row a page draws, which moved the tabs of
+composed rows by 1.3 to 2.6 KB: on both profiles `generalFirstOpen` (81700 -> 84900 B),
+`generalTabMastercontrols` (63500 -> 65900) and `macroBarPageTabBarappearance` (97300 -> 100300);
+`macroBarPageTabButtonappearance` (125900 -> 129200 on Retail, 128600 on Forever); and, on Forever,
+`macroBarPageTabText` (125400 -> 128500). `generalTabWindow` draws a fourth row, *Tool window scale*
+(36300 -> 37500). No widget, frame or API ceiling moved.
+
 **`/cm diagnostics` is stepped (IR-R-ConsumableMaster, LibKa0s#154).** The deviation recorded here
 at the 2026-12-19 run ("`/cm diagnostics` is not stepped") is retired: from LibKa0s v1.138.0 the
 library's `RunDiagnostics` writes through the console's `stepReports`, which this addon's
