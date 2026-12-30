@@ -177,6 +177,17 @@ function BL.LabelAnchor(cfg)
         a.justify
 end
 
+-- Where the stack count sits on its button, as LabelAnchor answers it:
+--   point, relPoint, x, y, justifyH
+-- The count always draws over the icon, so it reads the INSIDE pairs. An absent or unknown point
+-- is the shipped bottom-right corner, and an absent offset the shipped one.
+function BL.CountAnchor(cfg)
+    cfg = cfg or {}
+    local a = LABEL_ANCHORS[cfg.countPoint] or LABEL_ANCHORS.BOTTOM_RIGHT
+    return a.inside[1], a.inside[2],
+        tonumber(cfg.countOffsetX) or -2, tonumber(cfg.countOffsetY) or 2, a.justify
+end
+
 -- ---------------------------------------------------------------------------
 -- Flyout
 -- ---------------------------------------------------------------------------

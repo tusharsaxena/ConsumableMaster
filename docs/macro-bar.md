@@ -114,10 +114,17 @@ have the whole screen to overflow into.
 `bar.borderStyle`, the buttons' and flyout entries' edge and thickness from its icon family
 (`icon.borderStyle`, `icon.borderSize`) and the label face from `hud.font`; `None` draws no edge
 and `Solid` a flat one. The bar family governs the bar's thickness the same way. The stack count takes `hud.font` and `hud.outline` at its font object's
-size. With the Skin tab's *Ignore fonts* ticked, the count goes back to the game's number font and
+size, or at the player's `countSize`. With the Skin tab's *Ignore fonts* ticked, the count goes back to the game's number font and
 the label to the player's own Font (Macro Bar > Text > Font), live. Each swatch and the label shadow has its own *Use
 the skin's …* companion too, and a class color comes first; the stack count takes `hud.text`. Sizes
 and the offset stay the player's ([skins.md](./skins.md)).
+
+The stack count is `BB.ApplyCount`'s, for a slot and for a flyout entry alike. `countSize` is its
+height in px and is drawn as picked, never scaled by the skin's HUD size; 0 (the default) keeps its
+font object's own size, and 1 to 7 draw as 8. `MacroBarLayout.CountAnchor` turns `countPoint`,
+`countOffsetX` and `countOffsetY` into the anchor, always inside the icon, and an unknown point is
+the shipped bottom-right corner. The last place of each count is kept, so a bag change that moves
+nothing re-anchors nothing. Like every layout setting, a change made in combat lands after it.
 
 ## The flyout
 
@@ -706,7 +713,8 @@ is the library's one frame, armed only while a fade runs.
 Tracked as GitHub issues rather than half-implemented:
 
 * [#7](https://github.com/tusharsaxena/ConsumableMaster/issues/7) — per-slot keybindings,
-* [#8](https://github.com/tusharsaxena/ConsumableMaster/issues/8) — configurable cooldown / count styling (currently stock Blizzard),
+* [#8](https://github.com/tusharsaxena/ConsumableMaster/issues/8) — configurable cooldown numbers and desaturation (currently stock Blizzard;
+  the stack count's size and place are settings since the 2026-12-30 settings review, D-1),
 * [#9](https://github.com/tusharsaxena/ConsumableMaster/issues/9) — styling for a slot whose category has no current pick (currently the
   macro's own fallback icon shows, undimmed).
 

@@ -118,6 +118,33 @@ local function enum(...)
     return out
 end
 
+-- The nine points a label or a count is pinned to (MacroBarLayout.LABEL_POINTS).
+local function anchorPoints()
+    return enum(
+        "TOP_LEFT",      L["Top left"],
+        "TOP_CENTER",    L["Top center"],
+        "TOP_RIGHT",     L["Top right"],
+        "LEFT",          L["Left"],
+        "CENTER",        L["Center"],
+        "RIGHT",         L["Right"],
+        "BOTTOM_LEFT",   L["Bottom left"],
+        "BOTTOM_CENTER", L["Bottom center"],
+        "BOTTOM_RIGHT",  L["Bottom right"])
+end
+
+-- The `disabledIf` of a row that does nothing while the switch at `path` is off (options-ui-§22):
+-- grayed until it is on. Only an explicit false is off, as the drawing code reads every switch
+-- here. One predicate per switch, shared by its rows.
+local offPredicates = {}
+local function offIf(path)
+    local off = offPredicates[path]
+    if not off then
+        off = function() return H.Get(path) == false end
+        offPredicates[path] = off
+    end
+    return off
+end
+
 -- ── General ────────────────────────────────────────────────────────────────
 --
 -- The bar's on/off switch leads the tab unheaded and alone (options-ui-§7, U-05b),
@@ -394,16 +421,48 @@ row{
     tooltip = L["Crops this percentage off each side of the icon. A little zoom trims the dark edge baked into most item icons so it doesn't read as a second border."],
 }
 row{
-    path = "macroBar.showCount", type = "bool",
-    group = "Button appearance", subgroup = L["Icon"],
-    label = L["Show stack count"],
-    tooltip = L["Show how many of the picked item you're carrying in the bottom-right corner of each button and flyout entry."],
-}
-row{
     path = "macroBar.showGCD", type = "bool",
     group = "Button appearance", subgroup = L["Icon"],
     label = L["Show GCD swipe"],
     tooltip = L["Off hides the global-cooldown swipe that flashes over every button whenever you cast. A real cooldown still shows, but its last second or so is hidden too."],
+}
+-- The stack count, a section of its own led by its switch (settings review 2026-12-30, D-1). Size
+-- and place only: font, color and outline are the skin's (options-ui-§25). Drawn by BB.ApplyCount
+-- on the bar's buttons and on the flyout's entries alike.
+row{
+    path = "macroBar.showCount", type = "bool",
+    group = "Button appearance", subgroup = L["Stack count"], startsLine = true,
+    label = L["Show stack count"],
+    tooltip = L["Show how many of the picked item you carry, on each button and flyout entry. Default: on."],
+}
+row{
+    path = "macroBar.countSize", type = "number", min = 0, max = 32, step = 1,
+    group = "Button appearance", subgroup = L["Stack count"], startsLine = true,
+    label = L["Count size (px, 0 = game)"],
+    tooltip = L["Height of the stack count, in pixels. 0 keeps the game's own size. Default: 0 px. Needs Show stack count."],
+    disabledIf = offIf("macroBar.showCount"),
+}
+row{
+    path = "macroBar.countPoint", type = "string",
+    group = "Button appearance", subgroup = L["Stack count"],
+    values = anchorPoints(),
+    label = L["Count anchor point"],
+    tooltip = L["The point of the button the stack count is pinned to. Default: Bottom right. Needs Show stack count."],
+    disabledIf = offIf("macroBar.showCount"),
+}
+row{
+    path = "macroBar.countOffsetX", type = "number", min = -20, max = 20, step = 1,
+    group = "Button appearance", subgroup = L["Stack count"], startsLine = true,
+    label = L["X offset (px)"],
+    tooltip = L["Horizontal offset from the anchor, in pixels. Default: -2 px. Needs Show stack count."],
+    disabledIf = offIf("macroBar.showCount"),
+}
+row{
+    path = "macroBar.countOffsetY", type = "number", min = -20, max = 20, step = 1,
+    group = "Button appearance", subgroup = L["Stack count"],
+    label = L["Y offset (px)"],
+    tooltip = L["Vertical offset from the anchor, in pixels. Default: 2 px. Needs Show stack count."],
+    disabledIf = offIf("macroBar.showCount"),
 }
 
 -- ── Text ───────────────────────────────────────────────────────────────────
@@ -434,16 +493,7 @@ row{
 row{
     path = "macroBar.labelPoint", type = "string",
     group = "Text", subgroup = L["Position"], startsLine = true,
-    values = enum(
-        "TOP_LEFT",      L["Top left"],
-        "TOP_CENTER",    L["Top center"],
-        "TOP_RIGHT",     L["Top right"],
-        "LEFT",          L["Left"],
-        "CENTER",        L["Center"],
-        "RIGHT",         L["Right"],
-        "BOTTOM_LEFT",   L["Bottom left"],
-        "BOTTOM_CENTER", L["Bottom center"],
-        "BOTTOM_RIGHT",  L["Bottom right"]),
+    values = anchorPoints(),
     label = L["Label position"],
     tooltip = L["Which part of the button the label anchors to. Needs Show button labels."],
 }

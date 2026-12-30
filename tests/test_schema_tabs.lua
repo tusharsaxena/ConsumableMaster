@@ -122,7 +122,9 @@ test("schema: the Macro Bar page partitions into its designed tabs", function(t)
         -- FS-CM-FLIP added the "Use the skin's ..." companions: Bar appearance +2, Button
         -- appearance +2, Labels +2, Flyout +2.
         { "Bar appearance",    11 },
-        { "Button appearance", 15 },
+        -- The settings review of 2026-12-30 (D-1) gave the stack count a section of its own, led by
+        -- Show stack count, with four new rows: 15 -> 19.
+        { "Button appearance", 19 },
         -- The settings rework of 2026-12-09 renamed Labels to Text (options-ui-§16, U-10d)
         -- and moved Show tooltips within General: no count moved.
         { "Text",              15 },
@@ -385,7 +387,7 @@ test("schema: every mixed tab breaks its blocks up with subsection headings", fu
     local MIXED = {
         ["Layout"]            = { "Arrangement", "Size and spacing" },
         ["Bar appearance"]    = { "Background", "Border" },
-        ["Button appearance"] = { "Background", "Border", "Icon" },
+        ["Button appearance"] = { "Background", "Border", "Icon", "Stack count" },
         ["Text"]              = { "Content", "Position", "Font" },
         ["Flyout"]            = { "Behavior", "Placement", "Background", "Indicator" },
     }

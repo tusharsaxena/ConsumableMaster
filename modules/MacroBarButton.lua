@@ -12,8 +12,8 @@
 -- MacroManager recorded in db.profile.macroState. Cooldown/count styling is
 -- deliberately stock Blizzard (CooldownFrameTemplate swipe honoring the
 -- countdown-numbers CVar) — see the tracking issue for configurable styling. The
--- count text is NumberFontNormal's size in the skin's HUD face, outline and text
--- color (BB.ApplyCountFont).
+-- count text is in the skin's HUD face, outline and text color, at NumberFontNormal's
+-- size or the player's, where the player pins it (BB.ApplyCount).
 --
 -- The slot also owns a hover flyout (modules/MacroBarFlyout.lua) listing every
 -- currently-usable candidate in its category. Created here, out of combat,
@@ -181,35 +181,60 @@ local function restoreCountFont(fs)
     end
 end
 
+--- What `fs`'s font object gave it, recorded on the first pass; nil while it cannot say.
+local function countRecord(fs)
+    local rec = countFace[fs]
+    if rec then return rec end
+    local path, got, flags = fs:GetFont()
+    if not tonumber(got) then return nil end
+    rec = { obj = namedFontObject(fs, fs.GetFontObject and fs:GetFontObject()),
+            path = path, size = tonumber(got), flags = flags, shadow = objectShadow(fs) }
+    countFace[fs] = rec
+    return rec
+end
+
+--- The player's *Count size* in px, or nil at 0, which is the game's own size (settings review
+--- 2026-12-30, D-1). 1 to 7 draw as 8: smaller is unreadable. Drawn as picked, never scaled by
+--- the skin's HUD size, so the number on the slider is the number on screen.
+local COUNT_MIN_PX = 8
+local function ownCountSize(cfg)
+    local size = cfg and tonumber(cfg.countSize)
+    if not (size and size > 0) then return nil end
+    return size < COUNT_MIN_PX and COUNT_MIN_PX or size
+end
+
+--- The count with no face from the skin: the player's size in the face its font object gave it,
+--- else that font object back.
+local function applyOwnFace(fs, own)
+    local rec = own and countRecord(fs)
+    if not (rec and rec.path) then return restoreCountFont(fs) end
+    wearCountFont(fs, rec.path, own, rec.flags or "", rec.shadow, false)
+end
+
 --- The count text in the skin's HUD face and outline, at the size its font
---- object gave it. While the skin names no face it is put back on the face its
+--- object gave it, or at the player's. While the skin names no face it is put back on the face its
 --- font object gave it (a count never skinned is left alone): the degraded facade,
 --- and the Scope's Ignore fonts, under which the library's hud.font token answers
---- nil (Skin minor 8). The count has no setting of its own, so its fallback is its
+--- nil (Skin minor 8). The count has no font setting of its own, so its fallback is its
 --- font object's face, and S.HudFont is not a recorded paint, so the put-back is
 --- this addon's to make.
 ---
 --- Its shadow is the same split: a skin that states `hud.shadow` draws it, and one that
 --- states none, Ka0s Default among them, leaves the shadow the font object gave the
 --- string, read off it rather than typed, so those pixels hold on any client.
-local function applyCountFace(fs)
+local function applyCountFace(fs, own)
     if not (fs and fs.SetFont and fs.GetFont) then return end
     local S = KCM.Skin
     local face = S and S.Token and S.Token("hud.font")
-    if type(face) ~= "string" then return restoreCountFont(fs) end
-    local rec = countFace[fs]
-    if not rec then
-        local path, got, flags = fs:GetFont()
-        if not tonumber(got) then return end
-        rec = { obj = namedFontObject(fs, fs.GetFontObject and fs:GetFontObject()),
-                path = path, size = tonumber(got), flags = flags, shadow = objectShadow(fs) }
-        countFace[fs] = rec
-    end
+    if type(face) ~= "string" then return applyOwnFace(fs, own) end
+    local rec = countRecord(fs)
+    if not rec then return end
     -- The skin's face, so the skin's HUD size scales it (S.HudFontSize, LibKa0s
     -- v1.82.0, ruling D-09) from the recorded size, which is never written back.
-    local size = S.HudFontSize and S.HudFontSize(rec.size, true) or rec.size
+    local size = own or (S.HudFontSize and S.HudFontSize(rec.size, true)) or rec.size
     local path = BB.FontFile(face, nil)
-    if not path then return end
+    -- A face no addon registered leaves the string as it is, but for a size the player picked.
+    if not path then return own and applyOwnFace(fs, own) end
     local outline = S.Token("hud.outline")
     wearCountFont(fs, path, size, type(outline) == "string" and outline or "OUTLINE", rec.shadow,
         S.HudShadow() ~= false)
@@ -217,13 +242,42 @@ end
 
 --- The count's face, then its color: `hud.text` (cause D2), which a font object handed back
 --- would otherwise reset. Ka0s Default's is NumberFontNormal's own white; degraded it answers
---- nothing and the font object's color stands. The size stays the font object's (cause L11).
-function BB.ApplyCountFont(fs)
-    applyCountFace(fs)
+--- nothing and the font object's color stands. The size is the font object's (cause L11) until the
+--- player picks one.
+local function applyCountFont(fs, cfg)
+    applyCountFace(fs, ownCountSize(cfg))
     local S = KCM.Skin
     if not (fs and fs.SetTextColor and S and S.HudTextColor) then return end
     local r, g, b, a = S.HudTextColor()
     if r then fs:SetTextColor(r, g, b, a) end
+end
+
+-- Where each count was last pinned, so a pass that moves nothing re-anchors nothing: a bag change
+-- runs this for every flyout entry. Weak-keyed, as countFace is.
+local countPlace = setmetatable({}, { __mode = "k" })
+
+local function placeCount(fs, owner, cfg)
+    local point, relPoint, x, y, justify = KCM.MacroBarLayout.CountAnchor(cfg)
+    local at = countPlace[fs]
+    if at and at.anchor == point and at.dx == x and at.dy == y then return end
+    if not at then
+        at = {}
+        countPlace[fs] = at
+    end
+    at.anchor, at.dx, at.dy = point, x, y
+    fs:ClearAllPoints()
+    fs:SetPoint(point, owner, relPoint, x, y)
+    fs:SetJustifyH(justify)
+end
+
+--- The stack count of `owner`, a bar button or a flyout entry: its face, size and color, then the
+--- place the player pins it to. Both callers come through here, so a flyout entry's count always
+--- matches the bar's.
+function BB.ApplyCount(owner, cfg)
+    local fs = owner and owner.count
+    if not (fs and cfg) then return end
+    applyCountFont(fs, cfg)
+    placeCount(fs, owner, cfg)
 end
 
 --- The label's face as drawn: the skin's `hud.font` while its companion is on,
@@ -581,7 +635,7 @@ function BB.ApplyStyle(btn, cfg)
     BB.ApplyBackdropTex(btn.backdropTex, cfg)
 
     applyLabel(btn, cfg)
-    BB.ApplyCountFont(btn.count)
+    BB.ApplyCount(btn, cfg)
 
     -- NB: the flyout is deliberately NOT rebuilt here. MacroBar.Refresh owns
     -- that, and Update calls it immediately after this pass — doing it in both
@@ -646,9 +700,8 @@ function BB.Create(parent, catKey, index)
     overlay:SetFrameLevel(level + LEVEL.OVERLAY)
     btn.overlay = overlay
 
+    -- Placed by BB.ApplyCount, on the first style pass.
     btn.count = overlay:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
-    btn.count:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", -2, 2)
-    btn.count:SetJustifyH("RIGHT")
 
     btn.label = overlay:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     btn.label:SetWordWrap(false)

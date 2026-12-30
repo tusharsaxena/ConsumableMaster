@@ -813,6 +813,16 @@ Total.
 - macrobar cooldowns: the inactive path still applies the correct bling state
 - macrobar cooldowns: a frame lacking SetDrawBling degrades without error
 
+### test_macrobar_count.lua (7)
+
+- macrobar count: the defaults draw today's count, on a button and on a flyout entry
+- macrobar count: size, anchor point and offsets reach the button and the flyout entry
+- macrobar count: a picked size draws with the skin's font ignored, and 0 puts the game's back
+- macrobar count: a picked size draws when the skin's font cannot be found
+- macrobar count: a size below 8 draws at 8, and the stored value stands
+- macrobar count: every anchor point resolves, and an unknown one is the shipped corner
+- macrobar count: /cm set keeps the four settings inside their bounds
+
 ### test_macrobar_flyout.lua (22)
 
 - macrobar flyout: candidates come back in rank order, best first
@@ -2111,6 +2121,7 @@ Total.
 | test_macrobar_buttons.lua | 15 |
 | test_macrobar_layout.lua | 39 |
 | test_macrobar_display.lua | 34 |
+| test_macrobar_count.lua | 7 |
 | test_macrobar_flyout.lua | 22 |
 | test_macrobar_layers.lua | 9 |
 | test_macrobar_tooltips.lua | 22 |
@@ -2172,4 +2183,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1766** |
+| **Total** | **1773** |

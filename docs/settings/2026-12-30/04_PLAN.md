@@ -1,30 +1,51 @@
-Status: awaiting rulings
+Status: building
 Lenses: coverage, layout, words
 
 # Settings review plan: Ka0s Consumable Master, 2026-12-30
 
 ## Rulings
 
-None yet. The twelve questions are saved in `docs/pre-release-checklist/attempt.json` under the `settings` step.
+The owner answered all twelve on 2026-12-31 with "yes, as recommended". The answers are in
+`docs/pre-release-checklist/attempt.json` under the `settings` step.
 
 | Decision | Question id | Recommended | Ruling |
 |---|---|---|---|
-| D-1 | `SETTINGS:gap:modules/MacroBarButton.lua:stack-count` | build | |
-| D-2 | `SETTINGS:gap:modules/MacroBarButton.lua:empty-button` | build | |
-| D-3 | `SETTINGS:gap:docs/settings-panel.md:fixed-by-design` | fixed | |
-| D-4 | `SETTINGS:words:Macro Bar/General` | fix | |
-| D-5 | `SETTINGS:words:Macro Bar/Layout` | fix | |
-| D-6 | `SETTINGS:words:Macro Bar/Bar appearance` | fix | |
-| D-7 | `SETTINGS:words:Macro Bar/Button appearance` | fix | |
-| D-8 | `SETTINGS:words:Macro Bar/Text` | fix | |
-| D-9 | `SETTINGS:words:Macro Bar/Flyout` | fix | |
-| D-10 | `SETTINGS:words:Macros/all tabs` | fix | |
-| D-11 | `SETTINGS:words:Stat Priority/Priority` | fix | |
-| D-12 | `SETTINGS:words:LibKa0s/border block` | report | |
+| D-1 | `SETTINGS:gap:modules/MacroBarButton.lua:stack-count` | build | build |
+| D-2 | `SETTINGS:gap:modules/MacroBarButton.lua:empty-button` | build | build |
+| D-3 | `SETTINGS:gap:docs/settings-panel.md:fixed-by-design` | fixed | fixed, all sixteen rows |
+| D-4 | `SETTINGS:words:Macro Bar/General` | fix | fix |
+| D-5 | `SETTINGS:words:Macro Bar/Layout` | fix | fix |
+| D-6 | `SETTINGS:words:Macro Bar/Bar appearance` | fix | fix |
+| D-7 | `SETTINGS:words:Macro Bar/Button appearance` | fix | fix |
+| D-8 | `SETTINGS:words:Macro Bar/Text` | fix | fix |
+| D-9 | `SETTINGS:words:Macro Bar/Flyout` | fix | fix |
+| D-10 | `SETTINGS:words:Macros/all tabs` | fix | fix |
+| D-11 | `SETTINGS:words:Stat Priority/Priority` | fix | fix |
+| D-12 | `SETTINGS:words:LibKa0s/border block` | report | report. The main session files it on LibKa0s; nothing changes here |
 
 ## Final layout
 
-Worked out once the rulings are in.
+Pages, tabs and their order do not change. Only Macro Bar > Button appearance gains rows, 15 to 20:
+
+| Section | Rows | Lines |
+|---|---|---|
+| Background | 4 | unchanged |
+| Border | 8 | unchanged |
+| Icon | 3 | *Icon zoom (%)*, *Show GCD swipe* / *Empty button opacity* |
+| Stack count | 5 | *Show stack count* / *Count size (px, 0 = game)*, *Count anchor point* / *X offset (px)*, *Y offset (px)* |
+
+| Tab of Macro Bar | Before | After |
+|---|---|---|
+| General | 6 | 6 |
+| Layout | 8 | 8 |
+| Bar appearance | 11 | 11 |
+| Button appearance | 15 | 20 |
+| Text | 15 | 15 |
+| Flyout | 18 | 18 |
+| Buttons | 2 | 2 |
+| **Page** | **75** | **80** |
+| **Addon, Retail** | **106** | **111** |
+| **Addon, WoW Forever** | **104** | **109** |
 
 ## Claude's calls
 
@@ -33,7 +54,13 @@ Worked out once the rulings are in.
 - Cooldown numbers go on the register and not into D-1, because the game's own option already controls them.
 - #3, #4, #7 and #11 are features the owner put off, so they are carried forward and not asked.
 - Taste notes and side findings are recorded and not asked.
+- A picked *Count size* is drawn as picked. The skin's HUD size scales only the game's own size (0), so the number on
+  the slider is the number on screen.
 
 ## Ledger
 
-Empty until the rulings are in.
+One commit per item, named by its subject.
+
+| Item | Commit | Test | Smoke |
+|---|---|---|---|
+| D-1 | `SET-D1` | `tests/test_macrobar_count.lua` | BAR-55 |

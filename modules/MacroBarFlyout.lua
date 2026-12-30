@@ -227,7 +227,6 @@ local function createEntry(flyout, index)
     overlay:SetFrameLevel(level + LEVEL.OVERLAY)
     btn.overlay = overlay
     btn.count = overlay:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
-    btn.count:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", -2, 2)
 
     btn.border = CreateFrame("Frame", nil, btn, "BackdropTemplate")
     btn.border:SetFrameLevel(level + LEVEL.BORDER)
@@ -430,7 +429,7 @@ local function bindEntry(btn, id, cfg, size)
     KCM.MacroBarButton.ApplyIconZoom(btn.icon, cfg)
 
     applyEntryCount(btn, id, cfg)
-    KCM.MacroBarButton.ApplyCountFont(btn.count)
+    KCM.MacroBarButton.ApplyCount(btn, cfg)
 
     FO.RefreshCooldown(btn)
 

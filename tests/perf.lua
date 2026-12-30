@@ -197,6 +197,11 @@ local BUDGET_CLIENT = KCM.SEED_CLIENT or "retail"
 -- build, update and refresh, reportDumpPick, reportPriorityList and reportDiagnostics; Forever's FLASK +1 moves
 -- macrosTabFLASK. Three identical runs a profile; every row was under its ceiling before the seeds
 -- moved. The figures plus 2%. No time budget moved.
+--
+-- Re-pinned 2026-12-31 for the 2026-12-30 settings review (docs/settings/2026-12-30/04_PLAN.md).
+-- D-1 gives Button appearance four rows and a heading for the stack count: 126.6 -> 157.9 KB and
+-- 44 -> 55 widgets, and `/cm list` (reportList) prints four more lines, on both profiles. The figures
+-- plus 2%. The bar's own build, update and refresh did not move. No time budget moved.
 local BUDGET_CEIL = {
     retail = {
         macroBarFirstBuild              = { bytes = 381200, api = 1018, rows = 0, frames = 8, widgets = 0 },
@@ -235,7 +240,7 @@ local BUDGET_CEIL = {
         macroBarPageTabGeneral          = { bytes = 56900, api = 2, rows = 0, frames = 0, widgets = 18 },
         macroBarPageTabLayout           = { bytes = 70100, api = 2, rows = 0, frames = 0, widgets = 23 },
         macroBarPageTabBarappearance    = { bytes = 100300, api = 16, rows = 0, frames = 0, widgets = 32 },
-        macroBarPageTabButtonappearance = { bytes = 129200, api = 6, rows = 0, frames = 0, widgets = 45 },
+        macroBarPageTabButtonappearance = { bytes = 161200, api = 6, rows = 0, frames = 0, widgets = 57 },
         macroBarPageTabText             = { bytes = 127000, api = 6, rows = 0, frames = 0, widgets = 41 },
         macroBarPageTabFlyout           = { bytes = 146900, api = 2, rows = 0, frames = 0, widgets = 54 },
         macroBarPageTabButtons          = { bytes = 219300, api = 67, rows = 0, frames = 66, widgets = 22 },
@@ -250,7 +255,7 @@ local BUDGET_CEIL = {
         reportDumpEvents                = { bytes = 15900, api = 2, rows = 0, frames = 0, widgets = 0, lines = 18, chat = 2 },
         reportPriorityList              = { bytes = 60500, api = 289, rows = 0, frames = 0, widgets = 0, lines = 38, chat = 2 },
         reportAIOList                   = { bytes = 5600, api = 0, rows = 0, frames = 0, widgets = 0, lines = 8, chat = 2 },
-        reportList                      = { bytes = 72800, api = 0, rows = 0, frames = 0, widgets = 0, lines = 0, chat = 113 },
+        reportList                      = { bytes = 75300, api = 0, rows = 0, frames = 0, widgets = 0, lines = 0, chat = 118 },
         reportDiagnostics               = { bytes = 360200, api = 411, rows = 0, frames = 0, widgets = 0, lines = 5, chat = 3 },
         reportDiagnosticsStep           = { bytes = 21300, api = 2, rows = 0, frames = 0, widgets = 0, lines = 51, chat = 0 },
     },
@@ -295,7 +300,7 @@ local BUDGET_CEIL = {
         macroBarPageTabGeneral          = { bytes = 56900, api = 2, rows = 0, frames = 0, widgets = 18 },
         macroBarPageTabLayout           = { bytes = 70100, api = 2, rows = 0, frames = 0, widgets = 23 },
         macroBarPageTabBarappearance    = { bytes = 100300, api = 16, rows = 0, frames = 0, widgets = 32 },
-        macroBarPageTabButtonappearance = { bytes = 128600, api = 6, rows = 0, frames = 0, widgets = 45 },
+        macroBarPageTabButtonappearance = { bytes = 161200, api = 6, rows = 0, frames = 0, widgets = 57 },
         macroBarPageTabText             = { bytes = 128500, api = 6, rows = 0, frames = 0, widgets = 41 },
         macroBarPageTabFlyout           = { bytes = 146900, api = 2, rows = 0, frames = 0, widgets = 54 },
         macroBarPageTabButtons          = { bytes = 220600, api = 67, rows = 0, frames = 66, widgets = 22 },
@@ -310,7 +315,7 @@ local BUDGET_CEIL = {
         reportDumpEvents                = { bytes = 18300, api = 0, rows = 0, frames = 0, widgets = 0, lines = 20, chat = 2 },
         reportPriorityList              = { bytes = 87500, api = 503, rows = 0, frames = 0, widgets = 0, lines = 44, chat = 2 },
         reportAIOList                   = { bytes = 5600, api = 0, rows = 0, frames = 0, widgets = 0, lines = 8, chat = 2 },
-        reportList                      = { bytes = 71200, api = 0, rows = 0, frames = 0, widgets = 0, lines = 0, chat = 111 },
+        reportList                      = { bytes = 73700, api = 0, rows = 0, frames = 0, widgets = 0, lines = 0, chat = 116 },
         reportDiagnostics               = { bytes = 454700, api = 1032, rows = 0, frames = 0, widgets = 0, lines = 5, chat = 3 },
         reportDiagnosticsStep           = { bytes = 20900, api = 2, rows = 0, frames = 0, widgets = 0, lines = 51, chat = 0 },
     },
