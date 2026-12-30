@@ -501,13 +501,13 @@ row{
 -- name), where it SITS (Position, not Layout, which is a tab on this page:
 -- CON-L10), and how it is DRAWN. The last of those is the canonical font group
 -- (options-ui-§16), composed. The host rows under Content and Position do nothing
--- while Show button labels is off, and their tooltips say so (options-ui-§21).
+-- while Show button labels is off, so they are gray then and their tooltips say so (options-ui-§21, -§22).
 
 row{
     path = "macroBar.buttonLabel", type = "bool",
     group = "Text", subgroup = L["Content"], startsLine = true,
     label = L["Show button labels"],
-    tooltip = L["Label each button with its category name. The text scales with the button size."],
+    tooltip = L["Label each button with its category name. The text scales with the button size. Default: on."],
 }
 row{
     path = "macroBar.labelText", type = "string", group = "Text", subgroup = L["Content"],
@@ -516,32 +516,37 @@ row{
         "FULL",  L["Always full name"],
         "SHORT", L["Always short name"]),
     label = L["Label text"],
-    tooltip = L["Auto uses the full category name and falls back to a short form only when the full one won't fit inside the button. Needs Show button labels."],
+    tooltip = L["Auto uses the full category name and falls back to a short form only when the full one won't fit inside the button. Default: Always short name. Needs Show button labels."],
+    disabledIf = offIf("macroBar.buttonLabel"),
 }
 row{
     path = "macroBar.labelPoint", type = "string",
     group = "Text", subgroup = L["Position"], startsLine = true,
     values = anchorPoints(),
-    label = L["Label position"],
-    tooltip = L["Which part of the button the label anchors to. Needs Show button labels."],
+    label = L["Label anchor point"],
+    tooltip = L["The point of the button the label is pinned to. Default: Bottom center. Needs Show button labels."],
+    disabledIf = offIf("macroBar.buttonLabel"),
 }
 row{
     path = "macroBar.labelPlacement", type = "string", group = "Text", subgroup = L["Position"],
     values = enum("INSIDE", L["Inside the button"], "OUTSIDE", L["Outside the button"]),
     label = L["Label placement"],
-    tooltip = L["Inside draws the label over the icon; Outside pushes it just beyond that edge of the button. Outside labels can overlap a neighboring button when spacing is tight. Needs Show button labels."],
+    tooltip = L["Inside draws the label over the icon; Outside pushes it just beyond that edge of the button. Outside labels can overlap a neighboring button when spacing is tight. Default: Outside the button. Needs Show button labels."],
+    disabledIf = offIf("macroBar.buttonLabel"),
 }
 row{
     path = "macroBar.labelOffsetX", type = "number", min = -20, max = 20, step = 1,
     group = "Text", subgroup = L["Position"],
     label = L["Label X offset (px)"],
-    tooltip = L["Nudge the label horizontally from its anchor. Needs Show button labels."],
+    tooltip = L["Horizontal offset from the anchor, in pixels. Default: 0 px. Needs Show button labels."],
+    disabledIf = offIf("macroBar.buttonLabel"),
 }
 row{
     path = "macroBar.labelOffsetY", type = "number", min = -20, max = 20, step = 1,
     group = "Text", subgroup = L["Position"],
     label = L["Label Y offset (px)"],
-    tooltip = L["Nudge the label vertically from its anchor. Negative moves it down. Needs Show button labels."],
+    tooltip = L["Vertical offset from the anchor, in pixels. Default: 3 px. Needs Show button labels."],
+    disabledIf = offIf("macroBar.buttonLabel"),
 }
 block(H.FontGroup{
     page = "macrobar", group = "Text", subgroup = L["Font"], prefix = "macroBar.",
@@ -586,16 +591,16 @@ block(H.FontGroup{
     },
     extra = {
         skinRow("labelColorFromSkin", L["Use the skin's color"],
-            L["Draw the button labels in the skin's color. Font color is not read while this is on. Needs Show button labels."]),
+            L["Draw the button labels in the skin's color. Font color is not read while this is on. Default: on. Needs Show button labels."]),
         skinRow("labelShadowFromSkin", L["Use the skin's shadow"],
-            L["Draw the skin's shadow behind the labels. Font shadow is not read while this is on. Needs Show button labels."]),
+            L["Draw the skin's shadow behind the labels. Font shadow is not read while this is on. Default: on. Needs Show button labels."]),
     },
 }, {
     -- The composer's spec carries no range field, and its 6-32 default would
     -- silently CLAMP a profile that had already stored 40%. So the shipped range
     -- is restored here; the tooltip above says what the number means.
     ["macroBar.labelScale"] = { min = 10, max = 50, step = 1 },
-})
+}, offIf("macroBar.buttonLabel"))
 
 -- ── Flyout ─────────────────────────────────────────────────────────────────
 --

@@ -184,6 +184,8 @@ local DEPENDENT_TAILS = {
         "macroBar.flyoutBackdropColorFromSkin",
     },
     [" Needs Show button labels."] = {
+        "macroBar.labelText", "macroBar.labelPoint", "macroBar.labelPlacement", "macroBar.labelOffsetX",
+        "macroBar.labelOffsetY",
         "macroBar.labelFont", "macroBar.labelFontFromSkin", "macroBar.labelScale", "macroBar.labelColor",
         "macroBar.useClassColorLabel", "macroBar.labelFlags", "macroBar.labelShadow",
         "macroBar.labelColorFromSkin", "macroBar.labelShadowFromSkin",
@@ -208,7 +210,7 @@ end)
 -- ── Macro Bar page: the words of the 2026-12-30 settings review (D-4 to D-9) ─────────────────
 
 -- The tabs the review has reworded, one per commit of its build.
-local REWORDED = { "General", "Layout", "Bar appearance", "Button appearance" }
+local REWORDED = { "General", "Layout", "Bar appearance", "Button appearance", "Text" }
 
 -- The library's sentence for `row`'s default, with the percent sign its labels' "(%)" units carry
 -- (the library reads a percent only from `isPercent`).
@@ -242,6 +244,11 @@ end)
 
 -- Every row that does nothing while a switch is off, by that switch.
 local GRAYED = {
+    ["macroBar.buttonLabel"]     = {
+        "labelText", "labelPoint", "labelPlacement", "labelOffsetX", "labelOffsetY", "labelFont",
+        "labelFontFromSkin", "labelScale", "labelColor", "useClassColorLabel", "labelFlags", "labelShadow",
+        "labelColorFromSkin", "labelShadowFromSkin",
+    },
     ["macroBar.buttonBackdrop"]  = {
         "buttonBackdropColor", "useClassColorButtonBackdrop", "buttonBackdropColorFromSkin",
     },

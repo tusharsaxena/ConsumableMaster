@@ -292,7 +292,16 @@ test("Skin HUD: the three companions are composed rows, on by default, governing
         t.truthy(companion, pair[1] .. " is a schema row")
         t.eq(companion and companion.type, "bool", pair[1] .. " is a bool")
         t.eq(companion and companion.default, true, pair[1] .. " defaults on (X3)")
-        t.eq(picker and picker.disabledIf, pair[1], pair[2] .. " is governed by it")
+        -- A settings path, or a predicate where the row's own switch grays it as well.
+        local cond, key = picker.disabledIf, pair[1]:match("([^.]+)$")
+        local function gray()
+            if type(cond) == "function" then return cond(picker) and true or false end
+            return H.Get(cond) == true
+        end
+        t.truthy(gray(), pair[2] .. " is governed by it")
+        KCM.db.profile.macroBar[key] = false
+        t.falsy(gray(), pair[2] .. " is live without it")
+        KCM.db.profile.macroBar[key] = true
     end
     t.truthy(KCM.Schema:Set("macroBar.labelFontFromSkin", false), "a bare /cm set is accepted")
     t.eq(KCM.db.profile.macroBar.labelFontFromSkin, false, "and stored")

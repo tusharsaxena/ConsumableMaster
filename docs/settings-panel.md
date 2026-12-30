@@ -510,7 +510,7 @@ the rule allows, alone on its line.
 | 2 | **Layout** | 8 | *Arrangement*: `[Orientation] [Buttons per row]` / `[Horizontal growth direction] [Vertical growth direction]` · *Size and spacing*: `[Button size (px)] [Button spacing (px)]` / `[Bar padding (px)] [Bar scale]` |
 | 3 | **Bar appearance** | 11 | *Background* (Show background + swatch + companion, then *Use the skin's color*) · *Border* (the composed four, led by its Show border toggle, then *Use the skin's border* and *Use the skin's color*) |
 | 4 | **Button appearance** | 20 | *Background* (Show background + swatch + companion, then *Use the skin's color*) · *Border* (the Show border toggle, the composed four, *Use the skin's border*, border offset, and *Use the skin's color*) · *Icon*: `[Icon zoom (%)] [Show GCD swipe]` / `[Empty button opacity]` · *Stack count*: `[Show stack count]` / `[Count size (px, 0 = game)] [Count anchor point]` / `[X offset (px)] [Y offset (px)]` |
-| 5 | **Text** | 15 | *Content* (show, label text) · *Position* (anchor, placement, Label X offset (px), Label Y offset (px)) · *Font* (the composed six, then *Use the skin's font*, *Use the skin's color* and *Use the skin's shadow*) |
+| 5 | **Text** | 15 | *Content* (show, label text) · *Position* (Label anchor point, placement, Label X offset (px), Label Y offset (px)) · *Font* (the composed six, then *Use the skin's font*, *Use the skin's color* and *Use the skin's shadow*) |
 | 6 | **Flyout** | 18 | *Behavior*: `[Enable flyout] [Auto-close after (seconds)]` / `[Maximum flyout entries] [Reverse flyout order]` · *Placement*: `[Flyout side] [Gap from button (px)]` / `[Flyout button size (% of button)] [Flyout spacing (px)]` / `[Flyout padding (px)]` · *Background* (Show background + swatch + companion, then *Use the skin's color*) · *Indicator* (band, arrow, shade swatch + companion, then *Use the skin's color*) |
 | 7 | **Buttons** | 2 | `macroBar.order` and `macroBar.shown`, drawn as one draggable list (below), a length no schema knows, with **Reset slot order** under it |
 
@@ -561,7 +561,8 @@ nothing while a switch is off is gray until it is on again (`options-ui-§22`). 
 *Vertical growth direction*, and their tooltips name the direction (D-5). Bar appearance's *Background* rows are gray while *Show
 background* is off (D-6). Its *Border* rows still are not under *Show border*: they are the library's,
 so that is reported there (D-12). Button appearance's *Background* rows and *Border offset (px)* do
-the same (D-7).
+the same (D-7), and every row of Text below *Show button labels* does it under that switch (D-8), where
+*Label position* is now *Label anchor point*.
 
 `Lock position` and `Reset position` are **not** on this page any more — they moved to Master controls
 and were deleted here. Two controls over one setting is exactly what `options-ui-§15` removes.

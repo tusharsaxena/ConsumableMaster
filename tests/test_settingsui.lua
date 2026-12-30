@@ -824,7 +824,7 @@ local MACROBAR_LAYOUT = {
     Text = {
         { "macroBar.buttonLabel",     "Content",          "Show button labels",   true  },
         { "macroBar.labelText",       "Content",          "Label text",           false },
-        { "macroBar.labelPoint",      "Position",         "Label position",       true  },
+        { "macroBar.labelPoint",      "Position",         "Label anchor point",   true  },
     },
     Layout = {
         { "macroBar.orientation", "Arrangement",      "Orientation",         true  },

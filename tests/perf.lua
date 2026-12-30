@@ -202,7 +202,7 @@ local BUDGET_CLIENT = KCM.SEED_CLIENT or "retail"
 -- D-1 gives Button appearance four rows and a heading for the stack count: 126.6 -> 157.9 KB and
 -- 44 -> 55 widgets, and `/cm list` (reportList) prints four more lines, on both profiles. D-2 adds one
 -- more row there (165.4 KB, 58 widgets) and one event pair, which `/cm dump events` (reportDumpEvents)
--- prints. The figures plus 2%. The bar's own build, update and refresh did not move. No time budget moved.
+-- prints. D-8 grays Text's rows with their switch, a check a drawn row (126.1 -> 128.5 KB). The figures plus 2%. The bar's own build, update and refresh did not move. No time budget moved.
 local BUDGET_CEIL = {
     retail = {
         macroBarFirstBuild              = { bytes = 381200, api = 1018, rows = 0, frames = 8, widgets = 0 },
@@ -242,7 +242,7 @@ local BUDGET_CEIL = {
         macroBarPageTabLayout           = { bytes = 70100, api = 2, rows = 0, frames = 0, widgets = 23 },
         macroBarPageTabBarappearance    = { bytes = 100300, api = 16, rows = 0, frames = 0, widgets = 32 },
         macroBarPageTabButtonappearance = { bytes = 170000, api = 6, rows = 0, frames = 0, widgets = 59 },
-        macroBarPageTabText             = { bytes = 127000, api = 6, rows = 0, frames = 0, widgets = 41 },
+        macroBarPageTabText             = { bytes = 131100, api = 6, rows = 0, frames = 0, widgets = 41 },
         macroBarPageTabFlyout           = { bytes = 146900, api = 2, rows = 0, frames = 0, widgets = 54 },
         macroBarPageTabButtons          = { bytes = 219300, api = 67, rows = 0, frames = 66, widgets = 22 },
         macroBarUpdate                  = { bytes = 98500, api = 971, rows = 0, frames = 0, widgets = 0 },
@@ -302,7 +302,7 @@ local BUDGET_CEIL = {
         macroBarPageTabLayout           = { bytes = 70100, api = 2, rows = 0, frames = 0, widgets = 23 },
         macroBarPageTabBarappearance    = { bytes = 100300, api = 16, rows = 0, frames = 0, widgets = 32 },
         macroBarPageTabButtonappearance = { bytes = 170000, api = 6, rows = 0, frames = 0, widgets = 59 },
-        macroBarPageTabText             = { bytes = 128500, api = 6, rows = 0, frames = 0, widgets = 41 },
+        macroBarPageTabText             = { bytes = 131100, api = 6, rows = 0, frames = 0, widgets = 41 },
         macroBarPageTabFlyout           = { bytes = 146900, api = 2, rows = 0, frames = 0, widgets = 54 },
         macroBarPageTabButtons          = { bytes = 220600, api = 67, rows = 0, frames = 66, widgets = 22 },
         macroBarUpdate                  = { bytes = 172600, api = 1284, rows = 0, frames = 0, widgets = 0 },
