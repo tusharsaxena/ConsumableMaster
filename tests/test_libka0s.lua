@@ -115,15 +115,12 @@ local MAJORS = {
         -- LibKa0s v1.148.0 added OptionsDefaultLine (a composed row's default sentence, LibKa0s#168)
         -- and peeled OptionsWindowTab (the fade rows and Tool window scale, LibKa0s#167) out of
         -- OptionsAppearance, paired the same way.
-        -- OptionsSaveBox joined at LibKa0s v1.151.0 (a text row shows whether its text is stored,
-        -- and O.DropSaveDrafts), paired the same way.
         files = { "Options", "OptionsWidgets", "OptionsTabs", "OptionsScroll", "OptionsCompose", "OptionsNav",
                   "OptionsRegistry", "OptionsIds", "OptionsIdList", "OptionsCombat", "OptionsDrawer",
                   "OptionsKeybinds", "OptionsAppearance", "OptionsSkinPicker", "OptionsSwitch",
                   "OptionsMedia", "OptionsIconChooser", "OptionsFlow", "OptionsTabbed", "OptionsIdSuggest",
                   "OptionsSkinPickerRows", "OptionsHeader", "OptionsSkinPickerQueue",
-                  "OptionsComposeMaster", "OptionsDefaultLine", "OptionsWindowTab",
-                  "OptionsSaveBox" },
+                  "OptionsComposeMaster", "OptionsDefaultLine", "OptionsWindowTab" },
         primary = "Options",
         paired = {
             { file = "OptionsWidgets", minor = "__widgetsMinor", shell = "__widgetsShellMinor" },
@@ -151,7 +148,6 @@ local MAJORS = {
             { file = "OptionsComposeMaster", minor = "__masterMinor", shell = "__masterShellMinor" },
             { file = "OptionsDefaultLine", minor = "__defaultLineMinor", shell = "__defaultLineShellMinor" },
             { file = "OptionsWindowTab",  minor = "__windowTabMinor",  shell = "__windowTabShellMinor" },
-            { file = "OptionsSaveBox",    minor = "__saveBoxMinor",    shell = "__saveBoxShellMinor" },
         },
     },
     {

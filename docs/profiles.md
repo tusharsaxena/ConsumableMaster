@@ -128,9 +128,6 @@ The reaction runs seven steps, in this order:
    Each profile carries its own `schemaVersion`, so a profile arriving for the first time under this
    build is walked forward on arrival ([schema.md](schema.md#migrations)). That is how the
    profile-scoped steps reach every profile rather than only the one live at the upgrade login.
-   Then **unsaved text is forgotten** (`Helpers.DropSaveDrafts`, LibKa0s v1.151.0): text typed into a
-   settings box and not saved belongs to the outgoing profile. No settings row is a text box today, so
-   the call has nothing to drop yet.
 4. **The incoming profile's skin** (`KCM.ApplySkinChoice`), then the first-run picker
    (`KCM.MaybeShowSkinPicker`): a new or reset profile starts with `skin.pickerSeen` false, so it
    shows; one that has closed it stays down, and so does a profile with the addon switched off.

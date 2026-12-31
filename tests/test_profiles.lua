@@ -492,34 +492,6 @@ test("Profiles: the open settings pages rebuild on the switch itself, not after 
     t.eq(n, 1, "one structural refresh, off the profile-changed message")
 end)
 
--- Text typed into a settings box and not saved belongs to the profile it was typed for (LibKa0s
--- v1.151.0's save box), so each of the three acts forgets all of it. No row here is a text box yet;
--- the library owes every host this call.
---
--- red under: a profile reaction without O.DropSaveDrafts, one that hands it rows (only those rows'
--- text goes), or one that calls it before the incoming profile is migrated.
-test("Profiles: a switch, a copy and a reset each forget unsaved text, after the migrations", function(t)
-    local KCM = h.loader.loadFullAddon()
-    local H = KCM.Settings.Helpers
-    t.eq(type(H.DropSaveDrafts), "function", "the library publishes DropSaveDrafts")
-    t.eq(rawget(H, "DropSaveDrafts"), nil, "and it is the library's own, not a host copy")
-
-    local order = {}
-    local migrate = KCM.Database.RunMigrations
-    KCM.Database.RunMigrations = function(...) order[#order + 1] = "migrate"; return migrate(...) end
-    H.DropSaveDrafts = function(rows) order[#order + 1] = rows == nil and "drop all" or "drop some" end
-
-    local function run(label, act)
-        order = {}
-        act()
-        t.eqList(order, { "migrate", "drop all" }, label)
-    end
-    run("a switch", function() KCM.db:SetProfile("Alt") end)
-    run("a copy", function() KCM.db:CopyProfile("Default") end)
-    run("a reset", function() KCM.db:ResetProfile() end)
-    run("Reset all settings", function() KCM.ResetAllToDefaults("test") end)
-end)
-
 -- ---------------------------------------------------------------------------
 -- The AceDB fake itself (tests/wow_mock.lua)
 -- ---------------------------------------------------------------------------

@@ -634,13 +634,6 @@ local function afterReset(reason)
     end
 end
 
--- Text typed into a settings box and not saved goes with the profile it was typed for. No settings
--- row is a text box today; the library asks every host for the call, so a first one is covered.
-local function dropUnsavedText()
-    local H = KCM.Settings and KCM.Settings.Helpers
-    if H and H.DropSaveDrafts then H.DropSaveDrafts() end
-end
-
 --- Register the profile callbacks. This addon had none.
 ---
 --- Every macro this addon writes is computed from db.profile. Switching, copying
@@ -659,8 +652,7 @@ end
 --- ONE REACTION, FOR ALL THREE EVENTS, in this order:
 ---
 ---   1. the act's one log line (below);
----   2. the migrations, for an incoming profile an older build wrote, then text typed into a
----      settings box and not saved is forgotten (LibKa0s v1.151.0's save box);
+---   2. the migrations, for an incoming profile an older build wrote;
 ---   3. on a switch or a copy, the macro FINGERPRINTS are forgotten. The macros
 ---      are account-wide and `macroState` is per profile, so the incoming
 ---      profile's fingerprints describe the bodies IT last wrote -- not what the
@@ -714,15 +706,6 @@ function KCM.RegisterProfileCallbacks(target)
         if isDebugOn() then KCM.Debug("Set", "deleted profile '%s'", name) end
     end
 
-    -- The incoming profile brought up to this build, before anything reads it.
-    local function readyIncoming()
-        if KCM.Database and KCM.Database.RunMigrations then
-            KCM.Database.RunMigrations()
-        end
-        -- AFTER the migrations, because a box on screen goes back to what the new profile stores.
-        dropUnsavedText()
-    end
-
     local FORGETS_FINGERPRINTS = { OnProfileChanged = true, OnProfileCopied = true }
 
     local function reload(reason)
@@ -742,7 +725,9 @@ function KCM.RegisterProfileCallbacks(target)
             -- below runs against live registrations rather than into the void
             -- (slash-commands-§7's "the AceDB profile callbacks survive").
             if KCM.ReevaluateEnabled then KCM.ReevaluateEnabled() end
-            readyIncoming()
+            if KCM.Database and KCM.Database.RunMigrations then
+                KCM.Database.RunMigrations()
+            end
             -- The new profile's skin (skinning-§2: a switch, copy or reset re-applies the
             -- choice), after its migrations and before anything rebuilds against it.
             -- Skin:SetChoice repaints every recorded frame and fires OnLooksChanged whether or
