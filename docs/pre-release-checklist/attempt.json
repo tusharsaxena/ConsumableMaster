@@ -928,6 +928,38 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "README:Tool window scale",
+      "asked_by": "readme",
+      "apply_in": "readme",
+      "kind": "readme",
+      "question": "Add a sentence to the README about Tool window scale, the General → Window setting that sizes the addon's own windows?",
+      "evidence": "README.md:104; defaults/Profile.lua general.toolScale; docs/settings-panel.md:238",
+      "before": "General → Window turns the fade off or sets how long it takes each way. The README never mentions the size setting on the same tab.",
+      "after": "One sentence added there: \"**Tool window scale** on the same tab makes those windows bigger or smaller.\"",
+      "recommendation": "Yes. The setting is new since 2.2.0 and the sentence that describes this tab leaves it out.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "README:stack count and empty button opacity",
+      "asked_by": "readme",
+      "apply_in": "readme",
+      "kind": "readme",
+      "question": "Add a sentence to the README about the count on each macro bar button and the new Empty button opacity setting?",
+      "evidence": "README.md:78; settings/MacroBar.lua:452; settings/MacroBar.lua:467",
+      "before": "The Macro Bar page covers the rest of the bar: layout, size, colors, labels and the flyout. The count and the look of an empty button are not mentioned.",
+      "after": "One sentence added after it: \"Each button shows how many of its item you're carrying; the Button appearance tab sizes and moves that count, and **Empty button opacity** there fades a button whose macro has nothing to use.\"",
+      "recommendation": "Yes. Both settings are new in this release, and The macro bar stays under its 300-word cap.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
