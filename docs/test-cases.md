@@ -833,7 +833,7 @@ Total.
 - macrobar cooldowns: the inactive path still applies the correct bling state
 - macrobar cooldowns: a frame lacking SetDrawBling degrades without error
 
-### test_macrobar_count.lua (12)
+### test_macrobar_count.lua (13)
 
 - macrobar count: the defaults draw today's count, on a button and on a flyout entry
 - macrobar count: size, anchor point and offsets reach the button and the flyout entry
@@ -845,6 +845,7 @@ Total.
 - macrobar empty button: the icon fades while the macro has no pick, and comes back with one
 - macrobar empty button: at 100%, the default, no icon's opacity is ever set
 - macrobar empty button: an AIO macro is empty when the current half has nothing
+- macrobar empty button: the unlocked bar draws the setting, and a fight's edges move an AIO button
 - macrobar empty button: entering and leaving combat asks again
 - macrobar empty button: /cm set keeps the opacity between 10% and 100%
 
@@ -2150,7 +2151,7 @@ Total.
 | test_macrobar_buttons.lua | 15 |
 | test_macrobar_layout.lua | 39 |
 | test_macrobar_display.lua | 34 |
-| test_macrobar_count.lua | 12 |
+| test_macrobar_count.lua | 13 |
 | test_macrobar_flyout.lua | 22 |
 | test_macrobar_layers.lua | 9 |
 | test_macrobar_tooltips.lua | 22 |
@@ -2212,4 +2213,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1802** |
+| **Total** | **1803** |

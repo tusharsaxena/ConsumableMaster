@@ -416,8 +416,9 @@ change in combat waits for the fight to end. Unlocking **fades the bar in** thro
 the Window tab's fade under every visibility, out of combat (the in-combat half
 stays the secure driver's), and re-locking hides it at once, as a secure frame
 never fades out (see the fade row below). Re-looked in `docs/test-sim/2026-12-09/`
-(TS-1, TS-8), `docs/test-sim/2026-12-14/` (the talent trees) and
-`docs/test-sim/2026-12-16/` (the unlock's fade).
+(TS-1, TS-8), `docs/test-sim/2026-12-14/` (the talent trees),
+`docs/test-sim/2026-12-16/` (the unlock's fade) and `docs/test-sim/2026-12-31/` (the stack
+count's settings and *Empty button opacity*, which the unlocked bar draws like the locked one).
 
 **Where the strip sits is the library's** (the place spec, WidgetsDragHandle
 minor 18 and WidgetsDragPlace minor 1, LibKa0s#120, adopted by PS-CM at the

@@ -7,6 +7,7 @@
 
 local h = _G.KCM_TEST
 local test = h.test
+local support = dofile((_G.KCM_TEST_ROOT or ".") .. "/tests/macrobar_support.lua")
 
 -- A frame that records every call, with a readable font: the kit's stub answers each method with
 -- itself, so it cannot say which setter ran with which arguments.
@@ -235,6 +236,47 @@ test("macrobar empty button: an AIO macro is empty when the current half has not
     t.falsy(MD.IsEmpty("KCM_HP_AIO", true), "a Healthstone fills the in-combat half")
     t.truthy(MD.IsEmpty("KCM_HP_AIO", false), "and not the out-of-combat one")
     t.falsy(MD.IsEmpty("KCM_HS"), "the plain macro reads its own pick")
+end)
+
+-- The unlocked bar is this addon's test mode, so the setting has to reach the buttons of a BUILT bar:
+-- every case above draws a slot by hand, and the one below replaces MB.RefreshEmpty.
+-- red under: MB.RefreshEmpty walking no button or dropping the side it is told, a slider move that
+-- repaints no button, or an unlock that puts a faded icon back. docs/test-sim/2026-12-31 TS-1.
+test("macrobar empty button: the unlocked bar draws the setting, and a fight's edges move an AIO button", function(t)
+    local KCM = h.loader.loadFullAddon()
+    local BB, buttons = KCM.MacroBarButton, {}
+    local create = BB.Create
+    BB.Create = function(parent, catKey, index)
+        local btn = create(parent, catKey, index)
+        -- The mock's CreateTexture answers the frame itself; an icon of its own tells the two apart.
+        btn.icon = recFrame("icon")
+        buttons[catKey] = btn
+        return btn
+    end
+    KCM.MacroBar.SetLocked(true)
+    local seen = support.buildBar(KCM)
+    BB.Create = create
+
+    h.loader.mock.setItem(5512, { name = "Healthstone", subType = "Potions" })
+    local state = KCM.db.profile.macroState
+    for name in pairs(state) do state[name] = nil end
+    state.KCM_HS = { lastItemID = 5512 }
+    KCM.db.profile.visibility = "never"
+    KCM.MacroBar.Update()
+    t.eq(seen.barVisible, false, "locked under General Never: off screen")
+
+    KCM.Schema:Set("macroBar.emptyAlpha", 0.4)
+    KCM.MacroBar.SetLocked(false)
+    t.eq(seen.barVisible, true, "unlocked: on screen, to be judged")
+    t.eq(iconAlpha(buttons.FOOD), 0.4, "nothing to eat: faded on the unlocked bar")
+    t.eq(iconAlpha(buttons.HS), 1, "a slot with a pick is not")
+    t.eq(iconAlpha(buttons.HP_AIO), 0.4, "AIO Health has nothing out of combat")
+
+    KCM:OnRegenDisabled("PLAYER_REGEN_DISABLED")
+    t.eq(iconAlpha(buttons.HP_AIO), 1, "in a fight the Healthstone fills it")
+    t.eq(iconAlpha(buttons.FOOD), 0.4, "and an empty slot stays faded")
+    KCM.MacroBar.RefreshEmpty(false)
+    t.eq(iconAlpha(buttons.HP_AIO), 0.4, "after it, faded again")
 end)
 
 -- red under: no repaint at the edge, which leaves an AIO button showing the other half's answer
