@@ -451,7 +451,7 @@ git ls-files '*.lua' | grep -v '^libs/' | grep -v '^tests/_kit/' | xargs wc -l |
 ```
 
 and re-measured 2026-09-26 by the kit's gate, `tests/_kit/test_layout_cap.lua`, green on its five
-`layoutcap:` cases; the largest authored file is `core/ConsumableMaster.lua`, at 1254 lines (measured 2026-12-31).
+`layoutcap:` cases; the largest authored file is `core/ConsumableMaster.lua`, at 1243 lines (measured 2026-12-31).
 
 | File | Lines | Disposition |
 |---|---|---|
@@ -473,7 +473,7 @@ row helpers into `settings/CategoryPools.lua`; 1340 since the 2.1.1 release prep
 1185 on 2026-12-31, when CM-111 moved the resets and their popups into `settings/CategoryReset.lua`),
 `tests/test_settingsui.lua` (1152), `tests/wow_mock.lua` (1055,
 crossed 1000 with the `/cm profile` fakes), `tests/test_disabled.lua` (1050), and three that crossed 1000 in the #40/#46/#47/#48 batch:
-`core/SlashCommands.lua` (1134), `core/ConsumableMaster.lua` (1254) and `tests/test_slash.lua`
+`core/SlashCommands.lua` (1134), `core/ConsumableMaster.lua` (1243) and `tests/test_slash.lua`
 (1071). The three test suites that
 led it — `tests/test_slash.lua` (1426), `tests/test_macrobar.lua` (1425) and
 `tests/test_settingsui.lua` (1440) — were peeled below 1000 on 2026-09-26 (see

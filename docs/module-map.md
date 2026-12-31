@@ -296,7 +296,10 @@ settings/         Settings UI framework + one module per page.
 │                        registry (ctx.kcmPools, parked before each render) and
 │                        the toggle rows a composite section and Retail Poison
 │                        draw. Takes Category.lua's helpers; publishes its own
-│                        on KCM.Settings.MacrosPage and O.CancelListBuild.
+│                        on KCM.Settings.MacrosPage, O.CancelListBuild, and
+│                        KCM.Settings.ListDebug(name, tag), the change-gated
+│                        debug sink every pooled list uses ([Prio]; the Buttons
+│                        tab passes [Bar]).
 ├── CategoryAddByID.lua  The single tab's "Add an item or spell" section,
 │                        peeled off Category.lua at the 1500-line cap: the Type
 │                        dropdown, the two ID KINDS behind it, this addon's
