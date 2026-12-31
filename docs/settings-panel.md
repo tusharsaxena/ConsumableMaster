@@ -787,7 +787,7 @@ Two different paths, and the difference is what a row shape can express.
 `settings/Panel.lua` and appended to by the page files. One row is simultaneously three things: the
 widget on its page, the `/cm list|get|set|reset <path>` CLI entry (`settings/Slash.lua` hands the
 whole array to LibKa0s-Slash-1.0 as `allRows`), and the validator applied on write by the
-`SetAndRefresh` → LibKa0s-Schema-1.0 seam (`Helpers.schema`). There are **106** on Retail (**104** on WoW Forever): 75 `macroBar.*` rows on the Macro Bar page, 19 on the
+`SetAndRefresh` → LibKa0s-Schema-1.0 seam (`Helpers.schema`). There are **111** on Retail (**109** on WoW Forever): 80 `macroBar.*` rows on the Macro Bar page, 19 on the
 General page (7 in its Master controls block, the 4 Window tab rows and the 8 `skin.*` rows), 11 on the Macros page on Retail
 (9 on Forever: no `categories.BATTLE_REZ.mouseover`, and the Poison tab's 2 rows from
 `settings/CategoryPoison.lua` instead of 3; both counts include `emptyMacroIcon`, which earlier

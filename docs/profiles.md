@@ -107,7 +107,7 @@ prints the one library-absent line and switches nothing. The dispatch side is
 
 A profile act is not a settings change: every stored value is different afterwards, and every surface
 has to follow. `KCM.RegisterProfileCallbacks` (`core/ConsumableMaster.lua`) installs **one** reaction
-for all three AceDB callbacks:
+for the three AceDB callbacks that change the live profile:
 
 ```lua
 db.RegisterCallback(target, "OnProfileChanged", reload("profile_changed"))
@@ -115,7 +115,10 @@ db.RegisterCallback(target, "OnProfileCopied",  reload("profile_copied"))
 db.RegisterCallback(target, "OnProfileReset",   reload("profile_reset"))
 ```
 
-It runs seven steps, in this order:
+A fourth, `OnProfileDeleted`, only writes `[Set] deleted profile '<name>'` while debug is on: a delete
+leaves the live profile as it was, so there is nothing to re-apply.
+
+The reaction runs seven steps, in this order:
 
 1. **The act's one log line** (below).
 2. **The first-run skin picker comes down, quietly** (`KCM.HideSkinPicker`): a showing belongs to
