@@ -976,6 +976,22 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "DEBUG:noise:settings/Category.lua:renderMacros",
+      "asked_by": "debug",
+      "apply_in": "debug",
+      "kind": "debug",
+      "question": "Stop logging a timing line for every redraw of an open Poison, AIO Health or AIO Mana tab on the Macros page?",
+      "evidence": "settings/Category.lua:1107",
+      "before": "While one of those three tabs is open, each pass adds [TIMING] macros:HP_AIO: 0.0 ms heap +0.1 MB: 100 bag updates, 100 lines. The other tabs are quiet.",
+      "after": "One line for the page's first draw and one for each change of tab, as now; none for a redraw of the tab already on screen. A redraw after your own edit is no longer timed either.",
+      "recommendation": "Yes, when convenient. It only makes the log shorter while one of those tabs is open, so it can be left for this release.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
