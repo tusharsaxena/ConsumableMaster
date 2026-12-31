@@ -113,7 +113,8 @@ end
 --- the number of registrations made live.
 function KCM.Bus.StandUp()
     local replayed, rejected = KCM.busRecord:StandUp()
-    if rejected and #rejected > 0 and KCM.Debug then
+    -- Gated here, because the names are joined before the sink could look at the flag.
+    if rejected and #rejected > 0 and KCM.State and KCM.State.debug and KCM.Debug then
         KCM.Debug("Bus", "rejected on stand-up: %s", table.concat(rejected, ", "))
     end
     return replayed

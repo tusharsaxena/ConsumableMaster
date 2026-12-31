@@ -607,7 +607,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:unsafe:settings/Panel.lua:TraceCaught",
@@ -623,7 +623,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:core/Database.lua:reportMigrations",
@@ -639,7 +639,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/Selector.lua:reportSweep",
@@ -655,7 +655,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/MacroManager.lua:commitMacro",
@@ -671,7 +671,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/MacroBar.lua:applyVisibility",
@@ -687,7 +687,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:core/ConsumableMaster.lua:OnProfileDeleted",
@@ -703,7 +703,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:core/SlashCommands.lua:say",
@@ -719,7 +719,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:diagnostics:categories",
@@ -735,7 +735,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:diagnostics:macro bar",
@@ -751,7 +751,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/Poison.lua:recomputeSpells",
@@ -767,7 +767,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:core/SkinSetup.lua:MaybeShowSkinPicker",
@@ -783,7 +783,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:noise:settings/CategoryPools.lua:listDebug",
@@ -799,7 +799,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:noise:core/ConsumableMaster.lua:traceCalc",
@@ -815,7 +815,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:noise:settings/OptionsSetup.lua:scheduleTimer",
@@ -831,7 +831,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:unsafe:LibKa0s/DebugLogTiming.lua:OpenTimer",

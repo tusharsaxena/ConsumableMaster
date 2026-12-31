@@ -244,7 +244,7 @@ Total.
 - DebugLogSetup: the folder name the descriptor carries names art that exists
 - DebugLogSetup: the console's font comes out of the payload, with a real client fallback
 
-### test_debugcoverage.lua (20)
+### test_debugcoverage.lua (36)
 
 - the console's change gate counts what it held back, and the host keeps no gate of its own
 - a Clear re-arms both change gates and the count they hold
@@ -266,6 +266,22 @@ Total.
 - a flyout cap is logged once while it holds, and again when it moves
 - [Init] names a stand-down and a missing optional library, and neither when all is well
 - a recompute deferred in combat logs its reason, quiet on repeat, edges always
+- Bus: a stand-up with refused messages joins their names only while logging is on
+- a caught settings error builds its site text only while logging is on
+- an upgrade at login lands in the log once logging is turned on
+- a profile just made is stamped with no migration line
+- the login sweep's line lands once logging is turned on, and an empty sweep holds none
+- an owned item the pick passed over is named with its reason, once
+- the passed-over lines cost nothing while logging is off, and never the pass
+- a combined macro's line names its picks, and a two-hand macro's both slots
+- the macro bar says whether it shows, and why, when that moves
+- a deleted profile is one [Set] line, and nothing while logging is off
+- a refused priority, stat, aio or bar command is one [Cmd] refused line naming the guard
+- the first-run skin picker held by combat is one [Skin] line
+- a list's bound line is written when it changes; a drag's lines always are
+- bag updates and item-info events taking turns are one [Calc] line each
+- a color drag saves at most once per 50 ms, and ends on the last color
+- a stand-down in the middle of a color drag stores it, and the next drag still saves
 
 ### test_docmap.lua (1)
 
@@ -334,7 +350,7 @@ Total.
 - Disabled 11: an uncached panel row hydrates while disabled, and the set stays EMPTY
 - Disabled 11b: enabled, a panel row requests nothing on its own
 
-### test_diagnostics.lua (16)
+### test_diagnostics.lua (19)
 
 - Diagnostics: the DX-CM sections are supplied in order, and every one runs
 - Diagnostics: the descriptor names the brand and the sections
@@ -352,6 +368,9 @@ Total.
 - Diagnostics: a raising section costs one line and the next still runs
 - Diagnostics: `debug diagnostics` runs the report before the window toggle
 - Diagnostics: `diagnostics` is a COMMANDS row right after `debug`
+- Diagnostics: an owned item the pick passes over says why, below the top five too
+- Diagnostics: at most ten owned items below the top five, and the rest counted
+- Diagnostics: the macro bar's section says whether the bar shows, and why
 
 ### test_envsetup.lua (6)
 
@@ -409,7 +428,7 @@ Total.
 - Forever: a Retail profile's Vantus data loads, is not read, and survives a return to Retail
 - Forever: /cm gc leaves a Retail-only category's bucket untouched
 
-### test_poison.lua (29)
+### test_poison.lua (30)
 
 - Poison: the category exists on both clients, with its own model on each
 - Forever: every seeded rank has a family the dropdowns offer
@@ -428,6 +447,7 @@ Total.
 - Retail: the order and the In macro flags decide what is wanted
 - Retail: no aura is read in combat, and the macro keeps its last answer
 - Retail: a secret or raising aura read leaves the macro as it is
+- Retail: applied poisons that cannot be read are one [Macro] line until they can
 - Retail: the player's aura event rebuilds the macro only when its next cast moved
 - Poison: the aura and talent events are Retail's alone
 - Poison: a Retail rogue watches UNIT_AURA for the player alone, on a unit filter
@@ -2104,14 +2124,14 @@ Total.
 | test_database.lua | 29 |
 | test_debug.lua | 14 |
 | test_debuglog.lua | 23 |
-| test_debugcoverage.lua | 20 |
+| test_debugcoverage.lua | 36 |
 | test_docmap.lua | 1 |
 | test_defaults.lua | 28 |
 | test_disabled.lua | 29 |
-| test_diagnostics.lua | 16 |
+| test_diagnostics.lua | 19 |
 | test_envsetup.lua | 6 |
 | test_forever.lua | 44 |
-| test_poison.lua | 29 |
+| test_poison.lua | 30 |
 | test_itemsetup.lua | 11 |
 | test_itemrow_quality.lua | 8 |
 | test_events.lua | 33 |
@@ -2192,4 +2212,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1782** |
+| **Total** | **1802** |

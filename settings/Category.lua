@@ -313,7 +313,7 @@ local function iconBtnClicked(widget)
     if not fn then return end
     local ok, err = pcall(fn, widget)
     if not ok then
-        H.TraceCaught("icon-button '" .. tostring(widget:GetUserData("kcmLabel")) .. "'", err)
+        H.TraceCaught(err, "icon-button '%s'", widget:GetUserData("kcmLabel"))
         KCM.Say("icon-button onClick failed: " .. tostring(err))
     end
 end

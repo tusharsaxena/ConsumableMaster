@@ -250,18 +250,54 @@ local function runMacroPass(reason)
     return rewrote, skipped, total, held, failed
 end
 
+-- Re-arm the per-reason gates under `prefix`, one for each repeating reason.
+local function forgetRepeating(prefix)
+    if not KCM.DebugForget then return end
+    for reason in pairs(REPEATING_REASON) do KCM.DebugForget(prefix .. reason) end
+end
+
 -- The pass's one [Calc] line. A pass that wrote something always logs: its
 -- [Macro] lines need the reason. A no-write pass on a repeating reason logs
 -- only when its summary moved (debug-logging-§9's quiet steady state): a
--- dungeon's worth of loot that changes no pick is one line, not hundreds.
+-- dungeon's worth of loot that changes no pick is one line, not hundreds. ONE
+-- GATE PER REASON: bag updates and item-info events take turns while looting,
+-- and through one gate each would look like a change from the other.
 local function traceCalc(reason, rewrote, skipped, total, held, failed)
     local summary = P.CalcSummary(reason, rewrote, total, skipped, held, failed)
     if rewrote > 0 or not REPEATING_REASON[reason] then
-        if KCM.DebugForget then KCM.DebugForget("calc") end
+        forgetRepeating("calc:")
         KCM.Debug("Calc", "%s", summary)
         return
     end
-    if KCM.DebugChanged then KCM.DebugChanged("calc", "Calc", "%s", summary) end
+    if KCM.DebugChanged then KCM.DebugChanged("calc:" .. reason, "Calc", "%s", summary) end
+end
+
+-- How many passed-over items one line names; the rest are counted.
+local PASSED_OVER_MAX = 10
+
+-- One category's `[Calc] FOOD passed over: 900002 (level 80 < 90)` line: what is in the bags and
+-- cannot be picked, and why. Change-gated per category, so an unchanged bag says it once; a category
+-- with nothing passed over says nothing and re-arms its line.
+local function tracePassedOver(catKey)
+    local rows = KCM.Selector.PassedOver(catKey)
+    local key = "passed:" .. catKey
+    if #rows == 0 then return KCM.DebugForget(key) end
+    local parts = {}
+    for i = 1, math.min(#rows, PASSED_OVER_MAX) do
+        parts[i] = ("%s (%s)"):format(tostring(rows[i].id), rows[i].reason)
+    end
+    local more = #rows > PASSED_OVER_MAX and (" (+%d more)"):format(#rows - PASSED_OVER_MAX) or ""
+    KCM.DebugChanged(key, "Calc", "%s passed over: %s", catKey, table.concat(parts, ", ") .. more)
+end
+
+-- After the pass, behind the caller's gate. One pcall a category, as the pass itself has: a line
+-- that cannot be built must never cost the pass its refresh.
+local function traceAllPassedOver()
+    if not (KCM.DebugChanged and KCM.Selector.PassedOver) then return end
+    for _, cat in ipairs(KCM.Categories.LIST) do
+        local ok, err = pcall(tracePassedOver, cat.key)
+        if not ok then traceRecomputeFailure(cat.key, err) end
+    end
 end
 
 -- Tell the panel and the macro bar the pass is done.
@@ -301,10 +337,9 @@ local deferredSeen, deferredOrder = {}, {}
 local function traceDeferred(reason)
     local line = "deferred to regen: reason=" .. reason
     if REPEATING_REASON[reason] then
-        if KCM.DebugChanged then KCM.DebugChanged("calcdefer", "Calc", "%s", line) end
+        if KCM.DebugChanged then KCM.DebugChanged("calcdefer:" .. reason, "Calc", "%s", line) end
         return
     end
-    if KCM.DebugForget then KCM.DebugForget("calcdefer") end
     KCM.Debug("Calc", "%s", line)
 end
 
@@ -331,7 +366,7 @@ function P.TakeDeferred()
     if #deferredOrder == 0 then return nil end
     local reason = "regen_deferred:" .. table.concat(deferredOrder, "+")
     dropDeferred()
-    if KCM.DebugForget then KCM.DebugForget("calcdefer") end
+    if isDebugOn() then forgetRepeating("calcdefer:") end
     return reason
 end
 
@@ -352,6 +387,7 @@ local function writePass(reason)
         -- The combat queue as the pass left it, change-gated: one line when
         -- the held set moves, never one per macro per pass.
         if KCM.MacroManager and KCM.MacroManager.TraceHeld then KCM.MacroManager.TraceHeld() end
+        traceAllPassedOver()
     end
 end
 
@@ -666,6 +702,23 @@ function KCM.RegisterProfileCallbacks(target)
         end
     end
 
+    -- A deletion touches a profile that is not the live one, so it re-applies nothing: one line.
+    local function traceDeleted(_, _, name)
+        if isDebugOn() then KCM.Debug("Set", "deleted profile '%s'", name) end
+    end
+
+    -- The incoming profile brought up to this build, before anything reads it.
+    local function readyIncoming()
+        if KCM.Database and KCM.Database.RunMigrations then
+            KCM.Database.RunMigrations()
+        end
+        -- Unsaved text goes with the profile it was typed for. AFTER the migrations, because a
+        -- box on screen goes back to what the new profile stores. No settings row is a text
+        -- box today; the library asks every host for the call, so a first one is covered.
+        local H = KCM.Settings and KCM.Settings.Helpers
+        if H and H.DropSaveDrafts then H.DropSaveDrafts() end
+    end
+
     local FORGETS_FINGERPRINTS = { OnProfileChanged = true, OnProfileCopied = true }
 
     local function reload(reason)
@@ -685,14 +738,7 @@ function KCM.RegisterProfileCallbacks(target)
             -- below runs against live registrations rather than into the void
             -- (slash-commands-§7's "the AceDB profile callbacks survive").
             if KCM.ReevaluateEnabled then KCM.ReevaluateEnabled() end
-            if KCM.Database and KCM.Database.RunMigrations then
-                KCM.Database.RunMigrations()
-            end
-            -- Unsaved text goes with the profile it was typed for. AFTER the migrations, because a
-            -- box on screen goes back to what the new profile stores. No settings row is a text
-            -- box today; the library asks every host for the call, so a first one is covered.
-            local H = KCM.Settings and KCM.Settings.Helpers
-            if H and H.DropSaveDrafts then H.DropSaveDrafts() end
+            readyIncoming()
             -- The new profile's skin (skinning-§2: a switch, copy or reset re-applies the
             -- choice), after its migrations and before anything rebuilds against it.
             -- Skin:SetChoice repaints every recorded frame and fires OnLooksChanged whether or
@@ -717,6 +763,7 @@ function KCM.RegisterProfileCallbacks(target)
     db.RegisterCallback(target, "OnProfileChanged", reload("profile_changed"))
     db.RegisterCallback(target, "OnProfileCopied",  reload("profile_copied"))
     db.RegisterCallback(target, "OnProfileReset",   reload("profile_reset"))
+    db.RegisterCallback(target, "OnProfileDeleted", traceDeleted)
 end
 
 --- Restore every SESSION-ONLY schema row to its default.

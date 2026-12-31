@@ -348,6 +348,16 @@ end
 -- a mixed-scale triple rescales jointly rather than per channel.
 
 
+-- A refusal this file decides: the chat line, and one `[Cmd] refused <verb>: <guard>` line, the shape
+-- the library's dispatcher gives its own (debug-logging-§8), because the chat line is not in the log.
+-- The verb comes as a format and its parts, joined and lower-cased only while logging is on.
+local function refuse(text, guard, verb, ...)
+    if KCM.State and KCM.State.debug and KCM.Debug then
+        KCM.Debug("Cmd", "refused %s: %s", verb:format(...):lower(), guard)
+    end
+    return say(text)
+end
+
 -- ---------------------------------------------------------------------------
 -- /cm priority <catKey> <subverb> ...
 -- ---------------------------------------------------------------------------
@@ -355,6 +365,10 @@ end
 -- CLI parity for the per-category Priority list editor. Every mutation goes
 -- through KCM.Selector so the panel and slash paths share one write surface;
 -- afterMutation kicks Pipeline.RequestRecompute and refreshes any open panel.
+
+-- The guards several verbs share, as the log names them.
+local NOT_AN_ID, NO_SPEC = "not an item or spell id", "could not resolve the spec"
+local SPEC_UNRESOLVED = "could not resolve spec."
 
 local function resolveCatKey(token)
     if not token or token == "" then return nil end
@@ -396,7 +410,7 @@ end
 
 -- A REPORT (the owner's ruling of 2026-11-08): the list goes to the debug
 -- console through KCM.DebugLog.Report and chat gets one pointer line. The two
--- refusals stay on `say`, so they reach chat and write no report. A composite
+-- refusals go through `refuse`, so they reach chat and write no report. A composite
 -- renders through the `pick` dump target, inside this same report.
 local function priorityList(cat, _rest)
     KCM.DebugLog.Report("Priority", ("priority %s list"):format(cat.key:lower()), function(out)
@@ -406,11 +420,12 @@ local function priorityList(cat, _rest)
             return KCM.SlashDump.TARGETS.pick.run(cat.key:lower(), out)
         end
         if not (KCM.Selector and KCM.Selector.GetEffectivePriority) then
-            return say("Selector not loaded.")
+            return refuse("Selector not loaded.", "selector not loaded", "priority %s list", cat.key)
         end
         local specKey = categorySpec(cat)
         if cat.specAware and not specKey then
-            return say("spec-aware category but no active spec — try again after picking a spec.")
+            return refuse("spec-aware category but no active spec — try again after picking a spec.",
+                "no active spec", "priority %s list", cat.key)
         end
         local priority = KCM.Selector.GetEffectivePriority(cat.key, specKey)
         local pick     = KCM.Selector.PickBestForCategory(cat.key, specKey)
@@ -427,47 +442,51 @@ local function isPoisonSpells(cat)
     return cat.poison and KCM.Poison and KCM.Poison.Model and KCM.Poison.Model() == "spells"
 end
 
-local function rejectComposite(cat, verb)
+-- `verb` is what the chat hint shows; `logged` the sub-verb the log names, when they differ.
+local function rejectComposite(cat, verb, logged)
     if cat.composite then
-        say(("%s is a composite category — use `/cm aio %s %s` instead.")
-            :format(cat.key, cat.key:lower(), verb))
+        refuse(("%s is a composite category — use `/cm aio %s %s` instead.")
+            :format(cat.key, cat.key:lower(), verb), "a composite category", "priority %s %s", cat.key, logged or verb)
         return true
     end
     if isPoisonSpells(cat) then
-        say(("%s orders spells, not items — use the Poison tab, or `/cm set categories.POISON.lethal`"
-            .. " / `nonLethal` / `enabled`."):format(cat.key))
+        refuse(("%s orders spells, not items — use the Poison tab, or `/cm set categories.POISON.lethal`"
+            .. " / `nonLethal` / `enabled`."):format(cat.key), "orders spells, not items",
+            "priority %s %s", cat.key, logged or verb)
         return true
     end
     return false
 end
 
 local function priorityAdd(cat, rest)
-    if rejectComposite(cat, "...") then return end
+    if rejectComposite(cat, "...", "add") then return end
     local args = tokenize(rest)
     local id = parsePriorityID(args[1])
     if not id then
-        return say("Usage: /cm priority <cat> add <itemID|s:spellID>")
+        return refuse("Usage: /cm priority <cat> add <itemID|s:spellID>", NOT_AN_ID,
+            "priority %s add", cat.key)
     end
     local specKey = categorySpec(cat)
     if cat.specAware and not specKey then
-        return say("spec-aware category but no active spec.")
+        return refuse("spec-aware category but no active spec.", "no active spec", "priority %s add", cat.key)
     end
     if KCM.Selector and KCM.Selector.AddItem
        and KCM.Selector.AddItem(cat.key, id, specKey) then
         say(("added %s to %s"):format(displayID(id), cat.key))
         afterMutation("slash_priority_add")
     else
-        say(("could not add %s to %s (already present, or not allowed for this cat)")
-            :format(displayID(id), cat.key))
+        refuse(("could not add %s to %s (already present, or not allowed for this cat)")
+            :format(displayID(id), cat.key), "already present, or not allowed", "priority %s add %s", cat.key, id)
     end
 end
 
 local function priorityRemove(cat, rest)
-    if rejectComposite(cat, "...") then return end
+    if rejectComposite(cat, "...", "remove") then return end
     local args = tokenize(rest)
     local id = parsePriorityID(args[1])
     if not id then
-        return say("Usage: /cm priority <cat> remove <itemID|s:spellID>")
+        return refuse("Usage: /cm priority <cat> remove <itemID|s:spellID>", NOT_AN_ID,
+            "priority %s remove", cat.key)
     end
     local specKey = categorySpec(cat)
     if KCM.Selector and KCM.Selector.Block
@@ -475,7 +494,8 @@ local function priorityRemove(cat, rest)
         say(("removed/blocked %s from %s"):format(displayID(id), cat.key))
         afterMutation("slash_priority_remove")
     else
-        say(("could not remove %s from %s"):format(displayID(id), cat.key))
+        refuse(("could not remove %s from %s"):format(displayID(id), cat.key),
+            "already blocked, or no active spec", "priority %s remove %s", cat.key, id)
     end
 end
 
@@ -484,7 +504,8 @@ local function priorityMove(cat, rest, dir)
     local args = tokenize(rest)
     local id = parsePriorityID(args[1])
     if not id then
-        return say(("Usage: /cm priority <cat> %s <itemID|s:spellID>"):format(dir))
+        return refuse(("Usage: /cm priority <cat> %s <itemID|s:spellID>"):format(dir), NOT_AN_ID,
+            "priority %s %s", cat.key, dir)
     end
     local specKey = categorySpec(cat)
     local fn = (dir == "up") and (KCM.Selector and KCM.Selector.MoveUp)
@@ -493,8 +514,9 @@ local function priorityMove(cat, rest, dir)
         say(("%s %s in %s"):format(displayID(id), (dir == "up" and "moved up" or "moved down"), cat.key))
         afterMutation("slash_priority_" .. dir)
     else
-        say(("could not move %s %s in %s (already at edge or not pinned)")
-            :format(displayID(id), dir, cat.key))
+        refuse(("could not move %s %s in %s (already at edge or not pinned)")
+            :format(displayID(id), dir, cat.key), "at the edge, or not in the list", "priority %s %s %s",
+            cat.key, dir, id)
     end
 end
 
@@ -505,7 +527,7 @@ local function priorityReset(cat)
     -- change like any other, and Selector is the one module that makes them.
     if not (KCM.Selector and KCM.Selector.ResetBucket
             and KCM.Selector.ResetBucket(cat.key, specKey)) then
-        return say("could not reach category bucket.")
+        return refuse("could not reach category bucket.", "no bucket", "priority %s reset", cat.key)
     end
     say(("reset %s%s — added/blocked/pins cleared (discovered items preserved).")
         :format(cat.key, cat.specAware and (" (spec " .. tostring(specKey) .. ")") or ""))
@@ -542,7 +564,7 @@ local function runPriority(rest)
     if catTok == "" then return priorityHelp() end
     local catKey = resolveCatKey(catTok)
     if not catKey then
-        say("unknown category '" .. catTok .. "'.")
+        refuse("unknown category '" .. catTok .. "'.", "unknown category", "priority %s", catTok)
         return priorityHelp()
     end
     local cat = KCM.Categories.Get(catKey)
@@ -553,7 +575,7 @@ local function runPriority(rest)
     end
     local entry = SC.FindCommand(PRIORITY_COMMANDS, sub)
     if entry then return entry[3](cat, tail) end
-    say("unknown priority subcommand '" .. sub .. "'")
+    refuse("unknown priority subcommand '" .. sub .. "'", "unknown subcommand", "priority %s %s", catKey, sub)
     priorityHelp()
 end
 
@@ -579,10 +601,10 @@ local function statList(rest)
     local args = tokenize(rest)
     local specKey = resolveSpecKey(args[1])
     if not specKey then
-        return say("could not resolve spec — pass <classID>_<specID> or CLASS:SPEC")
+        return refuse("could not resolve spec — pass <classID>_<specID> or CLASS:SPEC", NO_SPEC, "stat list")
     end
     if not (KCM.SpecHelper and KCM.SpecHelper.GetStatPriority) then
-        return say("SpecHelper not loaded.")
+        return refuse("SpecHelper not loaded.", "spec helper not loaded", "stat list")
     end
     local p = KCM.SpecHelper.GetStatPriority(specKey)
     say(("spec: %s"):format(describeSpec(specKey)))
@@ -600,9 +622,9 @@ local function statPrimary(rest)
     local stat = (args[1] or ""):upper()
     local specKey = resolveSpecKey(args[2])
     if not PRIMARY_STATS[stat] then
-        return say("Usage: /cm stat primary <STR|AGI|INT> [specKey]")
+        return refuse("Usage: /cm stat primary <STR|AGI|INT> [specKey]", "not a primary stat", "stat primary")
     end
-    if not specKey then return say("could not resolve spec.") end
+    if not specKey then return refuse(SPEC_UNRESOLVED, NO_SPEC, "stat primary") end
     local cur = KCM.SpecHelper.GetStatPriority(specKey)
     if not writeStatPriority(specKey, { primary = stat, secondary = cur.secondary or {} }) then
         return say("could not write the stat priority.")
@@ -639,14 +661,15 @@ end
 local function statSecondary(rest)
     local args = tokenize(rest)
     if not args[1] then
-        return say("Usage: /cm stat secondary <CSV> [specKey]  (e.g. CRIT,HASTE,MASTERY,VERSATILITY)")
+        return refuse("Usage: /cm stat secondary <CSV> [specKey]  (e.g. CRIT,HASTE,MASTERY,VERSATILITY)",
+            "no list given", "stat secondary")
     end
     local specKey = resolveSpecKey(args[2])
-    if not specKey then return say("could not resolve spec.") end
+    if not specKey then return refuse(SPEC_UNRESOLVED, NO_SPEC, "stat secondary") end
     local list, bad = parseStatCSV(args[1], SECONDARY_STATS)
     if #bad > 0 then
-        return say(("Unknown secondary stat(s): %s.  Allowed: CRIT, HASTE, MASTERY, VERSATILITY")
-            :format(table.concat(bad, ", ")))
+        return refuse(("Unknown secondary stat(s): %s.  Allowed: CRIT, HASTE, MASTERY, VERSATILITY")
+            :format(table.concat(bad, ", ")), "unknown stat", "stat secondary")
     end
     local cur = KCM.SpecHelper.GetStatPriority(specKey)
     if not writeStatPriority(specKey, { primary = cur.primary or "STR", secondary = list }) then
@@ -668,13 +691,14 @@ local function statOrder(rest)
     local args = tokenize(rest)
     local allowedList = table.concat(KCM.SpecHelper.STATS.stats or {}, ", ")
     if not args[1] then
-        return say("Usage: /cm stat order <CSV> [specKey]  (e.g. AGI,AP,HIT,CRIT,STA)")
+        return refuse("Usage: /cm stat order <CSV> [specKey]  (e.g. AGI,AP,HIT,CRIT,STA)", "no list given", "stat order")
     end
     local specKey = resolveSpecKey(args[2])
-    if not specKey then return say("could not resolve spec.") end
+    if not specKey then return refuse(SPEC_UNRESOLVED, NO_SPEC, "stat order") end
     local list, bad = parseStatCSV(args[1], rankedStatSet())
     if #bad > 0 then
-        return say(("Unknown stat(s): %s.  Allowed: %s"):format(table.concat(bad, ", "), allowedList))
+        return refuse(("Unknown stat(s): %s.  Allowed: %s"):format(table.concat(bad, ", "), allowedList),
+            "unknown stat", "stat order")
     end
     if not writeStatPriority(specKey, { ranked = list }) then
         return say("could not write the stat priority.")
@@ -686,11 +710,11 @@ end
 local function statReset(rest)
     local args = tokenize(rest)
     local specKey = resolveSpecKey(args[1])
-    if not specKey then return say("could not resolve spec.") end
-    if not (KCM.db and KCM.db.profile) then return say("DB not ready.") end
+    if not specKey then return refuse(SPEC_UNRESOLVED, NO_SPEC, "stat reset") end
+    if not (KCM.db and KCM.db.profile) then return refuse("DB not ready.", "db not ready", "stat reset") end
     local stored = KCM.db.profile.statPriority
     if not (stored and stored[specKey] ~= nil) then
-        return say(("no override for %s; nothing to reset."):format(specKey))
+        return refuse(("no override for %s; nothing to reset."):format(specKey), "no override", "stat reset")
     end
     if not writeStatPriority(specKey, nil) then
         return say("could not write the stat priority.")
@@ -737,7 +761,7 @@ local function runStat(rest)
     if sub == "" then return statHelp() end
     local entry = SC.FindCommand(STAT_COMMANDS, sub)
     if entry then return entry[3](tail) end
-    say("unknown stat subcommand '" .. sub .. "'")
+    refuse("unknown stat subcommand '" .. sub .. "'", "unknown subcommand", "stat %s", sub)
     statHelp()
 end
 
@@ -800,7 +824,7 @@ end
 -- stays in chat and writes no report.
 local function aioList(cat)
     local cfg = compositeCfg(cat)
-    if not cfg then return say("no DB bucket for " .. cat.key) end
+    if not cfg then return refuse("no DB bucket for " .. cat.key, "no bucket", "aio %s list", cat.key) end
     KCM.DebugLog.Report("AIO", ("aio %s list"):format(cat.key:lower()), function(out)
         out(("%s"):format(cat.key))
         for _, field in ipairs(AIO_SECTIONS) do
@@ -833,20 +857,21 @@ local AIO_BOOL_WORDS = {
 -- token, the composite's DB bucket, and where the ref sits inside it. Says the
 -- matching rejection and returns nil if any of the three is missing, so a
 -- caller's whole guard is `if not cfg then return end`.
-local function requireAIORef(cat, args, usage)
+local function requireAIORef(cat, args, usage, verb)
     local ref = args[1] and args[1]:upper() or nil
     if not ref then
-        say(usage)
+        refuse(usage, "no sub-category given", "aio %s %s", cat.key, verb)
         return nil
     end
     local cfg = compositeCfg(cat)
     if not cfg then
-        say("no DB bucket for " .. cat.key)
+        refuse("no DB bucket for " .. cat.key, "no bucket", "aio %s %s", cat.key, verb)
         return nil
     end
     local field, idx = locateAIORef(cfg, ref)
     if not field then
-        say(("ref '%s' is not part of %s"):format(ref, cat.key))
+        refuse(("ref '%s' is not part of %s"):format(ref, cat.key), "not part of this macro",
+            "aio %s %s %s", cat.key, verb, ref)
         return nil
     end
     return cfg, ref, field, idx
@@ -854,7 +879,7 @@ end
 
 local function aioToggle(cat, rest)
     local args = tokenize(rest)
-    local cfg, ref = requireAIORef(cat, args, "Usage: /cm aio <key> toggle <ref> [on|off]")
+    local cfg, ref = requireAIORef(cat, args, "Usage: /cm aio <key> toggle <ref> [on|off]", "toggle")
     if not cfg then return end
     local newVal = AIO_BOOL_WORDS[(args[2] or ""):lower()]
     if newVal == nil then
@@ -881,14 +906,15 @@ end
 local function aioMove(cat, rest, dir)
     local args = tokenize(rest)
     local cfg, ref, field, idx = requireAIORef(cat, args,
-        ("Usage: /cm aio <key> %s <ref>"):format(dir))
+        ("Usage: /cm aio <key> %s <ref>"):format(dir), dir)
     if not cfg then return end
     local arr = {}
     for i, v in ipairs(cfg[field]) do arr[i] = v end
     local target = (dir == "up") and (idx - 1) or (idx + 1)
     if target < 1 or target > #arr then
-        return say(("'%s' already at %s edge of %s"):format(
-            ref, (dir == "up" and "top" or "bottom"), AIO_SECTION_LABEL[field]))
+        return refuse(("'%s' already at %s edge of %s"):format(
+            ref, (dir == "up" and "top" or "bottom"), AIO_SECTION_LABEL[field]), "already at the edge",
+            "aio %s %s %s", cat.key, dir, ref)
     end
     arr[idx], arr[target] = arr[target], arr[idx]
     if not writeAIO(cat, field, arr) then
@@ -903,9 +929,11 @@ local function aioReset(cat)
     local defaults = KCM.dbDefaults and KCM.dbDefaults.profile
         and KCM.dbDefaults.profile.categories
         and KCM.dbDefaults.profile.categories[cat.key]
-    if not defaults then return say("no defaults registered for " .. cat.key) end
+    if not defaults then
+        return refuse("no defaults registered for " .. cat.key, "no defaults", "aio %s reset", cat.key)
+    end
     local cfg = compositeCfg(cat)
-    if not cfg then return say("no DB bucket for " .. cat.key) end
+    if not cfg then return refuse("no DB bucket for " .. cat.key, "no bucket", "aio %s reset", cat.key) end
     -- The three rows as ONE batch through the helper: each validator stores a
     -- copy of its default, and the rows' shared apply recomputes once. A bulk
     -- reset, logged as the Macros page's Reset category logs it: one
@@ -954,14 +982,14 @@ local function runAIO(rest)
     local catKey = resolveCatKey(keyTok)
     local cat = catKey and KCM.Categories.Get(catKey)
     if not (cat and cat.composite) then
-        say("unknown composite category '" .. keyTok .. "'.")
+        refuse("unknown composite category '" .. keyTok .. "'.", "unknown composite category", "aio %s", keyTok)
         return aioHelp()
     end
     local sub, tail = SC.SplitVerb(rem)
     if sub == "" then return aioList(cat) end
     local entry = SC.FindCommand(AIO_COMMANDS, sub)
     if entry then return entry[3](cat, tail) end
-    say("unknown aio subcommand '" .. sub .. "'")
+    refuse("unknown aio subcommand '" .. sub .. "'", "unknown subcommand", "aio %s %s", catKey, sub)
     aioHelp()
 end
 
@@ -1022,7 +1050,7 @@ local function runLock(locked, verb)
     -- The same refusal runBar makes, because `/cm lock` reaches this without
     -- passing through runBar's guard and would otherwise index a nil MacroBar.
     if not (KCM.MacroBar and KCM.MacroBarModel and KCM.MacroBarModel.Config()) then
-        return say("macro bar unavailable.")
+        return refuse("macro bar unavailable.", "macro bar unavailable", locked and "bar lock" or "bar unlock")
     end
     if not KCM.MacroBar.SetLocked(locked) then
         return refusedWrite(verb or (locked and "lock" or "unlock"))
@@ -1068,7 +1096,7 @@ end
 
 local function runBar(rest)
     if not (KCM.MacroBar and KCM.MacroBarModel and KCM.MacroBarModel.Config()) then
-        return say("macro bar unavailable.")
+        return refuse("macro bar unavailable.", "macro bar unavailable", "bar")
     end
     local sub = SC.SplitVerb(rest)
     -- Bare `/cm bar` toggles, matching how `/cm debug` reads as a switch.
@@ -1083,7 +1111,7 @@ local function runBar(rest)
     if sub == "help" then return barHelp() end
     local entry = SC.FindCommand(BAR_COMMANDS, sub)
     if entry then return entry[3]() end
-    say("unknown bar subcommand '" .. sub .. "'")
+    refuse("unknown bar subcommand '" .. sub .. "'", "unknown subcommand", "bar %s", sub)
     barHelp()
 end
 

@@ -85,6 +85,19 @@ local function holdUpdate(why)
     pendingUpdate = true
 end
 
+-- Whether the bar shows, and why (`[Bar] hidden: visibility never`), logged when the answer moves
+-- and never on a pass that left it alone.
+local function traceVisibility()
+    if not (isDebugOn() and KCM.DebugChanged) then return end
+    local BM = KCM.MacroBarModel
+    local state, why = BM.VisibilityResult()
+    if state == "hidden" then
+        KCM.DebugChanged("bar.visibility", "Bar", "hidden: %s", why)
+    else
+        KCM.DebugChanged("bar.visibility", "Bar", "%s: %s, %s slots", state, why, #BM.Visible())
+    end
+end
+
 -- The addon-wide master controls (options-ui-§15), read off db.profile rather
 -- than off the bar's own config: they are a different setting from
 -- `macroBar.scale` / `macroBar.alpha`, and the two COMPOSE. A player who has
@@ -677,6 +690,7 @@ function MB.Update()
             bar:SetScript("OnUpdate", nil)
             hideBar()
         end
+        traceVisibility()
         return true
     end
     ensure()
@@ -685,6 +699,7 @@ function MB.Update()
     applyLayout()
     applyLock()
     applyVisibility()
+    traceVisibility()
     -- Re-arm what the disable branch took off. Idempotent on a bar that never
     -- stood down: re-registering a driver replaces it.
     if KCM.MacroBarFlyout then KCM.MacroBarFlyout.StandUp() end
@@ -750,6 +765,7 @@ function MB.ApplyLock()
         holdUpdate("lock visibility")
     else
         applyVisibility()
+        traceVisibility()
     end
     return true
 end

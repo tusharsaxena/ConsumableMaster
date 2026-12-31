@@ -122,15 +122,26 @@ end
 -- ---------------------------------------------------------------------
 
 --- The lists' `[Prio]` sink: a CALL-TIME forwarder, because a list is built once and the debug flag
---- can change after it (the library logs nothing while it is off).
-local function listDebug(fmt, ...)
-    if KCM.State and KCM.State.debug and KCM.Debug then KCM.Debug("Prio", fmt, ...) end
+--- can change after it (the library logs nothing while it is off). The library says "bound N rows"
+--- on every repaint, and an open page repaints after every pass, so that line is written only when it
+--- differs from the list's last one. A drag's lines (grab, drop) are acts and always land.
+--- Published for the Stat Priority page's list. `name` is the list's own, unique in the addon.
+function KCM.Settings.ListDebug(name)
+    local key = "list:" .. name
+    return function(fmt, ...)
+        if not (KCM.State and KCM.State.debug and KCM.Debug) then return end
+        if fmt:find("^bound ") then
+            KCM.DebugChanged(key, "Prio", fmt, ...)
+        else
+            KCM.Debug("Prio", fmt, ...)
+        end
+    end
 end
 
 --- The page's ONE ReorderPool call: every list on it shares the row measurements, the skin owner
 --- and the handle; `o` brings the rest (count, create, bind, release, restyle, onMove, and for the
 --- single tab's list its stepped first build).
-local function newPool(W, parent, o)
+local function newPool(W, parent, key, o)
     return W.ReorderPool(parent, {
         -- The STRIDE, not the row height: the box and its gap, as the old spacer after each row drew.
         stride        = ROW_STRIDE,
@@ -151,7 +162,7 @@ local function newPool(W, parent, o)
         stepRows      = o.stepRows,
         step          = o.step,
         onStep        = o.onStep,
-        debug         = listDebug,
+        debug         = KCM.Settings.ListDebug(key),
     })
 end
 
@@ -176,7 +187,7 @@ local function placePool(ctx, scroll, key, data, spec)
         list:Attach(parent)
         list:Refresh()
     else
-        list = newPool(W, parent, spec(key))
+        list = newPool(W, parent, key, spec(key))
         ctx.kcmPools[key] = list
     end
     -- One stride a row, as the stacked rows and their spacers were: Height() stops at the last

@@ -437,3 +437,386 @@ test("a recompute deferred in combat logs its reason, quiet on repeat, edges alw
     t.truthy(find(lines, "[Calc] reason=regen_deferred:bag_update_delayed+spec_changed"),
         "the regen pass names what it ran for: " .. tostring(find(lines, "[Calc] reason=")))
 end)
+
+-- ---------------------------------------------------------------------------
+-- The 2026-12-30 debug coverage list (docs/debug-coverage/2026-12-30/03_FIX_LIST.md)
+-- ---------------------------------------------------------------------------
+
+-- Call `fn` with string.format and table.concat counted, and answer the count.
+local function textBuilt(fn)
+    local n, realFormat, realConcat = 0, string.format, table.concat
+    rawset(string, "format", function(...) n = n + 1; return realFormat(...) end)
+    rawset(table, "concat", function(...) n = n + 1; return realConcat(...) end)
+    local ok, err = pcall(fn)
+    rawset(string, "format", realFormat)
+    rawset(table, "concat", realConcat)
+    if not ok then error(err, 0) end
+    return n
+end
+
+-- DC-1. red under: KCM.Bus.StandUp joining the refused names before the sink reads the flag.
+test("Bus: a stand-up with refused messages joins their names only while logging is on", function(t)
+    local KCM = h.loader.loadFullAddon()
+    local Bus = KCM.Bus
+    -- The record's answer to a replay the client refused, stood in for: what is under test is the
+    -- host's line about it.
+    local realUp = KCM.busRecord.StandUp
+    KCM.busRecord.StandUp = function() return 3, { "KCM_TEST_REFUSED", "KCM_TEST_TOO" } end
+    local lines = record(KCM)
+    KCM.State.debug = false
+    t.eq(textBuilt(Bus.StandUp), 0, "logging off: no text is built")
+    t.eq(#lines, 0, "and no line is written")
+    KCM.State.debug = true
+    Bus.StandUp()
+    KCM.busRecord.StandUp = realUp
+    t.eq(count(lines, "[Bus] rejected on stand-up: KCM_TEST_REFUSED, KCM_TEST_TOO"), 1,
+        "logging on: one line names them")
+end)
+
+-- DC-2. red under: TraceCaught's callers joining the site text before its gate.
+test("a caught settings error builds its site text only while logging is on", function(t)
+    local KCM = h.loader.loadFullAddon()
+    local H = KCM.Settings.Helpers
+    local lines = record(KCM)
+    KCM.State.debug = false
+    t.eq(textBuilt(function() H.TraceCaught("boom", "onChange:%s", "scale") end), 0, "off: nothing is built")
+    KCM.State.debug = true
+    H.TraceCaught("boom", "onChange:%s", "scale")
+    t.truthy(find(lines, "[Cmd] onChange:scale failed: boom"), "on: the line as it always read")
+end)
+
+-- The console as a player has it at login: logging off. Answers `turnOn()`, which switches logging on
+-- and answers the lines the enable wrote.
+local function loginConsole(KCM)
+    local D = KCM.DebugLog.instance
+    KCM.DebugLog.SetEnabled(false)
+    D:Clear()
+    return function()
+        KCM.DebugLog.SetEnabled(true)
+        local out = {}
+        for i, l in ipairs(D.buffer) do out[i] = l end
+        KCM.DebugLog.SetEnabled(false)
+        return out
+    end
+end
+
+-- DC-3. red under: reportMigrations writing through KCM.Debug, which a login never has on.
+test("an upgrade at login lands in the log once logging is turned on", function(t)
+    local KCM = h.loader.loadFullAddon()
+    local turnOn = loginConsole(KCM)
+    KCM.db.global.schemaVersion = 0
+    KCM.db.profile.schemaVersion = 0
+    KCM.db.profile.scale = 1.5
+    KCM.Database.RunMigrations()
+    local lines = turnOn()
+    t.eq(count(lines, "[DB] migrated account"), 1, "the account's step")
+    t.eq(count(lines, "[DB] migrated profile"), 1, "and the profile's")
+end)
+
+-- red under: reportMigrations reporting an unstamped profile that holds only the defaults.
+test("a profile just made is stamped with no migration line", function(t)
+    local KCM = h.loader.loadFullAddon()
+    local lines = record(KCM)
+    KCM.db:SetProfile("Fresh")
+    KCM.Database.RunMigrations()
+    t.truthy(KCM.db.profile.schemaVersion, "the new profile is stamped")
+    t.eq(count(lines, "[DB] migrated"), 0, "and nothing says it was upgraded")
+    KCM.db.global.schemaVersion = 0   -- before the switch, whose handler runs the migrations
+    KCM.db:SetProfile("Fresh too")
+    t.truthy(KCM.db.global.schemaVersion > 0, "the account is stamped")
+    t.eq(count(lines, "[DB] migrated"), 0, "nor on a first install, whose account is new as well")
+    KCM.db.profile.schemaVersion = nil
+    KCM.db.profile.scale = 1.5
+    KCM.Database.RunMigrations()
+    t.eq(count(lines, "[DB] migrated profile"), 1, "an unstamped profile holding a choice is old")
+end)
+
+-- DC-4. red under: reportSweep's own gate, which dropped the login sweep's line.
+test("the login sweep's line lands once logging is turned on, and an empty sweep holds none", function(t)
+    local KCM = h.loader.loadFullAddon()
+    local turnOn = loginConsole(KCM)
+    KCM.Selector.SweepStaleDiscovered()
+    t.eq(count(turnOn(), "[GC] swept"), 0, "nothing swept, nothing held")
+    KCM.db.profile.categories.FOOD.discovered[950900] = 1
+    KCM.Selector.SweepStaleDiscovered()
+    t.eq(count(turnOn(), "[GC] swept 1 entries across 1 categories"), 1, "a sweep that removed one says so")
+end)
+
+-- DC-5. red under: no line for an item the pick passed over.
+h.retailTest("an owned item the pick passed over is named with its reason, once", function(t)
+    local KCM, mock = h.loader.loadConsole(), h.loader.mock
+    mock.setPlayerLevel(80)
+    ownFood(mock, 900001)
+    mock.setItem(900002, { subType = "Food & Drink", tt = { healValue = 900, minLevel = 90 } })
+    mock.setBag(900002, 1)
+    ownFood(mock, 900003)
+    local food = KCM.db.profile.categories.FOOD
+    food.added[900001], food.added[900002] = true, true
+    food.blocked[900003] = true
+    local lines = record(KCM)
+    KCM.Pipeline.Recompute("bag_update_delayed")
+    KCM.Pipeline.Recompute("bag_update_delayed")
+    t.eq(count(lines, "FOOD passed over: "), 1, "one line for two identical passes")
+    local line = find(lines, "[Calc] FOOD passed over: ") or ""
+    t.truthy(line:find("900002 (level 80 < 90)", 1, true), "the level: " .. line)
+    t.truthy(line:find("900003 (blocked)", 1, true), "and the block: " .. line)
+    t.falsy(line:find("900001", 1, true), "the pick itself is not passed over")
+    food.blocked[900003] = nil
+    KCM.Pipeline.Recompute("bag_update_delayed")
+    t.eq(count(lines, "FOOD passed over: "), 2, "a change is a new line")
+end)
+
+-- red under: PassedOver asked on every pass, or a raise in it ending the pass early.
+test("the passed-over lines cost nothing while logging is off, and never the pass", function(t)
+    local KCM = h.loader.loadConsole()
+    local asked, real = 0, KCM.Selector.PassedOver
+    KCM.Selector.PassedOver = function(...) asked = asked + 1; return real(...) end
+    KCM.Pipeline.Recompute("test")
+    t.eq(asked, 0, "off: not asked")
+    KCM.Selector.PassedOver = function() error("boom") end
+    record(KCM)
+    KCM.Pipeline.Recompute("test")
+    KCM.Selector.PassedOver = real
+end)
+
+-- red under: commitMacro printing `item=nil` for a macro with no one item.
+test("a combined macro's line names its picks, and a two-hand macro's both slots", function(t)
+    local KCM, mock = h.loader.loadConsole(), h.loader.mock
+    ownFood(mock, 900011)
+    KCM.db.profile.categories.FOOD.added[900011] = true
+    local lines = record(KCM)
+    KCM.Pipeline.Recompute("test")
+    local line = find(lines, "[Macro] KCM_HP_AIO ") or ""
+    t.truthy(line:find("picks=", 1, true) and line:find("FOOD:900011", 1, true), "the combined macro: " .. line)
+    t.falsy(line:find("item=", 1, true), "and no item=")
+    t.truthy((find(lines, "[Macro] KCM_FOOD ") or ""):find("item=900011", 1, true), "a single macro keeps item=")
+    KCM.MacroManager.SetWeaponEnchantMacro(KCM.Categories.Get("WPN_ENCH"), 7001, 7002)
+    t.truthy(find(lines, " picks=16:7001 17:7002 "), "each hand: " .. table.concat(lines, " | "))
+end)
+
+-- DC-6. red under: no line when the bar's visibility decision moves.
+test("the macro bar says whether it shows, and why, when that moves", function(t)
+    local KCM = h.loader.loadFullAddon()
+    local p = KCM.db.profile
+    p.macroBar.locked, p.macroBar.enabled, p.macroBar.combatMode = true, true, "always"
+    local lines = record(KCM)
+    KCM.MacroBar.Update()
+    KCM.MacroBar.Update()
+    t.eq(count(lines, "[Bar] shown: always, "), 1, "one line for two applies: " .. table.concat(lines, " | "))
+    p.visibility = "never"
+    KCM.MacroBar.Update()
+    t.eq(count(lines, "[Bar] hidden: visibility never"), 1, "hidden, and by what")
+    p.visibility = "inCombat"
+    KCM.MacroBar.Update()
+    t.eq(count(lines, "[Bar] by combat: show in combat, "), 1, "a combat rule")
+    p.visibility = "outOfCombat"
+    KCM.MacroBar.Update()
+    t.eq(count(lines, "[Bar] by combat: hide in combat, "), 1, "and the other")
+    p.visibility, p.macroBar.locked = "never", false
+    KCM.MacroBar.Update()
+    t.eq(count(lines, "[Bar] by combat: hide in combat, unlocked, "), 1, "an unlocked bar shows out of combat")
+    p.visibility, p.macroBar.enabled = "always", false
+    KCM.MacroBar.Update()
+    t.eq(count(lines, "[Bar] hidden: macroBar.enabled is off"), 1, "the bar's own switch")
+end)
+
+-- DC-7. red under: no OnProfileDeleted callback.
+test("a deleted profile is one [Set] line, and nothing while logging is off", function(t)
+    local KCM = h.loader.loadFullAddon()
+    -- The kit's AceDB fake deletes without firing the event, so the callback the addon registers is
+    -- caught here and called as AceDB-3.0 calls it: the event, the db, the deleted profile's name.
+    local onDeleted
+    local db = { RegisterCallback = function(_, event, fn)
+        if event == "OnProfileDeleted" then onDeleted = fn end
+    end }
+    KCM.RegisterProfileCallbacks({ db = db })
+    t.eq(type(onDeleted), "function", "the event is registered")
+    local lines = record(KCM)
+    onDeleted("OnProfileDeleted", db, "Alt")
+    t.eq(count(lines, "[Set] deleted profile 'Alt'"), 1, "named")
+    KCM.State.debug = false
+    onDeleted("OnProfileDeleted", db, "Alt2")
+    t.eq(count(lines, "deleted profile"), 1, "off: no line")
+end)
+
+-- DC-8. Every refusal the slash verbs decide themselves: the command, and what the log says of it.
+local REFUSALS = {
+    { "priority nosuch list", "priority nosuch: unknown category" },
+    { "priority food frob", "priority food frob: unknown subcommand" },
+    { "priority food add abc", "priority food add: not an item or spell id" },
+    { "priority food remove", "priority food remove: not an item or spell id" },
+    { "priority food up abc", "priority food up: not an item or spell id" },
+    { "priority food up 999999", "priority food up 999999: at the edge, or not in the list" },
+    { "priority hp_aio add 5", "priority hp_aio add: a composite category" },
+    { "stat frob", "stat frob: unknown subcommand" },
+    { "aio nosuch", "aio nosuch: unknown composite category" },
+    { "aio hp_aio frob", "aio hp_aio frob: unknown subcommand" },
+    { "aio hp_aio toggle", "aio hp_aio toggle: no sub-category given" },
+    { "aio hp_aio toggle flask", "aio hp_aio toggle flask: not part of this macro" },
+    { "bar frob", "bar frob: unknown subcommand" },
+}
+
+-- The stat verbs are each client's own.
+local STAT_REFUSALS = {
+    retail = {
+        { "stat primary", "stat primary: not a primary stat" },
+        { "stat secondary", "stat secondary: no list given" },
+        { "stat secondary FOO", "stat secondary: unknown stat" },
+    },
+    forever = {
+        { "stat order", "stat order: no list given" },
+        { "stat order FOO", "stat order: unknown stat" },
+    },
+}
+
+-- red under: a refusal said in chat alone, which is not in the log.
+test("a refused priority, stat, aio or bar command is one [Cmd] refused line naming the guard", function(t)
+    local function each(KCM, lines, rows)
+        for _, row in ipairs(rows) do
+            for i = #lines, 1, -1 do lines[i] = nil end
+            KCM:OnSlashCommand(row[1])
+            local got = "/cm " .. row[1] .. " -> " .. table.concat(lines, " | ")
+            t.eq(count(lines, "[Cmd] refused "), 1, got)
+            t.truthy(find(lines, "[Cmd] refused " .. row[2]), got)
+        end
+    end
+    for client, rows in pairs(STAT_REFUSALS) do
+        h.loader.withClient(client, function()
+            local KCM = h.loader.loadFullAddon()
+            h.loader.mock.setSpec(11, 1, 102, "Balance")
+            each(KCM, record(KCM), rows)
+        end)
+    end
+    local KCM = h.loader.loadFullAddon()
+    local lines = record(KCM)
+    each(KCM, lines, REFUSALS)
+    for i = #lines, 1, -1 do lines[i] = nil end
+    KCM:OnSlashCommand("priority food list")
+    KCM:OnSlashCommand("aio hp_aio list")
+    t.eq(count(lines, "refused"), 0, "an accepted command writes none")
+    KCM.State.debug = false
+    local before = #lines
+    KCM:OnSlashCommand("bar frob")
+    t.eq(#lines, before, "and logging off writes none")
+end)
+
+-- DC-12. red under: MaybeShowSkinPicker holding for combat with nothing in the log.
+test("the first-run skin picker held by combat is one [Skin] line", function(t)
+    local KCM, mock = h.loader.loadFullAddon(), h.loader.mock
+    KCM.db.profile.skin.pickerSeen = false
+    local lines = record(KCM)
+    mock.setCombat(true)
+    KCM.MaybeShowSkinPicker()
+    KCM.MaybeShowSkinPicker()
+    mock.setCombat(false)
+    t.eq(count(lines, "[Skin] picker held: in combat"), 1, table.concat(lines, " | "))
+end)
+
+-- DC-13. red under: the lists' sink writing the library's "bound" line on every repaint.
+test("a list's bound line is written when it changes; a drag's lines always are", function(t)
+    local KCM = h.loader.loadFullAddon()
+    local lines = record(KCM)
+    local food, stats = KCM.Settings.ListDebug("FOOD"), KCM.Settings.ListDebug("stats")
+    for _ = 1, 3 do food("bound %d rows, %d built, boundary=%s", 8, 8, "nil") end
+    t.eq(count(lines, "[Prio] bound 8 rows"), 1, "three identical repaints, one line")
+    stats("bound %d rows, %d built, boundary=%s", 8, 8, "nil")
+    t.eq(count(lines, "[Prio] bound 8 rows"), 2, "each list has its own gate")
+    food("bound %d rows, %d built, boundary=%s", 9, 9, "nil")
+    t.eq(count(lines, "[Prio] bound 9 rows"), 1, "a change writes")
+    food("drop %s", "x")
+    food("drop %s", "x")
+    t.eq(count(lines, "[Prio] drop x"), 2, "an act always writes")
+end)
+
+-- DC-14. red under: one change gate shared by every repeating reason.
+test("bag updates and item-info events taking turns are one [Calc] line each", function(t)
+    local KCM, mock = h.loader.loadConsole(), h.loader.mock
+    KCM.Pipeline.Recompute("setup")
+    local lines = record(KCM)
+    for _ = 1, 100 do
+        KCM.Pipeline.Recompute("bag_update_delayed")
+        KCM.Pipeline.Recompute("item_info_received")
+    end
+    t.eq(count(lines, "[Calc] reason="), 2, "two lines for two hundred passes that wrote nothing")
+    KCM.Pipeline.Recompute("spec_changed")
+    KCM.Pipeline.Recompute("bag_update_delayed")
+    t.eq(count(lines, "[Calc] reason=bag_update_delayed"), 2, "an edge re-arms each reason's line")
+    mock.setCombat(true)
+    for _ = 1, 10 do
+        KCM.Pipeline.Recompute("bag_update_delayed")
+        KCM.Pipeline.Recompute("item_info_received")
+    end
+    mock.setCombat(false)
+    t.eq(count(lines, "[Calc] deferred to regen"), 2, "and the combat hold the same")
+end)
+
+-- DC-15: a color row's picker over timers the case runs itself. Answers the widget's drag callback,
+-- `tick()`, which fires what is armed, and the armed handles.
+local COLOR_PATH = "macroBar.barBackdropColor"
+local function colorDrag(KCM)
+    local armed, realNew = {}, _G.C_Timer.NewTimer
+    _G.C_Timer.NewTimer = function(_, fn)
+        local handle = { fn = fn }
+        handle.Cancel = function(self) self.dead = true end
+        armed[#armed + 1] = handle
+        return handle
+    end
+    local AceGUI = LibStub("AceGUI-3.0")
+    local cbs, realCreate = {}, AceGUI.Create
+    AceGUI.Create = function(self, wtype, ...)
+        local w = realCreate(self, wtype, ...)
+        if wtype == "ColorPicker" then w.SetCallback = function(_, name, fn) cbs[name] = fn end end
+        return w
+    end
+    local H = KCM.Settings.Helpers
+    local ctx = { refreshers = {}, panel = CreateFrame("Frame") }
+    H.instance.RenderField(ctx, H.FindSchema(COLOR_PATH), AceGUI:Create("SimpleGroup"), 1)
+    AceGUI.Create = realCreate
+    local d = { armed = function()
+        local n = 0
+        for _, handle in ipairs(armed) do if not handle.dead then n = n + 1 end end
+        return n
+    end }
+    function d.drag(r) cbs.OnValueChanged(nil, nil, r, 0.5, 0.5, 1) end
+    function d.tick()
+        local now = armed
+        armed = {}
+        for _, handle in ipairs(now) do if not handle.dead then handle.fn() end end
+    end
+    function d.restore() _G.C_Timer.NewTimer = realNew end
+    return d
+end
+
+-- red under: no scheduleTimer in settings/OptionsSetup.lua's descriptor.
+test("a color drag saves at most once per 50 ms, and ends on the last color", function(t)
+    local KCM = h.loader.loadFullAddon()
+    local d = colorDrag(KCM)
+    local lines = record(KCM)
+    -- One second at sixty steps: the 50 ms timer comes due every third step.
+    for i = 1, 60 do
+        d.drag(i / 60)
+        if i % 3 == 0 then d.tick() end
+    end
+    d.tick()
+    d.restore()
+    local writes = count(lines, "[Set] " .. COLOR_PATH)
+    t.truthy(writes >= 1 and writes <= 21, "sixty steps, " .. writes .. " writes")
+    t.eq(KCM.Settings.Helpers.Get(COLOR_PATH)[1], 1, "the last color is stored")
+end)
+
+-- red under: scheduleTimer with no cancel hook (the row's own flag then stays set, and no later drag
+-- saves), or CancelTimers running a hook inside its walk.
+test("a stand-down in the middle of a color drag stores it, and the next drag still saves", function(t)
+    local KCM = h.loader.loadFullAddon()
+    KCM:OnEnable()
+    local d = colorDrag(KCM)
+    d.drag(0.25)
+    KCM.OnEnabledChanged(false)
+    t.eq(KCM.Settings.Helpers.Get(COLOR_PATH)[1], 0.25, "the drag's last color is stored")
+    t.eq(d.armed(), 0, "and no timer is left armed")
+    KCM.OnEnabledChanged(true)
+    d.drag(0.75)
+    d.tick()
+    d.restore()
+    t.eq(KCM.Settings.Helpers.Get(COLOR_PATH)[1], 0.75, "the next drag saves")
+end)

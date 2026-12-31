@@ -816,22 +816,36 @@ end
 -- Usability vs player level
 -- ---------------------------------------------------------------------------
 
-function TC.IsUsableByPlayer(itemID)
-    local entry = TC.Get(itemID)
-    if not entry or entry.pending then return false, "pending" end
+-- The level verdict on a loaded entry: nil when the player may use it, else why not.
+local function levelReason(entry)
     local have = UnitLevel("player") or 0
     local need = entry.minLevel or 0
     if have < need then
-        return false, ("level %d < %d"):format(have, need)
+        return ("level %d < %d"):format(have, need)
     end
     -- Upper bound. Old drums keep working as items but stop affecting anyone
     -- past their expansion's cap, so on a max-level character they are dead
     -- weight the picker must not choose.
     local cap = entry.maxLevel
     if cap and have > cap then
-        return false, ("level %d > %d"):format(have, cap)
+        return ("level %d > %d"):format(have, cap)
     end
-    return true, nil
+    return nil
+end
+
+function TC.IsUsableByPlayer(itemID)
+    local entry = TC.Get(itemID)
+    if not entry or entry.pending then return false, "pending" end
+    local why = levelReason(entry)
+    return why == nil, why
+end
+
+--- Why the player's level rules this item out, or nil: usable, or its tooltip is not loaded yet.
+--- For the debug log and the diagnostics report, which only name a reason and pick nothing.
+function TC.LevelReason(itemID)
+    local entry = TC.Get(itemID)
+    if not entry or entry.pending then return nil end
+    return levelReason(entry)
 end
 
 -- ---------------------------------------------------------------------------

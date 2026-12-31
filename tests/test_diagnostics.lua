@@ -331,3 +331,64 @@ test("Diagnostics: `diagnostics` is a COMMANDS row right after `debug`", functio
         t.falsy(at[word], "no `" .. word .. "` row")
     end
 end)
+
+-- DC-9. red under: rows that say owned=yes and nothing of why the item is not the pick, and a list cut
+-- at five entries whatever is owned below them.
+h.retailTest("Diagnostics: an owned item the pick passes over says why, below the top five too", function(t)
+    local KCM = build()
+    mock.setPlayerLevel(80)
+    mock.setItem(900002, { subType = "Food & Drink", tt = { healValue = 900 } })
+    local realGet = KCM.TooltipCache.Get
+    KCM.TooltipCache.Get = function(id)
+        if id == 900002 then return { minLevel = 90, healValue = 900 } end
+        return realGet(id)
+    end
+    mock.setItem(900003, { subType = "Food & Drink", tt = { healValue = 100 } })
+    mock.setBag(900002, 1)
+    mock.setBag(900003, 1)
+    local real = KCM.Selector.GetEffectivePriority
+    KCM.Selector.GetEffectivePriority = function(catKey, ...)
+        if catKey == "FOOD" then return { 900002, 102, 103, 104, 105, 106, 900003 } end
+        return real(catKey, ...)
+    end
+    local lines = report(KCM)
+    local _, top = find(lines, "    1. ", find(lines, "priority: 7 entries"))
+    t.truthy(top and top:find("owned=yes skipped=level 80 < 90", 1, true), "the reason: " .. tostring(top))
+    local _, low = find(lines, "    7. ")
+    t.truthy(low and low:find("owned=yes", 1, true), "the owned seventh is listed: " .. tostring(low))
+    t.falsy(low and low:find("skipped", 1, true), "and nothing rules it out")
+    t.falsy(find(lines, "    6. "), "the sixth, not owned, is not")
+    local _, picks = find(lines, "[Cat]   picks now: ")
+    t.truthy(picks and picks:find("FOOD=900003", 1, true), "the combined macro's pick: " .. tostring(picks))
+end)
+
+-- red under: no cap on the owned rows below the top five.
+test("Diagnostics: at most ten owned items below the top five, and the rest counted", function(t)
+    local KCM = build()
+    local many = {}
+    for i = 1, 20 do
+        many[i] = 910000 + i
+        mock.setItem(many[i], { subType = "Food & Drink", tt = { healValue = 1 } })
+        mock.setBag(many[i], 1)
+    end
+    KCM.Selector.GetEffectivePriority = function(catKey) return catKey == "FOOD" and many or {} end
+    local lines = report(KCM)
+    t.truthy(find(lines, "    15. "), "five and ten more")
+    t.falsy(find(lines, "    16. "), "and no eleventh")
+    t.truthy(find(lines, "(+5 more owned)"), "the rest are counted")
+end)
+
+-- DC-10. red under: the bar section giving its settings and never what they add up to.
+test("Diagnostics: the macro bar's section says whether the bar shows, and why", function(t)
+    local KCM = build()
+    local p = KCM.db.profile
+    p.macroBar.enabled, p.macroBar.locked, p.macroBar.combatMode = true, true, "always"
+    p.visibility = "never"
+    t.truthy(find(report(KCM), "[Bar] visibility result: hidden (visibility never)"), "hidden")
+    p.visibility = "inCombat"
+    t.truthy(find(report(KCM), "[Bar] visibility result: by combat ([combat] show; hide)"), "by combat")
+    p.visibility = "always"
+    t.truthy(find(report(KCM), "[Bar] visibility result: shown (always)"), "shown")
+    p.macroBar.enabled = false
+    t.truthy(find(report(KCM), "[Bar] visibility result: hidden (macroBar.enabled is off)"), "switched off")
+end)

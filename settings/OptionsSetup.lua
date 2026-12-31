@@ -231,6 +231,11 @@ if optionsLib and AceGUI then
         -- library's default and would have taken it away silently.
         sliderCommit = "change",
 
+        -- What the library's 50 ms drag limit needs: without it a color or slider drag saved, applied
+        -- and logged every step. KCM.After, so a stand-down cancels it; the cancel hook is the same
+        -- function, which stores the drag's last value and lets the next drag arm again.
+        scheduleTimer = function(fn, delay) return KCM.After(delay, fn, fn) end,
+
         -- Resolved at CALL time, never captured: LibSharedMedia is optional and
         -- other addons register media into it after this file loads, so a list
         -- read once at :New would freeze whatever happened to exist first.

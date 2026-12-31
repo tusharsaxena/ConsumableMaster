@@ -236,6 +236,7 @@ local RESIDUE = {
     {"settings/Panel.lua", ", so the settings panel is unavailable, and so are /cm list, ", "DEGRADED STEM"},
     {"settings/Panel.lua", "the list.", "DEGRADED STEM"},
     {"settings/Panel.lua", "defaults action failed: ", "DIAGNOSTIC"},
+    {"settings/Panel.lua", "%s Defaults", "DIAGNOSTIC"},   -- the debug log's name for the button
     {"settings/Panel.lua", "onChange for ", "DIAGNOSTIC"},
     {"settings/Panel.lua", "button onClick failed: ", "DIAGNOSTIC"},
     {"settings/PanelRows.lua", "expected boolean", "VALIDATOR"},

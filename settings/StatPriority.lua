@@ -759,9 +759,7 @@ local function statList(ctx, W, parent)
         create    = function(row) dressRow(row) end,
         bind      = function(row, index) return bindStatRow(ctx, row, index) end,
         onMove    = function(from, to) moveStat(ctx, from, to) end,
-        debug     = function(fmt, ...)
-            if KCM.State and KCM.State.debug and KCM.Debug then KCM.Debug("Prio", fmt, ...) end
-        end,
+        debug     = KCM.Settings.ListDebug("stats"),
     })
     ctx.kcmReorder = list
     return list

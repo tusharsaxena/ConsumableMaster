@@ -120,10 +120,12 @@ function Helpers.TraceCombatRefused(what)
     if logOn() then KCM.Debug("Cmd", "%s refused: in combat", what) end
 end
 
-function Helpers.TraceCaught(site, err)
+-- The site comes as a format and its parts, joined only once logging is known to be on.
+function Helpers.TraceCaught(err, siteFmt, ...)
     if not (logOn() and KCM.DebugOnce) then return end
     local msg = tostring(err)
-    KCM.DebugOnce("caught:" .. tostring(site) .. ":" .. msg, "Cmd", "%s failed: %s", site, msg)
+    local site = siteFmt:format(...)
+    KCM.DebugOnce("caught:" .. site .. ":" .. msg, "Cmd", "%s failed: %s", site, msg)
 end
 
 -- The shim TABLE is created here and filled in settings/OptionsShim.lua, which
@@ -218,7 +220,7 @@ end
 local function fireApply(path, fn, value)
     local ok, err = pcall(fn, value)
     if not ok then
-        Helpers.TraceCaught("onChange:" .. tostring(path), err)
+        Helpers.TraceCaught(err, "onChange:%s", path)
         KCM.Say("onChange for " .. tostring(path) .. " failed: " .. tostring(err))
     end
 end
@@ -458,7 +460,7 @@ function Helpers.CreatePanel(name, title, opts)
         ctx.panel.defaultsOnClick = function()
             local ok, err = pcall(opts.defaultsAction)
             if not ok then
-                Helpers.TraceCaught(tostring(opts.panelKey) .. " Defaults", err)
+                Helpers.TraceCaught(err, "%s Defaults", opts.panelKey)
                 KCM.Say("defaults action failed: " .. tostring(err))
             end
         end
@@ -652,7 +654,7 @@ local function makeButton(parent, spec, relativeWidth)
         if not spec.onClick then return end
         local ok, err = pcall(spec.onClick)
         if not ok then
-            Helpers.TraceCaught("button '" .. tostring(spec.text) .. "'", err)
+            Helpers.TraceCaught(err, "button '%s'", spec.text)
             KCM.Say("button onClick failed: " .. tostring(err))
         end
     end)

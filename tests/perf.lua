@@ -204,6 +204,12 @@ local BUDGET_CLIENT = KCM.SEED_CLIENT or "retail"
 -- more row there (165.4 KB, 58 widgets) and one event pair, which `/cm dump events` (reportDumpEvents)
 -- prints. D-8 and D-9 gray Text's and Flyout's rows with their switch, a check a drawn row
 -- (126.1 -> 128.5 KB and 146.1 -> 149.5 KB). The figures plus 2%. The bar's own build, update and refresh did not move. No time budget moved.
+--
+-- Re-pinned 2026-12-31 for the 2026-12-30 debug coverage list (docs/debug-coverage/2026-12-30/, DC-9 and
+-- DC-10): `/cm diagnostics` (reportDiagnostics) now asks ownership of a category's whole priority, says why
+-- an owned item is skipped, and names what each combined macro would pick. Retail 360200 -> 374300 bytes
+-- and 411 -> 539 calls (366943 and 528 measured), Forever 454700 -> 480700 and 1032 -> 1329 (471224 and
+-- 1302). The figures plus 2%. No other row and no time budget moved.
 local BUDGET_CEIL = {
     retail = {
         macroBarFirstBuild              = { bytes = 381200, api = 1018, rows = 0, frames = 8, widgets = 0 },
@@ -258,7 +264,7 @@ local BUDGET_CEIL = {
         reportPriorityList              = { bytes = 60500, api = 289, rows = 0, frames = 0, widgets = 0, lines = 38, chat = 2 },
         reportAIOList                   = { bytes = 5600, api = 0, rows = 0, frames = 0, widgets = 0, lines = 8, chat = 2 },
         reportList                      = { bytes = 75300, api = 0, rows = 0, frames = 0, widgets = 0, lines = 0, chat = 118 },
-        reportDiagnostics               = { bytes = 360200, api = 411, rows = 0, frames = 0, widgets = 0, lines = 5, chat = 3 },
+        reportDiagnostics               = { bytes = 374300, api = 539, rows = 0, frames = 0, widgets = 0, lines = 5, chat = 3 },
         reportDiagnosticsStep           = { bytes = 21300, api = 2, rows = 0, frames = 0, widgets = 0, lines = 51, chat = 0 },
     },
     forever = {
@@ -318,7 +324,7 @@ local BUDGET_CEIL = {
         reportPriorityList              = { bytes = 87500, api = 503, rows = 0, frames = 0, widgets = 0, lines = 44, chat = 2 },
         reportAIOList                   = { bytes = 5600, api = 0, rows = 0, frames = 0, widgets = 0, lines = 8, chat = 2 },
         reportList                      = { bytes = 73700, api = 0, rows = 0, frames = 0, widgets = 0, lines = 0, chat = 116 },
-        reportDiagnostics               = { bytes = 454700, api = 1032, rows = 0, frames = 0, widgets = 0, lines = 5, chat = 3 },
+        reportDiagnostics               = { bytes = 480700, api = 1329, rows = 0, frames = 0, widgets = 0, lines = 5, chat = 3 },
         reportDiagnosticsStep           = { bytes = 20900, api = 2, rows = 0, frames = 0, widgets = 0, lines = 51, chat = 0 },
     },
 }

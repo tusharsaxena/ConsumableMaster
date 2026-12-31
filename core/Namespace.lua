@@ -52,14 +52,17 @@ function NS.After(delay, fn, onCancel)
     return handle
 end
 
---- Cancel every live KCM.After timer. Answers how many were canceled.
+--- Cancel every live KCM.After timer. Answers how many were canceled. The cancel hooks run after the
+--- walk, because one may arm a timer of its own.
 function NS.CancelTimers()
     local n = 0
+    local hooks = {}
     for handle, onCancel in pairs(liveTimers) do
         if handle.Cancel then handle:Cancel() end
         liveTimers[handle] = nil
         n = n + 1
-        if type(onCancel) == "function" then onCancel() end
+        if type(onCancel) == "function" then hooks[#hooks + 1] = onCancel end
     end
+    for _, hook in ipairs(hooks) do hook() end
     return n
 end

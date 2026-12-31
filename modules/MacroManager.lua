@@ -499,6 +499,54 @@ local function queueForCombat(macroName, body, iconItemID, catKey, opts, pending
     return "deferred"
 end
 
+-- The two `/use item` + `/use <slot>` pairs of a per-hand body, as `16:<item> 17:<item>`; nil for
+-- any other body. Read off the body, so a write replayed after combat names its picks too.
+local function handPicksText(body)
+    local parts = {}
+    for item, slot in body:gmatch("/use item:(%d+)\n/use (%d+)") do
+        parts[#parts + 1] = slot .. ":" .. item
+    end
+    return #parts > 0 and table.concat(parts, " ") or nil
+end
+
+local function pickText(ref, id)
+    if KCM.ID and KCM.ID.IsSpell(id) then return ref .. ":spell:" .. tostring(KCM.ID.SpellID(id)) end
+    return ref .. ":" .. tostring(id)
+end
+
+-- A composite's picks in body order, `HS:5512 FOOD:900003`: the enabled sub-categories with a pick
+-- the body can spell. "none" is the empty-state body.
+local function compositePicksText(cat, pickFor)
+    local enabled, orderIn, orderOut = compositeConfig(cat)
+    local parts = {}
+    for _, order in ipairs({ orderIn, orderOut }) do
+        for _, ref in ipairs(order) do
+            local pick = enabled[ref] ~= false and pickFor(ref) or nil
+            if tokenForPick(pick) then parts[#parts + 1] = pickText(ref, pick) end
+        end
+    end
+    return #parts > 0 and table.concat(parts, " ") or "none"
+end
+
+-- Every write that lands, named (owner, 2026-09-29): which macro, created or edited, what it uses
+-- and the stored icon (134400 lets `#showtooltip` draw; 7704166 is the empty-state cooking pot). A
+-- single-item macro says `item=` (nil = the empty-state body); a combined or two-hand macro has no
+-- one item and says `picks=`.
+local function traceWrite(macroName, result, iconItemID, icon, body, opts, active)
+    if not isDebugOn() then return end
+    local picks
+    if opts.pickFor then
+        picks = active and compositePicksText(opts.cat, opts.pickFor) or "none"
+    else
+        picks = handPicksText(body)
+    end
+    if picks then
+        KCM.Debug("Macro", "%s %s picks=%s icon=%s", macroName, result, picks, icon)
+    else
+        KCM.Debug("Macro", "%s %s item=%s icon=%s", macroName, result, iconItemID, icon)
+    end
+end
+
 -- Shared macro-write tail: oversize fallback, unchanged/pending coalescing,
 -- combat deferral, doEdit, and macroState store. `iconItemID` drives the icon
 -- (nil for empty-state). Callers pass an already-built body.
@@ -565,12 +613,7 @@ local function commitMacro(macroName, body, iconItemID, catKey, opts)
     }
     pendingUpdates[macroName] = nil
     stale[macroName] = nil
-    -- Every write that lands, named (owner, 2026-09-29): which macro, created or
-    -- edited, the pick (nil = the empty-state body) and the stored icon (134400
-    -- lets `#showtooltip` draw; 7704166 is the empty-state cooking pot).
-    if isDebugOn() then
-        KCM.Debug("Macro", "%s %s item=%s icon=%s", macroName, result, iconItemID, icon)
-    end
+    traceWrite(macroName, result, iconItemID, icon, body, opts, active)
     return result
 end
 
@@ -656,6 +699,7 @@ function M.SetCompositeMacro(cat, scoreCache)
     return commitMacro(macroName, body, nil, catKey, {
         cat    = cat,
         active = activeBody ~= nil,
+        pickFor = pickFor,   -- for the debug line alone (traceWrite)
         -- Active body has #showtooltip → DYNAMIC_ICON sentinel so the action bar
         -- adopts the icon of whichever step the current combat conditional
         -- selects. Empty body has no #showtooltip → M.EmptyIcon() renders the

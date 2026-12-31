@@ -20,6 +20,8 @@
 --   * Selector.PickBestForCategory / PickBestForSlot. Their level gate asks
 --     TooltipCache.IsUsableByPlayer of entries that may still be pending, which
 --     DX-CM rules out. The pick is reported as the macro WROTE it (macroState).
+--     A combined macro stores no pick, so its `picks now` line walks the same
+--     read-only priority as the rows here, with Selector.SkipReason for the gate.
 --   * Selector.GetBucket on a spec-aware category with no bucket for the current
 --     spec. It creates one in the profile, so a report would write. That case is
 --     ranked from the seed list here, which is what GetEffectivePriority would
@@ -49,6 +51,10 @@ local ALWAYS = { "enabled", "macroBar.enabled", "macroBar.locked", "global.minim
 -- How much of a category's priority the report prints. DX-CM rules out the full
 -- lists: the header counts every entry, and the top five are what decides a pick.
 local TOP = 5
+
+-- How many owned items below the top five it prints as well: a better item the
+-- pick passed over is what "it picked the wrong one" is about.
+local OWNED_MORE = 10
 
 -- The account macro cap modules/MacroManager.lua writes against.
 local MAX_ACCOUNT_MACROS = 120
@@ -224,10 +230,8 @@ local function priorityOf(cat, bucket, specKey)
 end
 
 local function ownedOf(id)
-    if isSpell(id) then
-        local sid = KCM.ID.SpellID(id)
-        return sid and IsPlayerSpell and IsPlayerSpell(sid) or false
-    end
+    -- The pick's own predicate, so a class-gated spell reads as the pick treats it.
+    if isSpell(id) then return KCM.Selector.SpellAvailable(id) end
     local BS = KCM.BagScanner
     return BS and BS.HasItem and (BS.HasItem(id)) or false
 end
@@ -240,6 +244,16 @@ local function scoreText(out, catKey, id, ctx)
     return ("%.1f"):format(score)
 end
 
+-- One entry; an owned one the pick cannot use says why.
+local function priorityRow(out, cat, i, id, owned, score)
+    local skipped = owned and KCM.Selector.SkipReason(cat.key, id)
+    if skipped then
+        out:add("Cat", "    %s. %s score=%s owned=yes skipped=%s", i, describeId(id), score, skipped)
+    else
+        out:add("Cat", "    %s. %s score=%s owned=%s", i, describeId(id), score, yn(owned))
+    end
+end
+
 local function priorityRows(out, cat, bucket, specKey)
     local priority = priorityOf(cat, bucket, specKey)
     out:add("Cat", "  priority: %s entries", #priority)
@@ -247,10 +261,17 @@ local function priorityRows(out, cat, bucket, specKey)
     if KCM.Ranker and KCM.Ranker.BuildContext then
         ctx = KCM.Ranker.BuildContext(cat.key, priority, rankContext(cat, specKey))
     end
-    for i = 1, math.min(TOP, #priority) do
-        local id = priority[i]
-        out:add("Cat", "    %s. %s score=%s owned=%s", i, describeId(id),
-            scoreText(out, cat.key, id, ctx), yn(ownedOf(id)))
+    local more = 0
+    for i, id in ipairs(priority) do
+        local owned = ownedOf(id)
+        local extra = i > TOP and owned
+        if extra then more = more + 1 end
+        if i <= TOP or (extra and more <= OWNED_MORE) then
+            priorityRow(out, cat, i, id, owned, scoreText(out, cat.key, id, ctx))
+        end
+    end
+    if more > OWNED_MORE then
+        out:add("Cat", "    (+%s more owned)", more - OWNED_MORE)
     end
 end
 
@@ -280,6 +301,32 @@ local function compositeRefs(root, field)
     return refs
 end
 
+-- What one sub-category of a combined macro would pick now: its first entry that is owned and that
+-- nothing rules out. Nil when there is none.
+local function pickNow(ref, specKey)
+    local cat = KCM.Categories.Get(ref)
+    local cats = profile().categories
+    local root = cat and type(cats) == "table" and cats[ref]
+    if type(root) ~= "table" then return nil end
+    for _, id in ipairs(priorityOf(cat, storedBucket(cat, root, specKey), specKey)) do
+        if ownedOf(id) and not KCM.Selector.SkipReason(ref, id) then return id end
+    end
+    return nil
+end
+
+-- A combined macro has no one pick to store, so its line is what each enabled part would use now.
+local function compositePicks(out, root, specKey)
+    local enabled = type(root.enabled) == "table" and root.enabled or {}
+    local picks = {}
+    for _, field in ipairs({ "orderInCombat", "orderOutOfCombat" }) do
+        for _, ref in ipairs(type(root[field]) == "table" and root[field] or {}) do
+            local id = enabled[ref] ~= false and pickNow(ref, specKey)
+            if id then picks[#picks + 1] = tostring(ref) .. "=" .. describeId(id) end
+        end
+    end
+    out:add("Cat", "  picks now: %s", #picks > 0 and table.concat(picks, " ") or "-")
+end
+
 local function pickLine(out, cat)
     local ms = macroStates()[cat.macroName]
     local written = type(ms) == "table" and ms.lastItemID
@@ -296,6 +343,7 @@ local function categoryBlock(out, cat, specKey)
     elseif cat.composite then
         out:joined("Cat", "  in combat:", compositeRefs(root, "orderInCombat"))
         out:joined("Cat", "  out of combat:", compositeRefs(root, "orderOutOfCombat"))
+        return compositePicks(out, root, specKey)
     else
         local bucket = storedBucket(cat, root, specKey)
         edits(out, cat, root, bucket)
@@ -398,6 +446,12 @@ end
 -- macro bar: why it is (or is not) on screen, and where
 -- ---------------------------------------------------------------------------
 
+-- What the settings add up to, so a reader need not work it out from the two visibility lines below.
+local function barResult(out)
+    local result, why, driver = KCM.MacroBarModel.VisibilityResult()
+    out:add("Bar", "visibility result: %s (%s)", result, driver or why)
+end
+
 -- One frame method, pcall'd: its value, "-" when the frame lacks it.
 local function frameRead(frame, method)
     local fn = frame[method]
@@ -438,6 +492,7 @@ local function macroBar(out)
     barHidden(out, c)
     barFrame(out, c)
     out:add("Bar", "deferred apply: pending=%s", yn(MB and MB.IsUpdatePending and MB.IsUpdatePending()))
+    barResult(out)
     out:add("Bar", "visibility: master=%s combatMode=%s fade=%s locked=%s", profile().visibility,
         c.combatMode, yn(c.fadeUnlessHover), yn(c.locked))
     out:list("Bar", "slots (order):", BM.Order())
