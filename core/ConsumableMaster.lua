@@ -634,6 +634,13 @@ local function afterReset(reason)
     end
 end
 
+-- Text typed into a settings box and not saved goes with the profile it was typed for. No settings
+-- row is a text box today; the library asks every host for the call, so a first one is covered.
+local function dropUnsavedText()
+    local H = KCM.Settings and KCM.Settings.Helpers
+    if H and H.DropSaveDrafts then H.DropSaveDrafts() end
+end
+
 --- Register the profile callbacks. This addon had none.
 ---
 --- Every macro this addon writes is computed from db.profile. Switching, copying
@@ -712,11 +719,8 @@ function KCM.RegisterProfileCallbacks(target)
         if KCM.Database and KCM.Database.RunMigrations then
             KCM.Database.RunMigrations()
         end
-        -- Unsaved text goes with the profile it was typed for. AFTER the migrations, because a
-        -- box on screen goes back to what the new profile stores. No settings row is a text
-        -- box today; the library asks every host for the call, so a first one is covered.
-        local H = KCM.Settings and KCM.Settings.Helpers
-        if H and H.DropSaveDrafts then H.DropSaveDrafts() end
+        -- AFTER the migrations, because a box on screen goes back to what the new profile stores.
+        dropUnsavedText()
     end
 
     local FORGETS_FINGERPRINTS = { OnProfileChanged = true, OnProfileCopied = true }
