@@ -244,7 +244,7 @@ Total.
 - DebugLogSetup: the folder name the descriptor carries names art that exists
 - DebugLogSetup: the console's font comes out of the payload, with a real client fallback
 
-### test_debugcoverage.lua (36)
+### test_debugcoverage.lua (37)
 
 - the console's change gate counts what it held back, and the host keeps no gate of its own
 - a Clear re-arms both change gates and the count they hold
@@ -279,6 +279,7 @@ Total.
 - a refused priority, stat, aio or bar command is one [Cmd] refused line naming the guard
 - the first-run skin picker held by combat is one [Skin] line
 - a list's bound line is written when it changes; a drag's lines always are
+- the open Buttons tab logs its list once, and again when a slot is hidden
 - bag updates and item-info events taking turns are one [Calc] line each
 - a color drag saves at most once per 50 ms, and ends on the last color
 - a stand-down in the middle of a color drag stores it, and the next drag still saves
@@ -2124,7 +2125,7 @@ Total.
 | test_database.lua | 29 |
 | test_debug.lua | 14 |
 | test_debuglog.lua | 23 |
-| test_debugcoverage.lua | 36 |
+| test_debugcoverage.lua | 37 |
 | test_docmap.lua | 1 |
 | test_defaults.lua | 28 |
 | test_disabled.lua | 29 |
@@ -2212,4 +2213,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1802** |
+| **Total** | **1803** |

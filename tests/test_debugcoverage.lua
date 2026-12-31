@@ -728,6 +728,31 @@ test("a list's bound line is written when it changes; a drag's lines always are"
     t.eq(count(lines, "[Prio] drop x"), 2, "an act always writes")
 end)
 
+-- The slot list on Macro Bar > Buttons (docs/debug-coverage/2026-12-31/, DC-1). red under: its sink
+-- writing the library's "bound" line on every repaint of the open page.
+test("the open Buttons tab logs its list once, and again when a slot is hidden", function(t)
+    local KCM = h.loader.loadFullAddon()
+    local lines = record(KCM)
+    local H = KCM.Settings.Helpers
+    KCM.Settings.builders.macrobar({})
+    local ctx = H.instance.__panelFor("macrobar")
+    ctx.panel.IsShown = function() return true end
+    ctx.activeTab = "Buttons"
+    for _ = 1, 100 do H.RefreshAllPanels() end
+    t.eq(count(lines, "[Bar] bound "), 1, "a hundred unchanged repaints, one line")
+    KCM.db.profile.macroBar.shown = { DRINK = false }
+    H.RefreshAllPanels()
+    t.eq(count(lines, "[Bar] bound "), 2, "a hidden slot moves the boundary, so it writes")
+    ctx.kcmReorder.say("drop %d -> %d (%d rows)", 1, 2, 16)
+    ctx.kcmReorder.say("drop %d -> %d (%d rows)", 1, 2, 16)
+    t.eq(count(lines, "[Bar] drop 1 -> 2"), 2, "a drag's line is an act and always lands")
+    KCM.State.debug = false
+    local before = #lines
+    KCM.db.profile.macroBar.shown = {}
+    H.RefreshAllPanels()
+    t.eq(#lines, before, "and logging off writes none")
+end)
+
 -- DC-14. red under: one change gate shared by every repeating reason.
 test("bag updates and item-info events taking turns are one [Calc] line each", function(t)
     local KCM, mock = h.loader.loadConsole(), h.loader.mock

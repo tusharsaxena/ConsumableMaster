@@ -410,12 +410,6 @@ local RULE_KIND = {
     end,
 }
 
---- The list's `[Bar]` sink: a CALL-TIME forwarder, because the list is built once and the
---- debug flag can change after (the library logs nothing while it is off).
-local function slotListDebug(fmt, ...)
-    if KCM.State and KCM.State.debug and KCM.Debug then KCM.Debug("Bar", fmt, ...) end
-end
-
 --- The page's one pooled list, built on the first render and kept on the ctx: every later render
 --- places its frame on this render's holder and binds the rows again, making no frame. Count,
 --- boundary and kinds are read off `ctx.kcmSlotData` on every Refresh.
@@ -448,7 +442,7 @@ local function slotList(ctx, W, parent)
         bind          = function(slotRow) return bindSlotRow(ctx, slotRow) end,
         -- Data indexes (the rule left out), so a shown slot's index is its place in the shown group.
         onMove        = moveSlot,
-        debug         = slotListDebug,
+        debug         = KCM.Settings.ListDebug("slots", "Bar"),
     })
     ctx.kcmReorder = list
     return list

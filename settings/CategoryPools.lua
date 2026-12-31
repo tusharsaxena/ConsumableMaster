@@ -121,19 +121,21 @@ end
 -- The registry: the page's lists, by name, on its ctx
 -- ---------------------------------------------------------------------
 
---- The lists' `[Prio]` sink: a CALL-TIME forwarder, because a list is built once and the debug flag
---- can change after it (the library logs nothing while it is off). The library says "bound N rows"
---- on every repaint, and an open page repaints after every pass, so that line is written only when it
---- differs from the list's last one. A drag's lines (grab, drop) are acts and always land.
---- Published for the Stat Priority page's list. `name` is the list's own, unique in the addon.
-function KCM.Settings.ListDebug(name)
+--- A pooled list's debug sink, `[Prio]` unless `tag` says otherwise: a CALL-TIME forwarder, because
+--- a list is built once and the debug flag can change after it (the library logs nothing while it is
+--- off). The library says "bound N rows" on every repaint, and an open page repaints after every
+--- pass, so that line is written only when it differs from the list's last one. A drag's lines
+--- (grab, drop) are acts and always land. Published for the Stat Priority page's list and the Macro
+--- Bar's slot list (`[Bar]`). `name` is the list's own, unique in the addon.
+function KCM.Settings.ListDebug(name, tag)
     local key = "list:" .. name
+    tag = tag or "Prio"
     return function(fmt, ...)
         if not (KCM.State and KCM.State.debug and KCM.Debug) then return end
         if fmt:find("^bound ") then
-            KCM.DebugChanged(key, "Prio", fmt, ...)
+            KCM.DebugChanged(key, tag, fmt, ...)
         else
-            KCM.Debug("Prio", fmt, ...)
+            KCM.Debug(tag, fmt, ...)
         end
     end
 end
