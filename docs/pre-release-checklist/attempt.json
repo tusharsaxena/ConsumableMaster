@@ -925,8 +925,8 @@
       "recommendation": "Yes, when convenient. It only makes the log shorter while that tab is open, so it can be left for this release.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -941,8 +941,8 @@
       "recommendation": "Yes. The setting is new since 2.2.0 and the sentence that describes this tab leaves it out.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -957,8 +957,8 @@
       "recommendation": "Yes. Both settings are new in this release, and The macro bar stays under its 300-word cap.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     }
   ],
