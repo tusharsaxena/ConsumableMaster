@@ -973,8 +973,8 @@
       "recommendation": "Yes. It is a documentation change, every perf check passes and no time budget moved.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -989,8 +989,8 @@
       "recommendation": "Yes, when convenient. It only makes the log shorter while one of those tabs is open, so it can be left for this release.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     }
   ],
