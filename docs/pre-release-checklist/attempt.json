@@ -992,6 +992,22 @@
       "answer": "yes, as recommended",
       "date": "2026-12-31",
       "applied": true
+    },
+    {
+      "id": "DEAD:addon:unused-exports",
+      "asked_by": "docs",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Remove the nine published names that nothing in the addon or its tests uses, along with the one stale comment that sits on them?",
+      "evidence": "modules/MacroBarButton.lua:58",
+      "before": "No caller for BB.BorderTexture (modules/MacroBarButton.lua:58, whose comment wrongly says modules/MacroBar.lua shares it), P._ResetState (modules/Poison.lua:354), Page.ReorderWidgets (settings/CategoryPools.lua:298), R._scorers, R._rankedWeight, R._scoreByStatPriority and R._augAmount (modules/Ranker.lua:866, 868, 870, 872), SP.SEED_COMMANDS (core/SeedProbe.lua:603) and Settings.MACROBAR_GROUP_ORDER (settings/MacroBar.lua:897). The last two were found after the 2027-01-01 checklist, which lists seven.",
+      "after": "The nine lines and the stale comment are gone, and docs/module-map.md no longer lists BorderTexture as public (lines 760 and 1054). The local functions and tables behind the other eight names stay where the addon uses them; P._ResetState goes entirely. Players see no change.",
+      "recommendation": "Yes. It is a small cleanup with no effect in game, but it changes Lua, so the release tests and the debug check run again after it. Answer leave to release 2.3.0 without it. P._ResetState was once reviewed and left alone (LibKa0s#135); it still has no caller.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
