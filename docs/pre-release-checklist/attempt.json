@@ -960,6 +960,22 @@
       "answer": "yes, as recommended",
       "date": "2026-12-31",
       "applied": false
+    },
+    {
+      "id": "CM-114",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Add a Documented deviations row for the five perf ceilings the 2026-12-30 settings review raised (05_EXECUTION_PLAN.md row 1, options-ui-§29, Low, MUST)?",
+      "evidence": "tests/perf.lua:251",
+      "before": "The ceilings of three Macro Bar tabs and two chat reports went up for the new settings. The reasons are only in a comment in tests/perf.lua, while options-ui-§29 asks for a register row.",
+      "after": "The register names the five raised ceilings with the reason and a re-check trigger, and docs/performance.md gives the old and new figures. No code and no ceiling changes.",
+      "recommendation": "Yes. It is a documentation change, every perf check passes and no time budget moved.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
