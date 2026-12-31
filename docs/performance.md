@@ -334,6 +334,23 @@ rank, draw and report more rows; no code changed. On Retail (`STAT_FOOD` +5 ids,
 Forever (`FLASK` +1), `macrosTabFLASK` alone (217800 -> 241600 B). Three identical runs a profile, pinned at
 the figures plus 2 %. No time budget moved.
 
+**Re-pinned for the 2026-12-30 settings review (2026-12-31, CM-114).** Five ceilings went up for new
+settings, a deviation from `options-ui-§29` recorded in
+[ARCHITECTURE.md → Documented deviations](./ARCHITECTURE.md#documented-deviations):
+
+| Scenario | Retail | Forever |
+|---|---|---|
+| `macroBarPageTabButtonappearance` | 129200 -> 170000 B; widgets 45 -> 59 | 128600 -> 170000 B; widgets 45 -> 59 |
+| `macroBarPageTabText` | 127000 -> 131100 B | 128500 -> 131100 B |
+| `macroBarPageTabFlyout` | 146900 -> 152600 B | 146900 -> 152600 B |
+| `reportList` | 72800 -> 75300 B; chat lines 113 -> 118 | 71200 -> 73700 B; chat lines 111 -> 116 |
+| `reportDumpEvents` | 15900 -> 17100 B | 18300 -> 19200 B |
+
+Button appearance gained five rows and a heading (the stack count's size and place, *Empty button opacity*),
+which `/cm list` also prints; the new event pair is in `/cm dump events`; and Text's and Flyout's rows gray
+with their switch, a check a drawn row. The bar's own build, update and refresh did not move for these
+settings, and no time budget moved.
+
 **`/cm diagnostics` is stepped (IR-R-ConsumableMaster, LibKa0s#154).** The deviation recorded here
 at the 2026-12-19 run ("`/cm diagnostics` is not stepped") is retired: from LibKa0s v1.138.0 the
 library's `RunDiagnostics` writes through the console's `stepReports`, which this addon's
