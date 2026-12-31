@@ -912,6 +912,22 @@
       "answer": "yes, as recommended",
       "date": "2026-12-31",
       "applied": false
+    },
+    {
+      "id": "DEBUG:noise:settings/MacroBarSlots.lua:slotListDebug",
+      "asked_by": "debug",
+      "apply_in": "debug",
+      "kind": "debug",
+      "question": "Stop logging every repaint of the unchanged slot list on Macro Bar > Buttons, as was done for the other two lists?",
+      "evidence": "settings/MacroBarSlots.lua:415",
+      "before": "While the Buttons tab is open, each pass adds [Bar] bound 16 rows, 16 built, boundary=16: 100 bag updates, 100 lines.",
+      "after": "The same line only when it differs from the list's last one. A drag's lines stay.",
+      "recommendation": "Yes, when convenient. It only makes the log shorter while that tab is open, so it can be left for this release.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
