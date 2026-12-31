@@ -75,7 +75,7 @@ The addon's own bar is the easy way to keep the macros within reach. `/cm lock`,
 
 Hover the shaded strip along the edge of a button and a flyout lists everything in that category you can use right now, best first. If you'd rather use your own bars, drag the macros out of the macro window, or grab the small icon under the title of a category tab on the Macros page. `/cm bar off` hides the addon's bar, a bare `/cm bar` toggles it, and `/cm bar reset` moves it back to the middle of the screen.
 
-The Macro Bar page covers the rest of the bar: layout, size, colors, labels and the flyout, showing it only in or out of combat, fading it until you hover, and on its Buttons tab which buttons it shows and in what order.
+The Macro Bar page covers the rest of the bar: layout, size, colors, labels and the flyout, showing it only in or out of combat, fading it until you hover, and on its Buttons tab which buttons it shows and in what order. Each button shows how many of its item you're carrying; the Button appearance tab sizes and moves that count, and **Empty button opacity** there fades a button whose macro has nothing to use.
 
 ### Stat priority
 
@@ -101,7 +101,7 @@ The AIO Health and AIO Mana tabs choose what feeds each combo macro: tick the ca
 
 The first time you log in on a profile, a small window asks you to choose a skin, and `/cm skin` opens that skin picker again whenever you want it. Click a skin in the list and the macro bar tries it on straight away; the settings panel joins in only if you untick **Ignore settings panel**. Press **Apply** to keep it, or close the window to keep the skin you had. The first time, that's Ka0s Default on Retail and the WoW Forever skin on Forever. The picker unlocks the bar while it's open so you can see the skin on it; the eye button toggles that, and closing the picker restores the lock. General → **Skin** changes the skin too, sets the font outline, and can copy your pick to your other Ka0s addons. If you run EllesmereUI, choose it as the skin source there and the addon wears EllesmereUI's look. The macro bar's edges and label font follow the skin until you untick **Use the skin's border** or **Use the skin's font** on the Macro Bar page.
 
-The macro bar and the addon's own windows fade in when they appear, and the debug console fades out too. General → **Window** turns the fade off or sets how long it takes each way, from 0 (no fade) to a second. The bar still disappears at once when you hide it, because it holds the secure buttons your clicks go through.
+The macro bar and the addon's own windows fade in when they appear, and the debug console fades out too. General → **Window** turns the fade off or sets how long it takes each way, from 0 (no fade) to a second. **Tool window scale** on the same tab makes those windows bigger or smaller. The bar still disappears at once when you hide it, because it holds the secure buttons your clicks go through.
 
 Everything else is on the addon's page under Settings → AddOns, which `/cm` (or `/cm config`) opens. `/cm help` (or `/consumablemaster help`) lists every command.
 
