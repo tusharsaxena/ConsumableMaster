@@ -1099,14 +1099,14 @@ local function renderMacros(ctx)
     -- Anything else rebuilds: the record the re-sync compares against goes first.
     ctx.__prio = nil
     local cat, tabs = activeCategory(ctx)
-    -- The in-game timer (DebugLogTiming, performance-§13): one [TIMING] line a structural render in
-    -- the debug console, the page's first draw against the first-open budget and every later one
-    -- (a tab switch, a mutation's repaint) against the transition budget. The rows a build steps
-    -- in later are the stepper's own [TIMING] line.
+    -- The in-game timer (DebugLogTiming, performance-§13): one [TIMING] line in the debug console for
+    -- the page's first draw, against the first-open budget, and one a tab change, against the
+    -- transition budget. A redraw of the tab on screen is not timed: AIO Health, AIO Mana and Poison
+    -- redraw whole on every pass. The rows a build steps in later are the stepper's own line.
     local D = KCM.DebugLog and KCM.DebugLog.instance
-    local timer = D and D.OpenTimer
-        and D:OpenTimer("macros:" .. tostring(ctx.activeTab), ctx.__timedOnce and "transition" or "open")
-    ctx.__timedOnce = true
+    local timer = D and D.OpenTimer and ctx.__timedTab ~= ctx.activeTab
+        and D:OpenTimer("macros:" .. tostring(ctx.activeTab), ctx.__timedTab and "transition" or "open")
+    ctx.__timedTab = ctx.activeTab
 
     -- The band FIRST, then the strip: the strip's reservation reads the band's height
     -- (O.PageHeader's own instruction).

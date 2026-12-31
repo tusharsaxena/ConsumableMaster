@@ -244,7 +244,7 @@ Total.
 - DebugLogSetup: the folder name the descriptor carries names art that exists
 - DebugLogSetup: the console's font comes out of the payload, with a real client fallback
 
-### test_debugcoverage.lua (37)
+### test_debugcoverage.lua (38)
 
 - the console's change gate counts what it held back, and the host keeps no gate of its own
 - a Clear re-arms both change gates and the count they hold
@@ -280,6 +280,7 @@ Total.
 - the first-run skin picker held by combat is one [Skin] line
 - a list's bound line is written when it changes; a drag's lines always are
 - the open Buttons tab logs its list once, and again when a slot is hidden
+- the Macros page is timed once a tab change, not once a redraw
 - bag updates and item-info events taking turns are one [Calc] line each
 - a color drag saves at most once per 50 ms, and ends on the last color
 - a stand-down in the middle of a color drag stores it, and the next drag still saves
@@ -1557,7 +1558,7 @@ Total.
 - Macros list: a long list draws its first screenful at once and the rest a step a frame
 - Macros list: a tab switch cancels a build still in flight
 - Macros list: the pipeline's refresh during a build re-dresses the rows built, and the build goes on
-- Macros list: each structural render is timed, first open and tab switches apart
+- Macros list: the first open and a tab switch are each timed
 - Macros list: a build the stand-down cut short is drawn whole by the next pipeline refresh
 - Macros list: a name that resolves after the draw reaches the row's drag ghost
 - Macros list: the pipeline's in-place refresh re-resolves the macro drag icon
@@ -2125,7 +2126,7 @@ Total.
 | test_database.lua | 29 |
 | test_debug.lua | 14 |
 | test_debuglog.lua | 23 |
-| test_debugcoverage.lua | 37 |
+| test_debugcoverage.lua | 38 |
 | test_docmap.lua | 1 |
 | test_defaults.lua | 28 |
 | test_disabled.lua | 29 |
@@ -2213,4 +2214,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1803** |
+| **Total** | **1804** |

@@ -753,6 +753,33 @@ test("the open Buttons tab logs its list once, and again when a slot is hidden",
     t.eq(#lines, before, "and logging off writes none")
 end)
 
+-- The Macros page's timing line (docs/debug-coverage/2026-12-31-2/, DC-1). red under: a timer around
+-- every render, so a tab that redraws whole on each pass (AIO Health, AIO Mana, Poison) wrote one a pass.
+test("the Macros page is timed once a tab change, not once a redraw", function(t)
+    local KCM = h.loader.loadFullAddon()
+    local lines = record(KCM)
+    local H = KCM.Settings.Helpers
+    KCM.Settings.builders.macros({})
+    local ctx = H.instance.__panelFor("macros")
+    ctx.panel.IsShown = function() return true end
+    KCM.Options.SetMacroTab("HP_AIO")
+    for _ = 1, 100 do H.RefreshAllPanels() end
+    t.eq(count(lines, "[TIMING] macros:"), 1, "a hundred redraws of one tab, one line")
+    t.eq(count(lines, "[TIMING] macros:HP_AIO (first)"), 1, "and it is the page's first draw")
+    KCM.Options.SetMacroTab("MP_AIO")
+    H.RefreshAllPanels()
+    H.RefreshAllPanels()
+    t.eq(count(lines, "[TIMING] macros:MP_AIO"), 1, "a tab change writes one")
+    KCM.Options.SetMacroTab("HP_AIO")
+    H.RefreshAllPanels()
+    t.eq(count(lines, "[TIMING] macros:HP_AIO"), 2, "and so does going back to a tab already seen")
+    KCM.State.debug = false
+    local before = #lines
+    KCM.Options.SetMacroTab("MP_AIO")
+    H.RefreshAllPanels()
+    t.eq(#lines, before, "and logging off writes none")
+end)
+
 -- DC-14. red under: one change gate shared by every repeating reason.
 test("bag updates and item-info events taking turns are one [Calc] line each", function(t)
     local KCM, mock = h.loader.loadConsole(), h.loader.mock
