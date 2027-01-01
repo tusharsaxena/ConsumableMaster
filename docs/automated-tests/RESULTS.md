@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20270101-130208`](20270101-130208/) | `20b2bc0` | clean | 2.2.0 → 2.3.0 | 0/0 | 178 | 1804/1/1805 | pass (budgets 54/54) | 43064 | 5162 | 7.7 | 2.5 | 15 | 0 | **green** |
 | [`20270101-114759`](20270101-114759/) | `c0b08d8` | clean | 2.2.0 → 2.3.0 | 0/0 | 178 | 1804/1/1805 | pass (budgets 54/54) | 43065 | 5162 | 7.7 | 2.5 | 15 | 0 | **green** |
 | [`20270101-031607`](20270101-031607/) | `8082af3` | clean | 2.2.0 → 2.3.0 | 0/0 | 178 | 1804/1/1805 | pass (budgets 54/54) | 43076 | 5163 | 7.7 | 2.5 | 15 | 0 | **green** |
 | [`20261226-134234`](20261226-134234/) | `c0be73b` | clean | 2.1.1 → 2.2.0 | 0/0 | 176 | 1762/1/1763 | pass (budgets 54/54) | 41790 | 5020 | 7.6 | 2.5 | 15 | 0 | **green** |
@@ -72,10 +73,11 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 ## Test suite
 
 **1805 cases** — 1804 passed, 0 failed, 1 skipped. The generated inventory
-[`20270101-114759/test-cases.md`](20270101-114759/test-cases.md) is the authority on which cases existed at this run;
+[`20270101-130208/test-cases.md`](20270101-130208/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Unchanged from the previous run at 1805 cases.
+The count has been **flat at 1805 across the last 3 runs**. A suite that stopped growing while
+the addon did is a coverage gap, and it is the one thing the table above cannot show.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
@@ -92,15 +94,15 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **5 scenarios** from `tests/perf.lua`; the measurements are in
-[`20270101-114759/perf.json`](20270101-114759/perf.json).
+[`20270101-130208/perf.json`](20270101-130208/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `total` | `ms` |
 |---|---|---|---|---|
-| `recompute` | 200 | 1.24692 | 249.384 | 159793.3 |
-| `cooldownRefresh` | 200 | 0.01669 | 3.338 | 0.0 |
-| `probeOverheadOff` | 200 | 0.01647 | 3.295 | 0.0 |
-| `probeOverheadOn` | 200 | 0.01670 | 3.340 | 1.3 |
-| `refreshBurst` | 200 | 0.01860 | 3.720 | 528.2 |
+| `recompute` | 200 | 1.28081 | 256.162 | 159793.3 |
+| `cooldownRefresh` | 200 | 0.02102 | 4.204 | 0.0 |
+| `probeOverheadOff` | 200 | 0.01644 | 3.288 | 0.0 |
+| `probeOverheadOn` | 200 | 0.01663 | 3.325 | 1.3 |
+| `refreshBurst` | 200 | 0.01814 | 3.629 | 528.2 |
 
 **Frame budgets: 54 of 54 checks within budget** (`performance-§13`; the kit's
 `perf_budget.lua`: ms against the budget times the machine factor, the other figures against
@@ -108,67 +110,67 @@ their ceilings).
 
 | Check | Kind | Result | Figures |
 |---|---|---|---|
-| `macroBarFirstBuild` | frame | ok | `ms=3.381/32 bytes=378005/381200 api=998/1018 rows=0/0 frames=7/8 widgets=0/0` |
-| `macrosFirstOpen` | open | ok | `ms=4.271/100 bytes=354236/362600 api=110/113 rows=8/9 frames=45/46 widgets=71/73` |
-| `macrosTabFOOD` | transition | ok | `ms=0.732/32 bytes=127289/132500 api=64/66 rows=0/0 frames=0/0 widgets=29/30` |
-| `macrosStepFOOD` | frame | ok | `ms=0.492/32 bytes=22664/23200 api=8/9 rows=1/2 frames=3/4 widgets=5/6` |
-| `macrosTabDRINK` | transition | ok | `ms=0.962/32 bytes=114424/116600 api=41/42 rows=0/0 frames=0/0 widgets=29/30` |
-| `macrosTabHPPOT` | transition | ok | `ms=2.211/32 bytes=209340/217700 api=58/60 rows=4/5 frames=13/14 widgets=49/50` |
-| `macrosTabMPPOT` | transition | ok | `ms=1.877/32 bytes=185106/188800 api=44/45 rows=3/4 frames=10/11 widgets=44/45` |
-| `macrosTabHS` | transition | ok | `ms=1.589/32 bytes=161283/164500 api=24/25 rows=2/3 frames=7/8 widgets=39/40` |
-| `macrosTabHPAIO` | transition | ok | `ms=2.457/32 bytes=162892/169100 api=59/61 rows=3/4 frames=11/12 widgets=38/39` |
-| `macrosTabMPAIO` | transition | ok | `ms=0.675/32 bytes=98045/99900 api=28/29 rows=0/0 frames=0/0 widgets=26/27` |
-| `macrosTabFLASK` | transition | ok | `ms=2.596/32 bytes=230675/235000 api=63/65 rows=5/6 frames=16/17 widgets=55/57` |
-| `macrosTabCMBTPOT` | transition | ok | `ms=3.258/32 bytes=255579/260600 api=71/73 rows=6/7 frames=19/20 widgets=60/62` |
-| `macrosTabSTATFOOD` | transition | ok | `ms=5.263/32 bytes=322002/328300 api=228/233 rows=8/9 frames=25/26 widgets=70/72` |
-| `macrosStepSTATFOOD` | frame | ok | `ms=2.780/32 bytes=70313/71800 api=20/21 rows=3/4 frames=9/10 widgets=15/16` |
-| `macrosTabWPNENCH` | transition | ok | `ms=4.344/32 bytes=302333/307500 api=85/85 rows=8/9 frames=25/26 widgets=71/73` |
-| `macrosStepWPNENCH` | frame | ok | `ms=0.889/32 bytes=44819/45800 api=16/17 rows=2/3 frames=6/7 widgets=10/11` |
-| `macrosTabPOISON` | transition | ok | `ms=3.086/32 bytes=224671/228500 api=31/32 rows=7/8 frames=23/24 widgets=54/56` |
-| `macrosTabAUGRUNE` | transition | ok | `ms=3.754/32 bytes=303003/308400 api=110/113 rows=8/9 frames=25/26 widgets=69/71` |
-| `macrosStepAUGRUNE` | frame | ok | `ms=1.294/32 bytes=66881/68300 api=20/21 rows=3/4 frames=9/10 widgets=15/16` |
-| `macrosTabVANTUS` | transition | ok | `ms=2.582/32 bytes=203085/207000 api=46/47 rows=4/5 frames=13/14 widgets=49/50` |
-| `macrosTabBLOODLUST` | transition | ok | `ms=4.229/32 bytes=265193/270500 api=45/46 rows=7/8 frames=22/23 widgets=64/66` |
-| `macrosTabBATTLEREZ` | transition | ok | `ms=2.510/32 bytes=230188/234500 api=33/34 rows=5/6 frames=16/17 widgets=56/58` |
-| `macrosRepaint` | repaint | ok | `ms=1.137/32 bytes=120948/124600 api=67/69 rows=0/0 frames=0/0 widgets=29/30` |
-| `macrosScalars` | frame | ok | `ms=0.017/32 bytes=0/0 api=0/0 rows=0/0 frames=0/0 widgets=0/0` |
-| `macrosRepaintPipeline` | repaint | ok | `ms=0.247/32 bytes=22380/22900 api=71/73 rows=0/0 frames=0/0 widgets=0/0` |
-| `statPriorityFirstOpen` | open | ok | `ms=1.923/100 bytes=93944/94800 api=51/53 rows=0/0 frames=19/20 widgets=14/15` |
-| `statPrioritySpecSwitch` | transition | ok | `ms=0.314/32 bytes=44602/46800 api=29/30 rows=0/0 frames=1/2 widgets=12/13` |
-| `generalFirstOpen` | open | ok | `ms=0.313/100 bytes=83179/84900 api=7/8 rows=0/0 frames=5/6 widgets=21/22` |
-| `generalTabMastercontrols` | transition | ok | `ms=0.378/32 bytes=64551/65900 api=1/2 rows=0/0 frames=0/0 widgets=19/20` |
-| `generalTabWindow` | transition | ok | `ms=0.275/32 bytes=36670/37500 api=1/2 rows=0/0 frames=0/0 widgets=8/8` |
-| `generalTabMaintenance` | transition | ok | `ms=0.178/32 bytes=24203/24800 api=1/2 rows=0/0 frames=0/0 widgets=5/6` |
-| `generalTabSkin` | transition | ok | `ms=0.579/32 bytes=150132/152900 api=1/2 rows=0/0 frames=0/0 widgets=48/49` |
-| `macroBarPageFirstOpen` | open | ok | `ms=0.369/100 bytes=83488/83900 api=10/11 rows=0/0 frames=8/9 widgets=19/20` |
-| `macroBarPageTabGeneral` | transition | ok | `ms=0.528/32 bytes=56517/56900 api=1/2 rows=0/0 frames=0/0 widgets=17/18` |
-| `macroBarPageTabLayout` | transition | ok | `ms=0.318/32 bytes=70069/70100 api=1/2 rows=0/0 frames=0/0 widgets=22/23` |
-| `macroBarPageTabBarappearance` | transition | ok | `ms=0.648/32 bytes=98813/100300 api=15/16 rows=0/0 frames=0/0 widgets=31/32` |
-| `macroBarPageTabButtonappearance` | transition | ok | `ms=0.632/32 bytes=166213/170000 api=5/6 rows=0/0 frames=0/0 widgets=58/59` |
-| `macroBarPageTabText` | transition | ok | `ms=0.644/32 bytes=128453/131100 api=5/6 rows=0/0 frames=0/0 widgets=40/41` |
-| `macroBarPageTabFlyout` | transition | ok | `ms=0.514/32 bytes=149533/152600 api=1/2 rows=0/0 frames=0/0 widgets=52/54` |
-| `macroBarPageTabButtons` | transition | ok | `ms=6.449/32 bytes=206902/219300 api=66/67 rows=0/0 frames=65/66 widgets=6/22` |
-| `macroBarUpdate` | frame | ok | `ms=1.892/32 bytes=96540/98500 api=951/971 rows=0/0 frames=0/0 widgets=0/0` |
-| `macroBarRefresh` | frame | ok | `ms=0.936/32 bytes=85612/87400 api=540/551 rows=0/0 frames=0/0 widgets=0/0` |
-| `macroBarUnlock` | frame | ok | `ms=0.118/32 bytes=1060/1100 api=5/6 rows=0/0 frames=0/0 widgets=0/0` |
-| `reportDumpCategories` | frame | ok | `ms=0.983/32 bytes=162797/165200 api=57/59 rows=0/0 chat=1/2 frames=17/18 lines=1/2 widgets=0/0` |
-| `reportDumpCategoriesStep` | frame | ok | `ms=0.372/32 bytes=18324/18700 api=1/2 rows=0/0 chat=0/0 frames=0/0 lines=50/51 widgets=0/0` |
-| `reportDumpStatPriority` | frame | ok | `ms=0.154/32 bytes=10614/10700 api=3/4 rows=0/0 chat=1/2 frames=0/0 lines=9/10 widgets=0/0` |
-| `reportDumpBags` | frame | ok | `ms=0.103/32 bytes=3824/3900 api=6/7 rows=0/0 chat=1/2 frames=0/0 lines=2/3 widgets=0/0` |
-| `reportDumpPick` | frame | ok | `ms=0.669/32 bytes=68587/70000 api=371/379 rows=0/0 chat=1/2 frames=0/0 lines=40/41 widgets=0/0` |
-| `reportDumpEvents` | frame | ok | `ms=0.165/32 bytes=16681/17100 api=1/2 rows=0/0 chat=1/2 frames=0/0 lines=18/18 widgets=0/0` |
-| `reportPriorityList` | frame | ok | `ms=0.601/32 bytes=59277/60500 api=283/289 rows=0/0 chat=1/2 frames=0/0 lines=37/38 widgets=0/0` |
-| `reportAIOList` | frame | ok | `ms=0.139/32 bytes=5564/5600 api=0/0 rows=0/0 chat=1/2 frames=0/0 lines=7/8 widgets=0/0` |
-| `reportList` | frame | ok | `ms=0.488/32 bytes=74277/75300 api=0/0 rows=0/0 chat=116/118 frames=0/0 lines=0/0 widgets=0/0` |
-| `reportDiagnostics` | frame | ok | `ms=2.506/32 bytes=366775/374300 api=528/539 rows=0/0 chat=2/3 frames=0/0 lines=4/5 widgets=0/0` |
-| `reportDiagnosticsStep` | frame | ok | `ms=0.370/32 bytes=21040/21300 api=1/2 rows=0/0 chat=0/0 frames=0/0 lines=50/51 widgets=0/0` |
+| `macroBarFirstBuild` | frame | ok | `ms=2.632/32 bytes=378005/381200 api=998/1018 rows=0/0 frames=7/8 widgets=0/0` |
+| `macrosFirstOpen` | open | ok | `ms=3.904/100 bytes=354236/362600 api=110/113 rows=8/9 frames=45/46 widgets=71/73` |
+| `macrosTabFOOD` | transition | ok | `ms=0.699/32 bytes=126969/132500 api=64/66 rows=0/0 frames=0/0 widgets=29/30` |
+| `macrosStepFOOD` | frame | ok | `ms=0.485/32 bytes=22664/23200 api=8/9 rows=1/2 frames=3/4 widgets=5/6` |
+| `macrosTabDRINK` | transition | ok | `ms=1.375/32 bytes=114390/116600 api=41/42 rows=0/0 frames=0/0 widgets=29/30` |
+| `macrosTabHPPOT` | transition | ok | `ms=2.578/32 bytes=209340/217700 api=58/60 rows=4/5 frames=13/14 widgets=49/50` |
+| `macrosTabMPPOT` | transition | ok | `ms=2.037/32 bytes=185426/188800 api=44/45 rows=3/4 frames=10/11 widgets=44/45` |
+| `macrosTabHS` | transition | ok | `ms=1.530/32 bytes=161283/164500 api=24/25 rows=2/3 frames=7/8 widgets=39/40` |
+| `macrosTabHPAIO` | transition | ok | `ms=2.060/32 bytes=162892/169100 api=59/61 rows=3/4 frames=11/12 widgets=38/39` |
+| `macrosTabMPAIO` | transition | ok | `ms=0.824/32 bytes=98045/99900 api=28/29 rows=0/0 frames=0/0 widgets=26/27` |
+| `macrosTabFLASK` | transition | ok | `ms=3.226/32 bytes=230675/235000 api=63/65 rows=5/6 frames=16/17 widgets=55/57` |
+| `macrosTabCMBTPOT` | transition | ok | `ms=2.968/32 bytes=255579/260600 api=71/73 rows=6/7 frames=19/20 widgets=60/62` |
+| `macrosTabSTATFOOD` | transition | ok | `ms=4.100/32 bytes=322002/328300 api=228/233 rows=8/9 frames=25/26 widgets=70/72` |
+| `macrosStepSTATFOOD` | frame | ok | `ms=1.835/32 bytes=70313/71800 api=20/21 rows=3/4 frames=9/10 widgets=15/16` |
+| `macrosTabWPNENCH` | transition | ok | `ms=3.720/32 bytes=302333/307500 api=85/85 rows=8/9 frames=25/26 widgets=71/73` |
+| `macrosStepWPNENCH` | frame | ok | `ms=0.877/32 bytes=44819/45800 api=16/17 rows=2/3 frames=6/7 widgets=10/11` |
+| `macrosTabPOISON` | transition | ok | `ms=3.326/32 bytes=224671/228500 api=31/32 rows=7/8 frames=23/24 widgets=54/56` |
+| `macrosTabAUGRUNE` | transition | ok | `ms=5.861/32 bytes=303003/308400 api=110/113 rows=8/9 frames=25/26 widgets=69/71` |
+| `macrosStepAUGRUNE` | frame | ok | `ms=1.277/32 bytes=66881/68300 api=20/21 rows=3/4 frames=9/10 widgets=15/16` |
+| `macrosTabVANTUS` | transition | ok | `ms=2.319/32 bytes=203085/207000 api=46/47 rows=4/5 frames=13/14 widgets=49/50` |
+| `macrosTabBLOODLUST` | transition | ok | `ms=3.267/32 bytes=265193/270500 api=45/46 rows=7/8 frames=22/23 widgets=64/66` |
+| `macrosTabBATTLEREZ` | transition | ok | `ms=2.749/32 bytes=230188/234500 api=33/34 rows=5/6 frames=16/17 widgets=56/58` |
+| `macrosRepaint` | repaint | ok | `ms=0.816/32 bytes=120948/124600 api=67/69 rows=0/0 frames=0/0 widgets=29/30` |
+| `macrosScalars` | frame | ok | `ms=0.038/32 bytes=0/0 api=0/0 rows=0/0 frames=0/0 widgets=0/0` |
+| `macrosRepaintPipeline` | repaint | ok | `ms=0.651/32 bytes=22380/22900 api=71/73 rows=0/0 frames=0/0 widgets=0/0` |
+| `statPriorityFirstOpen` | open | ok | `ms=2.030/100 bytes=93944/94800 api=51/53 rows=0/0 frames=19/20 widgets=14/15` |
+| `statPrioritySpecSwitch` | transition | ok | `ms=0.337/32 bytes=44602/46800 api=29/30 rows=0/0 frames=1/2 widgets=12/13` |
+| `generalFirstOpen` | open | ok | `ms=0.314/100 bytes=83179/84900 api=7/8 rows=0/0 frames=5/6 widgets=21/22` |
+| `generalTabMastercontrols` | transition | ok | `ms=0.353/32 bytes=64551/65900 api=1/2 rows=0/0 frames=0/0 widgets=19/20` |
+| `generalTabWindow` | transition | ok | `ms=0.313/32 bytes=36670/37500 api=1/2 rows=0/0 frames=0/0 widgets=8/8` |
+| `generalTabMaintenance` | transition | ok | `ms=0.338/32 bytes=24203/24800 api=1/2 rows=0/0 frames=0/0 widgets=5/6` |
+| `generalTabSkin` | transition | ok | `ms=0.670/32 bytes=150132/152900 api=1/2 rows=0/0 frames=0/0 widgets=48/49` |
+| `macroBarPageFirstOpen` | open | ok | `ms=0.360/100 bytes=83488/83900 api=10/11 rows=0/0 frames=8/9 widgets=19/20` |
+| `macroBarPageTabGeneral` | transition | ok | `ms=0.350/32 bytes=56517/56900 api=1/2 rows=0/0 frames=0/0 widgets=17/18` |
+| `macroBarPageTabLayout` | transition | ok | `ms=0.471/32 bytes=70069/70100 api=1/2 rows=0/0 frames=0/0 widgets=22/23` |
+| `macroBarPageTabBarappearance` | transition | ok | `ms=0.676/32 bytes=98813/100300 api=15/16 rows=0/0 frames=0/0 widgets=31/32` |
+| `macroBarPageTabButtonappearance` | transition | ok | `ms=0.541/32 bytes=166213/170000 api=5/6 rows=0/0 frames=0/0 widgets=58/59` |
+| `macroBarPageTabText` | transition | ok | `ms=0.827/32 bytes=128453/131100 api=5/6 rows=0/0 frames=0/0 widgets=40/41` |
+| `macroBarPageTabFlyout` | transition | ok | `ms=0.583/32 bytes=149533/152600 api=1/2 rows=0/0 frames=0/0 widgets=52/54` |
+| `macroBarPageTabButtons` | transition | ok | `ms=6.031/32 bytes=206902/219300 api=66/67 rows=0/0 frames=65/66 widgets=6/22` |
+| `macroBarUpdate` | frame | ok | `ms=2.124/32 bytes=96540/98500 api=951/971 rows=0/0 frames=0/0 widgets=0/0` |
+| `macroBarRefresh` | frame | ok | `ms=1.120/32 bytes=85612/87400 api=540/551 rows=0/0 frames=0/0 widgets=0/0` |
+| `macroBarUnlock` | frame | ok | `ms=0.069/32 bytes=1060/1100 api=5/6 rows=0/0 frames=0/0 widgets=0/0` |
+| `reportDumpCategories` | frame | ok | `ms=1.202/32 bytes=162797/165200 api=57/59 rows=0/0 chat=1/2 frames=17/18 lines=1/2 widgets=0/0` |
+| `reportDumpCategoriesStep` | frame | ok | `ms=0.356/32 bytes=18324/18700 api=1/2 rows=0/0 chat=0/0 frames=0/0 lines=50/51 widgets=0/0` |
+| `reportDumpStatPriority` | frame | ok | `ms=0.148/32 bytes=10614/10700 api=3/4 rows=0/0 chat=1/2 frames=0/0 lines=9/10 widgets=0/0` |
+| `reportDumpBags` | frame | ok | `ms=0.062/32 bytes=3824/3900 api=6/7 rows=0/0 chat=1/2 frames=0/0 lines=2/3 widgets=0/0` |
+| `reportDumpPick` | frame | ok | `ms=0.662/32 bytes=68587/70000 api=371/379 rows=0/0 chat=1/2 frames=0/0 lines=40/41 widgets=0/0` |
+| `reportDumpEvents` | frame | ok | `ms=0.239/32 bytes=16681/17100 api=1/2 rows=0/0 chat=1/2 frames=0/0 lines=18/18 widgets=0/0` |
+| `reportPriorityList` | frame | ok | `ms=0.590/32 bytes=59277/60500 api=283/289 rows=0/0 chat=1/2 frames=0/0 lines=37/38 widgets=0/0` |
+| `reportAIOList` | frame | ok | `ms=0.100/32 bytes=5564/5600 api=0/0 rows=0/0 chat=1/2 frames=0/0 lines=7/8 widgets=0/0` |
+| `reportList` | frame | ok | `ms=0.637/32 bytes=74277/75300 api=0/0 rows=0/0 chat=116/118 frames=0/0 lines=0/0 widgets=0/0` |
+| `reportDiagnostics` | frame | ok | `ms=2.734/32 bytes=366775/374300 api=528/539 rows=0/0 chat=2/3 frames=0/0 lines=4/5 widgets=0/0` |
+| `reportDiagnosticsStep` | frame | ok | `ms=0.541/32 bytes=21040/21300 api=1/2 rows=0/0 chat=0/0 frames=0/0 lines=50/51 widgets=0/0` |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20270101-114759`](20270101-114759/) — **this run's measurement, not its diff.** Max CCN **15** across 5162
+Current as of [`20270101-130208`](20270101-130208/) — **this run's measurement, not its diff.** Max CCN **15** across 5162
 functions, **0** of them warned on; 8 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
