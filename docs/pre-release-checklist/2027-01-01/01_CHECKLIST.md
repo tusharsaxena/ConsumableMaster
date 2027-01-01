@@ -1,13 +1,13 @@
 # ConsumableMaster: checklist, 2027-01-01
 
-Standard v2.154.0, moment `check`, HEAD 29f1b3b.
+Standard v2.154.0, moment `check`, HEAD 05f8ca7.
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
 | releasing-§2.B1 | Clean, current branch | pass | `branch.dirty` empty, record folder included. After `git fetch`, `git rev-list --count HEAD..origin/master` printed 0; branch `feat/2026-12-30-pre-release` |
 | releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | `CLAUDE.md:61` v1.152.0 = the newest remote tag. The byte-identity test runs in the suite (B4) |
 | releasing-§2.B3 | Standard reference current | pass | TOC `## X-Standard:`, README badge and CLAUDE.md section present; both quirks stamps 2.154.0 = the current standard |
-| releasing-§2.B4 | Four-suite battery | not evaluated | **Quick gate:** not run at this HEAD, because the chain told this step to run no suite; releasing-§2.B4 asks every checklist run for it. Last green at 1f4ccdb: `lua5.1 tests/run.lua` 1804 passed, 0 failed, 1 skipped of 1805 on Retail and with `KA0S_KIT_CLIENT=forever`, the same both ways sharded; `ka0s-bounded luacheck .` 0/0 in 178 files; `pytest tools/seeds` 34 passed. Since then `git diff --name-only 1f4ccdb HEAD` names only `docs/smoke-tests.md` and this record. **Battery:** passes. `docs/automated-tests/20270101-130208/manifest.json`, release 2.3.0: all four suites `pass`, tests failed 0, complexity warnings 0, `blindFiles` 0, `crashedFiles` 0; its `ANALYSIS.md` records the Forever pass at 0 failed; `prerelease.py holds --step tests --version 2.3.0` printed `holds` |
+| releasing-§2.B4 | Four-suite battery | pass | **Quick gate** at 05f8ca7, all six commands of `CLAUDE.md` exit 0: `lua5.1 tests/run.lua` 1804 passed, 0 failed, 1 skipped of 1805 on Retail and with `KA0S_KIT_CLIENT=forever`, the same both ways sharded (`--jobs 4` in place of `auto`, to share the machine); `ka0s-bounded luacheck .` 0 warnings, 0 errors in 178 files; `pytest tools/seeds` 34 passed. **Battery:** passes. `docs/automated-tests/20270101-130208/manifest.json`, release 2.3.0: all four suites `pass`, tests failed 0, complexity warnings 0, `blindFiles` 0, `crashedFiles` 0; its `ANALYSIS.md` records the Forever pass at 0 failed; `prerelease.py holds --step tests --version 2.3.0` printed `holds` |
 | releasing-§2.B5 | Interface numbers current | pass | `ConsumableMaster.toc:1` `120107, 16001`, the shape for `retail+forever`. Retail 120107 came from the chain (`retail=120107`), not from the owner; Forever 16001 matches clients-§1. `badges_match: true` |
 | releasing-§2.B6 | Quirks catalogs current | pass | `docs/midnight-quirks.md` and `docs/forever-quirks.md` present, both stamped 2.154.0 |
 | releasing-§2.B7 | Dual-client load check | pass | REL-LOAD-1, `docs/smoke-tests.md:1165`, Result `:1169`: `Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)`. Both are dated after the tag (2026-12-26) |

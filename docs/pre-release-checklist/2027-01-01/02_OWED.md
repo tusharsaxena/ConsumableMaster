@@ -10,7 +10,6 @@
 
 ## A command
 
-- B4: the commit gate in `CLAUDE.md`, run at HEAD, then `/dev-copilot:wow-release-checklist commit`. This is the only thing blocking.
 - W3: `/dev-copilot:wow-screenshot-showcase`, if you want the screenshots refreshed.
 
 ## The bump

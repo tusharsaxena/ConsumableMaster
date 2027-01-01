@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/ConsumableMaster",
   "addon": "ConsumableMaster",
-  "head": "29f1b3be0187066e50894fd47f77335145fdc701",
+  "head": "05f8ca7e1342109b462985cfd13b1888a1a3def4",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -24,7 +24,7 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 73,
+  "commits_since_tag": 74,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 495,
@@ -695,6 +695,12 @@
       }
     ],
     "commits": [
+      {
+        "sha": "05f8ca7e13",
+        "subject": "Record release checklist 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "29f1b3be01",
         "subject": "Smoke tests: the open release checks passed, the owner's word 2027-01-01",
