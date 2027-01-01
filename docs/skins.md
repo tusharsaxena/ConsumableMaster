@@ -163,7 +163,7 @@ HUD size, the reserved `/cm skin` verb, the v5 step and the faces below.
   tooltip frame is Blizzard's (skinning-§7), and item and spell tooltips are the client's.
 - **The library draws the rest for the owner.** The debug console, its copy window and the perf
   panel already passed the folder as `addonName`, the macro bar's drag handle is handed
-  `owner = addonName`, and so are the four reorder lists, which the library keeps stock while the
+  `owner = addonName`, and so are the reorder lists, which the library keeps stock while the
   settings panel is ignored. The windows wear the skin whatever *Ignore settings panel* says (D-01):
   since v1.81.0 *Ignore fonts* reaches their labels (the console's title-bar words, the perf panel's
   columns, the drag handle's label), which draw Prototype under Ka0s Default (Oxanium before LibKa0s v1.82.0), the resize grip takes
@@ -195,7 +195,7 @@ HUD size, the reserved `/cm skin` verb, the v5 step and the faces below.
   a profile event leaving EllesmereUI announces on one chat line. `## OptionalDeps` names
   EllesmereUI. This addon never reads EllesmereUI's settings itself.
 - **What stays unskinned, on purpose.** Chat output (`KCM.PREFIX`, the `ON` / `OFF` marks, the
-  `/cm` verbs' highlights, the schema-error line) is not a skinned surface (X7, D11). The three
+  `/cm` verbs' highlights, the schema-error line) is not a skinned surface (X7, D11). The four
   StaticPopups, the launcher's tooltip and menu (LibDBIcon and Blizzard's menu), the LibSharedMedia
   pull-outs, the macro icons, Blizzard's pushed and highlight art and the cooldown swipe are the
   client's. A non-applicable item row's 0.4 alpha is state, not chrome (D8).

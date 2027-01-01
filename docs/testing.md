@@ -214,11 +214,14 @@ first and arrives on the next standards sync.
 
 Four exclusions, each named directory by directory or file by file inside the gate so the list
 cannot grow by widening a pattern: vendored code (`libs/`, `tests/_kit/`); the frozen dated
-bundles under `docs/audits/`, `docs/automated-tests/`, `docs/perf-analysis/`, `docs/reviews/`
-and `docs/revendor/`; `locales/enGB.lua`, which is what a British locale file is for and which
-this addon does not ship; and the gate's own file. A spelling this repo may not correct would go
-in an optional `tests/prose_waivers.lua`, per file and per word; there is none today. `docs/superpowers/` is dated but
-is authored prose people still read, so it stays in scope.
+bundles under `docs/audits/`, `docs/automated-tests/`, `docs/perf-analysis/`, `docs/reviews/`,
+`docs/revendor/`, `docs/superpowers/`, `docs/investigations/`, `docs/seed-research/`,
+`docs/test-sim/` and `docs/settings-rework/` (the three store-root files `docs/automated-tests/README.md`,
+`docs/automated-tests/RESULTS.md` and `docs/perf-analysis/README.md` are still read);
+`locales/enGB.lua`, which is what a British locale file is for and which this addon does not ship;
+and the gate's own file. A spelling this repo may not correct goes in `tests/prose_waivers.lua`,
+per file and per word. Its one word today is LibKa0s's own icon key for the debug console's
+minimize mark, waived in `CLAUDE.md`, `tests/test_debuglog.lua` and `tests/test_mediasetup.lua`.
 
 The gate exists because the sweep alone did not hold. `M4-13` corrected 51 lines across 22 files
 and left nothing watching; four commits later `M4-18`, `M4-21` and `M4-22` had put 26 back, in

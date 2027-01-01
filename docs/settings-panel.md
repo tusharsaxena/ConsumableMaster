@@ -85,7 +85,7 @@ whenever the category list came back empty — and it is gone for the same reaso
 unreachable in the shipped configuration (`Categories.LIST` is a constant of sixteen), but
 *unreachable today* is not *cannot render strip-less*, and the second is the rule. With no tabs the
 library's own `#spec.tabs > 0` guard declines to draw one, because a zero-tab strip is not a strip;
-the decision is the library's on the same terms for all nine addons rather than a host branch that
+the decision is the library's on the same terms for every addon rather than a host branch that
 also skipped the page's whole body.
 
 ### The page banner
@@ -164,7 +164,7 @@ own UI and last in every Ka0s addon that ships one.
 | **Macros** | 16 tabs + band | One tab per macro category — the per-category priority list, add-by-ID, and the discovered/added/blocked/pinned sets. The whole subject of the addon. Above the strip, the page band holds the one setting every tab shares, *Empty macro icon* ([below](#the-macros-strip-in-tab-order)) |
 | **Stat Priority** | 1 tab + banner | Per-spec stat ordering: the spec picker in the page banner, then the primary stat and the draggable secondary list (Retail), or one draggable list over every Forever stat (WoW Forever) |
 | **Macro Bar** | 7 tabs, host-built ([#41](https://github.com/tusharsaxena/ConsumableMaster/issues/41)) | The optional on-screen macro bar — 80 of the addon's 111 schema rows (109 on WoW Forever) live here |
-| **Profiles** | none (`options-ui-§13` exemption) | AceDBOptions' create / switch / copy / reset / delete and the scope choices, drawn by AceConfigDialog. No schema rows and no Defaults button. Every setting on the four pages above is in the profile, so a switch moves all of it ([profiles.md](./profiles.md)) |
+| **Profiles** | none (`options-ui-§13` exemption) | AceDBOptions' create / switch / copy / reset / delete and the scope choices, drawn by AceConfigDialog. No schema rows and no Defaults button. Every stored setting on the four pages above but *Minimap button* is in the profile, so a switch moves all the rest ([profiles.md](./profiles.md)) |
 
 **Every Defaults button says what it resets** (`options-ui-§13`; the settings rework of 2026-12-09,
 D-2). `Helpers.CreatePanel` forwards each page's `defaultsTooltip` to the library, which draws it as
@@ -181,8 +181,8 @@ every <Page> setting on this profile to its default:*, then what the button cove
 ### The General page's Master controls tab
 
 The **first** tab on the page, named exactly `Master controls`, and its rows are **composed** by
-`H.MasterControls` rather than typed out — nine addons emit the same set from one declaration, so
-they cannot drift into nine orders (`options-ui-§15`).
+`H.MasterControls` rather than typed out — every addon emits the same set from one declaration, so
+they cannot drift into orders of their own (`options-ui-§15`).
 
 | | |
 |---|---|
@@ -327,18 +327,20 @@ next reload.
 The button itself, and the broker plugin that is the same object, are
 [module-map.md → LibKa0s adoption](./module-map.md#libka0s-adoption)'s `Launcher-1.0` row. Its
 **left click** opens this panel, in either state, and its **right click** opens the options menu
-(`launcher-§2`, `LibKa0s-Launcher-1.0` minor 4), whose entries are this addon's two toggles:
+(`launcher-§2`, `LibKa0s-Launcher-1.0` minor 4), whose entries are this addon's two toggles, then the library's own actions:
 
 ```
 Ka0s Consumable Master
 [x] Enabled     isEnabled + setEnabled   /cm enable | disable's own handler (Verbs.SetEnabled)
 [ ] Locked      isLocked  + toggleLock   /cm lock | unlock's own handler (Verbs.RunLock) — the
                                          same seam the Lock frame checkbox drives
+Open settings       openSettings             the left click's act
+Open skin selector  openSkinPicker           /cm skin's own handler (KCM.RunSkinVerb)
 ```
 
 No *Test mode* (the unlocked bar is the preview) and no *Show window* (no standalone window). While
-the addon is disabled, **Locked** reads `Locked (enable the addon first)` and is grayed; a click
-on it reaches no handler. **Enabled** stays live.
+the addon is disabled, **Locked** reads `Locked (enable the addon first)` and is grayed, and so is
+**Open skin selector**; a click on either reaches no handler. **Enabled** and **Open settings** stay live.
 
 **Hovering the button shows the status tooltip, and the library draws it** (`launcher-§1`,
 `LibKa0s-Launcher-1.0` minor 3, hints fixed at minor 4), including while the addon is disabled. This addon only answers its
@@ -792,11 +794,11 @@ General page (7 in its Master controls block, the 4 Window tab rows and the 8 `s
 (9 on Forever: no `categories.BATTLE_REZ.mouseover`, and the Poison tab's 2 rows from
 `settings/CategoryPoison.lua` instead of 3; both counts include `emptyMacroIcon`, which earlier
 counts here missed) and 1 on the Stat Priority page. The eight `skin.*` rows are `skipRender`: the library's Skin tab draws seven
-of them and nothing draws `skin.pickerSeen`. Eleven more
-are drawn by bespoke controls rather than by the row engine: the whole-value `order` and
+of them and nothing draws `skin.pickerSeen`. Fourteen more
+on Retail (twelve on WoW Forever) are drawn by bespoke controls rather than by the row engine: the whole-value `order` and
 `map` rows (the bar's slot order and visibility, stat priority, each composite's flags and section
-orders), the Battle Rez mouseover bool, and `emptyMacroIcon`, which the Macros band's icon chooser
-draws. They are still rows, so those controls write through the
+orders), the Battle Rez mouseover bool, the Poison tab's rows, and `emptyMacroIcon`, which the Macros band's icon
+chooser draws. They are still rows, so those controls write through the
 helper and `/cm get|list|reset` reach them. That count is no longer greppable — a composed block declares
 its rows from one call — so read it off `#KCM.Settings.Schema`, which is what the suite does. Adding a
 row gains all three surfaces at once — never write a parallel mutator for a path that already has one.
