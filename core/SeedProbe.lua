@@ -600,7 +600,6 @@ local SEED_COMMANDS = {
     {"status",       "Write the probe store's summary to the debug console", probeStatus},
     {"purge",        "Purge the probe store (stops a running probe; the scan throttle is kept)", probePurge},
 }
-SP.SEED_COMMANDS = SEED_COMMANDS
 
 local function seedHelp()
     say("seed probe: records item data for the seed lists into db.global.probe")

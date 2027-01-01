@@ -55,7 +55,6 @@ local function borderTexture(name)
     end
     return BORDER_FALLBACK
 end
-BB.BorderTexture = borderTexture   -- shared with modules/MacroBar.lua's backdrop
 
 -- ---------------------------------------------------------------------------
 -- The skin's HUD style (skinning-§6; CM-03 of the 2026-10-29 skinning rollout)

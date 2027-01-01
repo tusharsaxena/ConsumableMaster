@@ -71,15 +71,13 @@ end
 -- than a second hand-written layout that can disagree with the schema. Defaults
 -- are sourced from dbDefaults, never duplicated as literals (architecture-§5).
 
-local GROUP_ORDER = {}
-local groupRows   = {}
+local groupRows = {}
 
 local function collect(spec)
     local list = groupRows[spec.group]
     if not list then
         list = {}
-        groupRows[spec.group]   = list
-        GROUP_ORDER[#GROUP_ORDER + 1] = spec.group
+        groupRows[spec.group] = list
     end
     list[#list + 1] = spec
 end
@@ -893,8 +891,7 @@ local TABS = {
 KCM.Settings.MACROBAR_TABS = TABS
 -- Published for the suite, which has no other way to read back the order a tab's
 -- rows are declared in without re-deriving it from the whole schema.
-KCM.Settings.MACROBAR_GROUP_ROWS  = groupRows
-KCM.Settings.MACROBAR_GROUP_ORDER = GROUP_ORDER
+KCM.Settings.MACROBAR_GROUP_ROWS = groupRows
 
 local function activeTab(ctx)
     for _, tab in ipairs(TABS) do

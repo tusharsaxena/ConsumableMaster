@@ -295,7 +295,6 @@ local function renderToggleSection(ctx, scroll, sec)
     end
 end
 
-Page.ReorderWidgets      = reorderWidgets
 Page.RenderRowHandle     = renderRowHandle
 Page.HoldRow             = holdRow
 Page.FitHold             = fitHold

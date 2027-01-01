@@ -349,6 +349,3 @@ function P.DumpLines()
     if kind == "hands" then handLines(out) elseif kind == "spells" then spellLines(out) end
     return out
 end
-
--- Test seam: forget the last-built state, as a /reload does.
-function P._ResetState() lastState, lastPick, lastKind = nil, nil, nil end
