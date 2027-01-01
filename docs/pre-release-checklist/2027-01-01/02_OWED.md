@@ -45,12 +45,10 @@
 
 ## A command
 
-- `/dev-copilot:sync-docs`, which puts the dead exports to the owner: remove, or keep (B13). `prerelease.py holds --step docs` prints `holds`, so a plain pre-release run would skip that step; run it by name.
-  - `modules/MacroBarButton.lua:58`: `BB.BorderTexture`: no caller in the addon or its tests. Its comment says it is "shared with modules/MacroBar.lua's backdrop", which no longer names it, and `docs/module-map.md:760` still lists it as a public function
-  - `modules/Poison.lua:354`: `P._ResetState`: called a test seam, and no test calls it
-  - `settings/CategoryPools.lua:298`: `Page.ReorderWidgets`: published, and only the local function behind it is used
-  - `modules/Ranker.lua:866, :868, :870, :872`: `R._scorers`, `R._rankedWeight`, `R._scoreByStatPriority`, `R._augAmount`: exposed "for tests / debug code", and neither uses them
-  - Removing any of them changes Lua, so the battery (B4) and the debug check (B18) have to run again after it.
+- `/dev-copilot:sync-docs`, which puts the one published name nothing reads to the owner: remove, or leave (B13). `prerelease.py holds --step docs` does not hold, so a plain `/dev-copilot:wow-pre-release` runs that step too.
+  - `settings/OptionsSetup.lua:46`: `KCM.Settings.PANEL_TITLE`: no reader in the addon, its tests or its tools
+  - `settings/OptionsSetup.lua:21`: the header says `settings/Panel.lua` reads it, and it does not
+  - Removing the line changes Lua, so the battery (B4) and the debug check (B18) have to run again after it. An answer of *leave* about it clears B13 with no new run.
 - `/dev-copilot:wow-screenshot-showcase`, if you want the screenshots refreshed (W3).
 
 ## The bump

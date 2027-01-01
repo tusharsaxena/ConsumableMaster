@@ -8,10 +8,16 @@ Set by:
 - 8523c35e23 "SET-D1: size and place settings for the stack count": adds default key(s) countOffsetX, countOffsetY, countPoint, countSize
 - b69f023827 "RV-CM: re-vendor LibKa0s v1.148.0 and add Tool window scale": adds default key(s) toolScale
 
-The diffs bear these out: each is a new default and a settings row a player can use. Nothing raised or lowered the helper's level. No default was removed, no slash verb was removed or renamed, no migration step changed, and there is no `NS.API` surface. 1b16027992 drops the `ConsumableMasterProbeDB` global, a developer probe store whose records moved in 2.0.0, so it breaks nothing for a player. `proposal.flags`: "empty".
+The diffs bear these out: each is a new default and a settings row a player can use. Nothing raised or lowered the helper's level. No default was removed, no slash verb was removed or renamed, no migration step changed, and there is no `NS.API` surface. 1b16027992 drops the `ConsumableMasterProbeDB` global, a developer probe store whose records moved in 2.0.0, so it breaks nothing for a player. 79dfdf9 removes nine internal names nobody called, which is patch level. `proposal.flags` is empty.
 
 | Commit | Level | Reason |
 |---|---|---|
+| 9a85bbe5f0 Record automated tests 20270101-114759 for 2.3.0 | none | touches only paths .pkgmeta ignores |
+| c0b08d87c0 Debug coverage 2027-01-01: nothing to fix | none | touches only paths .pkgmeta ignores |
+| 79dfdf977e DEAD:addon:unused-exports: remove the nine exports nothing uses | patch | player files changed, nothing new named |
+| cc79e00873 Pre-release: the owner's answers to the last list, 2027-01-01 | none | touches only paths .pkgmeta ignores |
+| bdd6282e23 Docs: ask about the nine exports nothing uses | none | touches only paths .pkgmeta ignores |
+| 6b525c6693 Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | 3d5735c248 Record automated tests 20270101-031607 for 2.3.0 | none | touches only paths .pkgmeta ignores |
 | 8082af30ba README: the configuration line is one sentence (documentation-§1 item 5) | patch | player files changed, nothing new named |
 | 8bc152a904 Docs: the debug page names the [TIMING] lines and what keeps them quiet | none | touches only paths .pkgmeta ignores |
@@ -78,6 +84,6 @@ The diffs bear these out: each is a new default and a settings row a player can 
 
 - Added settings for the stack count on the macro bar and its flyouts: its size, the point of the button it sits at, and its offsets, all under Macro Bar > Button appearance<br>- Added **Empty button opacity**, which fades a button's icon while its macro has nothing to use<br>- Added a **Tool window scale** slider on General > Window that sizes the addon's own windows, such as the debug console and the skin picker, from half size to double<br>- Added new items to the built-in lists: on Retail, five stat meals, Smuggler's Enchanted Edge, the lower quality of Vantus Rune: Radiant and both qualities of Vantus Rune: Tides; on WoW Forever, Flask of Natural Accuracy
 
-One clause was corrected here: the draft said both qualities of the Radiant and Tides runes were added, but `defaults/Defaults_Vantus.lua` already listed Radiant's higher quality (245880) at 2.2.0. The version step ran the de-AI pass over the cell, and the corrected clause was read against the same list.
+One clause was corrected here: the draft said both qualities of the Radiant and Tides runes were added, but `defaults/Defaults_Vantus.lua` already listed Radiant's higher quality (245880) at 2.2.0. That was this morning; the version step's draft since then carries the corrected clause. The version step ran the de-AI pass over the cell, and the corrected clause was read against the same list.
 
-Perf sentence: none. All four suites covered this release (`docs/automated-tests/20270101-031607/`).
+Perf sentence: none. All four suites covered this release (`docs/automated-tests/20270101-114759/`).

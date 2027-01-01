@@ -1,13 +1,13 @@
 # ConsumableMaster: checklist, 2027-01-01
 
-Standard v2.154.0, moment `check`, HEAD 3d5735c.
+Standard v2.154.0, moment `check`, HEAD 9a85bbe.
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
 | releasing-§2.B1 | Clean, current branch | pass | `branch.dirty` empty, record folder included. After `git fetch`, `git rev-list --count HEAD..origin/master` printed 0; branch `feat/2026-12-30-pre-release` |
 | releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | `CLAUDE.md:61` v1.152.0 = the newest remote tag. The byte-identity test runs in the suite (B4) |
 | releasing-§2.B3 | Standard reference current | pass | TOC `## X-Standard:`, README badge and CLAUDE.md section present; both quirks stamps 2.154.0 = the current standard |
-| releasing-§2.B4 | Four-suite battery | pass | **Quick gate at HEAD:** `lua5.1 tests/run.lua` 1804 passed, 0 failed, 1 skipped of 1805 on Retail and with `KA0S_KIT_CLIENT=forever`; the same both ways with `--jobs 4` (`CLAUDE.md` says `--jobs auto`; capped to keep the machine free); `ka0s-bounded luacheck .` 0/0 in 178 files; `pytest tools/seeds` 34 passed. **Battery:** `docs/automated-tests/20270101-031607/manifest.json`, release 2.3.0: lint, tests, perf and complexity `pass`, tests failed 0, complexity warnings 0, `blindFiles` 0, `crashedFiles` 0; its `ANALYSIS.md` records the Forever pass at 0 failed; `prerelease.py holds --step tests --version 2.3.0` printed `holds` |
+| releasing-§2.B4 | Four-suite battery | pass | **Quick gate at HEAD:** `lua5.1 tests/run.lua` 1804 passed, 0 failed, 1 skipped of 1805 on Retail and with `KA0S_KIT_CLIENT=forever`; the same both ways with `--jobs 4` (`CLAUDE.md` says `--jobs auto`; capped to keep the machine free); `ka0s-bounded luacheck .` 0/0 in 178 files; `pytest tools/seeds` 34 passed. **Battery:** `docs/automated-tests/20270101-114759/manifest.json`, release 2.3.0: lint, tests, perf and complexity `pass`, tests failed 0, complexity warnings 0, `blindFiles` 0, `crashedFiles` 0; the battery ran on c0b08d8; its `ANALYSIS.md` records the Forever pass at 0 failed; `prerelease.py holds --step tests --version 2.3.0` printed `holds` |
 | releasing-§2.B5 | Interface numbers current | pass | `ConsumableMaster.toc:1` `120107, 16001`, the shape for `retail+forever`. Retail 120107 came from the chain (`retail=120107`), not from the owner; Forever 16001 matches clients-§1. `badges_match: true` |
 | releasing-§2.B6 | Quirks catalogs current | pass | `docs/midnight-quirks.md` and `docs/forever-quirks.md` present, both stamped 2.154.0 |
 | releasing-§2.B7 | Dual-client load check | block | REL-LOAD-1, `docs/smoke-tests.md:1165`, Result `:1169`: `Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)`. The tag is dated 2026-12-26, so neither client is recorded as loading this build |
@@ -16,16 +16,16 @@ Standard v2.154.0, moment `check`, HEAD 3d5735c.
 | releasing-§2.B10 | Changed schema has an upgrade test | n/a | `schema.changed: null`, so the diff of `core/Database.lua` was read: it adds `isNewProfile` and sends the upgrade log line through the at-enable queue. The step table ends at `to = 8` at the tag and at HEAD; no step was added or changed |
 | releasing-§2.B11 | Changed hot paths have a fresh capture | n/a | No `OnUpdate`, combat event or tooltip fill handler changed since 2.2.0-release; judged from the diffs below |
 | releasing-§2.B12 | Version named everywhere | owed | After the bump: `/dev-copilot:bump-version 2.3.0` |
-| releasing-§2.B13 | No doc drift outside the README | block | 7 exports in 4 files have no caller, and one comment names a user that no longer uses it; listed below. Nothing else found: documentation map, relative links, paths and line numbers in comments, file sizes, verb count and the module map agree with the tree |
+| releasing-§2.B13 | No doc drift outside the README | block | One published name has no reader, and the comment that names its reader is wrong; listed below. The nine exports of this morning's finding are gone (79dfdf9), and no page or comment still points at them. Documentation map, relative links, paths and line numbers in comments, command parity, `docs/test-cases.md` and the quoted file sizes agree with the tree |
 | releasing-§2.B14 | CurseForge page matches the repo | owed | After the bump: `/dev-copilot:wow-update-curseforge-project apply`. Published (`ConsumableMaster.toc:17` `## X-Curse-Project-ID: 1522944`); `docs/curseforge.json` exists at HEAD |
-| releasing-§2.B15 | Test and sim data re-looked at | pass | `docs/automated-tests/20270101-031607/ANALYSIS.md`, *Preview and simulation data*: Refreshed (4a1cc9f). `docs/test-sim/2026-12-31-3/03_FIX_LIST.md`: nothing to fix, no open P1 row |
+| releasing-§2.B15 | Test and sim data re-looked at | pass | `docs/automated-tests/20270101-114759/ANALYSIS.md`, *Preview and simulation data*: Refreshed (4a1cc9f). `docs/test-sim/2026-12-31-3/03_FIX_LIST.md`: nothing to fix, no open P1 row. That look predates 79dfdf9, so `prerelease.py holds --step sim` no longer prints `holds`; the analysis read the change, which drops only an export from `modules/MacroBarButton.lua`, and made no new look |
 | releasing-§2.B16 | README passes the README check | pass | `/dev-copilot:wow-readme` Steps 0 to 2, read-only: no finding. 208 lines. Usage: Getting started 99, The macro bar 258, Stat priority 189, The Macros page 238, Poison, combo and Battle Rez macros 165, Skins and fades 255, configuration line 26 (`README.md:106`), total 1230 (caps 300 and 1500); no lead, no table. Tests badge 1804/1804 = the Total of `docs/test-cases.md` |
 | releasing-§2.B17 | No open MUST deviation, Medium or above | pass | `docs/audits/2026-12-31/02_DEVIATIONS.md` (standard v2.154.0): 0 High, 0 Medium. Its one MUST row, CM-114, is Low and closed: b4686ae, read at `docs/ARCHITECTURE.md:427` |
-| releasing-§2.B18 | Log can explain a bug, no unsafe line | pass | `docs/debug-coverage/2026-12-31-3/03_FIX_LIST.md`: nothing to fix, plan status closed; `prerelease.py holds --step debug` printed `holds` |
+| releasing-§2.B18 | Log can explain a bug, no unsafe line | pass | `docs/debug-coverage/2027-01-01/03_FIX_LIST.md`: nothing to fix, plan status closed; `prerelease.py holds --step debug` printed `holds` |
 | releasing-§2.W1 | Older smoke debt | warn | 11 older checks, all blank, listed below |
 | releasing-§2.W2 | Open lesser bugs and enhancements | warn | Medium bugs 0, low bugs 0, enhancements 6: #11 items usable only in certain zones, #9 styling for slots with no pick, #8 cooldown and count styling, #7 per-slot keybindings, #4 checkbox to enable, #3 stat weights |
-| releasing-§2.W3 | Screenshots older than the look | warn | `media/screenshots/` last changed 2026-12-27. Since then: 0833c0d (flyout arrow is a chevron), 8523c35 (stack count size and place), 51c5711 (Empty button opacity), b69f023 (Tool window scale), and the settings wording of SET-D4 to SET-D11. Showcase: captured at 3479a06 (2026-12-12), 44 UI commits since. Re-run /dev-copilot:wow-screenshot-showcase to refresh the screenshots. |
-| releasing-§2.W4 | Nothing for players changed | pass | `pkgmeta.nothing_for_players: false`: 72 player files changed |
+| releasing-§2.W3 | Screenshots older than the look | warn | `media/screenshots/` last changed 2026-12-27. Since then: 0833c0d (flyout arrow is a chevron), 8523c35 (stack count size and place), 51c5711 (Empty button opacity), b69f023 (Tool window scale), and the settings wording of SET-D4 to SET-D11. Showcase: captured at 3479a06 (2026-12-12), 45 UI commits since. Re-run /dev-copilot:wow-screenshot-showcase to refresh the screenshots. |
+| releasing-§2.W4 | Nothing for players changed | pass | `pkgmeta.nothing_for_players: false`: 74 player files changed |
 | releasing-§2.W5 | Seed lists checked on the current build | pass | `seeds.py status`: retail `CURRENT 12.1.7.71586 (2026-12-30-retail)`, forever `CURRENT 1.60.1.71619 (2026-12-30-forever)` |
 | releasing-§2.W6 | Open MUST deviations graded Low | pass | None open. CM-114 is closed (B17); CM-106 is a SHOULD the owner answered "not now" on 2026-12-31 |
 | releasing-§2.W7 | Noisy debug output, small gaps | warn | No open row in the addon. 3 wait for LibKa0s, already answered: `libs/LibKa0s/DebugLogTiming.lua:121`, `libs/LibKa0s/OptionsWidgets.lua:1002`, `libs/LibKa0s/Schema.lua:739`. Lines, Retail / Forever: normal session 261 / 260, steady state 1 / 1, report 274 / 285 |
@@ -76,12 +76,10 @@ Cleared: MACRO-24, BAR-2, BAR-3, BAR-11, BAR-13, BAR-19, BAR-20, BAR-22, BAR-35,
 
 ## B13: findings
 
-- `modules/MacroBarButton.lua:58`: `BB.BorderTexture`: no caller in the addon or its tests. Its comment says it is "shared with modules/MacroBar.lua's backdrop", which no longer names it, and `docs/module-map.md:760` still lists it as a public function
-- `modules/Poison.lua:354`: `P._ResetState`: called a test seam, and no test calls it
-- `settings/CategoryPools.lua:298`: `Page.ReorderWidgets`: published, and only the local function behind it is used
-- `modules/Ranker.lua:866, :868, :870, :872`: `R._scorers`, `R._rankedWeight`, `R._scoreByStatPriority`, `R._augAmount`: exposed "for tests / debug code", and neither uses them
+- `settings/OptionsSetup.lua:46`: `KCM.Settings.PANEL_TITLE`: published, and nothing in the addon, its tests or its tools reads it. Only the local behind it is used (`settings/OptionsSetup.lua:179`).
+- `settings/OptionsSetup.lua:16` and `:21`: the header lists that name among what "`settings/Panel.lua` reads back". Panel.lua names it only in a comment (`settings/Panel.lua:138`).
 
-They were there before this release's work, and no question about them is in the attempt file. The empty functions in `settings/SchemaStub.lua`, `core/SkinSetup.lua` and `settings/OptionsSetup.lua` are not findings: they mirror the library's surface for a build without it.
+It was there before this release's work (1bed056, 2026-08-05), and this morning's checklist missed it. No question about it is in the attempt file, and a player sees nothing either way. The names in the stubs (`settings/SchemaStub.lua`, `core/SkinSetup.lua`, and `SkinNotice` in `settings/OptionsSetup.lua`) are not findings: they mirror the library's surface for a build without it. `KCM._optionsBusTarget` (`settings/OptionsShim.lua:248`) is not one either: it is the handle to a live receiver, kept like its two siblings.
 
 ## B11: what changed, and why none of it is a hot path
 
@@ -89,6 +87,7 @@ They were there before this release's work, and no question about them is in the
 - `modules/Poison.lua`: `traceUnreadable` runs in the macro pass and returns first while logging is off. `P.AuraChanged`, the `UNIT_AURA` side, is outside the diff.
 - `modules/MacroBar.lua`, `modules/MacroBarButton.lua`: `FadeEmpty`, `ApplyCount` and `traceVisibility` run on a macro pass, a restyle or a combat edge. `MB.RefreshCooldowns`, the path that runs often in combat, and `fadeTick` are outside the diff.
 - `modules/MacroBarFlyout.lua`: the arrow's texture and the count's place. The `OnUpdate` idle poll is outside the diff.
+- `modules/Ranker.lua`, `core/SeedProbe.lua`: 79dfdf9 removed export lines only.
 - `libs/LibKa0s/`: no added or removed line sets an `OnUpdate` or registers an event. `TooltipBlockRoles.lua` gains tooltip functions (`Header`, `Gap`, `Hint`) this addon never calls.
 
 Lua files changed since the tag:
@@ -102,6 +101,7 @@ Lua files changed since the tag:
 - `core/MacroBarModel.lua`
 - `core/MacroDisplay.lua`
 - `core/Namespace.lua`
+- `core/SeedProbe.lua`
 - `core/SeedProbeStore.lua`
 - `core/SkinSetup.lua`
 - `core/SlashCommands.lua`
@@ -148,6 +148,7 @@ Lua files changed since the tag:
 - `modules/MacroBarFlyout.lua`
 - `modules/MacroManager.lua`
 - `modules/Poison.lua`
+- `modules/Ranker.lua`
 - `modules/Selector.lua`
 - `settings/Category.lua`
 - `settings/CategoryAddByID.lua`
