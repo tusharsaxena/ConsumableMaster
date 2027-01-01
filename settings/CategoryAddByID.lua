@@ -360,7 +360,7 @@ local function renderAddByID(ctx, scroll, cat, specKey)
     local addRow = newRow(scroll)
     makeDropdown(addRow, {
         label         = L["Type"],
-        tooltip       = L["Choose whether the ID belongs to an item (default — anything in bags) or a spell (class abilities like Recuperate). Auto-discovery already handles items in your bags; use this to seed something you don't currently carry, or any castable spell."],
+        tooltip       = L["Whether the ID is an item or a spell. Items in your bags are found on their own; use this for one you do not carry, or for a spell."],
         values        = ADD_KIND_OPTIONS,
         sorting       = ADD_KIND_SORTING,
         value         = O._addKind[cat.key] or "ITEM",

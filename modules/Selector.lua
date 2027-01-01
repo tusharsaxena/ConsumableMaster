@@ -475,6 +475,62 @@ function S.ListAvailable(catKey, specKey, scoreCache)
 end
 
 -- ---------------------------------------------------------------------------
+-- Why an owned item is not the pick (the debug log and the diagnostics report)
+-- ---------------------------------------------------------------------------
+
+-- An enhancement that fits neither weapon in hand, or no weapon to put it on.
+local function handReason(cat, id)
+    local hands = cat.perHand or (cat.poison and KCM.Poison and KCM.Poison.Model() == "hands")
+    if not hands then return nil end
+    local affinities = equippedAffinities()
+    if not next(affinities) then return "no weapon equipped" end
+    local aff = cat.perHand and affinityOf(id) or "any"
+    if aff == "any" or affinities[aff] then return nil end
+    return ("fits %s weapons only"):format(aff)
+end
+
+--- What rules an entry out for the player as they are now, in a few words, or nil when nothing
+--- does. Reads only, creates no bucket, and an item whose tooltip has not loaded answers nil, as
+--- the pick treats it. Ownership and the block list are the caller's to ask.
+function S.SkipReason(catKey, id)
+    local cat = KCM.Categories and KCM.Categories.Get and KCM.Categories.Get(catKey)
+    if not cat then return nil end
+    if KCM.ID and KCM.ID.IsSpell(id) then
+        local off = cat.poison and KCM.Poison and KCM.Poison.IsSwitchedOff(id)
+        return off and "switched off" or nil
+    end
+    local TC = KCM.TooltipCache
+    local level = TC and TC.LevelReason and TC.LevelReason(id)
+    return level or handReason(cat, id)
+end
+
+local function ownedReasons(out, catKey, ids, reasonFor)
+    local hasItem = KCM.BagScanner and KCM.BagScanner.HasItem
+    for _, id in ipairs(ids) do
+        if hasItem and not KCM.ID.IsSpell(id) and hasItem(id) then
+            local reason = reasonFor(catKey, id)
+            if reason then out[#out + 1] = { id = id, reason = reason } end
+        end
+    end
+end
+
+--- The items in the bags the category cannot pick, each `{ id, reason }`: the candidates something
+--- rules out, then the ones the player blocked. A composite has no candidates of its own and
+--- answers none. For the debug log, so it ranks nothing.
+function S.PassedOver(catKey)
+    local out = {}
+    local cat = KCM.Categories and KCM.Categories.Get and KCM.Categories.Get(catKey)
+    local bucket = cat and not cat.composite and S.GetBucket(catKey)
+    if not bucket then return out end
+    ownedReasons(out, catKey, S.BuildCandidateSet(catKey), S.SkipReason)
+    local blocked = {}
+    for id in pairs(bucket.blocked) do blocked[#blocked + 1] = id end
+    table.sort(blocked)
+    ownedReasons(out, catKey, blocked, function() return "blocked" end)
+    return out
+end
+
+-- ---------------------------------------------------------------------------
 -- DB-mutating operations
 -- ---------------------------------------------------------------------------
 -- All mutations go through GetBucket so spec-aware categories land in the
@@ -688,13 +744,13 @@ local function sweepCategory(root, bagCounts, nowUnix, cutoff, catKey)
     return swept
 end
 
--- The sweep's one line, and only when it actually removed something. Behind
--- KCM.State.debug as every other GC line is -- the flag is read here rather
--- than inside KCM.Debug because a sweep over a large profile would otherwise
--- format the message on every pass for a console nobody has open.
+-- The sweep's one line, and only when it actually removed something. Through the
+-- console's at-enable queue: login's sweep runs while logging is always off, so
+-- its line waits there and lands when logging is turned on (written at once when
+-- it is on). A sweep that removed nothing formats nothing and holds nothing.
 local function reportSweep(totalSwept, touchedCats)
-    if totalSwept > 0 and KCM.State and KCM.State.debug then
-        KCM.Debug("GC", "swept %s entries across %s categories", totalSwept, touchedCats)
+    if totalSwept > 0 and KCM.DebugAtEnable then
+        KCM.DebugAtEnable("GC", "swept %s entries across %s categories", totalSwept, touchedCats)
     end
 end
 

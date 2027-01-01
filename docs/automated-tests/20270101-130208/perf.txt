@@ -1,0 +1,66 @@
+budget: macroBarFirstBuild frame ok ms=2.632/32 bytes=378005/381200 api=998/1018 rows=0/0 frames=7/8 widgets=0/0
+budget: macrosFirstOpen open ok ms=3.904/100 bytes=354236/362600 api=110/113 rows=8/9 frames=45/46 widgets=71/73
+budget: macrosTabFOOD transition ok ms=0.699/32 bytes=126969/132500 api=64/66 rows=0/0 frames=0/0 widgets=29/30
+budget: macrosStepFOOD frame ok ms=0.485/32 bytes=22664/23200 api=8/9 rows=1/2 frames=3/4 widgets=5/6
+budget: macrosTabDRINK transition ok ms=1.375/32 bytes=114390/116600 api=41/42 rows=0/0 frames=0/0 widgets=29/30
+budget: macrosTabHPPOT transition ok ms=2.578/32 bytes=209340/217700 api=58/60 rows=4/5 frames=13/14 widgets=49/50
+budget: macrosTabMPPOT transition ok ms=2.037/32 bytes=185426/188800 api=44/45 rows=3/4 frames=10/11 widgets=44/45
+budget: macrosTabHS transition ok ms=1.530/32 bytes=161283/164500 api=24/25 rows=2/3 frames=7/8 widgets=39/40
+budget: macrosTabHPAIO transition ok ms=2.060/32 bytes=162892/169100 api=59/61 rows=3/4 frames=11/12 widgets=38/39
+budget: macrosTabMPAIO transition ok ms=0.824/32 bytes=98045/99900 api=28/29 rows=0/0 frames=0/0 widgets=26/27
+budget: macrosTabFLASK transition ok ms=3.226/32 bytes=230675/235000 api=63/65 rows=5/6 frames=16/17 widgets=55/57
+budget: macrosTabCMBTPOT transition ok ms=2.968/32 bytes=255579/260600 api=71/73 rows=6/7 frames=19/20 widgets=60/62
+budget: macrosTabSTATFOOD transition ok ms=4.100/32 bytes=322002/328300 api=228/233 rows=8/9 frames=25/26 widgets=70/72
+budget: macrosStepSTATFOOD frame ok ms=1.835/32 bytes=70313/71800 api=20/21 rows=3/4 frames=9/10 widgets=15/16
+budget: macrosTabWPNENCH transition ok ms=3.720/32 bytes=302333/307500 api=85/85 rows=8/9 frames=25/26 widgets=71/73
+budget: macrosStepWPNENCH frame ok ms=0.877/32 bytes=44819/45800 api=16/17 rows=2/3 frames=6/7 widgets=10/11
+budget: macrosTabPOISON transition ok ms=3.326/32 bytes=224671/228500 api=31/32 rows=7/8 frames=23/24 widgets=54/56
+budget: macrosTabAUGRUNE transition ok ms=5.861/32 bytes=303003/308400 api=110/113 rows=8/9 frames=25/26 widgets=69/71
+budget: macrosStepAUGRUNE frame ok ms=1.277/32 bytes=66881/68300 api=20/21 rows=3/4 frames=9/10 widgets=15/16
+budget: macrosTabVANTUS transition ok ms=2.319/32 bytes=203085/207000 api=46/47 rows=4/5 frames=13/14 widgets=49/50
+budget: macrosTabBLOODLUST transition ok ms=3.267/32 bytes=265193/270500 api=45/46 rows=7/8 frames=22/23 widgets=64/66
+budget: macrosTabBATTLEREZ transition ok ms=2.749/32 bytes=230188/234500 api=33/34 rows=5/6 frames=16/17 widgets=56/58
+budget: macrosRepaint repaint ok ms=0.816/32 bytes=120948/124600 api=67/69 rows=0/0 frames=0/0 widgets=29/30
+budget: macrosScalars frame ok ms=0.038/32 bytes=0/0 api=0/0 rows=0/0 frames=0/0 widgets=0/0
+budget: macrosRepaintPipeline repaint ok ms=0.651/32 bytes=22380/22900 api=71/73 rows=0/0 frames=0/0 widgets=0/0
+budget: statPriorityFirstOpen open ok ms=2.030/100 bytes=93944/94800 api=51/53 rows=0/0 frames=19/20 widgets=14/15
+budget: statPrioritySpecSwitch transition ok ms=0.337/32 bytes=44602/46800 api=29/30 rows=0/0 frames=1/2 widgets=12/13
+budget: generalFirstOpen open ok ms=0.314/100 bytes=83179/84900 api=7/8 rows=0/0 frames=5/6 widgets=21/22
+budget: generalTabMastercontrols transition ok ms=0.353/32 bytes=64551/65900 api=1/2 rows=0/0 frames=0/0 widgets=19/20
+budget: generalTabWindow transition ok ms=0.313/32 bytes=36670/37500 api=1/2 rows=0/0 frames=0/0 widgets=8/8
+budget: generalTabMaintenance transition ok ms=0.338/32 bytes=24203/24800 api=1/2 rows=0/0 frames=0/0 widgets=5/6
+budget: generalTabSkin transition ok ms=0.670/32 bytes=150132/152900 api=1/2 rows=0/0 frames=0/0 widgets=48/49
+budget: macroBarPageFirstOpen open ok ms=0.360/100 bytes=83488/83900 api=10/11 rows=0/0 frames=8/9 widgets=19/20
+budget: macroBarPageTabGeneral transition ok ms=0.350/32 bytes=56517/56900 api=1/2 rows=0/0 frames=0/0 widgets=17/18
+budget: macroBarPageTabLayout transition ok ms=0.471/32 bytes=70069/70100 api=1/2 rows=0/0 frames=0/0 widgets=22/23
+budget: macroBarPageTabBarappearance transition ok ms=0.676/32 bytes=98813/100300 api=15/16 rows=0/0 frames=0/0 widgets=31/32
+budget: macroBarPageTabButtonappearance transition ok ms=0.541/32 bytes=166213/170000 api=5/6 rows=0/0 frames=0/0 widgets=58/59
+budget: macroBarPageTabText transition ok ms=0.827/32 bytes=128453/131100 api=5/6 rows=0/0 frames=0/0 widgets=40/41
+budget: macroBarPageTabFlyout transition ok ms=0.583/32 bytes=149533/152600 api=1/2 rows=0/0 frames=0/0 widgets=52/54
+budget: macroBarPageTabButtons transition ok ms=6.031/32 bytes=206902/219300 api=66/67 rows=0/0 frames=65/66 widgets=6/22
+budget: macroBarUpdate frame ok ms=2.124/32 bytes=96540/98500 api=951/971 rows=0/0 frames=0/0 widgets=0/0
+budget: macroBarRefresh frame ok ms=1.120/32 bytes=85612/87400 api=540/551 rows=0/0 frames=0/0 widgets=0/0
+budget: macroBarUnlock frame ok ms=0.069/32 bytes=1060/1100 api=5/6 rows=0/0 frames=0/0 widgets=0/0
+budget: reportDumpCategories frame ok ms=1.202/32 bytes=162797/165200 api=57/59 rows=0/0 chat=1/2 frames=17/18 lines=1/2 widgets=0/0
+budget: reportDumpCategoriesStep frame ok ms=0.356/32 bytes=18324/18700 api=1/2 rows=0/0 chat=0/0 frames=0/0 lines=50/51 widgets=0/0
+budget: reportDumpStatPriority frame ok ms=0.148/32 bytes=10614/10700 api=3/4 rows=0/0 chat=1/2 frames=0/0 lines=9/10 widgets=0/0
+budget: reportDumpBags frame ok ms=0.062/32 bytes=3824/3900 api=6/7 rows=0/0 chat=1/2 frames=0/0 lines=2/3 widgets=0/0
+budget: reportDumpPick frame ok ms=0.662/32 bytes=68587/70000 api=371/379 rows=0/0 chat=1/2 frames=0/0 lines=40/41 widgets=0/0
+budget: reportDumpEvents frame ok ms=0.239/32 bytes=16681/17100 api=1/2 rows=0/0 chat=1/2 frames=0/0 lines=18/18 widgets=0/0
+budget: reportPriorityList frame ok ms=0.590/32 bytes=59277/60500 api=283/289 rows=0/0 chat=1/2 frames=0/0 lines=37/38 widgets=0/0
+budget: reportAIOList frame ok ms=0.100/32 bytes=5564/5600 api=0/0 rows=0/0 chat=1/2 frames=0/0 lines=7/8 widgets=0/0
+budget: reportList frame ok ms=0.637/32 bytes=74277/75300 api=0/0 rows=0/0 chat=116/118 frames=0/0 lines=0/0 widgets=0/0
+budget: reportDiagnostics frame ok ms=2.734/32 bytes=366775/374300 api=528/539 rows=0/0 chat=2/3 frames=0/0 lines=4/5 widgets=0/0
+budget: reportDiagnosticsStep frame ok ms=0.541/32 bytes=21040/21300 api=1/2 rows=0/0 chat=0/0 frames=0/0 lines=50/51 widgets=0/0
+Ka0s Consumable Master — offline perf  (v2.2.0, label 'offline')
+
+scenario                  iters      ms/iter     total ms   bytes/iter
+recompute                   200      1.28081      256.162     159793.3
+cooldownRefresh             200      0.02102        4.204          0.0
+probeOverheadOff            200      0.01644        3.288          0.0
+probeOverheadOn             200      0.01663        3.325          1.3
+refreshBurst                200      0.01814        3.629        528.2
+
+timings are for orientation only — compare scenarios within a run, never across machines
+wrote docs/automated-tests/20270101-130208/perf.json
+budget: 54 checks, 0 over (factor 2)

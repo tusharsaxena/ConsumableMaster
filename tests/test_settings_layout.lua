@@ -173,13 +173,22 @@ end)
 -- written twice (`needs` plus a hand-typed copy).
 local DEPENDENT_TAILS = {
     [" Needs Enable flyout."] = {
+        "macroBar.flyoutAutoClose", "macroBar.flyoutMax", "macroBar.flyoutInvert", "macroBar.flyoutPoint",
+        "macroBar.flyoutGap", "macroBar.flyoutScale", "macroBar.flyoutSpacing", "macroBar.flyoutPadding",
+        "macroBar.flyoutBackdrop", "macroBar.flyoutIndicatorScale", "macroBar.flyoutArrowScale",
         "macroBar.flyoutShadeColor", "macroBar.useClassColorFlyoutShade", "macroBar.flyoutShadeColorFromSkin",
     },
+    [" Needs Show border."] = { "macroBar.buttonBorderOffset" },
     [" Needs Show background."] = {
+        "macroBar.buttonBackdropColor", "macroBar.useClassColorButtonBackdrop",
+        "macroBar.buttonBackdropColorFromSkin",
+        "macroBar.barBackdropColor", "macroBar.useClassColorBarBackdrop", "macroBar.barBackdropColorFromSkin",
         "macroBar.flyoutBackdropColor", "macroBar.useClassColorFlyoutBackdrop",
         "macroBar.flyoutBackdropColorFromSkin",
     },
     [" Needs Show button labels."] = {
+        "macroBar.labelText", "macroBar.labelPoint", "macroBar.labelPlacement", "macroBar.labelOffsetX",
+        "macroBar.labelOffsetY",
         "macroBar.labelFont", "macroBar.labelFontFromSkin", "macroBar.labelScale", "macroBar.labelColor",
         "macroBar.useClassColorLabel", "macroBar.labelFlags", "macroBar.labelShadow",
         "macroBar.labelColorFromSkin", "macroBar.labelShadowFromSkin",
@@ -200,13 +209,130 @@ test("Layout: the composed Flyout and Text rows end with their Needs tail, once"
     end
 end)
 
--- The tail is wording only (options-ui-§21): no composed row gains a disabledIf from it.
-test("Layout: the Needs tail adds no disabledIf to a composed swatch", function(t)
-    local KCM = loader.loadFullAddon()
-    local F = KCM.Settings.Helpers.FindSchema
-    for _, path in ipairs({ "macroBar.flyoutShadeColor", "macroBar.flyoutBackdropColor", "macroBar.labelColor" }) do
-        local row = F(path)
-        t.truthy(row, path .. " is declared")
-        t.eq(row and row.disabledIf, nil, path .. " stays live: the tail grays nothing")
+
+-- ── Macro Bar page: the words of the 2026-12-30 settings review (D-4 to D-9) ─────────────────
+
+-- The tabs the review has reworded, one per commit of its build.
+local REWORDED = { "General", "Layout", "Bar appearance", "Button appearance", "Text", "Flyout" }
+
+-- The library's sentence for `row`'s default, with the percent sign its labels' "(%)" units carry
+-- (the library reads a percent only from `isPercent`).
+local function wantDefault(row)
+    local want = LibStub("LibKa0s-Options-1.0").__defaultSentence(row)
+    if want and type(row.default) == "number" and row.label:find("(%", 1, true) then
+        want = want:gsub("%.$", "%%.")
     end
+    return want
+end
+
+-- red under: a host row with no default sentence, one whose sentence no longer matches the shipped
+-- default, or a tail written in front of it (options-ui-§32's order). A composed row is skipped: the
+-- library adds its sentence on the hover.
+test("Layout: each reworded row says its default, then what it needs, then what multiplies it", function(t)
+    local KCM = loader.loadFullAddon()
+    for _, group in ipairs(REWORDED) do
+        for _, row in ipairs(KCM.Settings.MACROBAR_GROUP_ROWS[group]) do
+            local want = wantDefault(row)
+            if want and not row.defaultAfter then
+                local at = row.tooltip:find(want, 1, true)
+                t.truthy(at, ("%s says '%s': %s"):format(row.path, want, row.tooltip))
+                local needs = row.tooltip:find("Needs ", 1, true)
+                local times = row.tooltip:find("Multiplied by ", 1, true)
+                t.truthy(not needs or (at or 0) < needs, row.path .. ": Needs comes after the default")
+                t.truthy(not times or math.max(at or 0, needs or 0) < times, row.path .. ": Multiplied by comes last")
+            end
+        end
+    end
+end)
+
+-- Every row that does nothing while a switch is off, by that switch.
+local GRAYED = {
+    ["macroBar.flyout"]          = {
+        "flyoutAutoClose", "flyoutMax", "flyoutInvert", "flyoutPoint", "flyoutGap", "flyoutScale",
+        "flyoutSpacing", "flyoutPadding", "flyoutBackdrop", "flyoutBackdropColor",
+        "useClassColorFlyoutBackdrop", "flyoutBackdropColorFromSkin", "flyoutIndicatorScale",
+        "flyoutArrowScale", "flyoutShadeColor", "useClassColorFlyoutShade", "flyoutShadeColorFromSkin",
+    },
+    ["macroBar.flyoutBackdrop"]  = {
+        "flyoutBackdropColor", "useClassColorFlyoutBackdrop", "flyoutBackdropColorFromSkin",
+    },
+    ["macroBar.buttonLabel"]     = {
+        "labelText", "labelPoint", "labelPlacement", "labelOffsetX", "labelOffsetY", "labelFont",
+        "labelFontFromSkin", "labelScale", "labelColor", "useClassColorLabel", "labelFlags", "labelShadow",
+        "labelColorFromSkin", "labelShadowFromSkin",
+    },
+    ["macroBar.buttonBackdrop"]  = {
+        "buttonBackdropColor", "useClassColorButtonBackdrop", "buttonBackdropColorFromSkin",
+    },
+    ["macroBar.buttonBorder"]    = { "buttonBorderOffset" },
+    ["macroBar.barBackdrop"]     = { "barBackdropColor", "useClassColorBarBackdrop", "barBackdropColorFromSkin" },
+    ["macroBar.fadeUnlessHover"] = { "fadeAlpha" },
+    ["macroBar.showCount"]       = { "countSize", "countPoint", "countOffsetX", "countOffsetY" },
+}
+
+-- red under: a dead row left live, or one that stays gray with its switch on (options-ui-§22).
+test("Layout: a row that does nothing is gray, and live again with its switch", function(t)
+    local KCM = loader.loadFullAddon()
+    local bar, F = KCM.db.profile.macroBar, KCM.Settings.Helpers.FindSchema
+    -- The player's own looks, so no skin companion grays anything here.
+    for key in pairs(bar) do if key:find("FromSkin$") then bar[key] = false end end
+    local function isGray(row)
+        local cond = row.disabledIf
+        if type(cond) == "function" then return cond(row) and true or false end
+        return cond ~= nil and KCM.Settings.Helpers.Get(cond) and true or false
+    end
+    for switch, keys in pairs(GRAYED) do
+        local key = switch:match("([^.]+)$")
+        for _, on in ipairs({ false, true }) do
+            bar[key] = on
+            for _, k in ipairs(keys) do
+                t.eq(isGray(F("macroBar." .. k)), not on, k .. " with " .. key .. " = " .. tostring(on))
+            end
+        end
+    end
+end)
+
+test("Layout: the page Defaults tooltips open with the shared words", function(t)
+    local KCM = loader.loadFullAddon()
+    local UI = KCM.Settings.Helpers.instance
+    for key, name in pairs({ general = "General", macros = "Macros", macrobar = "Macro Bar" }) do
+        KCM.Settings.builders[key]({})
+        local tip = UI.__panelFor(key).panel.defaultsTooltip
+        local want = ("Restore every %s setting on this profile to its default: "):format(name)
+        t.eq(tip:sub(1, #want), want, key)
+    end
+end)
+
+-- ── Macros and Stat Priority pages: the words of the same review (D-10, D-11) ─────────────────
+
+-- red under: a Macros row with no default sentence, or one that names another client's default.
+test("Layout: the Macros rows say their default, for this client", function(t)
+    for client, want in pairs({
+        retail  = { ["categories.BATTLE_REZ.mouseover"] = "Default: on.", emptyMacroIcon = "Default: a cooking pot." },
+        forever = { ["categories.POISON.mainHand"] = "Default: Instant.", ["categories.POISON.offHand"] = "Default: Deadly.",
+                    emptyMacroIcon = "Default: a note." },
+    }) do
+        loader.withClient(client, function()
+            local KCM = loader.loadFullAddon()
+            for path, sentence in pairs(want) do
+                local row = KCM.Settings.Helpers.FindSchema(path)
+                t.eq((row and row.tooltip or ""):sub(-#sentence), sentence, client .. " " .. path)
+            end
+        end)
+    end
+end)
+
+-- red under: "pin overrides", "seed something", or a Lua file's name on a button a player reads.
+test("Layout: the Macros and Stat Priority buttons speak the player's words", function(t)
+    local KCM = loader.loadFullAddon()
+    KCM.Options._viewedSpec, KCM.Options._viewedSpecAuto = "8_262", false
+    local food = buttonNamed(renderPage(KCM, "macros", "FOOD"), "Reset category…")
+    t.eq(food and food.tooltip,
+        "Clear this category's added, blocked and pinned items. Discovered items are kept.", "Food")
+    local flask = buttonNamed(renderPage(KCM, "macros", "FLASK"), "Reset category…")
+    t.eq(flask and flask.tooltip,
+        "Clear this category's added, blocked and pinned items (viewed spec only). Discovered items are kept.", "Flask")
+    local stats = buttonNamed(renderPage(KCM, "statpriority"), "Reset this spec's stat priority")
+    t.eq(stats and stats.tooltip,
+        "Put this spec's stats back in the shipped order. Other specs are not changed.", "Stat Priority")
 end)

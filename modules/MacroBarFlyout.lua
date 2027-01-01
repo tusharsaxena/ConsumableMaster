@@ -43,9 +43,11 @@ local CreateFrame = CreateFrame
 -- The flyout's strata and every level offset are named once in core/Constants.lua.
 local LAYERS = KCM.Constants.LAYERS
 local LEVEL  = LAYERS.LEVEL
--- A small clean triangle. Blizzard's Arrow-Up-Up carries its own glow/padding
--- and smeared badly when stretched across the band.
-local ARROW_TEXTURE = [[Interface\ChatFrame\ChatFrameExpandArrow]]
+-- The arrow is the shared catalog's chevron (library-stack-§8), flat art the skin's tint colors
+-- exactly. Behind it, for a build with no library, a small clean triangle of Blizzard's. Both
+-- point RIGHT at rest, which is what the rotations in core/MacroBarLayout.lua assume.
+local ARROW_MARK     = "chevron-right"
+local ARROW_FALLBACK = [[Interface\ChatFrame\ChatFrameExpandArrow]]
 local BACKDROP_TEX  = [[Interface\Buttons\WHITE8X8]]
 local HIGHLIGHT_TEXTURE = [[Interface\Buttons\ButtonHilight-Square]]
 
@@ -225,7 +227,6 @@ local function createEntry(flyout, index)
     overlay:SetFrameLevel(level + LEVEL.OVERLAY)
     btn.overlay = overlay
     btn.count = overlay:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
-    btn.count:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", -2, 2)
 
     btn.border = CreateFrame("Frame", nil, btn, "BackdropTemplate")
     btn.border:SetFrameLevel(level + LEVEL.BORDER)
@@ -324,7 +325,7 @@ function FO.Create(button, catKey, index)
     indicator.shade:SetAllPoints(indicator)
 
     indicator.arrow = indicator:CreateTexture(nil, "OVERLAY")
-    indicator.arrow:SetTexture(ARROW_TEXTURE)
+    indicator.arrow:SetTexture((KCM.Icon and KCM.Icon(ARROW_MARK)) or ARROW_FALLBACK)
     indicator.arrow:SetPoint("CENTER")
 
     -- The flyout opens from a secure snippet we can't hook, so the idle poll is
@@ -428,7 +429,7 @@ local function bindEntry(btn, id, cfg, size)
     KCM.MacroBarButton.ApplyIconZoom(btn.icon, cfg)
 
     applyEntryCount(btn, id, cfg)
-    KCM.MacroBarButton.ApplyCountFont(btn.count)
+    KCM.MacroBarButton.ApplyCount(btn, cfg)
 
     FO.RefreshCooldown(btn)
 
@@ -515,8 +516,8 @@ local function applyIndicator(button, cfg)
     ind.shade:SetColorTexture(KCM.MacroBarButton.Swatch(cfg.flyoutShadeColor,
         cfg.useClassColorFlyoutShade, cfg.flyoutShadeColorFromSkin, "cm.flyoutShade",
         "flyoutShadeColor"))
-    -- The arrow is in-client art, tinted by the skin's `icon.arrow` (the
-    -- inventory's D9; a smoke check, since the tint multiplies the art).
+    -- Tinted by the skin's `icon.arrow` (the inventory's D9). The catalog mark is white, so the
+    -- tint is the color drawn; the fallback triangle has its own shading, which the tint multiplies.
     ind.arrow:SetVertexColor(KCM.SkinColor("icon.arrow"))
     ind.arrow:SetSize(glyph, glyph)
     ind.arrow:SetRotation(rotation)

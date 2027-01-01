@@ -547,11 +547,13 @@ h.retailTest("schema: stat priority, the composite sections, slot order and visi
             t.eq(ser(def and def.default), ser(defaultAt(KCM, want[1])),
                 want[1] .. "'s default is the shipped one")
         end
-        t.eq(#KCM.Settings.Schema, 106,
+        t.eq(#KCM.Settings.Schema, 111,
             "the 68 rows there were, plus these ten, plus the Minimap button row, plus the Skin tab's eight, "
             .. "plus the macro bar's three HUD style companions, plus its eight color and shadow ones, "
             .. "plus Retail's three poison rows, plus the Empty macro icon (IC-CM), "
-            .. "plus the Window tab's three fade rows (FF-2) and Tool window scale (LibKa0s#167)")
+            .. "plus the Window tab's three fade rows (FF-2) and Tool window scale (LibKa0s#167), "
+            .. "plus the stack count's size, anchor point and two offsets and the empty button opacity (settings review 2026-12-30, "
+            .. "D-1 and D-2)")
     end)
 
 test("schema: an order row normalizes to its member set and never stores the caller's table", function(t)
@@ -712,6 +714,13 @@ local STORED_GUARD = {
     "macroBar.buttonLabel | bool | true | nil | nil | nil | ",
     "macroBar.buttonSize | number | 36 | 16 | 64 | 1 | ",
     "macroBar.combatMode | string | ALWAYS | nil | nil | nil | ALWAYS,HIDE_IN_COMBAT,ONLY_IN_COMBAT",
+    -- The stack count's size and place (settings review 2026-12-30, D-1), on today's corner.
+    "macroBar.countOffsetX | number | -2 | -20 | 20 | 1 | ",
+    "macroBar.countOffsetY | number | 2 | -20 | 20 | 1 | ",
+    "macroBar.countPoint | string | BOTTOM_RIGHT | nil | nil | nil | TOP_LEFT,TOP_CENTER,TOP_RIGHT,LEFT,CENTER,RIGHT,BOTTOM_LEFT,BOTTOM_CENTER,BOTTOM_RIGHT",
+    "macroBar.countSize | number | 0 | 0 | 32 | 1 | ",
+    -- The opacity of a button with nothing to use (the same review, D-2).
+    "macroBar.emptyAlpha | number | 1 | 0.1 | 1 | 0.05 | ",
     "macroBar.enabled | bool | true | nil | nil | nil | ",
     "macroBar.fadeAlpha | number | 0.15 | 0 | 1 | 0.05 | ",
     "macroBar.fadeUnlessHover | bool | false | nil | nil | nil | ",

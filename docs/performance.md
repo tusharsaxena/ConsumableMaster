@@ -176,7 +176,9 @@ What it *does* assert is the deterministic half, which is machine-independent:
   re-pinned 2026-12-20 to 311200** (measured 305388.1, three runs, Retail unchanged): bisected to
   `e765709` (CM-51), where the mock's class began resolving its seeded `<classID>_t0` stat order
   instead of the one-stat fallback, mostly ten `SpecHelper.CleanRanked` copies a pass. The feature
-  working, so the ceiling moved; the suite had failed on Forever from CM-51 until then;
+  working, so the ceiling moved; the suite had failed on Forever from CM-51 until then. **Retail
+  re-pinned 2026-12-31 to 162900** (measured 159793.3, three runs, from 145052.4): the 2026-12-30 seed
+  validation added nine Retail ids, about 1640 bytes a pass each;
 * the dormant arm allocates no more than an **absolute ceiling** (128 bytes/iter, two empty
   tables, against a measured 0.0 on both profiles that repeats to the tenth of a byte because the
   walk is deterministic under the mock). The ceiling exists because the relation alone cannot go red
@@ -197,8 +199,8 @@ as absolute numbers to compare across machines.
 ### Byte figures read with the collector stopped
 
 `measure` stops the collector across the loop, so a byte column is what the loop allocated. A
-`recompute` pass allocates **145053.1 bytes** under the mock on the `retail` profile (305388.1 on
-`forever` since CM-51; 294028.9 before it), identical to the tenth from run to run.
+`recompute` pass allocates **159793.3 bytes** under the mock on the `retail` profile since the
+2026-12-30 seed validation (145053.1 before it; `forever` was 305388.1 at CM-51, 294028.9 before that), identical to the tenth from run to run.
 
 **ConsumableMaster#50 (2026-12-08): most of the old figures was the mock.** The frame stub in
 `tests/wow_mock.lua` built a fresh closure on every method lookup, and a vararg one, so each call
@@ -264,7 +266,7 @@ frame the action lands in; the commit bodies carry each one.
 | perf-13, login and regen frames | `PLAYER_ENTERING_WORLD`'s bag sweep, recompute and the bar's first build, and `PLAYER_REGEN_ENABLED`'s held-work replay (macro flush, held tree event, recompute, bar flush), run one frame later through `KCM.After(0)`, so nothing unasked stacks on the client's own frame. | The PEW frame drops the sweep and the bar build (994 API calls on Retail, 1330 on Forever); the regen frame drops the flushes |
 | perf-13, stepped reports | The debug console's descriptor sets `stepReports = true`: a report past 100 lines writes its head in the verb's frame and the rest 50 lines a frame. The stand-down cancels a fill in flight. | `/cm dump categories`: 188 lines / 214985 B in one frame -> 1 line / 161957 B, then 50 lines a step (18324 B, about 1 ms) |
 | perf-13, idle slot | The Options descriptor sets `fontPreload = "idle"` and `skinPickerWarm = "idle"`: the LibSharedMedia font preload and the skin picker's face warm run on the stepper's idle queue a few seconds after login, out of combat, not in a settings page's or the picker's first show. | Not visible offline (the mock registers no faces); in game the first settings show no longer loads every face |
-| perf-13, in-game timer | Each structural render of the Macros page writes one `[TIMING] macros:<TAB>` line (first open against 50 ms, later renders against 16 ms) and `/cm diagnostics` lists the timed labels in a `timing` section. | No in-game figure -> one line a render |
+| perf-13, in-game timer | Each structural render of the Macros page writes one `[TIMING] macros:<TAB>` line (first open against 50 ms, later renders against 16 ms) and `/cm diagnostics` lists the timed labels in a `timing` section. | No in-game figure -> one line a render. Since 2026-12-31 (debug coverage DC-1): one for the page's first draw and one a tab change, none for a redraw of the tab on screen |
 
 **Ceilings re-pinned, with reasons.** The stepped build adds the stepper's timers (+4 API calls on a
 long tab's click) and pools fewer drag handles, so `statPriorityFirstOpen`'s frames moved; the report
@@ -315,6 +317,39 @@ Retail `macroBarPageTabText` 655200 -> 127000 B. With the log gone `macrosTabHPP
 4 KB higher on both profiles (213409 B Retail, 259258 B Forever; re-pinned 217700 and 264500) and
 Forever `macrosTabDRINK` about 16 KB lower (lowered 135100 -> 118500). Five runs a profile; bytes
 vary by up to about 1 KB between runs.
+
+**Re-pinned at the LibKa0s v1.148.0 re-vendor (2026-12-28, RV-CM).** A composed row's tooltip now
+works out its default at the hover, about 160 bytes a row a page draws, which moved the tabs of
+composed rows by 1.3 to 2.6 KB: on both profiles `generalFirstOpen` (81700 -> 84900 B),
+`generalTabMastercontrols` (63500 -> 65900) and `macroBarPageTabBarappearance` (97300 -> 100300);
+`macroBarPageTabButtonappearance` (125900 -> 129200 on Retail, 128600 on Forever); and, on Forever,
+`macroBarPageTabText` (125400 -> 128500). `generalTabWindow` draws a fourth row, *Tool window scale*
+(36300 -> 37500). No widget, frame or API ceiling moved.
+
+**Re-pinned for the 2026-12-30 seed validation (2026-12-31).** The seeds grew by owner ruling, so the lists
+rank, draw and report more rows; no code changed. On Retail (`STAT_FOOD` +5 ids, `VANTUS` +3, `WPN_ENCH`
++1) nine rows went over: `macrosTabVANTUS` most of all, one row to four (140700 -> 207000 B, frames 5 ->
+14, widgets 35 -> 50), then `macrosStepWPNENCH` (23900 -> 45800 B), `macrosTabSTATFOOD`, `macroBarFirstBuild`,
+`macroBarUpdate`, `macroBarRefresh`, `reportDumpPick`, `reportPriorityList` and `reportDiagnostics`. On
+Forever (`FLASK` +1), `macrosTabFLASK` alone (217800 -> 241600 B). Three identical runs a profile, pinned at
+the figures plus 2 %. No time budget moved.
+
+**Re-pinned for the 2026-12-30 settings review (2026-12-31, CM-114).** Five ceilings went up for new
+settings, a deviation from `options-ui-§29` recorded in
+[ARCHITECTURE.md → Documented deviations](./ARCHITECTURE.md#documented-deviations):
+
+| Scenario | Retail | Forever |
+|---|---|---|
+| `macroBarPageTabButtonappearance` | 129200 -> 170000 B; widgets 45 -> 59 | 128600 -> 170000 B; widgets 45 -> 59 |
+| `macroBarPageTabText` | 127000 -> 131100 B | 128500 -> 131100 B |
+| `macroBarPageTabFlyout` | 146900 -> 152600 B | 146900 -> 152600 B |
+| `reportList` | 72800 -> 75300 B; chat lines 113 -> 118 | 71200 -> 73700 B; chat lines 111 -> 116 |
+| `reportDumpEvents` | 15900 -> 17100 B | 18300 -> 19200 B |
+
+Button appearance gained five rows and a heading (the stack count's size and place, *Empty button opacity*),
+which `/cm list` also prints; the new event pair is in `/cm dump events`; and Text's and Flyout's rows gray
+with their switch, a check a drawn row. The bar's own build, update and refresh did not move for these
+settings, and no time budget moved.
 
 **`/cm diagnostics` is stepped (IR-R-ConsumableMaster, LibKa0s#154).** The deviation recorded here
 at the 2026-12-19 run ("`/cm diagnostics` is not stepped") is retired: from LibKa0s v1.138.0 the

@@ -353,6 +353,25 @@ D.STEPS = {
     { to = 8, fn = "MigrateTreeKeysV8" },
 }
 
+-- Does `stored` hold exactly what `shipped` does, table by table?
+local function equalDeep(stored, shipped)
+    if type(stored) ~= "table" or type(shipped) ~= "table" then return stored == shipped end
+    for k, v in pairs(shipped) do
+        if not equalDeep(stored[k], v) then return false end
+    end
+    for k in pairs(stored) do
+        if shipped[k] == nil then return false end
+    end
+    return true
+end
+
+-- A profile just made (a first login, a new or a reset profile): no stamp, and nothing in it but
+-- the shipped defaults. The steps still walk it, but nothing old was upgraded, so nothing is
+-- reported. Asked only of a profile with no stamp, so once in a profile's life.
+local function isNewProfile(p)
+    return p.schemaVersion == nil and equalDeep(p, KCM.dbDefaults and KCM.dbDefaults.profile)
+end
+
 local function migrateProfile(p)
     p.schemaVersion = p.schemaVersion or 1
     local pFrom = p.schemaVersion
@@ -375,14 +394,17 @@ end
 -- on every subsequent load. The profile line names the profile, because the
 -- whole defect this file was repaired for was not knowing WHICH profile a
 -- migration had touched.
+--
+-- Through the at-enable queue: a login's upgrade runs while logging is always off, so its line waits
+-- there and lands when logging is turned on. With logging on it is written at once.
 local function reportMigrations(db, accountFrom, accountTo, profileFrom)
-    if not (KCM.State and KCM.State.debug) then return end
+    if not KCM.DebugAtEnable then return end
     if accountFrom ~= accountTo then
-        KCM.Debug("DB", "migrated account schema v%s -> v%s", accountFrom, accountTo)
+        KCM.DebugAtEnable("DB", "migrated account schema v%s -> v%s", accountFrom, accountTo)
     end
     if profileFrom and profileFrom ~= KCM.SCHEMA_VERSION then
         local key = db.GetCurrentProfile and db:GetCurrentProfile() or "?"
-        KCM.Debug("DB", "migrated profile '%s' schema v%s -> v%s",
+        KCM.DebugAtEnable("DB", "migrated profile '%s' schema v%s -> v%s",
             key, profileFrom, KCM.SCHEMA_VERSION)
     end
 end
@@ -402,11 +424,17 @@ function D.RunMigrations()
     -- PROFILE-SCOPED steps. `p` is whichever profile is live right now — the one
     -- AceDB merged at login, or the one OnProfileChanged has just switched in.
     local p = db.profile
-    local pFrom
+    local pFrom, isNew
     if type(p) == "table" then
+        isNew = isNewProfile(p)
         pFrom = migrateProfile(p)
     end
 
     g.schemaVersion = KCM.SCHEMA_VERSION
+    -- An account stamp of 0 beside a profile just made is a first install: nothing to report either.
+    if isNew then
+        pFrom = nil
+        if from == 0 then from = g.schemaVersion end
+    end
     reportMigrations(db, from, g.schemaVersion, pFrom)
 end

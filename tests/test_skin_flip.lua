@@ -153,11 +153,17 @@ test("Skin flip: every color and shadow companion is a bool row defaulting on, i
             -- Font shadow is a toggle, not a swatch: from OptionsCompose minor 20 (LibKa0s v1.108.0,
             -- LibKa0s#97 Batch A) the composer grays it while its companion is on. RE-PINNED at
             -- SD-RV-CM; it pinned minor 19's live row.
-            t.eq(H.FindSchema("macroBar." .. c[2]).disabledIf, "macroBar." .. c[1],
-                c[2] .. " is grayed while its companion is on")
+            local shadow = H.FindSchema("macroBar." .. c[2])
+            t.truthy(shadow.disabledIf(shadow), c[2] .. " is grayed while its companion is on")
+            KCM.db.profile.macroBar[c[1]] = false
+            t.falsy(shadow.disabledIf(shadow), "and live without it")
+            KCM.db.profile.macroBar[c[1]] = true
         else
-            t.eq(H.FindSchema("macroBar." .. c[2]).disabledIf, nil,
-                c[2] .. " stays live: no disabledIf on a composed swatch")
+            -- Its section's own switch may gray it (options-ui-§17); its companion never does.
+            local swatch = H.FindSchema("macroBar." .. c[2])
+            t.eq(KCM.db.profile.macroBar[c[1]], true, c[1] .. " is on")
+            t.falsy(swatch.disabledIf and swatch.disabledIf(swatch),
+                c[2] .. " stays live while its companion is on")
         end
     end
 end)

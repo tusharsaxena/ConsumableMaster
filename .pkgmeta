@@ -26,8 +26,8 @@ ignore:
   # players do read those.
   - CLAUDE.md
   - DEPENDENCIES.md
-  # Tracked -- seven files, 4.2M -- but project-page art the CurseForge CDN
-  # already serves, so it has never been in the download.
+  # Tracked project-page art the CurseForge CDN already serves, so it has
+  # never been in the download.
   - media/screenshots
   # Only the .tga logo is loadable at runtime; WoW cannot read .png or .jpg at all. The master .png
   # and the .jpg render exist for the project page and for regenerating the .tga, so shipping them

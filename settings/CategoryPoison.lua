@@ -102,12 +102,17 @@ end
 
 local HAND_TOOLTIP = L["The poison family this hand takes. The best rank of it you carry is used; with none, the best poison you carry of any family."]
 
+-- One hand's tooltip, ending on its own default, which the profile names (defaults/Profile.lua).
+local function handTooltip(field)
+    return HAND_TOOLTIP .. L[" Default: %s."]:format(FAMILY_LABELS[DEFAULTS[field]] or tostring(DEFAULTS[field]))
+end
+
 if KCM.Categories and KCM.Categories.Get and KCM.Categories.Get(CAT_KEY) then
     if MODEL.kind == "hands" then
         poisonRow("mainHand", { type = "string", values = familyValues(),
-            label = L["Main hand poison"], tooltip = HAND_TOOLTIP })
+            label = L["Main hand poison"], tooltip = handTooltip("mainHand") })
         poisonRow("offHand", { type = "string", values = familyValues(),
-            label = L["Off hand poison"], tooltip = HAND_TOOLTIP })
+            label = L["Off hand poison"], tooltip = handTooltip("offHand") })
     elseif MODEL.kind == "spells" then
         poisonRow("lethal", { type = "order", members = MODEL.lethal or {},
             label   = L["Poison: Lethal order"],
@@ -140,7 +145,7 @@ local function makeDropdown(parent, opts)
     dd:SetRelativeWidth(0.45)
     dd:SetValue(opts.value)
     dd:SetCallback("OnValueChanged", function(_, _, v) opts.onChange(v) end)
-    H.AttachTooltip(dd, opts.label, HAND_TOOLTIP)
+    H.AttachTooltip(dd, opts.label, opts.tooltip)
     parent:AddChild(dd)
     return dd
 end
@@ -152,6 +157,7 @@ local function renderHands(ctx, scroll)
     for _, hand in ipairs({ { 16, "mainHand", L["Main hand poison"] }, { 17, "offHand", L["Off hand poison"] } }) do
         makeDropdown(row, {
             label    = hand[3],
+            tooltip  = handTooltip(hand[2]),
             value    = P and P.HandFamily and P.HandFamily(hand[1]) or DEFAULTS[hand[2]],
             onChange = function(v) setRow(hand[2], v, "options_poison_hand") end,
         })

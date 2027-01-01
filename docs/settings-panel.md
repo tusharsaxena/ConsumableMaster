@@ -85,7 +85,7 @@ whenever the category list came back empty — and it is gone for the same reaso
 unreachable in the shipped configuration (`Categories.LIST` is a constant of sixteen), but
 *unreachable today* is not *cannot render strip-less*, and the second is the rule. With no tabs the
 library's own `#spec.tabs > 0` guard declines to draw one, because a zero-tab strip is not a strip;
-the decision is the library's on the same terms for all nine addons rather than a host branch that
+the decision is the library's on the same terms for every addon rather than a host branch that
 also skipped the page's whole body.
 
 ### The page banner
@@ -163,25 +163,26 @@ own UI and last in every Ka0s addon that ships one.
 | **General** | 4 tabs, drawn by `RenderTabbedSchema` | **Master controls** (the canonical set, `options-ui-§15`; the page's first schema group), **Window** (the fade, `options-ui-§24`: *Fade windows and displays*, *Fade-in duration (s)*, *Fade-out duration (s)*, at `general.fade`, `general.fadeIn`, `general.fadeOut`; on, 0.2, 0.2; the library's `O.FadeRows`, the sliders gray while the fade is off; and *Tool window scale*, `general.toolScale`, 1; [below](#the-general-pages-window-tab)), **Maintenance** (Force resync, Force rewrite macros, Reset all priorities…; a host tab with no rows) and **Skin** (the library's tab over the seven `skin.*` rows, last; [below](#the-general-pages-skin-tab)). Maintenance was a subsection under the canonical block until 2026-09-09; it is its own tab now, which `options-ui-§15` permits because it forbids splitting only the *canonical set* and these three were never in it. Master controls stays first, which `options-ui-§15` does require. |
 | **Macros** | 16 tabs + band | One tab per macro category — the per-category priority list, add-by-ID, and the discovered/added/blocked/pinned sets. The whole subject of the addon. Above the strip, the page band holds the one setting every tab shares, *Empty macro icon* ([below](#the-macros-strip-in-tab-order)) |
 | **Stat Priority** | 1 tab + banner | Per-spec stat ordering: the spec picker in the page banner, then the primary stat and the draggable secondary list (Retail), or one draggable list over every Forever stat (WoW Forever) |
-| **Macro Bar** | 7 tabs, host-built ([#41](https://github.com/tusharsaxena/ConsumableMaster/issues/41)) | The optional on-screen macro bar — 75 of the addon's 106 schema rows (104 on WoW Forever) live here |
-| **Profiles** | none (`options-ui-§13` exemption) | AceDBOptions' create / switch / copy / reset / delete and the scope choices, drawn by AceConfigDialog. No schema rows and no Defaults button. Every setting on the four pages above is in the profile, so a switch moves all of it ([profiles.md](./profiles.md)) |
+| **Macro Bar** | 7 tabs, host-built ([#41](https://github.com/tusharsaxena/ConsumableMaster/issues/41)) | The optional on-screen macro bar — 80 of the addon's 111 schema rows (109 on WoW Forever) live here |
+| **Profiles** | none (`options-ui-§13` exemption) | AceDBOptions' create / switch / copy / reset / delete and the scope choices, drawn by AceConfigDialog. No schema rows and no Defaults button. Every stored setting on the four pages above but *Minimap button* is in the profile, so a switch moves all the rest ([profiles.md](./profiles.md)) |
 
 **Every Defaults button says what it resets** (`options-ui-§13`; the settings rework of 2026-12-09,
 D-2). `Helpers.CreatePanel` forwards each page's `defaultsTooltip` to the library, which draws it as
-the button's tooltip body:
+the button's tooltip body. General, Macros and Macro Bar open it with the shared words (`options-ui-§33`): *Restore
+every <Page> setting on this profile to its default:*, then what the button covers and what it keeps.
 
 | Page | The Defaults button resets |
 |---|---|
 | General | every Master controls row except *Minimap button* (`neverReset`, `launcher-§3`), and the Skin tab. Macro lists, stat priorities and the Macro Bar page are not changed. No key-binding tail: the addon ships no bindings |
 | Macros | every tab, behind a confirmation popup (below) |
 | Stat Priority | the stat priority of the spec in the banner, back to the shipped ranking. Other specs are not changed |
-| Macro Bar | every tab, and the bar back to its default position. *Lock frame* and the other Master controls are not changed |
+| Macro Bar | every tab, and the bar's position. *Lock frame* and the other Master controls are not changed |
 
 ### The General page's Master controls tab
 
 The **first** tab on the page, named exactly `Master controls`, and its rows are **composed** by
-`H.MasterControls` rather than typed out — nine addons emit the same set from one declaration, so
-they cannot drift into nine orders (`options-ui-§15`).
+`H.MasterControls` rather than typed out — every addon emits the same set from one declaration, so
+they cannot drift into orders of their own (`options-ui-§15`).
 
 | | |
 |---|---|
@@ -326,18 +327,20 @@ next reload.
 The button itself, and the broker plugin that is the same object, are
 [module-map.md → LibKa0s adoption](./module-map.md#libka0s-adoption)'s `Launcher-1.0` row. Its
 **left click** opens this panel, in either state, and its **right click** opens the options menu
-(`launcher-§2`, `LibKa0s-Launcher-1.0` minor 4), whose entries are this addon's two toggles:
+(`launcher-§2`, `LibKa0s-Launcher-1.0` minor 4), whose entries are this addon's two toggles, then the library's own actions:
 
 ```
 Ka0s Consumable Master
 [x] Enabled     isEnabled + setEnabled   /cm enable | disable's own handler (Verbs.SetEnabled)
 [ ] Locked      isLocked  + toggleLock   /cm lock | unlock's own handler (Verbs.RunLock) — the
                                          same seam the Lock frame checkbox drives
+Open settings       openSettings             the left click's act
+Open skin selector  openSkinPicker           /cm skin's own handler (KCM.RunSkinVerb)
 ```
 
 No *Test mode* (the unlocked bar is the preview) and no *Show window* (no standalone window). While
-the addon is disabled, **Locked** reads `Locked (enable the addon first)` and is grayed; a click
-on it reaches no handler. **Enabled** stays live.
+the addon is disabled, **Locked** reads `Locked (enable the addon first)` and is grayed, and so is
+**Open skin selector**; a click on either reaches no handler. **Enabled** and **Open settings** stay live.
 
 **Hovering the button shows the status tooltip, and the library draws it** (`launcher-§1`,
 `LibKa0s-Launcher-1.0` minor 3, hints fixed at minor 4), including while the addon is disabled. This addon only answers its
@@ -506,11 +509,11 @@ the rule allows, alone on its line.
 | # | Tab | Rows | Subsections |
 |---|---|---|---|
 | 1 | **General** | 6 | `[Enable macro bar]` unheaded · *Visibility*: `[Combat visibility] [Fade unless hovered]` / `[Bar opacity] [Faded opacity]` / `[Show tooltips]` |
-| 2 | **Layout** | 8 | *Arrangement*: `[Orientation] [Buttons per row]` / `[Horizontal growth] [Vertical growth]` · *Size and spacing*: `[Button size (px)] [Button spacing (px)]` / `[Bar padding (px)] [Bar scale]` |
+| 2 | **Layout** | 8 | *Arrangement*: `[Orientation] [Buttons per row]` / `[Horizontal growth direction] [Vertical growth direction]` · *Size and spacing*: `[Button size (px)] [Button spacing (px)]` / `[Bar padding (px)] [Bar scale]` |
 | 3 | **Bar appearance** | 11 | *Background* (Show background + swatch + companion, then *Use the skin's color*) · *Border* (the composed four, led by its Show border toggle, then *Use the skin's border* and *Use the skin's color*) |
-| 4 | **Button appearance** | 15 | *Background* (Show background + swatch + companion, then *Use the skin's color*) · *Border* (the Show border toggle, the composed four, *Use the skin's border*, border offset, and *Use the skin's color*) · *Icon* (zoom, stack count, GCD swipe) |
-| 5 | **Text** | 15 | *Content* (show, label text) · *Position* (anchor, placement, Label X offset (px), Label Y offset (px)) · *Font* (the composed six, then *Use the skin's font*, *Use the skin's color* and *Use the skin's shadow*) |
-| 6 | **Flyout** | 18 | *Behavior*: `[Enable flyout] [Auto-close after (seconds)]` / `[Maximum flyout entries] [Reverse flyout order]` · *Placement*: `[Flyout side] [Gap from button (px)]` / `[Flyout button size (% of button)] [Flyout spacing (px)]` / `[Flyout padding (px)]` · *Background* (Show background + swatch + companion, then *Use the skin's color*) · *Indicator* (band, arrow, shade swatch + companion, then *Use the skin's color*) |
+| 4 | **Button appearance** | 20 | *Background* (Show background + swatch + companion, then *Use the skin's color*) · *Border* (the Show border toggle, the composed four, *Use the skin's border*, border offset, and *Use the skin's color*) · *Icon*: `[Icon zoom (%)] [Show GCD swipe]` / `[Empty button opacity]` · *Stack count*: `[Show stack count]` / `[Count size (px, 0 = game)] [Count anchor point]` / `[X offset (px)] [Y offset (px)]` |
+| 5 | **Text** | 15 | *Content* (show, label text) · *Position* (Label anchor point, placement, Label X offset (px), Label Y offset (px)) · *Font* (the composed six, then *Use the skin's font*, *Use the skin's color* and *Use the skin's shadow*) |
+| 6 | **Flyout** | 18 | *Behavior*: `[Enable flyout] [Auto-close delay (seconds, 0 = off)]` / `[Maximum flyout entries] [Reverse flyout order]` · *Placement*: `[Flyout side] [Spacing from button (px)]` / `[Flyout button size (% of button)] [Flyout spacing (px)]` / `[Flyout padding (px)]` · *Background* (Show background + swatch + companion, then *Use the skin's color*) · *Indicator* (band, arrow, shade swatch + companion, then *Use the skin's color*) |
 | 7 | **Buttons** | 2 | `macroBar.order` and `macroBar.shown`, drawn as one draggable list (below), a length no schema knows, with **Reset slot order** under it |
 
 **The 2026-10-24 layout pass (item 020) moved rows, never storage.** Visibility was a three-row tab;
@@ -543,6 +546,27 @@ host-written *Use the skin's color* / *Use the skin's shadow* companions passed 
 `extra` carry the same tail in their own words, since the composer gives `extra` rows none. Location strings read '<Page> > <Tab>' (D-7). The three background swatches
 read **Background color** under their own *Background* heading (`options-ui-§16`, U-10b). The page's
 Defaults tooltip says what it resets: every tab, and the bar's position.
+
+**The settings review of 2026-12-30 gave the stack count its own section**
+([settings/2026-12-30/](./settings/2026-12-30/), D-1). *Show stack count* moved from *Icon* to lead
+*Stack count*, with four new rows under it: the count's height, its anchor point and its two offsets.
+They reach the bar's buttons and the flyout's entries alike, their defaults draw the count where it
+always sat, and they are gray while *Show stack count* is off (`disabledIf`, through `offIf` in
+`settings/MacroBar.lua`). Its font, color and outline stay with the skin. *Empty button opacity* (D-2) joined *Icon*:
+it fades the icon of a button whose macro has nothing to use, from 10% to 100%, and 100% is the default.
+
+**The same review reworded the page (D-4 to D-9) and moved no stored value.** Every host row says its
+default after what it does, then *Needs …*, then *Multiplied by …* (`options-ui-§32`);
+`tests/test_settings_layout.lua` holds each typed default against the shipped one. A row that does
+nothing while a switch is off is gray until it is on again (`options-ui-§22`). *Bar opacity* and
+*Faded opacity* read as percents, over the same stored 0 to 1. Layout's two growth rows are *Horizontal growth direction* and
+*Vertical growth direction*, and their tooltips name the direction (D-5). Bar appearance's *Background* rows are gray while *Show
+background* is off (D-6). Its *Border* rows still are not under *Show border*: they are the library's,
+so that is reported there (D-12). Button appearance's *Background* rows and *Border offset (px)* do
+the same (D-7), and every row of Text below *Show button labels* does it under that switch (D-8), where
+*Label position* is now *Label anchor point*. Flyout's rows are gray below *Enable flyout*, its *Background* rows under
+either switch, and two rows are renamed: *Auto-close delay (seconds, 0 = off)* and *Spacing from button
+(px)* (D-9).
 
 `Lock position` and `Reset position` are **not** on this page any more — they moved to Master controls
 and were deleted here. Two controls over one setting is exactly what `options-ui-§15` removes.
@@ -649,9 +673,10 @@ Every one is `classColorSource = "player"`: this addon paints one bar that belon
 tracks no unit, so there is no other class any of them could mean. The declaration is what an audit
 reads — the path prefix decides nothing.
 
-- **The swatch is never disabled.** Its **alpha** is still read under class color, so graying it
-  would tell the player something untrue. `disabledIf` on a color row is forbidden
-  (anti-patterns #74); the swatch's tooltip says it in words instead.
+- **No companion grays the swatch.** Its **alpha** is still read under class color, so graying it
+  for that would tell the player something untrue (anti-patterns #74); the swatch's tooltip says it in
+  words instead. It is gray only while the switch of its own section is off, with its companions,
+  because nothing reads any part of it then (`options-ui-§17`, v2.122.0; the settings review of 2026-12-30).
 - **One resolver.** `KCM.SwatchColor` (`core/CoreSetup.lua`) decodes the stored positional
   `{ r, g, b, a }` with that surface's own four-channel fallback and hands it to
   `LibKa0s-Core-1.0`'s `ResolveColor` with a `nil` unit. An unresolvable class falls through to the
@@ -697,7 +722,7 @@ companions at the same paths, and skip one an `extra` row already declares, so t
 this addon's tooltips) stand and nothing is drawn twice:
 `macroBar.barBackdropColorFromSkin`, `barBorderColorFromSkin`, `buttonBackdropColorFromSkin`,
 `buttonBorderColorFromSkin`, `labelColorFromSkin`, `labelShadowFromSkin`,
-`flyoutBackdropColorFromSkin` and `flyoutShadeColorFromSkin`. A swatch keeps no `disabledIf`
+`flyoutBackdropColorFromSkin` and `flyoutShadeColorFromSkin`. A companion puts no `disabledIf` on a swatch
 (options-ui-§17): it stays live and keeps its value, and the row's tooltip says it is not read.
 **Font shadow** is a toggle, not a swatch: from OptionsCompose minor 20 the composer grays it while
 *Use the skin's shadow* is ticked, and keeps its stored value. The
@@ -764,16 +789,16 @@ Two different paths, and the difference is what a row shape can express.
 `settings/Panel.lua` and appended to by the page files. One row is simultaneously three things: the
 widget on its page, the `/cm list|get|set|reset <path>` CLI entry (`settings/Slash.lua` hands the
 whole array to LibKa0s-Slash-1.0 as `allRows`), and the validator applied on write by the
-`SetAndRefresh` → LibKa0s-Schema-1.0 seam (`Helpers.schema`). There are **106** on Retail (**104** on WoW Forever): 75 `macroBar.*` rows on the Macro Bar page, 19 on the
+`SetAndRefresh` → LibKa0s-Schema-1.0 seam (`Helpers.schema`). There are **111** on Retail (**109** on WoW Forever): 80 `macroBar.*` rows on the Macro Bar page, 19 on the
 General page (7 in its Master controls block, the 4 Window tab rows and the 8 `skin.*` rows), 11 on the Macros page on Retail
 (9 on Forever: no `categories.BATTLE_REZ.mouseover`, and the Poison tab's 2 rows from
 `settings/CategoryPoison.lua` instead of 3; both counts include `emptyMacroIcon`, which earlier
 counts here missed) and 1 on the Stat Priority page. The eight `skin.*` rows are `skipRender`: the library's Skin tab draws seven
-of them and nothing draws `skin.pickerSeen`. Eleven more
-are drawn by bespoke controls rather than by the row engine: the whole-value `order` and
+of them and nothing draws `skin.pickerSeen`. Fourteen more
+on Retail (twelve on WoW Forever) are drawn by bespoke controls rather than by the row engine: the whole-value `order` and
 `map` rows (the bar's slot order and visibility, stat priority, each composite's flags and section
-orders), the Battle Rez mouseover bool, and `emptyMacroIcon`, which the Macros band's icon chooser
-draws. They are still rows, so those controls write through the
+orders), the Battle Rez mouseover bool, the Poison tab's rows, and `emptyMacroIcon`, which the Macros band's icon
+chooser draws. They are still rows, so those controls write through the
 helper and `/cm get|list|reset` reach them. That count is no longer greppable — a composed block declares
 its rows from one call — so read it off `#KCM.Settings.Schema`, which is what the suite does. Adding a
 row gains all three surfaces at once — never write a parallel mutator for a path that already has one.
@@ -891,3 +916,28 @@ not gaps:
   `/cm` verb list. Read that register before assuming a string here is translatable. The composers'
   labels are the library's own English literals, which is what makes them identical across the
   collection.
+
+## Fixed by design
+
+What the addon draws or does at a set value on purpose, with no setting for it. The owner ruled each row
+in the 2026-12-30 settings review ([settings/2026-12-30/](./settings/2026-12-30/), D-3). A review does not
+ask about one again unless its *Re-open when* has happened.
+
+| Element | Where | Fixed value | Why | Re-open when | Ruled |
+|---|---|---|---|---|---|
+| Layer the bar and its flyouts draw in | `core/Constants.lua` `LAYERS.STRATA` | bar MEDIUM, flyout DIALOG | A value a setting would break: the flyout has to open over the bar and over other bars. | A player asks for the bar above or below another addon's frame | 2026-12-31, settings/2026-12-30 |
+| Cooldown numbers on the buttons | `modules/MacroBarButton.lua` | follow the game | The game's own *Show numbers for cooldowns* option already turns them on and off for every action button. | A player asks for numbers on this bar only (#8 stays open for it) | 2026-12-31, settings/2026-12-30 |
+| How often a faded bar checks for the mouse | `modules/MacroBar.lua` `FADE_THROTTLE` | every 0.1 seconds | No player meaning: faster shows nothing new, slower feels late. | The fade moves to mouse events | 2026-12-31, settings/2026-12-30 |
+| Longest cooldown treated as the global cooldown | `core/Constants.lua` `GCD_UPPER` | 1.6 seconds | No player meaning: it only tells the global cooldown from a real one. *Show GCD swipe* is the player's control. | The client changes the length of the global cooldown | 2026-12-31, settings/2026-12-30 |
+| Smallest and largest label text | `core/MacroBarLayout.lua` `LabelFontSize` | 6 and 24 points | A value a setting would break: smaller is unreadable and larger does not fit the largest button. | The largest button size changes | 2026-12-31, settings/2026-12-30 |
+| When a heal-over-time potion beats an instant one | `modules/Ranker.lua` `HOT_OVER_IMMEDIATE_PCT` | when it restores over 20% more | No player reaches for the number: moving an item in the category's list overrides it. | A player asks for the choice, or potions change | 2026-12-31, settings/2026-12-30 |
+| What the ranking weighs besides stats | `modules/Ranker.lua` `CONJURED_BONUS`, `PCT_WEIGHT`, `QUALITY_WEIGHT` | conjured items first, then percent food, quality, item level | The weights only mean something together. The list order, blocking and *Stat Priority* are the player's controls, and *Rank score* explains each result. | #3 (stat weights) is taken up | 2026-12-31, settings/2026-12-30 |
+| Longest buff that still counts as a combat potion | `core/Classifier.lua` | 60 seconds | No player meaning: it sorts potions from flasks. | A combat potion ships with a longer buff | 2026-12-31, settings/2026-12-30 |
+| How long a discovered item is remembered | `modules/Selector.lua` `DISCOVERED_TTL_SEC` | 30 days after it was last in the bags | No player meaning: the item comes back the moment it is carried again, and added items are never dropped. | A player reports a list entry going missing | 2026-12-31, settings/2026-12-30 |
+| Macro names, and the limits on writing them | `defaults/Categories.lua`, `modules/MacroManager.lua` `MACRO_BODY_LIMIT`, `MAX_ACCOUNT_MACROS`, `MAX_FLUSH_ATTEMPTS` | `KCM_*`; 255 characters, 120 account macros, out of combat, 3 tries | Client limits, and action bars hold the macros by name. | The client lifts a limit | 2026-12-31, settings/2026-12-30 |
+| The chat line an empty macro prints | `defaults/Categories.lua` `emptyMacro` | one line per press | It says why nothing happened. | A player reports it as noise | 2026-12-31, settings/2026-12-30 |
+| How long an open page waits before it redraws | `settings/OptionsShim.lua` `REFRESH_DEBOUNCE_SEC`, `REFRESH_MAX_WAIT_SEC` | 1 second after the last bag change, 3 at most | No player meaning: it keeps the list still while looting. | A player reports a stale list | 2026-12-31, settings/2026-12-30 |
+| Rows a Macros list draws at once | `settings/Category.lua` `FIRST_ROWS`, `STEP_ROWS` | 8, then 3 at a time | A performance value held by the perf suite. | A budget moves | 2026-12-31, settings/2026-12-30 |
+| Row, icon and button sizes in the settings lists | `modules/KCMItemRow.lua`, `modules/KCMMacroDragIcon.lua`, `settings/Category.lua`, `settings/MacroBarSlots.lua`, `settings/StatPriority.lua` | rows 26 to 40 px, icons 18 to 36 px | Complex window geometry (`options-ui-§25`): the drag math is sized to it. | A player asks for denser rows | 2026-12-31, settings/2026-12-30 |
+| How faded an entry you cannot use looks in a list | `modules/KCMItemRow.lua` `NOT_APPLICABLE_ALPHA`, `modules/KCMIconButton.lua`, `modules/KCMScoreButton.lua` | 40%, and 50% for a disabled button | No player meaning beyond "not available". | The skins gain a value for it | 2026-12-31, settings/2026-12-30 |
+| Seed probe pacing and the skin picker's delay | `core/SeedProbe.lua` `FILL_BATCH`, `core/ConsumableMaster.lua` (`KCM:OnPlayerEnteringWorld`) | batches per frame; 2 seconds after login | A developer tool, and a window shown once. | LibKa0s changes when the picker opens | 2026-12-31, settings/2026-12-30 |

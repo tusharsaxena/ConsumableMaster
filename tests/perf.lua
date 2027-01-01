@@ -190,9 +190,29 @@ local BUDGET_CLIENT = KCM.SEED_CLIENT or "retail"
 -- macroBarPageTabButtonappearance and, on Forever, macroBarPageTabText); a run without the new row reads
 -- them the same. generalTabWindow draws its fourth row, Tool window scale (32734 -> 36670). The figures
 -- plus 2%. No widget, frame or API ceiling moved.
+--
+-- Re-pinned 2026-12-31 for the 2026-12-30 seed validation (docs/seed-research/2026-12-30-*): the seeds
+-- grew, so each list ranks, draws and reports more rows. Retail STAT_FOOD +5, VANTUS +3 (one row to
+-- four) and WPN_ENCH +1 ids move macrosTabSTATFOOD, macrosTabVANTUS, macrosStepWPNENCH, the bar's
+-- build, update and refresh, reportDumpPick, reportPriorityList and reportDiagnostics; Forever's FLASK +1 moves
+-- macrosTabFLASK. Three identical runs a profile; every row was under its ceiling before the seeds
+-- moved. The figures plus 2%. No time budget moved.
+--
+-- Re-pinned 2026-12-31 for the 2026-12-30 settings review (docs/settings/2026-12-30/04_PLAN.md).
+-- D-1 gives Button appearance four rows and a heading for the stack count: 126.6 -> 157.9 KB and
+-- 44 -> 55 widgets, and `/cm list` (reportList) prints four more lines, on both profiles. D-2 adds one
+-- more row there (165.4 KB, 58 widgets) and one event pair, which `/cm dump events` (reportDumpEvents)
+-- prints. D-8 and D-9 gray Text's and Flyout's rows with their switch, a check a drawn row
+-- (126.1 -> 128.5 KB and 146.1 -> 149.5 KB). The figures plus 2%. The bar's own build, update and refresh did not move. No time budget moved.
+--
+-- Re-pinned 2026-12-31 for the 2026-12-30 debug coverage list (docs/debug-coverage/2026-12-30/, DC-9 and
+-- DC-10): `/cm diagnostics` (reportDiagnostics) now asks ownership of a category's whole priority, says why
+-- an owned item is skipped, and names what each combined macro would pick. Retail 360200 -> 374300 bytes
+-- and 411 -> 539 calls (366943 and 528 measured), Forever 454700 -> 480700 and 1032 -> 1329 (471224 and
+-- 1302). The figures plus 2%. No other row and no time budget moved.
 local BUDGET_CEIL = {
     retail = {
-        macroBarFirstBuild              = { bytes = 371000, api = 994, rows = 0, frames = 8, widgets = 0 },
+        macroBarFirstBuild              = { bytes = 381200, api = 1018, rows = 0, frames = 8, widgets = 0 },
         macrosFirstOpen                 = { bytes = 362600, api = 113, rows = 9, frames = 46, widgets = 73 },
         macrosTabFOOD                   = { bytes = 132500, api = 66, rows = 0, frames = 0, widgets = 30 },
         macrosStepFOOD                  = { bytes = 23200, api = 9, rows = 2, frames = 4, widgets = 6 },
@@ -204,14 +224,14 @@ local BUDGET_CEIL = {
         macrosTabMPAIO                  = { bytes = 99900, api = 29, rows = 0, frames = 0, widgets = 27 },
         macrosTabFLASK                  = { bytes = 235000, api = 65, rows = 6, frames = 17, widgets = 57 },
         macrosTabCMBTPOT                = { bytes = 260600, api = 73, rows = 7, frames = 20, widgets = 62 },
-        macrosTabSTATFOOD               = { bytes = 319400, api = 208, rows = 9, frames = 26, widgets = 72 },
+        macrosTabSTATFOOD               = { bytes = 328300, api = 233, rows = 9, frames = 26, widgets = 72 },
         macrosStepSTATFOOD              = { bytes = 71800, api = 21, rows = 4, frames = 10, widgets = 16 },
         macrosTabWPNENCH                = { bytes = 307500, api = 85, rows = 9, frames = 26, widgets = 73 },
-        macrosStepWPNENCH               = { bytes = 23900, api = 10, rows = 2, frames = 4, widgets = 6 },
+        macrosStepWPNENCH               = { bytes = 45800, api = 17, rows = 3, frames = 7, widgets = 11 },
         macrosTabPOISON                 = { bytes = 228500, api = 32, rows = 8, frames = 24, widgets = 56 },
         macrosTabAUGRUNE                = { bytes = 308400, api = 113, rows = 9, frames = 26, widgets = 71 },
         macrosStepAUGRUNE               = { bytes = 68300, api = 21, rows = 4, frames = 10, widgets = 16 },
-        macrosTabVANTUS                 = { bytes = 140700, api = 14, rows = 2, frames = 5, widgets = 35 },
+        macrosTabVANTUS                 = { bytes = 207000, api = 47, rows = 5, frames = 14, widgets = 50 },
         macrosTabBLOODLUST              = { bytes = 270500, api = 46, rows = 8, frames = 23, widgets = 66 },
         macrosTabBATTLEREZ              = { bytes = 234500, api = 34, rows = 6, frames = 17, widgets = 58 },
         macrosRepaint                   = { bytes = 124600, api = 69, rows = 0, frames = 0, widgets = 30 },
@@ -228,23 +248,23 @@ local BUDGET_CEIL = {
         macroBarPageTabGeneral          = { bytes = 56900, api = 2, rows = 0, frames = 0, widgets = 18 },
         macroBarPageTabLayout           = { bytes = 70100, api = 2, rows = 0, frames = 0, widgets = 23 },
         macroBarPageTabBarappearance    = { bytes = 100300, api = 16, rows = 0, frames = 0, widgets = 32 },
-        macroBarPageTabButtonappearance = { bytes = 129200, api = 6, rows = 0, frames = 0, widgets = 45 },
-        macroBarPageTabText             = { bytes = 127000, api = 6, rows = 0, frames = 0, widgets = 41 },
-        macroBarPageTabFlyout           = { bytes = 146900, api = 2, rows = 0, frames = 0, widgets = 54 },
+        macroBarPageTabButtonappearance = { bytes = 170000, api = 6, rows = 0, frames = 0, widgets = 59 },
+        macroBarPageTabText             = { bytes = 131100, api = 6, rows = 0, frames = 0, widgets = 41 },
+        macroBarPageTabFlyout           = { bytes = 152600, api = 2, rows = 0, frames = 0, widgets = 54 },
         macroBarPageTabButtons          = { bytes = 219300, api = 67, rows = 0, frames = 66, widgets = 22 },
-        macroBarUpdate                  = { bytes = 91000, api = 946, rows = 0, frames = 0, widgets = 0 },
-        macroBarRefresh                 = { bytes = 79900, api = 527, rows = 0, frames = 0, widgets = 0 },
+        macroBarUpdate                  = { bytes = 98500, api = 971, rows = 0, frames = 0, widgets = 0 },
+        macroBarRefresh                 = { bytes = 87400, api = 551, rows = 0, frames = 0, widgets = 0 },
         macroBarUnlock                  = { bytes = 1100, api = 6, rows = 0, frames = 0, widgets = 0 },
         reportDumpCategories            = { bytes = 165200, api = 59, rows = 0, frames = 18, widgets = 0, lines = 2, chat = 2 },
         reportDumpCategoriesStep        = { bytes = 18700, api = 2, rows = 0, frames = 0, widgets = 0, lines = 51, chat = 0 },
         reportDumpStatPriority          = { bytes = 10700, api = 4, rows = 0, frames = 0, widgets = 0, lines = 10, chat = 2 },
         reportDumpBags                  = { bytes = 3900, api = 7, rows = 0, frames = 0, widgets = 0, lines = 3, chat = 2 },
-        reportDumpPick                  = { bytes = 57700, api = 328, rows = 0, frames = 0, widgets = 0, lines = 36, chat = 2 },
-        reportDumpEvents                = { bytes = 15900, api = 2, rows = 0, frames = 0, widgets = 0, lines = 18, chat = 2 },
-        reportPriorityList              = { bytes = 48200, api = 248, rows = 0, frames = 0, widgets = 0, lines = 33, chat = 2 },
+        reportDumpPick                  = { bytes = 70000, api = 379, rows = 0, frames = 0, widgets = 0, lines = 41, chat = 2 },
+        reportDumpEvents                = { bytes = 17100, api = 2, rows = 0, frames = 0, widgets = 0, lines = 18, chat = 2 },
+        reportPriorityList              = { bytes = 60500, api = 289, rows = 0, frames = 0, widgets = 0, lines = 38, chat = 2 },
         reportAIOList                   = { bytes = 5600, api = 0, rows = 0, frames = 0, widgets = 0, lines = 8, chat = 2 },
-        reportList                      = { bytes = 72800, api = 0, rows = 0, frames = 0, widgets = 0, lines = 0, chat = 113 },
-        reportDiagnostics               = { bytes = 348200, api = 383, rows = 0, frames = 0, widgets = 0, lines = 5, chat = 3 },
+        reportList                      = { bytes = 75300, api = 0, rows = 0, frames = 0, widgets = 0, lines = 0, chat = 118 },
+        reportDiagnostics               = { bytes = 374300, api = 539, rows = 0, frames = 0, widgets = 0, lines = 5, chat = 3 },
         reportDiagnosticsStep           = { bytes = 21300, api = 2, rows = 0, frames = 0, widgets = 0, lines = 51, chat = 0 },
     },
     forever = {
@@ -259,7 +279,7 @@ local BUDGET_CEIL = {
         macrosTabBANDAGE                = { bytes = 231600, api = 59, rows = 6, frames = 17, widgets = 56 },
         macrosTabHPAIO                  = { bytes = 169700, api = 101, rows = 4, frames = 12, widgets = 39 },
         macrosTabMPAIO                  = { bytes = 101700, api = 44, rows = 0, frames = 0, widgets = 27 },
-        macrosTabFLASK                  = { bytes = 217800, api = 66, rows = 5, frames = 14, widgets = 51 },
+        macrosTabFLASK                  = { bytes = 241600, api = 81, rows = 6, frames = 17, widgets = 57 },
         macrosTabELIXIR                 = { bytes = 357500, api = 493, rows = 9, frames = 26, widgets = 72 },
         macrosStepELIXIR                = { bytes = 71800, api = 21, rows = 4, frames = 10, widgets = 16 },
         macrosTabCMBTPOT                = { bytes = 325300, api = 227, rows = 9, frames = 26, widgets = 72 },
@@ -288,9 +308,9 @@ local BUDGET_CEIL = {
         macroBarPageTabGeneral          = { bytes = 56900, api = 2, rows = 0, frames = 0, widgets = 18 },
         macroBarPageTabLayout           = { bytes = 70100, api = 2, rows = 0, frames = 0, widgets = 23 },
         macroBarPageTabBarappearance    = { bytes = 100300, api = 16, rows = 0, frames = 0, widgets = 32 },
-        macroBarPageTabButtonappearance = { bytes = 128600, api = 6, rows = 0, frames = 0, widgets = 45 },
-        macroBarPageTabText             = { bytes = 128500, api = 6, rows = 0, frames = 0, widgets = 41 },
-        macroBarPageTabFlyout           = { bytes = 146900, api = 2, rows = 0, frames = 0, widgets = 54 },
+        macroBarPageTabButtonappearance = { bytes = 170000, api = 6, rows = 0, frames = 0, widgets = 59 },
+        macroBarPageTabText             = { bytes = 131100, api = 6, rows = 0, frames = 0, widgets = 41 },
+        macroBarPageTabFlyout           = { bytes = 152600, api = 2, rows = 0, frames = 0, widgets = 54 },
         macroBarPageTabButtons          = { bytes = 220600, api = 67, rows = 0, frames = 66, widgets = 22 },
         macroBarUpdate                  = { bytes = 172600, api = 1284, rows = 0, frames = 0, widgets = 0 },
         macroBarRefresh                 = { bytes = 161600, api = 864, rows = 0, frames = 0, widgets = 0 },
@@ -300,11 +320,11 @@ local BUDGET_CEIL = {
         reportDumpStatPriority          = { bytes = 20500, api = 2, rows = 0, frames = 0, widgets = 0, lines = 19, chat = 2 },
         reportDumpBags                  = { bytes = 3900, api = 7, rows = 0, frames = 0, widgets = 0, lines = 3, chat = 2 },
         reportDumpPick                  = { bytes = 99600, api = 593, rows = 0, frames = 0, widgets = 0, lines = 47, chat = 2 },
-        reportDumpEvents                = { bytes = 18300, api = 0, rows = 0, frames = 0, widgets = 0, lines = 20, chat = 2 },
+        reportDumpEvents                = { bytes = 19200, api = 0, rows = 0, frames = 0, widgets = 0, lines = 20, chat = 2 },
         reportPriorityList              = { bytes = 87500, api = 503, rows = 0, frames = 0, widgets = 0, lines = 44, chat = 2 },
         reportAIOList                   = { bytes = 5600, api = 0, rows = 0, frames = 0, widgets = 0, lines = 8, chat = 2 },
-        reportList                      = { bytes = 71200, api = 0, rows = 0, frames = 0, widgets = 0, lines = 0, chat = 111 },
-        reportDiagnostics               = { bytes = 454700, api = 1032, rows = 0, frames = 0, widgets = 0, lines = 5, chat = 3 },
+        reportList                      = { bytes = 73700, api = 0, rows = 0, frames = 0, widgets = 0, lines = 0, chat = 116 },
+        reportDiagnostics               = { bytes = 480700, api = 1329, rows = 0, frames = 0, widgets = 0, lines = 5, chat = 3 },
         reportDiagnosticsStep           = { bytes = 20900, api = 2, rows = 0, frames = 0, widgets = 0, lines = 51, chat = 0 },
     },
 }
@@ -407,8 +427,16 @@ local CLIENT = KCM.SEED_CLIENT or "retail"
 -- drift carried Retail to 275885.1 before the fixes above recovered it. Forever 299100 from
 -- 2026-12-08 until CM-51 (2026-12-14) took it over; the suite failed on Forever until 2026-12-20.
 --
+-- RE-PINNED (retail only) 2026-12-31, the 2026-12-30 seed validation, three consecutive runs.
+--
+--   measured   retail  159793.3 bytes/iter, identical in all three; 145052.4 before the seeds moved.
+--              The +14740 is nine more seeded ids (STAT_FOOD +5, VANTUS +3, WPN_ENCH +1), about
+--              1640 bytes each: every candidate is scored once a pass and keeps one memo row.
+--              Spent on purpose, by owner rulings on the seeds.
+--   ceiling    retail  162900 = the measured figure plus 1.9%.
+--
 -- Lower it freely; raise it only by filling in those lines again — a rise IS the finding.
-local RECOMPUTE_BYTES_CEILINGS = { retail = 147300, forever = 311200 }
+local RECOMPUTE_BYTES_CEILINGS = { retail = 162900, forever = 311200 }
 local RECOMPUTE_BYTES_CEILING = RECOMPUTE_BYTES_CEILINGS[CLIENT] or RECOMPUTE_BYTES_CEILINGS.retail
 assert_(recompute.bytesPerIter <= RECOMPUTE_BYTES_CEILING,
     ("a recompute pass allocated %.1f bytes/iter, over the %d-byte %s ceiling")

@@ -85,6 +85,19 @@ local function holdUpdate(why)
     pendingUpdate = true
 end
 
+-- Whether the bar shows, and why (`[Bar] hidden: visibility never`), logged when the answer moves
+-- and never on a pass that left it alone.
+local function traceVisibility()
+    if not (isDebugOn() and KCM.DebugChanged) then return end
+    local BM = KCM.MacroBarModel
+    local state, why = BM.VisibilityResult()
+    if state == "hidden" then
+        KCM.DebugChanged("bar.visibility", "Bar", "hidden: %s", why)
+    else
+        KCM.DebugChanged("bar.visibility", "Bar", "%s: %s, %s slots", state, why, #BM.Visible())
+    end
+end
+
 -- The addon-wide master controls (options-ui-§15), read off db.profile rather
 -- than off the bar's own config: they are a different setting from
 -- `macroBar.scale` / `macroBar.alpha`, and the two COMPOSE. A player who has
@@ -345,7 +358,7 @@ local function buildBar()
         onDragStop = savePosition,
         -- The place spec (WidgetsDragHandle 18, LibKa0s#120; PS-CM). The library
         -- puts the strip centered on the edge the bar grows away from, `GAP` (2)
-        -- clear: under the bar while Vertical growth is Up (the first row is at
+        -- clear: under the bar while Vertical growth direction is Up (the first row is at
         -- the bottom then), on top otherwise, and on the other edge when that one
         -- would leave the screen. Its width is max(the bar's width, its own label
         -- and marks). `grow` is a getter, so a growth change is read on the next
@@ -600,6 +613,15 @@ function MB.Refresh()
     if combat and c.flyout then holdUpdate("flyout rebuild") end
 end
 
+--- Ask each button again whether it has nothing to use, at the edge of a fight: an AIO macro's two
+--- halves differ, and no macro is rewritten there to refresh the bar. `fighting` is the side being
+--- entered. Nothing at 100%, the default *Empty button opacity*.
+function MB.RefreshEmpty(fighting)
+    local c = bar and cfg()
+    if not c or (tonumber(c.emptyAlpha) or 1) >= 1 then return end
+    for _, btn in pairs(buttons) do KCM.MacroBarButton.FadeEmpty(btn, c, fighting) end
+end
+
 -- The one path that runs at near-frame frequency in combat: SPELL_UPDATE_COOLDOWN
 -- and BAG_UPDATE_COOLDOWN both land here, and each one walks every bar button
 -- plus every shown flyout row. That makes it the bucket worth attributing when a
@@ -668,6 +690,7 @@ function MB.Update()
             bar:SetScript("OnUpdate", nil)
             hideBar()
         end
+        traceVisibility()
         return true
     end
     ensure()
@@ -676,6 +699,7 @@ function MB.Update()
     applyLayout()
     applyLock()
     applyVisibility()
+    traceVisibility()
     -- Re-arm what the disable branch took off. Idempotent on a bar that never
     -- stood down: re-registering a driver replaces it.
     if KCM.MacroBarFlyout then KCM.MacroBarFlyout.StandUp() end
@@ -741,6 +765,7 @@ function MB.ApplyLock()
         holdUpdate("lock visibility")
     else
         applyVisibility()
+        traceVisibility()
     end
     return true
 end

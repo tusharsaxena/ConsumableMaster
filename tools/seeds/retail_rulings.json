@@ -12,7 +12,7 @@
     "ruling": "reject"
   },
   "AUG_RUNE:274797": {
-    "reason": "needs owner review: ExpansionID -3 is no Retail expansion (an event or special-mode copy, by the look of it), new since the refresh, and whether it is reusable is not in DB2",
+    "reason": "owner ruling 2026-12-31: ExpansionID -3 is no Retail expansion and no auction house record exists, so it looks like an event or special-mode copy; the bags still find it by its tooltip",
     "ruling": "reject"
   },
   "CMBT_POT:241289": {
@@ -252,8 +252,8 @@
     "ruling": "reject"
   },
   "STAT_FOOD:242274": {
-    "reason": "needs owner review: a highest-secondary-stat meal already in 12.0.5.67114 at the 2026-04-22 refresh and not seeded; the seed ships no meal of that shape, and whether that is deliberate is not recorded",
-    "ruling": "reject"
+    "reason": "owner ruling 2026-12-31: a cooked base-tier meal, traded on the auction house, whose highest-secondary-stat buff the tooltip parser and the Ranker already read; this shape of meal belongs in the seed",
+    "ruling": "accept"
   },
   "STAT_FOOD:242287": {
     "reason": "Arcano Cutlets (Well Fed: Critical Strike); the shipped comment at 242286 names it, but 242286 is Fel-Kissed Filet, so this is the id the seed meant",
@@ -380,8 +380,8 @@
     "ruling": "reject"
   },
   "STAT_FOOD:255848": {
-    "reason": "needs owner review: a highest-secondary-stat meal already in 12.0.5.67114 at the 2026-04-22 refresh and not seeded; the seed ships no meal of that shape, and whether that is deliberate is not recorded",
-    "ruling": "reject"
+    "reason": "owner ruling 2026-12-31: a cooked base-tier meal, traded on the auction house, whose highest-secondary-stat buff the tooltip parser and the Ranker already read; this shape of meal belongs in the seed",
+    "ruling": "accept"
   },
   "STAT_FOOD:268679": {
     "reason": "a Hearty variant of shipped 255847; Defaults_StatFood.lua's header seeds the base tier only, and auto-discovery takes the Hearty ones",
@@ -392,20 +392,20 @@
     "ruling": "reject"
   },
   "STAT_FOOD:275258": {
-    "reason": "needs owner review: a highest-secondary-stat meal new since the refresh (absent from the Item table of 12.0.5.67114, the build live at the 2026-04-22 refresh); the seed ships no meal of that shape and left out its 12.0 twins (242274, 255848), so whether the shape belongs is the owner's call",
-    "ruling": "reject"
+    "reason": "owner ruling 2026-12-31: a cooked base-tier meal, traded on the auction house, whose highest-secondary-stat buff the tooltip parser and the Ranker already read; this shape of meal belongs in the seed",
+    "ruling": "accept"
   },
   "STAT_FOOD:275259": {
     "reason": "a Hearty variant; Defaults_StatFood.lua's header seeds the base tier only, and auto-discovery takes the Hearty ones",
     "ruling": "reject"
   },
   "STAT_FOOD:275260": {
-    "reason": "needs owner review: a highest-secondary-stat meal new since the refresh (absent from the Item table of 12.0.5.67114, the build live at the 2026-04-22 refresh); the seed ships no meal of that shape and left out its 12.0 twins (242274, 255848), so whether the shape belongs is the owner's call",
-    "ruling": "reject"
+    "reason": "owner ruling 2026-12-31: a cooked base-tier meal, traded on the auction house, whose highest-secondary-stat buff the tooltip parser and the Ranker already read; this shape of meal belongs in the seed",
+    "ruling": "accept"
   },
   "STAT_FOOD:275261": {
-    "reason": "needs owner review: a highest-secondary-stat meal new since the refresh (absent from the Item table of 12.0.5.67114, the build live at the 2026-04-22 refresh); the seed ships no meal of that shape and left out its 12.0 twins (242274, 255848), so whether the shape belongs is the owner's call",
-    "ruling": "reject"
+    "reason": "owner ruling 2026-12-31: a cooked base-tier meal, traded on the auction house, whose highest-secondary-stat buff the tooltip parser and the Ranker already read; this shape of meal belongs in the seed",
+    "ruling": "accept"
   },
   "STAT_FOOD:275262": {
     "reason": "a Hearty variant; Defaults_StatFood.lua's header seeds the base tier only, and auto-discovery takes the Hearty ones",
@@ -415,17 +415,29 @@
     "reason": "a Hearty variant; Defaults_StatFood.lua's header seeds the base tier only, and auto-discovery takes the Hearty ones",
     "ruling": "reject"
   },
-  "VANTUS:245879": {
-    "reason": "needs owner review: the crafting-quality 13 twin of shipped 245880; VANTUS matches by whitelist alone (core/Classifier.lua VANTUS_IDS), so unlike the other lists' tiers this one is never discovered from bags",
+  "STAT_PRIORITY:15_1496": {
+    "reason": "owner ruling 2026-12-31: Witch is a specialization of class 15 (Traveler), new on 12.1.7; no source for its secondary order was found and DB2 does not say players can pick the class, so it stays on the primary-stat fallback; a row would be added by hand",
     "ruling": "reject"
+  },
+  "STAT_PRIORITY:15_1497": {
+    "reason": "owner ruling 2026-12-31: Slayer is a specialization of class 15 (Traveler), new on 12.1.7; no source for its secondary order was found and DB2 does not say players can pick the class, so it stays on the primary-stat fallback; a row would be added by hand",
+    "ruling": "reject"
+  },
+  "STAT_PRIORITY:15_1498": {
+    "reason": "owner ruling 2026-12-31: Inquisitor is a specialization of class 15 (Traveler), new on 12.1.7; no source for its secondary order was found and DB2 does not say players can pick the class, so it stays on the primary-stat fallback; a row would be added by hand",
+    "ruling": "reject"
+  },
+  "VANTUS:245879": {
+    "reason": "owner ruling 2026-12-31: the crafting-quality 13 twin of shipped 245880; VANTUS matches by whitelist alone, so both qualities ship, because the bags never supply the other",
+    "ruling": "accept"
   },
   "VANTUS:272194": {
-    "reason": "needs owner review: it targets Ula'tek Temple, which is not a JournalInstance on 12.1.5.70783, so its raid tier may not be live; Defaults_Vantus.lua adds a rune as its tier ships",
-    "ruling": "reject"
+    "reason": "owner ruling 2026-12-31: crafting quality 13, traded on the auction house; accepted although the raid its text names, Ula'tek Temple, is still not a JournalInstance on 12.1.7.71586 (the journal has The Venomous Abyss)",
+    "ruling": "accept"
   },
   "VANTUS:272195": {
-    "reason": "needs owner review: it targets Ula'tek Temple, which is not a JournalInstance on 12.1.5.70783, so its raid tier may not be live; Defaults_Vantus.lua adds a rune as its tier ships",
-    "ruling": "reject"
+    "reason": "owner ruling 2026-12-31: crafting quality 14, traded on the auction house; accepted although the raid its text names, Ula'tek Temple, is still not a JournalInstance on 12.1.7.71586 (the journal has The Venomous Abyss)",
+    "ruling": "accept"
   },
   "WPN_ENCH:220156": {
     "reason": "outside Defaults_WpnEnch.lua's scope (Enchanting oils, Blacksmithing whetstones and weightstones): a poison-proc wax, quality 1, item level 610",
@@ -488,11 +500,11 @@
     "ruling": "reject"
   },
   "WPN_ENCH:243737": {
-    "reason": "needs owner review: a Midnight Enchanting oil already in 12.0.5.67114 and not seeded at the 2026-07 refresh; whether the omission is deliberate is not recorded",
-    "ruling": "reject"
+    "reason": "owner ruling 2026-12-31: a Midnight Enchanting oil, traded on the auction house, in the same quality tier as the two Midnight oils shipped",
+    "ruling": "accept"
   },
   "WPN_ENCH:243738": {
-    "reason": "needs owner review: a Midnight Enchanting oil already in 12.0.5.67114 and not seeded at the 2026-07 refresh; whether the omission is deliberate is not recorded",
+    "reason": "owner ruling 2026-12-31: the crafting-quality 14 twin of 243737; the list ships one quality tier per item and the bags supply the other",
     "ruling": "reject"
   },
   "shipped:renamed:HS:224464": {

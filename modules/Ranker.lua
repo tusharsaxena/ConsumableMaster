@@ -863,10 +863,6 @@ function R.Explain(catKey, itemID, ctx)
 end
 
 -- Expose helpers for tests / debug code that wants per-signal insight.
-R._scorers                    = scorers
 R._statWeight                 = statWeight
-R._rankedWeight               = rankedWeight
 R.RANK_BASE                   = RANK_BASE
-R._scoreByStatPriority        = scoreByStatPriority
 R._qualifiesForImmediateBonus = qualifiesForImmediateBonus
-R._augAmount                  = augAmount

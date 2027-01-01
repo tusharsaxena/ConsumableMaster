@@ -11,7 +11,8 @@
 -- 11.x). WoW Forever's seeds one per weapon kind (blade stone, weightstone,
 -- wizard or mana oil, proc oil) per ~10-level band; rogue poisons belong to
 -- the poison category, never here.
--- Source: Wowhead, 2026-07.
+-- Source: Wowhead, 2026-07. Last refresh: 2026-12-30 against Retail 12.1.7.71586 on wago.tools
+-- (tools/seeds/seeds.py, docs/seed-research/2026-12-30-retail/).
 -- WoW Forever Source: wago.tools DB2 (wowf), ForeverDB (evidence only, no rows copied), the owner's
 -- Auctionator and /cm probe seed stores (issue #46, which lifted the 2026-11-08 "empty by decision"
 -- ruling). Last refresh: 2026-11-27 against WoW Forever 1.60.1.71139 (tools/seeds/seeds.py,
@@ -34,6 +35,7 @@ KCM.SEED.WPN_ENCH = KCM.PerClient({
         224110,  -- Oil of Beledar's Grace
         222504,  -- Ironclaw Whetstone       (bladed weapons)
         222508,  -- Ironclaw Weightstone     (blunt weapons)
+        243737,  -- Smuggler's Enchanted Edge; added from the 2026-12-30 wago.tools validation (12.1.7.71586); Evidence: AH
     },
     -- WoW Forever: the top tier per ~10-level band (per stat, for a stat-keyed list), built from
     -- offline stores on 2026-11-27 (issue #46; the owner lifted the 2026-11-08 "empty by decision"

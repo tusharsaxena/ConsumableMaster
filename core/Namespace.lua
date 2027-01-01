@@ -20,7 +20,7 @@ NS.name = addonName
 -- therefore has to be set before either of them, and the bootstrap is the only
 -- file that runs earlier. (AbsorbTracker carries `NS.version` in its own
 -- core/Namespace.lua for exactly this reason.)
-NS.VERSION = "2.2.0"
+NS.VERSION = "2.3.0"
 
 -- ---------------------------------------------------------------------------
 -- One-shot timers a stand-down can cancel (slash-commands-§7)
@@ -52,14 +52,17 @@ function NS.After(delay, fn, onCancel)
     return handle
 end
 
---- Cancel every live KCM.After timer. Answers how many were canceled.
+--- Cancel every live KCM.After timer. Answers how many were canceled. The cancel hooks run after the
+--- walk, because one may arm a timer of its own.
 function NS.CancelTimers()
     local n = 0
+    local hooks = {}
     for handle, onCancel in pairs(liveTimers) do
         if handle.Cancel then handle:Cancel() end
         liveTimers[handle] = nil
         n = n + 1
-        if type(onCancel) == "function" then onCancel() end
+        if type(onCancel) == "function" then hooks[#hooks + 1] = onCancel end
     end
+    for _, hook in ipairs(hooks) do hook() end
     return n
 end

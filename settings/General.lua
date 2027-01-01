@@ -604,7 +604,7 @@ local function Build(mainCategory)
         defaultsAction  = doResetGeneralPage,
         -- What it resets, on the button (options-ui-§13). No O.KEYBINDS_UNCHANGED
         -- tail: this addon ships no key bindings (options-ui-§20).
-        defaultsTooltip = L["Restore this page's settings to their defaults: every Master controls row except Minimap button, the Window tab and the Skin tab. Your macros' lists, stat priorities and the Macro Bar page are not changed."],
+        defaultsTooltip = L["Restore every General setting on this profile to its default: every Master controls row except Minimap button, the Window tab and the Skin tab. Your macros' lists, stat priorities and the Macro Bar page are not changed."],
     })
     H.SetRenderer(ctx, render)
     return Settings.RegisterCanvasLayoutSubcategory(mainCategory, ctx.panel, L["General"])

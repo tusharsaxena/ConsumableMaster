@@ -236,6 +236,7 @@ local RESIDUE = {
     {"settings/Panel.lua", ", so the settings panel is unavailable, and so are /cm list, ", "DEGRADED STEM"},
     {"settings/Panel.lua", "the list.", "DEGRADED STEM"},
     {"settings/Panel.lua", "defaults action failed: ", "DIAGNOSTIC"},
+    {"settings/Panel.lua", "%s Defaults", "DIAGNOSTIC"},   -- the debug log's name for the button
     {"settings/Panel.lua", "onChange for ", "DIAGNOSTIC"},
     {"settings/Panel.lua", "button onClick failed: ", "DIAGNOSTIC"},
     {"settings/PanelRows.lua", "expected boolean", "VALIDATOR"},
@@ -279,7 +280,9 @@ local RESIDUE = {
 
     -- settings/Category.lua
     {"settings/Category.lua", "icon-button onClick failed: ", "DIAGNOSTIC"},
-    {"settings/Category.lua", "Macros page", "DEBUG SCOPE"},
+
+    -- settings/CategoryReset.lua
+    {"settings/CategoryReset.lua", "Macros page", "DEBUG SCOPE"},
 
     -- settings/Slash.lua — the twenty-three unrouted verb descriptions and their replies.
     {"settings/Slash.lua", "Show this help", "CLI SURFACE"},

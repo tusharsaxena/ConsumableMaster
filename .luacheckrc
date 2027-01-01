@@ -45,9 +45,6 @@ globals = {
     -- not name reads as a typo the moment anything here touches it
     -- (performance-§5).
     "ConsumableMasterPerfDB",
-    -- The seed probe's store (core/SeedProbeStore.lua), the third SavedVariables
-    -- global: an accepted deviation recorded in docs/ARCHITECTURE.md.
-    "ConsumableMasterProbeDB",
     "StaticPopupDialogs",
     "UISpecialFrames",
 }
@@ -171,11 +168,11 @@ files["modules/Ranker.lua"] = {
 }
 
 -- Three more receivers that arrive because the caller decides the calling convention: the
--- KCM_RESET_CATEGORY StaticPopupDialogs OnAccept in settings/Category.lua, which reads only the
+-- KCM_RESET_CATEGORY StaticPopupDialogs OnAccept in settings/CategoryReset.lua, which reads only the
 -- `data` payload Blizzard hands it; KCM.Schema:Set (settings/Panel.lua), published with method sugar per
 -- architecture-§5 and forwarding straight to Helpers.SetAndRefresh; and KCM:OnSlashCommand
 -- (settings/Slash.lua), which AceConsole invokes on the addon object.
-files["settings/Category.lua"] = { ignore = { "212/self" } }
+files["settings/CategoryReset.lua"] = { ignore = { "212/self" } }
 files["settings/Panel.lua"]    = { ignore = { "212/self" } }
 files["settings/Slash.lua"]    = { ignore = { "212/self" } }
 

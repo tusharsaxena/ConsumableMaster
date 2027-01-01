@@ -320,6 +320,16 @@ KCM.dbDefaults = {
             buttonBorderStyleFromSkin = true,
             iconZoom            = 8,     -- % crop per side; trims the icon's own dark edge
             showCount           = true,
+            -- The stack count on a button and on a flyout entry (settings review 2026-12-30,
+            -- D-1): its height in px, 0 the game's own size, and where it is pinned. The
+            -- defaults are the corner it has always sat in. Font, color and outline are the skin's.
+            countSize           = 0,
+            countPoint          = "BOTTOM_RIGHT",   -- 9-way grid; see MacroBarLayout.LABEL_POINTS
+            countOffsetX        = -2,
+            countOffsetY        = 2,
+            -- The icon of a button whose macro has nothing to use (the same review, D-2). 1 draws
+            -- it as any other. The icon texture alone fades, never the secure button.
+            emptyAlpha          = 1.0,
             tooltips            = true,
             -- OFF suppresses the ~1.5s global-cooldown swipe on every button
             -- (default OFF, i.e. suppression is ON out of the box). A REAL

@@ -126,7 +126,8 @@ end
 
 -- Every mark this addon draws: the six names in the declaration. The host draws
 -- ph:question (the help mark) and close (modules/MacroBar.lua's handle), segment (the drag handles of
--- settings/Category.lua, settings/StatPriority.lua, settings/MacroBar.lua) and
+-- settings/Category.lua, settings/StatPriority.lua, settings/MacroBar.lua),
+-- chevron-right (modules/MacroBarFlyout.lua's arrow, CM-112) and
 -- info (settings/Category.lua's score button); the library draws close, copy
 -- and clear on this addon's behalf once told its folder name (the debug console,
 -- the copy window, the perf panel), and info for an Options id list.
@@ -136,8 +137,8 @@ end
 -- KCM.SkinPanelMark, whose names this file's scan cannot read). `eye` is the skin picker's, drawn
 -- since core/SkinSetup.lua passes spec.preview (R6-PV). `minimise` and `expand` are the debug
 -- console's minimize mark, expanded and folded (LibKa0s v1.133.0, DebugLogWindow minor 6, LK-139).
-local DRAWN = { "chevron-down", "chevron-up", "clear", "close", "confirm", "copy", "expand", "eye",
-    "info", "minimise", "move", "ph:question", "reset", "segment", "settings", "star", "volume-high" }
+local DRAWN = { "chevron-down", "chevron-right", "chevron-up", "clear", "close", "confirm", "copy",
+    "expand", "eye", "info", "minimise", "move", "ph:question", "reset", "segment", "settings", "star", "volume-high" }
 
 test("MediaSetup: every mark this addon draws is one the library ships", function(t)
     -- The names are plain strings in this addon's source and the catalog is in

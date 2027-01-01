@@ -5,11 +5,7 @@
 -- Retail and on WoW Forever, into `db.global.probe` -- the account-wide half of
 -- AceDB's tree, never a profile, so a profile copy, reset or switch never reaches
 -- it (slash-commands-§2: the probe verb "stores under db.global.probe, never in a
--- SavedVariables global of its own"). Through 2026-12-08 it kept its own global,
--- ConsumableMasterProbeDB, under a register row the v2.127.0 rule reopened; the
--- owner ruled the move (CM-8), and SP.MigrateLegacy below carries an existing
--- store across once. The TOC keeps declaring the old global for one release so
--- that migration can read it (docs/ARCHITECTURE.md, Documented deviations).
+-- SavedVariables global of its own").
 -- Nothing here touches the macros or the picks. The record shape is written up in
 -- docs/seed-probe.md.
 --
@@ -44,10 +40,6 @@ local function now()
 end
 SP.Now = now
 
--- The SavedVariables global the store lived in before CM-8. Read once, by the
--- migration below, and never written except to clear it.
-SP.LEGACY_GLOBAL = "ConsumableMasterProbeDB"
-
 local function fresh()
     return { schemaVersion = SP.SCHEMA_VERSION, items = {} }
 end
@@ -77,73 +69,9 @@ function SP.Store()
     return db
 end
 
---- The one-time move out of the old global (CM-8, the owner's ruling of
---- 2026-12-08). Runs on every load and is idempotent by construction: it clears
---- the old global as it goes, so the next load finds nothing to move. With no
---- store under db.global.probe yet (or an empty one) the old store is adopted
---- whole; with both, the old store's items fill only the ids db.global.probe does
---- not hold, and the later auction-scan stamp is kept, since Blizzard's throttle
---- does not care which table remembered it. Answers the number of items moved,
---- or nil when there was nothing to move.
--- The keep-the-newer rule both migration paths share: `dst` takes `stamp` only when
--- it is later than the stamp `dst` already holds.
-local function keepNewerScan(dst, stamp)
-    if stamp and (tonumber(dst.lastAuctionScan) or 0) < stamp then dst.lastAuctionScan = stamp end
-end
-
--- No store under db.global.probe yet, or an empty one: the old store is adopted
--- whole, keeping db.global.probe's own scan stamp when that one is the later.
-local function adoptLegacy(g, legacy, items)
-    local cur = g.probe
-    legacy.items = items
-    if type(cur) == "table" and type(cur.lastAuctionScan) == "number" then
-        keepNewerScan(legacy, cur.lastAuctionScan)
-    end
-    g.probe = legacy
-    local moved = 0
-    for _ in pairs(items) do moved = moved + 1 end
-    return moved
-end
-
--- Both stores hold items: the old one fills only the ids db.global.probe lacks.
-local function mergeLegacy(cur, legacy, items)
-    local moved = 0
-    for id, rec in pairs(items) do
-        if cur.items[id] == nil then
-            cur.items[id] = rec
-            moved = moved + 1
-        end
-    end
-    keepNewerScan(cur, tonumber(legacy.lastAuctionScan))
-    return moved
-end
-
-function SP.MigrateLegacy()
-    local legacy = _G[SP.LEGACY_GLOBAL]
-    if legacy == nil then return nil end
-    local g = KCM.db and KCM.db.global
-    if type(g) ~= "table" then return nil end
-    _G[SP.LEGACY_GLOBAL] = nil
-    if type(legacy) ~= "table" then return nil end
-    local items = type(legacy.items) == "table" and legacy.items or {}
-    local cur = g.probe
-    local moved
-    if type(cur) ~= "table" or type(cur.items) ~= "table" or next(cur.items) == nil then
-        moved = adoptLegacy(g, legacy, items)
-    else
-        moved = mergeLegacy(cur, legacy, items)
-    end
-    if KCM.State and KCM.State.debug and KCM.Debug then
-        KCM.Debug("DB", "migrated seed probe store %s -> db.global.probe: %s items",
-            SP.LEGACY_GLOBAL, moved)
-    end
-    return moved
-end
-
 -- Called from KCM:OnInitialize (core/ConsumableMaster.lua), the first moment the
 -- client has read the SavedVariables file and AceDB has built db.global.
 function SP.InitStore()
-    SP.MigrateLegacy()
     return SP.Store()
 end
 

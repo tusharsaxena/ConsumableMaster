@@ -228,6 +228,7 @@ local PURE_LAYER_OMITS = {
     ["settings/MacroBarSlots.lua"] = true,
     ["settings/StatPriority.lua"] = true,
     ["settings/Category.lua"]    = true,
+    ["settings/CategoryReset.lua"] = true,
     ["settings/CategoryPools.lua"] = true,
     ["settings/CategoryAddByID.lua"] = true,
     ["settings/CategoryComposite.lua"] = true,
@@ -564,6 +565,8 @@ local SUITES = {
     "test_macrobar_buttons",
     "test_macrobar_layout",
     "test_macrobar_display",
+    -- The stack count's size and place, and an empty button's opacity (settings review 2026-12-30).
+    "test_macrobar_count",
     "test_macrobar_flyout",
     -- Where each frame sits: the layers table and the bar's strata and level bands (item 030).
     "test_macrobar_layers",

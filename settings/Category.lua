@@ -25,7 +25,8 @@
 --      The handle drags the row to a new priority. The list is LibKa0s-Widgets-1.0's
 --      pooled ReorderPool, one a tab, built once and bound again on every render
 --      (settings/CategoryPools.lua; FU-CM-LISTS, the owner's C6).
---   5. Inline "Reset category…" button (StaticPopup-confirmed, hence the ellipsis).
+--   5. Inline "Reset category…" button (StaticPopup-confirmed, hence the ellipsis;
+--      the popups and what they reset are settings/CategoryReset.lua's).
 --
 -- Composite layout (HP_AIO / MP_AIO), drawn by settings/CategoryComposite.lua:
 --   1. Section "Macro" — KCMMacroDragIcon row, the description and the legend.
@@ -195,7 +196,7 @@ local CATEGORY_DEFAULTS = (KCM.dbDefaults and KCM.dbDefaults.profile
 
 local MOUSEOVER_LABEL   = L["Cast on mouseover"]
 local MOUSEOVER_TOOLTIP = L["Rez whoever you are hovering (raid frame or corpse), falling back to "
-    .. "your target. Turn off to act on your target only."]
+    .. "your target. Turn off to act on your target only. Default: on."]
 
 local function recomputeAfterRow()
     if KCM.Pipeline and KCM.Pipeline.RequestRecompute then
@@ -261,6 +262,8 @@ local PROFILE_DEFAULTS   = (KCM.dbDefaults and KCM.dbDefaults.profile) or {}
 local EMPTY_ICON_PATH    = "emptyMacroIcon"
 local EMPTY_ICON_LABEL   = L["Empty macro icon"]
 local EMPTY_ICON_TOOLTIP = L["The icon every macro shows while it has nothing to use. A macro with a pick always shows that pick's own icon. Shared by every macro on every tab."]
+    -- KCM.EMPTY_ICON in words: each client ships its own (core/Compat.lua).
+    .. (KCM.SEED_CLIENT == "forever" and L[" Default: a note."] or L[" Default: a cooking pot."])
 
 H.AddRow({
     path = EMPTY_ICON_PATH, type = "number",
@@ -275,176 +278,18 @@ H.AddRow({
     apply = recomputeAfterRow,
 })
 
--- ---------------------------------------------------------------------
--- StaticPopup for per-category reset. One popup, shared across all
--- category tabs — the active catKey is parked in popup.data on show.
--- ---------------------------------------------------------------------
-
--- The session debug gate for this file's reset diagnostics, in one place
--- instead of once per log site. It stays a PREDICATE rather than a logging
+-- The session debug gate for this file's diagnostics, in one place instead of
+-- once per log site. It stays a PREDICATE rather than a logging
 -- wrapper on purpose: Lua evaluates call arguments before the callee runs, so a
 -- `dbg(fmt, ...)` wrapper would make KCM.Debug's arguments allocate even with
 -- debug off — the debug-logging-§4 zero-alloc rule these paths are written to.
--- Today's two call sites pass only a plain string, but the wrapper shape is
--- what makes the NEXT diagnostic (a tostring, a concat, a table) pay silently.
+-- The wrapper shape is what makes the NEXT diagnostic (a tostring, a concat, a table) pay silently.
 -- Same shape as core/ConsumableMaster.lua's and modules/MacroManager.lua's
 -- isDebugOn, and it reads KCM.State directly exactly as the inline sites did.
 local function isDebugOn()
     if KCM.State and KCM.State.debug then return true end
     return false
 end
-
--- The composite arm resets exactly these three fields and nothing else.
-local AIO_RESET_FIELDS = { "enabled", "orderInCombat", "orderOutOfCombat" }
-
--- Composite reset: restore the enabled flags and both section orders from the
--- shipped defaults, as ONE batch through the schema helper. Each row's validator
--- stores a copy, never an alias — aliasing dbDefaults would let a later edit
--- corrupt the defaults for the rest of the session. The batch's one reactor is
--- this popup's own recompute, and it rebuilds the tab once. A bulk reset, so its
--- one log line is `[Set] reset category <KEY>: N rows` (debug-logging-§10) --
--- `/cm aio <key> reset` is the same act and logs the same line.
-local function resetCompositeCategory(catKey)
-    local defaults = KCM.dbDefaults and KCM.dbDefaults.profile
-        and KCM.dbDefaults.profile.categories
-        and KCM.dbDefaults.profile.categories[catKey]
-    local cfg = KCM.db and KCM.db.profile and KCM.db.profile.categories
-        and KCM.db.profile.categories[catKey]
-    if not (defaults and cfg) then return end
-    local entries = {}
-    for i, f in ipairs(AIO_RESET_FIELDS) do
-        entries[i] = { path = ("categories.%s.%s"):format(catKey, f), value = defaults[f] or {} }
-    end
-    H.SetManyAndRefresh(entries, {
-        onChange = function()
-            if KCM.Pipeline and KCM.Pipeline.RequestRecompute then
-                KCM.Pipeline.RequestRecompute("options_aio_reset_cat")
-            end
-        end,
-        structural = true,
-        bulk = { act = "reset", scope = "category " .. catKey },
-    })
-end
-
--- Single-category reset: clear the user's own edits, through the registry
--- writer (architecture-§5). `discovered` is deliberately left alone —
--- auto-discovery findings survive a category reset — and that rule is
--- Selector.ResetBucket's, not this popup's.
-local function resetSingleCategory(catKey, specKey)
-    if not (KCM.Selector and KCM.Selector.ResetBucket
-            and KCM.Selector.ResetBucket(catKey, specKey)) then
-        return
-    end
-    afterMutation("options_reset_cat")
-end
-
--- Shared between single + composite reset paths. Caller passes the prompt
--- as the second arg to StaticPopup_Show, which substitutes into %s, and
--- the catKey/specKey/composite payload as the fourth arg (popup.data).
-StaticPopupDialogs["KCM_RESET_CATEGORY"] = {
-    text         = "%s",
-    button1      = L["Yes"],
-    button2      = L["No"],
-    timeout      = 0,
-    whileDead    = true,
-    hideOnEscape = true,
-    OnAccept = function(self, data)
-        if not data then return end
-        -- The popup can sit open into a pull, so the accept refuses as the press did (options-ui-§2).
-        if H.RefuseInCombat("reset", data.catKey) then return end
-        if data.composite then
-            resetCompositeCategory(data.catKey)
-        elseif data.poison and KCM.Settings.CategoryPoison then
-            -- The poison tab's own rows as well as its list (settings/CategoryPoison.lua).
-            KCM.Settings.CategoryPoison.Reset()
-        else
-            resetSingleCategory(data.catKey, data.specKey)
-        end
-    end,
-}
-
--- Show the per-category reset confirmation. Shared by the inline "Reset
--- category" buttons and the top-right Defaults button (options-ui-§5) so both
--- entry points land on the same popup with identical scope. For spec-aware
--- single categories the viewed spec is resolved at call time, matching the
--- panel the user is looking at.
-local function promptResetCategory(cat)
-    -- A host button, so the refusal is ours to ask before the popup opens (options-ui-§2).
-    if H.RefuseInCombat("reset", cat.key) then return end
-    if cat.composite then
-        local prompt = (L["Reset %s to defaults?"]):format(cat.displayName)
-        StaticPopup_Show("KCM_RESET_CATEGORY", prompt, nil, {
-            catKey    = cat.key,
-            composite = true,
-        })
-    else
-        local specKey = cat.specAware and (O.ResolveViewedSpec and O.ResolveViewedSpec()) or nil
-        local prompt = (L["Reset %s%s to defaults?"]):format(
-            cat.displayName,
-            cat.specAware and L[" (viewed spec)"] or "")
-        StaticPopup_Show("KCM_RESET_CATEGORY", prompt, nil, {
-            catKey    = cat.key,
-            specKey   = specKey,
-            composite = false,
-            poison    = cat.poison and true or false,
-        })
-    end
-end
-
--- ---------------------------------------------------------------------
--- The page's Defaults: every tab, behind a confirmation (options-ui-§13)
--- ---------------------------------------------------------------------
---
--- PAGE-WIDE, NOT THE TAB ON SCREEN. options-ui-§13: the page's Defaults "MUST NOT narrow to the
--- visible tab". It did until the settings rework of 2026-12-09 (D-1), and then it was the same act
--- as the tab's own Reset category…, so no button reset the page. Now it resets every row this page
--- declares (`panel == "macros"`: Empty macro icon, Cast on mouseover, both composites' choices and
--- order, the Poison rows) as ONE batch through the schema helper, and then every category's added,
--- blocked and pinned items, every spec's bucket included (Selector.ResetAllBuckets, which keeps
--- what the bags discovered). Stat priorities are a different page's and are not touched.
---
--- Confirmed first, because the lists are the player's curation and sixteen tabs of it go at once
--- (options-ui-§13, *A page Defaults that reaches player-curated data confirms first*, standard
--- v2.129.0; the per-tab Reset category… is the separate per-instance act that bullet names).
--- The press is refused in combat by the library at the Defaults control before the popup opens;
--- the ACCEPT is refused here as well, because a popup can sit open into a pull. Both are the
--- library's refusal (O.RefuseInCombat, Options minor 41): one gray notice a combat, one Cfg line,
--- and no sentence of this addon's own beside it (options-ui-§2, anti-pattern #132).
-local function resetMacrosPage()
-    if H.RefuseInCombat("defaults", "macros") then return end
-    local entries = {}
-    for _, def in ipairs(KCM.Settings.Schema) do
-        if def.panel == "macros" and def.default ~= nil then
-            local v = def.default
-            entries[#entries + 1] = { path = def.path, value = type(v) == "table" and CopyTable(v) or v }
-        end
-    end
-    -- The batch is all or nothing and runs FIRST: a refused batch leaves the lists alone too.
-    -- One recompute for the batch, instead of each row's own.
-    if not H.SetManyAndRefresh(entries, {
-        onChange   = function()
-            if KCM.Pipeline and KCM.Pipeline.RequestRecompute then
-                KCM.Pipeline.RequestRecompute("options_reset_macros_page")
-            end
-        end,
-        structural = true,
-        bulk       = { act = "reset", scope = "Macros page" },
-    }) then return end
-    if KCM.Selector and KCM.Selector.ResetAllBuckets then KCM.Selector.ResetAllBuckets() end
-    afterMutation("options_reset_macros_page")
-end
-
--- The popup names the scope in its own text, so the confirmation says what the button's tooltip
--- said (A-2 of the 2026-12-09 rework).
-StaticPopupDialogs["KCM_RESET_MACROS_PAGE"] = {
-    text         = L["Reset every tab on the Macros page? Every category's added, blocked and pinned items (all specs) and every choice on its tabs go back to their defaults. Discovered items and stat priorities are kept."],
-    button1      = L["Yes"],
-    button2      = L["No"],
-    timeout      = 0,
-    whileDead    = true,
-    hideOnEscape = true,
-    OnAccept     = function() resetMacrosPage() end,
-}
 
 -- ---------------------------------------------------------------------
 -- Small AceGUI builders shared by single + composite renderers
@@ -468,7 +313,7 @@ local function iconBtnClicked(widget)
     if not fn then return end
     local ok, err = pcall(fn, widget)
     if not ok then
-        H.TraceCaught("icon-button '" .. tostring(widget:GetUserData("kcmLabel")) .. "'", err)
+        H.TraceCaught(err, "icon-button '%s'", widget:GetUserData("kcmLabel"))
         KCM.Say("icon-button onClick failed: " .. tostring(err))
     end
 end
@@ -549,7 +394,8 @@ KCM.Settings.MacrosPage = KCM.Settings.MacrosPage or {}
 KCM.Settings.MacrosPage.NewRow        = newRow
 KCM.Settings.MacrosPage.AfterMutation = afterMutation
 -- The page's helper table, which settings/CategoryPools.lua fills with the pooled lists' helpers at
--- its load: this file reaches those at RENDER time only (Page.PlacePool, Page.ParkPools, ...).
+-- its load, and settings/CategoryReset.lua with the reset prompt: this file reaches those at RENDER
+-- time only (Page.PlacePool, Page.ParkPools, Page.PromptResetCategory, ...).
 local Page = KCM.Settings.MacrosPage
 
 -- ---------------------------------------------------------------------
@@ -1075,10 +921,10 @@ local function renderSingle(ctx, cat)
     H.AddSpacer(scroll, 12)
     H.Button(ctx, {
         text    = L["Reset category…"],
-        tooltip = L["Clear added/blocked items and pin overrides for this category"]
+        tooltip = L["Clear this category's added, blocked and pinned items"]
                   .. (cat.specAware and L[" (viewed spec only)"] or "")
-                  .. L[". Discovered items (from bag scans) are preserved."],
-        onClick = function() promptResetCategory(cat) end,
+                  .. L[". Discovered items are kept."],
+        onClick = function() Page.PromptResetCategory(cat) end,
     })
 
     if scroll.DoLayout then scroll:DoLayout() end
@@ -1107,7 +953,6 @@ Page.MakeMacroDragIcon = makeMacroDragIcon
 Page.CancelReorder    = cancelReorder
 Page.ScrollOffset     = scrollOffset
 Page.RestoreScroll    = restoreScroll
-Page.PromptResetCategory = promptResetCategory
 
 -- ---------------------------------------------------------------------
 -- The Macros page — one page, one tab per category (options-ui-§13)
@@ -1254,14 +1099,14 @@ local function renderMacros(ctx)
     -- Anything else rebuilds: the record the re-sync compares against goes first.
     ctx.__prio = nil
     local cat, tabs = activeCategory(ctx)
-    -- The in-game timer (DebugLogTiming, performance-§13): one [TIMING] line a structural render in
-    -- the debug console, the page's first draw against the first-open budget and every later one
-    -- (a tab switch, a mutation's repaint) against the transition budget. The rows a build steps
-    -- in later are the stepper's own [TIMING] line.
+    -- The in-game timer (DebugLogTiming, performance-§13): one [TIMING] line in the debug console for
+    -- the page's first draw, against the first-open budget, and one a tab change, against the
+    -- transition budget. A redraw of the tab on screen is not timed: AIO Health, AIO Mana and Poison
+    -- redraw whole on every pass. The rows a build steps in later are the stepper's own line.
     local D = KCM.DebugLog and KCM.DebugLog.instance
-    local timer = D and D.OpenTimer
-        and D:OpenTimer("macros:" .. tostring(ctx.activeTab), ctx.__timedOnce and "transition" or "open")
-    ctx.__timedOnce = true
+    local timer = D and D.OpenTimer and ctx.__timedTab ~= ctx.activeTab
+        and D:OpenTimer("macros:" .. tostring(ctx.activeTab), ctx.__timedTab and "transition" or "open")
+    ctx.__timedTab = ctx.activeTab
 
     -- The band FIRST, then the strip: the strip's reservation reads the band's height
     -- (O.PageHeader's own instruction).
@@ -1322,13 +1167,13 @@ local function Build(mainCategory)
     ctx = H.CreatePanel("KCMMacrosPanel", L["Macros"], {
         panelKey = "macros",
         -- Top-right Defaults button (options-ui-§5) → EVERY tab of this page, behind
-        -- the confirmation popup that names the scope (resetMacrosPage above). It was
+        -- the confirmation popup that names the scope (settings/CategoryReset.lua's resetMacrosPage). It was
         -- scoped to the tab on screen until the settings rework of 2026-12-09, which
         -- options-ui-§13 forbids; the per-tab reset is each tab's Reset category….
         defaultsAction = function()
             StaticPopup_Show("KCM_RESET_MACROS_PAGE")
         end,
-        defaultsTooltip = L["Restore every tab on this page to its defaults: every category's added, blocked and pinned items (all specs), and every choice its tabs offer (the AIO macros' choices and order, the Poison choices, Cast on mouseover where a tab has it, and Empty macro icon). Discovered items and stat priorities are kept. To reset one category, use Reset category… on its tab."],
+        defaultsTooltip = L["Restore every Macros setting on this profile to its default: every category's added, blocked and pinned items (all specs), and every choice its tabs offer (the AIO macros' choices and order, the Poison choices, Cast on mouseover where a tab has it, and Empty macro icon). Discovered items and stat priorities are kept. To reset one category, use Reset category… on its tab."],
     })
     O._macrosCtx = ctx
     H.SetRenderer(ctx, renderMacros)

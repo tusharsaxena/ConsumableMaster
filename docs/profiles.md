@@ -1,6 +1,6 @@
 # Profiles
 
-ConsumableMaster stores **every setting per profile**, and surfaces AceDB's own profile management as
+ConsumableMaster stores **every setting per profile**, the minimap button's aside, and surfaces AceDB's own profile management as
 a settings page. That makes profiles part of the addon's user-visible behavior rather than an AceDB
 implementation detail, which is why they have a page here (`documentation-§3`).
 
@@ -14,24 +14,29 @@ The stored shape inside a profile is [schema.md](schema.md); the pages around th
 setup rather than an empty one. `defaults/Profile.lua` is the **only** place a profile default is
 declared (`savedvariables-§2`).
 
-Everything the player can set lives in `db.profile`, so a profile carries all of it:
+Everything else the player can set lives in `db.profile`, so a profile carries all of it:
 
 | In the profile | What it is |
 |---|---|
 | `enabled`, `visibility`, `scale`, `alpha` | The General page's Master controls |
-| `categories` | Every category's added / blocked / pinned / discovered sets (per spec for the spec-aware ones: four on Retail, six on WoW Forever), each composite's enabled flags and two section orders, and Battle Rez's mouseover flag |
+| `general` | The General page's Window tab: the fade, its two durations and the tool window scale |
+| `emptyMacroIcon` | The icon an empty macro stores (the Macros page's *Empty macro icon*) |
+| `categories` | Every category's added / blocked / pinned / discovered sets (per spec for the spec-aware ones: four on Retail, six on WoW Forever), each composite's enabled flags and two section orders, Battle Rez's mouseover flag, and the Poison tab's choices (Retail's two orders and In macro flags, WoW Forever's family per hand) |
 | `statPriority` | Every spec's stat order |
 | `macroBar` | Every Macro Bar setting, the slot order and shown set, and the drag-set position |
-| `skin` | The skin this addon wears (the source, the skin, the Scope, the Font and Texture overrides) and whether this profile has closed the first-run skin picker |
+| `skin` | The skin this addon wears (the source, the skin, the Scope, the Font and Texture overrides, the Font outline) and whether this profile has closed the first-run skin picker |
 | `macroState` | The macro fingerprint cache — learned data, not a setting, but per profile all the same |
 
-Three things are deliberately **not** in a profile, and none of them moves when one does:
+Five things are deliberately **not** in a profile, and none of them moves when one does:
 
 - `global.schemaVersion`, the account-wide migration marker. Its shipped default is `0`, never a
   real version: AceDB strips a stored value equal to its default at logout, and backfills a declared
   default onto a legacy account that stored none, so a real version there could erase the stamp or
   make a pre-runner account read as migrated (`savedvariables-§1`). `RunMigrations` walks it to the
   current version.
+- `global.minimap`, whether the minimap button is shown and where it sits. It belongs to the
+  installation ([settings-panel.md](settings-panel.md#the-minimap-button-row--shown-says-one-thing-the-store-says-the-other)).
+- `global.probe`, the seed probe's item records ([seed-probe.md](seed-probe.md)).
 - `ConsumableMasterPerfDB`, the perf capture ring. It is a SavedVariable of its own, outside AceDB
   entirely (the TOC's `## SavedVariables` line).
 - The debug console's visibility and the session logging flag. Both are session state.
@@ -107,7 +112,7 @@ prints the one library-absent line and switches nothing. The dispatch side is
 
 A profile act is not a settings change: every stored value is different afterwards, and every surface
 has to follow. `KCM.RegisterProfileCallbacks` (`core/ConsumableMaster.lua`) installs **one** reaction
-for all three AceDB callbacks:
+for the three AceDB callbacks that change the live profile:
 
 ```lua
 db.RegisterCallback(target, "OnProfileChanged", reload("profile_changed"))
@@ -115,7 +120,10 @@ db.RegisterCallback(target, "OnProfileCopied",  reload("profile_copied"))
 db.RegisterCallback(target, "OnProfileReset",   reload("profile_reset"))
 ```
 
-It runs seven steps, in this order:
+A fourth, `OnProfileDeleted`, only writes `[Set] deleted profile '<name>'` while debug is on: a delete
+leaves the live profile as it was, so there is nothing to re-apply.
+
+The reaction runs seven steps, in this order:
 
 1. **The act's one log line** (below).
 2. **The first-run skin picker comes down, quietly** (`KCM.HideSkinPicker`): a showing belongs to

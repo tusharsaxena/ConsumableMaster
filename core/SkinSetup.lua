@@ -606,6 +606,7 @@ function KCM.MaybeShowSkinPicker()
             dropPickerDeferral()
             KCM.MaybeShowSkinPicker()
         end, KCM.RejectedEvents)
+        if KCM.Debug then KCM.Debug("Skin", "picker held: in combat") end
         return nil
     end
     return H.SkinPicker(KCM.SkinPickerSpec())

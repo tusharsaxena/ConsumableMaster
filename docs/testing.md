@@ -170,7 +170,7 @@ a declared skip is in neither figure (`testing-§5`). A **declared skip** is a c
 registered with a third argument giving its reason, which the runner never executes,
 never folds into the pass count, and never lets change the exit code. The inventory
 discloses each one inline as `(skipped: <reason>)` and counts it on its own `| Skipped |`
-row just above Total (this repo holds kit revision 82; the row arrived at revision 38, LibKa0s v1.71.0, and revision 37 folded skips into
+row just above Total (this repo holds kit revision 84; the row arrived at revision 38, LibKa0s v1.71.0, and revision 37 folded skips into
 Total, which left the badge's total one above what runs), so the difference stays visible
 without being counted as a pass.
 A skip is for a case that has been written and watched failing against a defect the fix
@@ -214,11 +214,14 @@ first and arrives on the next standards sync.
 
 Four exclusions, each named directory by directory or file by file inside the gate so the list
 cannot grow by widening a pattern: vendored code (`libs/`, `tests/_kit/`); the frozen dated
-bundles under `docs/audits/`, `docs/automated-tests/`, `docs/perf-analysis/`, `docs/reviews/`
-and `docs/revendor/`; `locales/enGB.lua`, which is what a British locale file is for and which
-this addon does not ship; and the gate's own file. A spelling this repo may not correct would go
-in an optional `tests/prose_waivers.lua`, per file and per word; there is none today. `docs/superpowers/` is dated but
-is authored prose people still read, so it stays in scope.
+bundles under `docs/audits/`, `docs/automated-tests/`, `docs/perf-analysis/`, `docs/reviews/`,
+`docs/revendor/`, `docs/superpowers/`, `docs/investigations/`, `docs/seed-research/`,
+`docs/test-sim/` and `docs/settings-rework/` (the three store-root files `docs/automated-tests/README.md`,
+`docs/automated-tests/RESULTS.md` and `docs/perf-analysis/README.md` are still read);
+`locales/enGB.lua`, which is what a British locale file is for and which this addon does not ship;
+and the gate's own file. A spelling this repo may not correct goes in `tests/prose_waivers.lua`,
+per file and per word. Its one word today is LibKa0s's own icon key for the debug console's
+minimize mark, waived in `CLAUDE.md`, `tests/test_debuglog.lua` and `tests/test_mediasetup.lua`.
 
 The gate exists because the sweep alone did not hold. `M4-13` corrected 51 lines across 22 files
 and left nothing watching; four commits later `M4-18`, `M4-21` and `M4-22` had put 26 back, in

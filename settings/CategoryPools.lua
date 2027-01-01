@@ -121,16 +121,29 @@ end
 -- The registry: the page's lists, by name, on its ctx
 -- ---------------------------------------------------------------------
 
---- The lists' `[Prio]` sink: a CALL-TIME forwarder, because a list is built once and the debug flag
---- can change after it (the library logs nothing while it is off).
-local function listDebug(fmt, ...)
-    if KCM.State and KCM.State.debug and KCM.Debug then KCM.Debug("Prio", fmt, ...) end
+--- A pooled list's debug sink, `[Prio]` unless `tag` says otherwise: a CALL-TIME forwarder, because
+--- a list is built once and the debug flag can change after it (the library logs nothing while it is
+--- off). The library says "bound N rows" on every repaint, and an open page repaints after every
+--- pass, so that line is written only when it differs from the list's last one. A drag's lines
+--- (grab, drop) are acts and always land. Published for the Stat Priority page's list and the Macro
+--- Bar's slot list (`[Bar]`). `name` is the list's own, unique in the addon.
+function KCM.Settings.ListDebug(name, tag)
+    local key = "list:" .. name
+    tag = tag or "Prio"
+    return function(fmt, ...)
+        if not (KCM.State and KCM.State.debug and KCM.Debug) then return end
+        if fmt:find("^bound ") then
+            KCM.DebugChanged(key, tag, fmt, ...)
+        else
+            KCM.Debug(tag, fmt, ...)
+        end
+    end
 end
 
 --- The page's ONE ReorderPool call: every list on it shares the row measurements, the skin owner
 --- and the handle; `o` brings the rest (count, create, bind, release, restyle, onMove, and for the
 --- single tab's list its stepped first build).
-local function newPool(W, parent, o)
+local function newPool(W, parent, key, o)
     return W.ReorderPool(parent, {
         -- The STRIDE, not the row height: the box and its gap, as the old spacer after each row drew.
         stride        = ROW_STRIDE,
@@ -151,7 +164,7 @@ local function newPool(W, parent, o)
         stepRows      = o.stepRows,
         step          = o.step,
         onStep        = o.onStep,
-        debug         = listDebug,
+        debug         = KCM.Settings.ListDebug(key),
     })
 end
 
@@ -176,7 +189,7 @@ local function placePool(ctx, scroll, key, data, spec)
         list:Attach(parent)
         list:Refresh()
     else
-        list = newPool(W, parent, spec(key))
+        list = newPool(W, parent, key, spec(key))
         ctx.kcmPools[key] = list
     end
     -- One stride a row, as the stacked rows and their spacers were: Height() stops at the last
@@ -282,7 +295,6 @@ local function renderToggleSection(ctx, scroll, sec)
     end
 end
 
-Page.ReorderWidgets      = reorderWidgets
 Page.RenderRowHandle     = renderRowHandle
 Page.HoldRow             = holdRow
 Page.FitHold             = fitHold

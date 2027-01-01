@@ -244,7 +244,7 @@ Total.
 - DebugLogSetup: the folder name the descriptor carries names art that exists
 - DebugLogSetup: the console's font comes out of the payload, with a real client fallback
 
-### test_debugcoverage.lua (20)
+### test_debugcoverage.lua (38)
 
 - the console's change gate counts what it held back, and the host keeps no gate of its own
 - a Clear re-arms both change gates and the count they hold
@@ -266,6 +266,24 @@ Total.
 - a flyout cap is logged once while it holds, and again when it moves
 - [Init] names a stand-down and a missing optional library, and neither when all is well
 - a recompute deferred in combat logs its reason, quiet on repeat, edges always
+- Bus: a stand-up with refused messages joins their names only while logging is on
+- a caught settings error builds its site text only while logging is on
+- an upgrade at login lands in the log once logging is turned on
+- a profile just made is stamped with no migration line
+- the login sweep's line lands once logging is turned on, and an empty sweep holds none
+- an owned item the pick passed over is named with its reason, once
+- the passed-over lines cost nothing while logging is off, and never the pass
+- a combined macro's line names its picks, and a two-hand macro's both slots
+- the macro bar says whether it shows, and why, when that moves
+- a deleted profile is one [Set] line, and nothing while logging is off
+- a refused priority, stat, aio or bar command is one [Cmd] refused line naming the guard
+- the first-run skin picker held by combat is one [Skin] line
+- a list's bound line is written when it changes; a drag's lines always are
+- the open Buttons tab logs its list once, and again when a slot is hidden
+- the Macros page is timed once a tab change, not once a redraw
+- bag updates and item-info events taking turns are one [Calc] line each
+- a color drag saves at most once per 50 ms, and ends on the last color
+- a stand-down in the middle of a color drag stores it, and the next drag still saves
 
 ### test_docmap.lua (1)
 
@@ -334,7 +352,7 @@ Total.
 - Disabled 11: an uncached panel row hydrates while disabled, and the set stays EMPTY
 - Disabled 11b: enabled, a panel row requests nothing on its own
 
-### test_diagnostics.lua (16)
+### test_diagnostics.lua (19)
 
 - Diagnostics: the DX-CM sections are supplied in order, and every one runs
 - Diagnostics: the descriptor names the brand and the sections
@@ -352,6 +370,9 @@ Total.
 - Diagnostics: a raising section costs one line and the next still runs
 - Diagnostics: `debug diagnostics` runs the report before the window toggle
 - Diagnostics: `diagnostics` is a COMMANDS row right after `debug`
+- Diagnostics: an owned item the pick passes over says why, below the top five too
+- Diagnostics: at most ten owned items below the top five, and the rest counted
+- Diagnostics: the macro bar's section says whether the bar shows, and why
 
 ### test_envsetup.lua (6)
 
@@ -409,7 +430,7 @@ Total.
 - Forever: a Retail profile's Vantus data loads, is not read, and survives a return to Retail
 - Forever: /cm gc leaves a Retail-only category's bucket untouched
 
-### test_poison.lua (29)
+### test_poison.lua (30)
 
 - Poison: the category exists on both clients, with its own model on each
 - Forever: every seeded rank has a family the dropdowns offer
@@ -428,6 +449,7 @@ Total.
 - Retail: the order and the In macro flags decide what is wanted
 - Retail: no aura is read in combat, and the macro keeps its last answer
 - Retail: a secret or raising aura read leaves the macro as it is
+- Retail: applied poisons that cannot be read are one [Macro] line until they can
 - Retail: the player's aura event rebuilds the macro only when its next cast moved
 - Poison: the aura and talent events are Retail's alone
 - Poison: a Retail rogue watches UNIT_AURA for the player alone, on a unit filter
@@ -470,8 +492,8 @@ Total.
 
 - OnEnable registers every client event the addon reacts to
 - OnEnable registers no event without a matching handler method
-- a retired event name leaves the other thirteen bound
-- a retired event name leaves the other thirteen bound on a client with no C_EventUtils
+- a retired event name leaves every other one bound
+- a retired event name leaves every other one bound on a client with no C_EventUtils
 - IsEventValid answering false rejects without calling RegisterEvent
 - a stand-down and stand-up does not record a rejected name twice
 - the degraded Core stub's SafeRegisterEvent records a raising name
@@ -813,7 +835,23 @@ Total.
 - macrobar cooldowns: the inactive path still applies the correct bling state
 - macrobar cooldowns: a frame lacking SetDrawBling degrades without error
 
-### test_macrobar_flyout.lua (21)
+### test_macrobar_count.lua (13)
+
+- macrobar count: the defaults draw today's count, on a button and on a flyout entry
+- macrobar count: size, anchor point and offsets reach the button and the flyout entry
+- macrobar count: a picked size draws with the skin's font ignored, and 0 puts the game's back
+- macrobar count: a picked size draws when the skin's font cannot be found
+- macrobar count: a size below 8 draws at 8, and the stored value stands
+- macrobar count: every anchor point resolves, and an unknown one is the shipped corner
+- macrobar count: /cm set keeps the four settings inside their bounds
+- macrobar empty button: the icon fades while the macro has no pick, and comes back with one
+- macrobar empty button: at 100%, the default, no icon's opacity is ever set
+- macrobar empty button: an AIO macro is empty when the current half has nothing
+- macrobar empty button: the unlocked bar draws the setting, and a fight's edges move an AIO button
+- macrobar empty button: entering and leaving combat asks again
+- macrobar empty button: /cm set keeps the opacity between 10% and 100%
+
+### test_macrobar_flyout.lua (22)
 
 - macrobar flyout: candidates come back in rank order, best first
 - macrobar flyout: invert reverses the order without dropping anything
@@ -822,6 +860,7 @@ Total.
 - macrobar flyout: it ships on, opening upward, closing after 3s
 - macrobar flyout: auto-close is configurable and 0 means never
 - macrobar flyout: Create wires the secure frames without erroring
+- macrobar flyout: the arrow is the catalog's chevron-right, Blizzard's art only behind it
 - macrobar click: a bar slot fires on mouse-up even with ActionButtonUseKeyDown on
 - macrobar click: a flyout entry fires on mouse-up even with ActionButtonUseKeyDown on
 - macrobar flyout: ApplyBackdrop paints the panel child, not the container
@@ -1260,13 +1299,10 @@ Total.
 - Selector: two pins on the same position keep both items in the list
 - Selector.GetEffectivePriority returns an empty list for an unknown category
 
-### test_seedprobe.lua (30)
+### test_seedprobe.lua (27)
 
 - Probe store: db.global.probe, built at initialize with schema 1, never a profile or a global
-- Probe store: an old ConsumableMasterProbeDB is moved under db.global.probe once, then cleared
-- Probe store: with both stores, the old one fills only the ids db.global.probe lacks
-- Probe store: adopting the old store over an empty db.global.probe keeps the later scan stamp
-- Probe store: the TOC still declares ConsumableMasterProbeDB third, for the migration
+- Probe store: the TOC declares the AceDB store and the perf ring, and no third global
 - Probe store: a broken store is rebuilt, not raised on
 - Probe mouseover: records every field the item dump shows, and acks in chat
 - Probe mouseover: any item class is recorded, because the player pointed at it
@@ -1522,7 +1558,7 @@ Total.
 - Macros list: a long list draws its first screenful at once and the rest a step a frame
 - Macros list: a tab switch cancels a build still in flight
 - Macros list: the pipeline's refresh during a build re-dresses the rows built, and the build goes on
-- Macros list: each structural render is timed, first open and tab switches apart
+- Macros list: the first open and a tab switch are each timed
 - Macros list: a build the stand-down cut short is drawn whole by the next pipeline refresh
 - Macros list: a name that resolves after the draw reaches the row's drag ghost
 - Macros list: the pipeline's in-place refresh re-resolves the macro drag icon
@@ -1561,7 +1597,7 @@ Total.
 - Settings gaps: the Buttons tab's note and the stat lists' notes sit one row gap above their lists
 - Settings gaps: each Macros tab's glyph key sits one row gap above the list it keys
 
-### test_settings_layout.lua (9)
+### test_settings_layout.lua (13)
 
 - Layout: Master controls takes the preview Lock frame tooltip and the two Macro Bar notes
 - Layout: Reset all priorities… ends in an ellipsis because it raises a popup
@@ -1571,7 +1607,11 @@ Total.
 - Layout: a composite tab reads Macro, In combat, Out of combat, with In macro ticks
 - Layout: the Stat Priority banner lists the spec-aware tabs in strip order
 - Layout: the composed Flyout and Text rows end with their Needs tail, once
-- Layout: the Needs tail adds no disabledIf to a composed swatch
+- Layout: each reworded row says its default, then what it needs, then what multiplies it
+- Layout: a row that does nothing is gray, and live again with its switch
+- Layout: the page Defaults tooltips open with the shared words
+- Layout: the Macros rows say their default, for this client
+- Layout: the Macros and Stat Priority buttons speak the player's words
 
 ### test_slash.lua (96)
 
@@ -2086,14 +2126,14 @@ Total.
 | test_database.lua | 29 |
 | test_debug.lua | 14 |
 | test_debuglog.lua | 23 |
-| test_debugcoverage.lua | 20 |
+| test_debugcoverage.lua | 38 |
 | test_docmap.lua | 1 |
 | test_defaults.lua | 28 |
 | test_disabled.lua | 29 |
-| test_diagnostics.lua | 16 |
+| test_diagnostics.lua | 19 |
 | test_envsetup.lua | 6 |
 | test_forever.lua | 44 |
-| test_poison.lua | 29 |
+| test_poison.lua | 30 |
 | test_itemsetup.lua | 11 |
 | test_itemrow_quality.lua | 8 |
 | test_events.lua | 33 |
@@ -2112,7 +2152,8 @@ Total.
 | test_macrobar_buttons.lua | 15 |
 | test_macrobar_layout.lua | 39 |
 | test_macrobar_display.lua | 34 |
-| test_macrobar_flyout.lua | 21 |
+| test_macrobar_count.lua | 13 |
+| test_macrobar_flyout.lua | 22 |
 | test_macrobar_layers.lua | 9 |
 | test_macrobar_tooltips.lua | 22 |
 | test_macromanager.lua | 60 |
@@ -2132,7 +2173,7 @@ Total.
 | test_selector.lua | 39 |
 | test_selector_discovery.lua | 14 |
 | test_selector_pins.lua | 14 |
-| test_seedprobe.lua | 30 |
+| test_seedprobe.lua | 27 |
 | test_skin.lua | 10 |
 | test_skin_surfaces.lua | 23 |
 | test_icon_rule.lua | 6 |
@@ -2147,7 +2188,7 @@ Total.
 | test_macros_list.lua | 13 |
 | test_settingsui_optionsui.lua | 25 |
 | test_settings_gaps.lua | 2 |
-| test_settings_layout.lua | 9 |
+| test_settings_layout.lua | 13 |
 | test_slash.lua | 96 |
 | test_slash_degraded.lua | 15 |
 | test_slash_profile.lua | 9 |
@@ -2173,4 +2214,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1767** |
+| **Total** | **1804** |

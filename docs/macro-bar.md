@@ -114,10 +114,26 @@ have the whole screen to overflow into.
 `bar.borderStyle`, the buttons' and flyout entries' edge and thickness from its icon family
 (`icon.borderStyle`, `icon.borderSize`) and the label face from `hud.font`; `None` draws no edge
 and `Solid` a flat one. The bar family governs the bar's thickness the same way. The stack count takes `hud.font` and `hud.outline` at its font object's
-size. With the Skin tab's *Ignore fonts* ticked, the count goes back to the game's number font and
+size, or at the player's `countSize`. With the Skin tab's *Ignore fonts* ticked, the count goes back to the game's number font and
 the label to the player's own Font (Macro Bar > Text > Font), live. Each swatch and the label shadow has its own *Use
 the skin's …* companion too, and a class color comes first; the stack count takes `hud.text`. Sizes
 and the offset stay the player's ([skins.md](./skins.md)).
+
+The stack count is `BB.ApplyCount`'s, for a slot and for a flyout entry alike. `countSize` is its
+height in px and is drawn as picked, never scaled by the skin's HUD size; 0 (the default) keeps its
+font object's own size, and 1 to 7 draw as 8. `MacroBarLayout.CountAnchor` turns `countPoint`,
+`countOffsetX` and `countOffsetY` into the anchor, always inside the icon, and an unknown point is
+the shipped bottom-right corner. The last place of each count is kept, so a bag change that moves
+nothing re-anchors nothing. Like every layout setting, a change made in combat lands after it.
+
+A slot whose macro has nothing to use draws its icon at `emptyAlpha` (*Empty button opacity*), 1 by
+default. `MacroDisplay.IsEmpty` answers it from the picks already stored: a plain macro with no
+`lastItemID`, and an AIO macro with no step in its current half, read off its sub-categories' own
+macros so nothing is ranked. `BB.FadeEmpty` sets the icon texture's opacity and never the secure
+button's, so it runs in combat and the bar's own opacity and fade are untouched. It is asked on every
+`RefreshIcon` and again at both edges of a fight (`MB.RefreshEmpty`). A pick used up in combat keeps
+its icon and its opacity until combat ends, because its macro is not rewritten before then. The
+button is never hidden: that would move the others, which combat forbids (#9).
 
 ## The flyout
 
@@ -191,7 +207,10 @@ details that were bugs the first time round:
   deliberately overflows onto the icon, which is what keeps it readable on a
   small button. Stretching a texture across the band's full width is what made
   the first attempt look smeared.
-* **The arrow texture points RIGHT at rest.** `FLYOUT_EDGES.rotation` turns it to
+* **The arrow is the LibKa0s catalog's `chevron-right`** (`KCM.Icon`, `library-stack-§8`,
+  CM-112), white art that takes the skin's `icon.arrow` exactly. Blizzard's
+  `ChatFrameExpandArrow` triangle is the fallback when the library is missing.
+* **The arrow texture points RIGHT at rest**, the fallback too. `FLYOUT_EDGES.rotation` turns it to
   face away from the button, so TOP is a quarter turn, not zero. Swap the texture
   for one with a different rest orientation and that table is the thing to fix —
   getting it wrong renders an "up" arrow pointing sideways, which is exactly how
@@ -397,15 +416,16 @@ change in combat waits for the fight to end. Unlocking **fades the bar in** thro
 the Window tab's fade under every visibility, out of combat (the in-combat half
 stays the secure driver's), and re-locking hides it at once, as a secure frame
 never fades out (see the fade row below). Re-looked in `docs/test-sim/2026-12-09/`
-(TS-1, TS-8), `docs/test-sim/2026-12-14/` (the talent trees) and
-`docs/test-sim/2026-12-16/` (the unlock's fade).
+(TS-1, TS-8), `docs/test-sim/2026-12-14/` (the talent trees),
+`docs/test-sim/2026-12-16/` (the unlock's fade) and `docs/test-sim/2026-12-31/` (the stack
+count's settings and *Empty button opacity*, which the unlocked bar draws like the locked one).
 
 **Where the strip sits is the library's** (the place spec, WidgetsDragHandle
 minor 18 and WidgetsDragPlace minor 1, LibKa0s#120, adopted by PS-CM at the
 v1.124.0 re-vendor). `buildBar` hands the widget `place = { extent = bar, grow =
 <getter for macroBar.growthV> }`, and the library centers the strip on the edge
 the bar grows away from, `DRAG_HANDLE.GAP` (2 px) clear: on top while
-**Vertical growth** is Down, the default, and under the bar while it is Up,
+**Vertical growth direction** is Down, the default, and under the bar while it is Up,
 where the first row sits. When that edge would put the strip off screen it goes
 on the other edge instead. The spec carries no `onDrop` and no `snap`, so
 `savePosition` keeps saving the bar's own point and a saved position means what
@@ -703,9 +723,11 @@ is the library's one frame, armed only while a fade runs.
 Tracked as GitHub issues rather than half-implemented:
 
 * [#7](https://github.com/tusharsaxena/ConsumableMaster/issues/7) — per-slot keybindings,
-* [#8](https://github.com/tusharsaxena/ConsumableMaster/issues/8) — configurable cooldown / count styling (currently stock Blizzard),
-* [#9](https://github.com/tusharsaxena/ConsumableMaster/issues/9) — styling for a slot whose category has no current pick (currently the
-  macro's own fallback icon shows, undimmed).
+* [#8](https://github.com/tusharsaxena/ConsumableMaster/issues/8) — configurable cooldown numbers and desaturation (currently stock Blizzard;
+  the stack count's size and place are settings since the 2026-12-30 settings review, D-1),
+* [#9](https://github.com/tusharsaxena/ConsumableMaster/issues/9) — hiding a slot whose category has no current pick. Fading its
+  icon is a setting (*Empty button opacity*, the 2026-12-30 settings review, D-2); hiding it changes the
+  bar's layout, which combat forbids.
 
 Flyout entries have no styling of their own beyond size, spacing and padding —
 everything else is inherited from the button-appearance block, deliberately, so

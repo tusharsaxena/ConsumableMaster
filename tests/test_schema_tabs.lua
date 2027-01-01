@@ -122,7 +122,9 @@ test("schema: the Macro Bar page partitions into its designed tabs", function(t)
         -- FS-CM-FLIP added the "Use the skin's ..." companions: Bar appearance +2, Button
         -- appearance +2, Labels +2, Flyout +2.
         { "Bar appearance",    11 },
-        { "Button appearance", 15 },
+        -- The settings review of 2026-12-30 (D-1) gave the stack count a section of its own, led by
+        -- Show stack count, with four new rows, and Icon the Empty button opacity (D-2): 15 -> 20.
+        { "Button appearance", 20 },
         -- The settings rework of 2026-12-09 renamed Labels to Text (options-ui-§16, U-10d)
         -- and moved Show tooltips within General: no count moved.
         { "Text",              15 },
@@ -323,8 +325,8 @@ end)
 -- odd number of widgets above them splitting the pair across two; and no color
 -- row is ever disabled, because its ALPHA is still read under class color.
 --
--- red under: adding a color row without its companion, adding `disabledIf` to
--- one, dropping `startsLine` from a swatch, or declaring any of this addon's
+-- red under: adding a color row without its companion, graying one for its
+-- companion, dropping `startsLine` from a swatch, or declaring any of this addon's
 -- swatches `classColor = { source = "unit" }` — every one of them is chrome on a
 -- bar the player owns, and the row's declaration is what an audit reads.
 test("schema: every color row is followed by its class-color companion", function(t)
@@ -356,9 +358,15 @@ test("schema: every color row is followed by its class-color companion", functio
         -- A COLOR row only: anti-pattern #74 is the swatch's. A media picker the
         -- skin governs is disabled by its `<key>FromSkin` companion on purpose
         -- (OptionsCompose's `fromSkin`, CM-03): while it is on, the picker is not read.
-        if row.type == "color" then
-            t.eq(row.disabledIf, nil,
-                "color row '" .. tostring(row.path) .. "' carries no disabledIf (anti-patterns #74)")
+        -- A swatch may be gray while its section's own switch is off and none of it is read
+        -- (options-ui-§17, v2.122.0; the settings review of 2026-12-30), never for a companion.
+        if row.type == "color" and row.disabledIf ~= nil then
+            local companion = schema[i + 1]
+            local bar = KCM.db.profile.macroBar
+            bar[companion.path:match("([^.]+)$")] = true
+            t.eq(type(row.disabledIf), "function", tostring(row.path) .. " is gated by a switch, not by a path")
+            t.falsy(row.disabledIf(row),
+                "color row '" .. tostring(row.path) .. "' is live while its companions are on (anti-patterns #74)")
         end
     end
     t.truthy(colors >= 7, "the addon still declares its seven swatches (" .. colors .. ")")
@@ -385,7 +393,7 @@ test("schema: every mixed tab breaks its blocks up with subsection headings", fu
     local MIXED = {
         ["Layout"]            = { "Arrangement", "Size and spacing" },
         ["Bar appearance"]    = { "Background", "Border" },
-        ["Button appearance"] = { "Background", "Border", "Icon" },
+        ["Button appearance"] = { "Background", "Border", "Icon", "Stack count" },
         ["Text"]              = { "Content", "Position", "Font" },
         ["Flyout"]            = { "Behavior", "Placement", "Background", "Indicator" },
     }

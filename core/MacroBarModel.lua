@@ -156,6 +156,37 @@ function BM.IsEnabled()
     return (cfg and cfg.enabled) and true or false
 end
 
+-- What a combat driver does, in words. The only two DRIVER holds.
+local BY_COMBAT = {
+    ["[combat] show; hide"] = "show in combat",
+    ["[combat] hide; show"] = "hide in combat",
+}
+
+-- Which setting holds a bar hidden that is switched on: both, or the master alone.
+local function hiddenBy(master, combatMode)
+    if master == "never" then return "visibility never" end
+    return ("visibility %s with combat mode %s"):format(tostring(master), tostring(combatMode))
+end
+
+--- What the settings add up to for the bar, in words, for the debug log and the diagnostics
+--- report: "hidden", "shown" or "by combat"; why; and the driver behind a "by combat". Words only,
+--- so a caller on the live path asks behind its debug gate. An answer the unlocked bar (the test
+--- mode) changed says so.
+function BM.VisibilityResult()
+    if not BM.IsEnabled() then
+        local down = KCM.IsStoodDown and KCM.IsStoodDown()
+        return "hidden", down and "the addon is stood down" or "macroBar.enabled is off"
+    end
+    local cfg = BM.Config()
+    local master = KCM.db.profile.visibility
+    local unlocked = not cfg.locked
+    local driver = BM.ResolveVisibility(master, cfg.combatMode, unlocked)
+    local note = unlocked and driver ~= BM.ResolveVisibility(master, cfg.combatMode, false)
+    if driver == "hide" then return "hidden", hiddenBy(master, cfg.combatMode) end
+    if driver == "show" then return "shown", note and "unlocked" or "always" end
+    return "by combat", BY_COMBAT[driver] .. (note and ", unlocked" or ""), driver
+end
+
 -- Saved order, repaired against the shipped category list. A READ, and it writes
 -- nothing: `macroBar.order` is a whole-value schema row (architecture-§5), so its
 -- one writer is the helper, which normalizes on the way in. A stored order that

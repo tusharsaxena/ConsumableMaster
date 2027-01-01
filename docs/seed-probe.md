@@ -4,8 +4,7 @@ The seed probe records item data from the live client so the seed lists (`defaul
 can be built from it, on Retail and on WoW Forever. It is a core part of the addon, driven by slash
 commands only; there is no settings panel for it. The data goes to `db.global.probe`, the
 account-wide half of the addon's AceDB tree, which the owner later asks Claude to read. The owner's
-rulings are in `docs/superpowers/specs/2026-11-08-seed-probe-design.md`, and the move out of the
-probe's own `ConsumableMasterProbeDB` global is the ruling of 2026-12-08 (CM-8).
+rulings are in `docs/superpowers/specs/2026-11-08-seed-probe-design.md`.
 
 Code: `core/SeedProbe.lua` (the commands, the events, the pacing) and `core/SeedProbeStore.lua`
 (the store, the record and the merge). Tests: `tests/test_seedprobe.lua`.
@@ -53,12 +52,11 @@ the picks. WoW writes it into `WTF/Account/<account>/SavedVariables/ConsumableMa
 or logout. Each install has its own file, so a Retail client never sees Forever's data, and every
 record names its client and build as well.
 
-**The move out of `ConsumableMasterProbeDB` (CM-8).** Through 2026-12-08 the store was its own
-global. On load `SP.MigrateLegacy` moves an old store under `db.global.probe` once and clears the old
-global: whole when `db.global.probe` is empty, and otherwise filling only the ids it lacks and keeping
-the later `lastAuctionScan`. The TOC still declares the old global for one release so an upgrading
-client's file is read at all; the release after drops it
-([ARCHITECTURE.md](./ARCHITECTURE.md#documented-deviations)).
+**Its first home.** Through 2026-12-08 the store was a SavedVariables global of its own,
+`ConsumableMasterProbeDB`. Releases 2.0.0 to 2.2.0 carried an old store across on load, and the release
+after them dropped the global and the move (CM-110,
+[ARCHITECTURE.md](./ARCHITECTURE.md#documented-deviations)). No release before 2.0.0 shipped the probe, so
+only a development checkout ever wrote it.
 
 `KCM:OnInitialize` builds the store if the file had none, and `SP.Store` rebuilds a broken one rather
 than raising.

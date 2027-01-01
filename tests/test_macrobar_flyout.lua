@@ -107,6 +107,44 @@ test("macrobar flyout: Create wires the secure frames without erroring", functio
         "and its panel is a separate BackdropTemplate child, not the handler itself")
 end)
 
+-- The texture path FO.Create hands the arrow. The repo's CreateTexture answers the FRAME, so the
+-- indicator records its own SetTexture; Create took CreateFrame as an upvalue at load, which is
+-- where the recorder has to go.
+local function arrowArt(KCM)
+    local FO, path = KCM.MacroBarFlyout, nil
+    local slot, real
+    for i = 1, 60 do
+        local name, value = debug.getupvalue(FO.Create, i)
+        if name == "CreateFrame" then slot, real = i, value break end
+        if not name then break end
+    end
+    assert(slot, "FO.Create no longer holds CreateFrame as an upvalue")
+    debug.setupvalue(FO.Create, slot, function(kind, name, ...)
+        local f = real(kind, name, ...)
+        if type(name) == "string" and name:find("Indicator$") then
+            f.SetTexture = function(_, p) path = p end
+        end
+        return f
+    end)
+    local button = CreateFrame("Button", nil, nil, "SecureActionButtonTemplate")
+    button.catKey = "FOOD"
+    local ok, err = pcall(FO.Create, button, "FOOD", 1)
+    debug.setupvalue(FO.Create, slot, real)
+    if not ok then error(err, 0) end
+    return path
+end
+
+-- library-stack-§8: the shared catalog is the vocabulary, and it has a chevron for this.
+-- red under: Blizzard's ChatFrameExpandArrow as the first choice (CM-112).
+test("macrobar flyout: the arrow is the catalog's chevron-right, Blizzard's art only behind it", function(t)
+    local KCM = h.loader.loadFullAddon()
+    t.truthy(KCM.Icon("chevron-right"), "the catalog carries the mark")
+    t.eq(arrowArt(KCM), KCM.Icon("chevron-right"), "the arrow draws it")
+    KCM.Icon = function() return nil end
+    t.eq(arrowArt(KCM), [[Interface\ChatFrame\ChatFrameExpandArrow]],
+        "with no library the client's own triangle, which points the same way at rest")
+end)
+
 -- ---------------------------------------------------------------------------
 -- Click gating — every secure button on the bar fires on the release it hears
 -- ---------------------------------------------------------------------------

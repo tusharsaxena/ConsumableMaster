@@ -16,8 +16,8 @@
 -- See defaults/README.md to re-run the refresh.
 -- WoW Forever Source: wago.tools DB2 (wowf), ForeverDB (evidence only, no rows copied), the owner's
 -- Auctionator and /cm probe seed stores (issue #46, which lifted the 2026-11-08 "empty by decision"
--- ruling). Last refresh: 2026-11-27 against WoW Forever 1.60.1.71139 (tools/seeds/seeds.py,
--- docs/seed-research/2026-11-27-forever/).
+-- ruling). Last refresh: 2026-12-30 against WoW Forever 1.60.1.71619 (tools/seeds/seeds.py,
+-- docs/seed-research/2026-12-30-forever/).
 
 local _, NS = ...
 local KCM = NS
@@ -40,5 +40,6 @@ KCM.SEED.FLASK = KCM.PerClient({
         13511,  -- Flask of Distilled Wisdom; added from the 2026-11-27 wago.tools validation (1.60.1.71139); Evidence: ForeverDB (recipe), AH, DB2 (crafted)
         13512,  -- Flask of Supreme Power; added from the 2026-11-27 wago.tools validation (1.60.1.71139); Evidence: ForeverDB (recipe), AH, DB2 (crafted)
         13513,  -- Flask of Chromatic Resistance; added from the 2026-11-27 wago.tools validation (1.60.1.71139); Evidence: ForeverDB (recipe), AH, DB2 (crafted)
+        274273,  -- Flask of Natural Accuracy; added from the 2026-12-30 wago.tools validation (1.60.1.71619); Evidence: ForeverDB (recipe), AH, DB2 (crafted)
     },
 })

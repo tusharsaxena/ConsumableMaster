@@ -170,7 +170,7 @@ The library lowercases the verb and leaves the remainder alone, and every tree b
 rule by calling the library's own split, `lib.SplitVerb` (read as `KCM.SlashCommands.SplitVerb`,
 at call time, because `settings/Slash.lua` loads after `core/`): the sub-verb folds, its arguments do
 not. Schema paths are case-sensitive
-(`/cm set macroBar.iconSize 32`), a stat `specKey` may arrive as `SHAMAN:ENHANCEMENT`, and a color is
+(`/cm set macroBar.buttonSize 32`), a stat `specKey` may arrive as `SHAMAN:ENHANCEMENT`, and a color is
 several tokens whose internal spacing has to survive.
 
 A bare `/cm`, empty or only whitespace, is not a verb. Since LibKa0s-Slash-1.0 minor 11 (LibKa0s
@@ -181,7 +181,7 @@ on its About landing page (`slash-commands-§4`). `/cm help` prints the index. B
 ## Help output convention
 
 ```
-Ka0s Consumable Master v2.2.0 — slash commands (alias: /consumablemaster)
+Ka0s Consumable Master v2.3.0 — slash commands (alias: /consumablemaster)
   /cm help — Show this help
   /cm config — Open the settings panel
 ```
@@ -286,7 +286,7 @@ Refusing the verb would leave that route open on the Profiles page and closed fr
 
 The refusal reads `Ka0s Consumable Master is disabled — enable it with /cm enable`, with the command
 gold. **The wording is the collection's, not this addon's**: `slash-commands-§7` fixes one shape for
-all eleven addons, `cli:DisabledLine()` builds it, and it MUST NOT be re-spelled per addon, per verb
+every addon in the collection, `cli:DisabledLine()` builds it, and it MUST NOT be re-spelled per addon, per verb
 or per call site — which is why it no longer goes through `KCM.L`. (The launcher no longer prints it
 at all: since LibKa0s v1.58.0 its left click opens the panel in either state and its menu grays the
 feature entries rather than refusing, `launcher-§2`.) It is **one line and nothing else**: no

@@ -319,9 +319,9 @@ end)
 
 -- ── the in-game timer: [TIMING] lines and the diagnostics section ──────────────────────────
 
--- red under: no D:OpenTimer around the Macros page's renders (performance-§13's in-game timer),
+-- red under: no D:OpenTimer around the Macros page's first draw and tab changes (performance-§13's in-game timer),
 -- so the owner had no [TIMING] line to read and diagnostics no timing section.
-test("Macros list: each structural render is timed, first open and tab switches apart", function(t)
+test("Macros list: the first open and a tab switch are each timed", function(t)
     local page = openMacros("FOOD")
     local KCM = page.KCM
     KCM.Options.SetMacroTab("HP_POT")

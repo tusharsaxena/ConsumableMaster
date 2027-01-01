@@ -18,8 +18,6 @@
 --   KCM.Settings.Helpers      — the shared table, with the instance installed as
 --                               its __index when the library is present.
 --   KCM.Settings.optionsUI    — the instance itself, or nil on a degraded load.
---   KCM.Settings.PANEL_TITLE  — the breadcrumb's left half, shared so the two
---                               files cannot disagree about the brand string.
 --
 -- Loads BEFORE settings/Panel.lua (see the TOC's `# Settings` block): Panel.lua
 -- takes the instance as a file-scope local, so the instance has to exist first.
@@ -43,7 +41,6 @@ local Helpers = KCM.Settings.Helpers or {}
 KCM.Settings.Helpers = Helpers
 
 local PANEL_TITLE = L["Ka0s Consumable Master"]
-KCM.Settings.PANEL_TITLE = PANEL_TITLE
 
 -- The panel's half of the ONE color decoder (CONSUMABLEMASTER-R-05). The
 -- unpack is core/CoreSetup.lua's KCM.ColorDecode and is shared with
@@ -230,6 +227,11 @@ if optionsLib and AceGUI then
         -- alpha — so the live preview IS the feature. Release-only is the
         -- library's default and would have taken it away silently.
         sliderCommit = "change",
+
+        -- What the library's 50 ms drag limit needs: without it a color or slider drag saved, applied
+        -- and logged every step. KCM.After, so a stand-down cancels it; the cancel hook is the same
+        -- function, which stores the drag's last value and lets the next drag arm again.
+        scheduleTimer = function(fn, delay) return KCM.After(delay, fn, fn) end,
 
         -- Resolved at CALL time, never captured: LibSharedMedia is optional and
         -- other addons register media into it after this file loads, so a list

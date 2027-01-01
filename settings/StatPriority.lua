@@ -759,9 +759,7 @@ local function statList(ctx, W, parent)
         create    = function(row) dressRow(row) end,
         bind      = function(row, index) return bindStatRow(ctx, row, index) end,
         onMove    = function(from, to) moveStat(ctx, from, to) end,
-        debug     = function(fmt, ...)
-            if KCM.State and KCM.State.debug and KCM.Debug then KCM.Debug("Prio", fmt, ...) end
-        end,
+        debug     = KCM.Settings.ListDebug("stats"),
     })
     ctx.kcmReorder = list
     return list
@@ -854,7 +852,7 @@ local function renderPriority(ctx, scroll, specKey)
     H.AddSpacer(scroll, 12)
     H.Button(ctx, {
         text    = L["Reset this spec's stat priority"],
-        tooltip = L["Drop user override for this spec. The Ranker falls back to the seed default (Defaults_StatPriority.lua) or the class-primary fallback if no seed exists."],
+        tooltip = L["Put this spec's stats back in the shipped order. Other specs are not changed."],
         onClick = doResetStatPriority,
     })
 end

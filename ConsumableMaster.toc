@@ -2,17 +2,13 @@
 ## Title: Ka0s Consumable Master
 ## Notes: Auto-managed account-wide consumable macros.
 ## Author: add1kted2ka0s
-## Version: 2.2.0
+## Version: 2.3.0
 ## IconTexture: Interface\AddOns\ConsumableMaster\media\logos\consumablemaster.logo.128.tga
 # ConsumableMasterPerfDB is the perf harness's own ring of captures, kept
 # separate from the AceDB tree on purpose: LibKa0s-Perf writes the global
 # directly, so folding it into ConsumableMasterDB would stamp its keys onto
 # AceDB's root and trip AceDB's own discard branch on the next load.
-# ConsumableMasterProbeDB is where the seed probe's store lived before it moved
-# under db.global.probe (CM-8). Declared for ONE release so the one-time move in
-# core/SeedProbeStore.lua can read an upgrading client's file, then dropped
-# (docs/ARCHITECTURE.md, Documented deviations).
-## SavedVariables: ConsumableMasterDB, ConsumableMasterPerfDB, ConsumableMasterProbeDB
+## SavedVariables: ConsumableMasterDB, ConsumableMasterPerfDB
 ## OptionalDeps: Ace3, LibStub, CallbackHandler-1.0, LibSharedMedia-3.0, LibDataBroker-1.1, LibDBIcon-1.0, EllesmereUI
 ## DefaultState: enabled
 ## Category-enUS: Combat
@@ -257,17 +253,21 @@ settings\MacroBar.lua
 settings\MacroBarSlots.lua
 settings\StatPriority.lua
 settings\Category.lua
+# settings/CategoryReset.lua -- the Macros page's two resets and their popups, peeled off
+# Category.lua (CM-111). Immediately AFTER Category.lua, whose AfterMutation it takes at
+# load, and BEFORE CategoryComposite.lua and CategoryPoison.lua, which take its prompt.
+settings\CategoryReset.lua
 # settings/CategoryPools.lua -- the Macros page's pooled reorder lists (FU-CM-LISTS):
 # the hold that keeps a row's AceGUI widgets on a library row, the page's list
 # registry, and the toggle rows a composite section and Retail Poison draw.
-# Immediately AFTER Category.lua, and load-bearing: it takes that file's
+# AFTER Category.lua, and load-bearing: it takes that file's
 # KCM.Settings.MacrosPage helpers as file-scope locals and adds its own, which
 # CategoryComposite.lua and CategoryPoison.lua take at their load.
 settings\CategoryPools.lua
 # settings/CategoryAddByID.lua — the Macros page's "Add an item or spell"
 # line, peeled off Category.lua at the 1500-line cap (layout-§1): the Type
 # dropdown, the two ID kinds, this addon's resolver over the library's IdInput
-# and O.AddByIDBusy. Immediately AFTER Category.lua and that is load-bearing:
+# and O.AddByIDBusy. AFTER Category.lua and that is load-bearing:
 # it takes KCM.Settings.MacrosPage's two helpers as file-scope locals, which
 # Category.lua publishes at load. The other direction is call-time only --
 # Category.lua reaches KCM.Settings.AddByID.Render while it renders a tab.

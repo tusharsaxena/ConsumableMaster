@@ -149,6 +149,13 @@ local function spellOf(token)
 end
 P.SpellOf = spellOf
 
+--- Is this poison spell unticked on the Poison tab? Retail's model only.
+function P.IsSwitchedOff(id)
+    local enabled = (bucket() or {}).enabled or {}
+    local token = KCM.SEED and KCM.SEED.POISON_FAMILY and KCM.SEED.POISON_FAMILY[id]
+    return token ~= nil and enabled[token] == false
+end
+
 -- How many of each kind a rogue may keep: two with Dragon-Tempered Blades, else one.
 local function perKind()
     local talent = model().doubleTalent
@@ -239,6 +246,14 @@ local function recomputeHands(cat, scoreCache)
     return MM.SetWeaponEnchantMacro(cat, mh, oh)
 end
 
+-- An applied poison the client will not let the addon read leaves the macro as it was: said once,
+-- and again only after a pass that could read them.
+local function traceUnreadable(cat, unreadable)
+    if not (KCM.State and KCM.State.debug and KCM.DebugOnce) then return end
+    if not unreadable then return KCM.DebugForget("poison.unreadable") end
+    KCM.DebugOnce("poison.unreadable", "Macro", "%s left as it was: applied poisons unreadable", cat.macroName)
+end
+
 local function recomputeSpells(cat)
     -- No aura read in combat. Pipeline.Recompute defers an in-combat pass to regen (PF-CM-01),
     -- so a pass never reaches here under lockdown; the re-say of the last answer only guards a
@@ -247,6 +262,7 @@ local function recomputeSpells(cat)
     local pick, state = lastPick, lastKind
     if not (InCombatLockdown and InCombatLockdown()) then
         pick, state = P.NextCast()
+        traceUnreadable(cat, state == "unknown")
         if state ~= "unknown" then
             lastState, lastPick, lastKind = stateKey(pick, state), pick, state
         end
@@ -333,6 +349,3 @@ function P.DumpLines()
     if kind == "hands" then handLines(out) elseif kind == "spells" then spellLines(out) end
     return out
 end
-
--- Test seam: forget the last-built state, as a /reload does.
-function P._ResetState() lastState, lastPick, lastKind = nil, nil, nil end

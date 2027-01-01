@@ -288,6 +288,34 @@ test("Retail: a secret or raising aura read leaves the macro as it is", asRetail
     mock.setCooldownsRestricted(false)
 end))
 
+-- red under: recomputeSpells keeping the macro with no word of it in the log.
+test("Retail: applied poisons that cannot be read are one [Macro] line until they can", asRetail(function(t)
+    local KCM, mock = h.loader.loadConsole(), h.loader.mock
+    retailRogue(mock, { 2823 })
+    local D = KCM.DebugLog.instance
+    KCM.State.debug = true
+    local readable = _G.C_UnitAuras.GetPlayerAuraBySpellID
+    local function unreadable() error("Auras cannot be accessed when secret") end
+    local function said()
+        local n = 0
+        for _, l in ipairs(D.buffer) do
+            if l:find("KCM_POISON left as it was: applied poisons unreadable", 1, true) then n = n + 1 end
+        end
+        return n
+    end
+    KCM.Pipeline.Recompute("test")
+    t.eq(said(), 0, "readable: no line")
+    _G.C_UnitAuras.GetPlayerAuraBySpellID = unreadable
+    KCM.Pipeline.Recompute("test")
+    KCM.Pipeline.Recompute("test")
+    t.eq(said(), 1, "two passes that could not read them, one line")
+    _G.C_UnitAuras.GetPlayerAuraBySpellID = readable
+    KCM.Pipeline.Recompute("test")
+    _G.C_UnitAuras.GetPlayerAuraBySpellID = unreadable
+    KCM.Pipeline.Recompute("test")
+    t.eq(said(), 2, "and again after a pass that could")
+end))
+
 test("Retail: the player's aura event rebuilds the macro only when its next cast moved", asRetail(function(t)
     local KCM, mock = h.loader.loadPure(), h.loader.mock
     local up = retailRogue(mock, { 2823 })
