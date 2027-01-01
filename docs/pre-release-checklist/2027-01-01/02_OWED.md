@@ -45,11 +45,7 @@
 
 ## A command
 
-- `/dev-copilot:sync-docs`, which puts the one published name nothing reads to the owner: remove, or leave (B13). `prerelease.py holds --step docs` does not hold, so a plain `/dev-copilot:wow-pre-release` runs that step too.
-  - `settings/OptionsSetup.lua:46`: `KCM.Settings.PANEL_TITLE`: no reader in the addon, its tests or its tools
-  - `settings/OptionsSetup.lua:21`: the header says `settings/Panel.lua` reads it, and it does not
-  - Removing the line changes Lua, so the battery (B4) and the debug check (B18) have to run again after it. An answer of *leave* about it clears B13 with no new run.
-- `/dev-copilot:wow-screenshot-showcase`, if you want the screenshots refreshed (W3).
+Nothing that blocks. `/dev-copilot:wow-screenshot-showcase`, if you want the screenshots refreshed (W3).
 
 ## The bump
 

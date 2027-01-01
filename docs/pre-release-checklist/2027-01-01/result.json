@@ -4,7 +4,7 @@
  "date": "2027-01-01",
  "moment": "check",
  "verdict": "blocked",
- "evaluated_head": "9a85bbe5f093640b984616dfc5caadad6be8da87",
+ "evaluated_head": "1f4ccdbe0950e92d095a8a1741f9d3d5ade4f699",
  "standard_version": "2.154.0",
  "libka0s": "v1.152.0",
  "interface": {
@@ -26,7 +26,7 @@
   "B10": "n/a",
   "B11": "n/a",
   "B12": "owed",
-  "B13": "block",
+  "B13": "pass",
   "B14": "owed",
   "B15": "pass",
   "B16": "pass",
@@ -53,8 +53,8 @@
   "perf_note": null
  },
  "battery": {
-  "bundle": "docs/automated-tests/20270101-114759",
-  "sha": "c0b08d87c089e988adef998ebf0ad586bc8edfbb",
+  "bundle": "docs/automated-tests/20270101-130208",
+  "sha": "20b2bc0b17bd33c4fe271145c771a96b60df379d",
   "release": "2.3.0"
  },
  "closed_deviations": [
@@ -1077,17 +1077,25 @@
  ],
  "steps": [
   {
+   "id": "debug",
+   "status": "done",
+   "head": "20b2bc0b17bd33c4fe271145c771a96b60df379d",
+   "commits": [
+    "20b2bc0b17bd33c4fe271145c771a96b60df379d"
+   ]
+  },
+  {
    "id": "version",
    "status": "done",
-   "head": "c0b08d87c089e988adef998ebf0ad586bc8edfbb",
+   "head": "20b2bc0b17bd33c4fe271145c771a96b60df379d",
    "commits": []
   },
   {
    "id": "tests",
    "status": "done",
-   "head": "9a85bbe5f093640b984616dfc5caadad6be8da87",
+   "head": "1f4ccdbe0950e92d095a8a1741f9d3d5ade4f699",
    "commits": [
-    "9a85bbe5f093640b984616dfc5caadad6be8da87"
+    "1f4ccdbe0950e92d095a8a1741f9d3d5ade4f699"
    ]
   }
  ]

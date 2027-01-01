@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/ConsumableMaster",
   "addon": "ConsumableMaster",
-  "head": "9a85bbe5f093640b984616dfc5caadad6be8da87",
+  "head": "1f4ccdbe0950e92d095a8a1741f9d3d5ade4f699",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -24,7 +24,7 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 67,
+  "commits_since_tag": 71,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 495,
@@ -721,6 +721,30 @@
       }
     ],
     "commits": [
+      {
+        "sha": "1f4ccdbe09",
+        "subject": "Record automated tests 20270101-130208 for 2.3.0",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "20b2bc0b17",
+        "subject": "Debug coverage 2027-01-01, second check: nothing to fix",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "58369442bb",
+        "subject": "DEAD:addon:unused-exports: drop KCM.Settings.PANEL_TITLE too",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "fb442f8720",
+        "subject": "Record release checklist 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "9a85bbe5f0",
         "subject": "Record automated tests 20270101-114759 for 2.3.0",
@@ -1649,6 +1673,11 @@
   "screenshots": {
     "last_commit_date": "2026-12-27",
     "visual_candidates": [
+      {
+        "sha": "58369442bb",
+        "date": "2027-01-01",
+        "subject": "DEAD:addon:unused-exports: drop KCM.Settings.PANEL_TITLE too"
+      },
       {
         "sha": "79dfdf977e",
         "date": "2027-01-01",
