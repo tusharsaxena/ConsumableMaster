@@ -1,22 +1,20 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/ConsumableMaster",
   "addon": "ConsumableMaster",
-  "head": "8b8ad65fea9d2bf9c1fdc5c96a95680f3f0f7cc0",
+  "head": "25945b953d162bbccb126b0585893176811e8054",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
     "slug": "tusharsaxena/ConsumableMaster"
   },
   "branch": {
-    "current": "feat/2026-12-30-pre-release",
+    "current": "master",
     "default": "master",
     "dirty": [],
-    "record": [
-      " M docs/pre-release-checklist/attempt.json"
-    ],
-    "upstream": null,
-    "ahead": null,
-    "behind": null,
+    "record": [],
+    "upstream": "origin/master",
+    "ahead": 0,
+    "behind": 0,
     "note": "ahead/behind are as of the last fetch; the command fetches first"
   },
   "tag": {
@@ -26,7 +24,7 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 77,
+  "commits_since_tag": 79,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 495,
@@ -667,10 +665,10 @@
     "note": "whether each number is the current Live one is judged by the command (wow-bump-interface, clients-§1)"
   },
   "version": {
-    "toc": "2.2.0",
+    "toc": "2.3.0",
     "at_tag": "2.2.0",
-    "readme_top": "2.2.0",
-    "readme_top_date": "2026-12-26"
+    "readme_top": "2.3.0",
+    "readme_top_date": "2027-01-02"
   },
   "proposal": {
     "base": "2.2.0",
@@ -697,6 +695,18 @@
       }
     ],
     "commits": [
+      {
+        "sha": "f1f096b710",
+        "subject": "Release 2.3.0",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "e835d1265a",
+        "subject": "Record release checklist 2027-01-02",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "8b8ad65fea",
         "subject": "Record automated tests 20270102-020003 for 2.3.0",
@@ -1685,6 +1695,11 @@
   "screenshots": {
     "last_commit_date": "2026-12-27",
     "visual_candidates": [
+      {
+        "sha": "f1f096b710",
+        "date": "2027-01-02",
+        "subject": "Release 2.3.0"
+      },
       {
         "sha": "67d4501131",
         "date": "2027-01-02",

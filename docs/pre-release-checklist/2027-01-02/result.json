@@ -2,9 +2,9 @@
   "schema": 1,
   "addon": "ConsumableMaster",
   "date": "2027-01-02",
-  "moment": "check",
+  "moment": "after-bump",
   "verdict": "ready",
-  "evaluated_head": "8b8ad65fea9d2bf9c1fdc5c96a95680f3f0f7cc0",
+  "evaluated_head": "25945b953d162bbccb126b0585893176811e8054",
   "standard_version": "2.154.0",
   "libka0s": "v1.152.0",
   "interface": {
@@ -25,9 +25,9 @@
     "B9": "pass",
     "B10": "n/a",
     "B11": "n/a",
-    "B12": "owed",
+    "B12": "pass",
     "B13": "pass",
-    "B14": "owed",
+    "B14": "pass",
     "B15": "pass",
     "B16": "pass",
     "B17": "pass",
@@ -1093,12 +1093,24 @@
   ],
   "steps": [
     {
-      "id": "docs",
+      "id": "bump",
       "status": "done",
-      "head": "8b8ad65fea9d2bf9c1fdc5c96a95680f3f0f7cc0",
+      "head": "f1f096b710b64f21fa3aa4a06925d27e9c57dc22",
       "commits": [
-        "67d45011318bd49e0b4d42d0631cbfadf8632005"
+        "f1f096b710b64f21fa3aa4a06925d27e9c57dc22"
       ]
+    },
+    {
+      "id": "publish",
+      "status": "done",
+      "head": "25945b953d162bbccb126b0585893176811e8054",
+      "commits": []
+    },
+    {
+      "id": "curseforge",
+      "status": "done",
+      "head": "25945b953d162bbccb126b0585893176811e8054",
+      "commits": []
     }
   ]
 }
