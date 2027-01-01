@@ -135,7 +135,7 @@ end
 -- on both sides is what makes the order between the two harmless.
 KCM.Options = KCM.Options or {}
 
--- The panel title (KCM.Settings.PANEL_TITLE) is the library descriptor's
+-- The panel title is the library descriptor's
 -- parentTitle now, settings/OptionsSetup.lua. PADDING_X, HEADER_TOP, HEADER_HEIGHT, DEFAULTS_W and the breadcrumb
 -- separator all live in LibKa0s-Options-1.0's LAYOUT table now, carrying the
 -- same values they carried here.
