@@ -12,6 +12,8 @@ The diffs bear these out: each is a new default and a settings row a player can 
 
 | Commit | Level | Reason |
 |---|---|---|
+| 29f1b3be01 Smoke tests: the open release checks passed, the owner's word 2027-01-01 | none | touches only paths .pkgmeta ignores |
+| 82de329eb7 Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | 1f4ccdbe09 Record automated tests 20270101-130208 for 2.3.0 | none | touches only paths .pkgmeta ignores |
 | 20b2bc0b17 Debug coverage 2027-01-01, second check: nothing to fix | none | touches only paths .pkgmeta ignores |
 | 58369442bb DEAD:addon:unused-exports: drop KCM.Settings.PANEL_TITLE too | patch | player files changed, nothing new named |

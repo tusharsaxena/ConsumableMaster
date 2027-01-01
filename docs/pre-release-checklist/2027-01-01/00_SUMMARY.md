@@ -1,13 +1,13 @@
 # ConsumableMaster: release checklist, 2027-01-01
 
-Moment: `check`. Standard v2.154.0. HEAD 1f4ccdb on `feat/2026-12-30-pre-release`. Last tag 2.2.0-release (2026-12-26), 71 commits since.
+Moment: `check`. Standard v2.154.0. HEAD 29f1b3b on `feat/2026-12-30-pre-release`. Last tag 2.2.0-release (2026-12-26), 73 commits since, merges left out.
 
-Verdict: blocked by B7, B8. No question is open in the attempt file.
+Verdict: blocked by B4, which is `not evaluated`. The commit gate was not run on this HEAD, because the chain told this step to run no suite. No question is open in the attempt file.
 
 Proposed version: 2.3.0 (minor), the owner confirms it.
 
-Next: the owner's smoke rows and the load check on both clients (`02_OWED.md`), then `/dev-copilot:wow-pre-release` again (releasing-§4 step 2). No command has anything left to clear first.
+Next: run the commit gate in `CLAUDE.md` at HEAD, then `/dev-copilot:wow-release-checklist commit` again. If it is green and nothing else has changed, the addon is ready for `/dev-copilot:wow-release`.
 
-Blockers: 12 passed / 2 blocking / 2 owed / 2 n/a / 0 not evaluated. Warnings raised: 4.
+Blockers: 13 passed / 0 blocking / 2 owed / 2 n/a / 1 not evaluated. Warnings raised: 4.
 
-This replaces the record made earlier today, which B13 also blocked: the last unused export, `KCM.Settings.PANEL_TITLE`, was removed after it (5836944), and the debug check and the battery were made again.
+This replaces the record made earlier today, which B7 and B8 blocked. The owner passed the load check on both clients and the 25 blank checks new since 2.2.0-release (29f1b3b). Only the Result text in `docs/smoke-tests.md` and the earlier record have changed since 1f4ccdb, where the full gate was green.
